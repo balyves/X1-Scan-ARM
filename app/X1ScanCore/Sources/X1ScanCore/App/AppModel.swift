@@ -974,7 +974,7 @@ public final class AppModel {
             info.holderFormat = holder.format
             info.holderReference = holder.reference
             info.holderCode = holder.code
-            info.lens = holderLensName?(holder)
+            info.lens = MasterInfo.lens(for: holder)
         }
         if let window = try? PreviewSession.scanGeometry() {
             info.windowFirstColumn = window.firstColumn
@@ -1138,11 +1138,6 @@ public final class AppModel {
     private var appVersion: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev"
     }
-
-    /// The holder as written in the master's Lens field, in the app's language
-    /// ("Porte-film 6×7 (50200401)"); set by the app, which owns the translations.
-    /// Nil: no Lens field.
-    public var holderLensName: (@MainActor (Holder) -> String)?
 
     /// The master's rename without replacing; tests replace it to play a network volume.
     var masterRenameExclusive: @Sendable (String, String) -> Int32 = MasterWriter.renameExclusive

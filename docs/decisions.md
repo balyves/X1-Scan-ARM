@@ -1811,10 +1811,12 @@ User's decisions of 2026-11-26 (lot 2 brief and plan):
   decision of 2026-11-26).
 - **Lens field** (user's request of 2026-11-26, after the step A tests:
   Lightroom and Camera Raw showed none of the `x1scan:` fields): the
-  holder is also written as the lens, in the app's language, e.g.
-  "Porte-film 6×7 (50200401)": XMP `aux:Lens` and `exifEX:LensModel`, and
-  EXIF LensModel (42036) in an EXIF IFD that holds nothing else, in ASCII
-  ("6x7": EXIF ASCII has no "×"). The `x1scan:Holder…` fields stay.
+  holder is also written as the lens, with no word in any language (user's
+  decision of 2026-11-26, after a first version "Porte-film 6×7 …" in the
+  app's language): "6×7 (50200401)" in XMP `aux:Lens` and
+  `exifEX:LensModel`, "6x7 (50200401)" in EXIF LensModel (42036), in an
+  EXIF IFD that holds nothing else (EXIF ASCII has no "×"). The
+  `x1scan:Holder…` fields stay.
 - **Software** (TIFF Software, `xmp:CreatorTool`; user's request of
   2026-11-26): "X1 Scan <version> by <publisher>". The publisher's name is
   not written in the code (CLAUDE.md, rule 2): it is read at run time from

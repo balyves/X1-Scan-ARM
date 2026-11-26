@@ -28,7 +28,7 @@ struct MasterTests {
         info.windowWidth = 609
         info.windowBinning = 1
         info.lines = 30
-        info.lens = "Porte-film 6×7 (12345)"
+        info.lens = MasterInfo.lens(for: Holder(reference: "12345", format: "6×7", apertures: []))
         return info
     }
 
@@ -192,8 +192,8 @@ struct MasterTests {
         #expect(xmp.contains("<rdf:li>A &lt;b&gt; &amp; c</rdf:li>"))
         #expect(!xmp.contains("dc:rights"), "empty: not written")
         #expect(!xmp.contains("FocusPosition"), "not recorded: not written")
-        #expect(xmp.contains("<aux:Lens>Porte-film 6×7 (12345)</aux:Lens>"))
-        #expect(xmp.contains("<exifEX:LensModel>Porte-film 6×7 (12345)</exifEX:LensModel>"))
+        #expect(xmp.contains("<aux:Lens>6×7 (12345)</aux:Lens>"))
+        #expect(xmp.contains("<exifEX:LensModel>6×7 (12345)</exifEX:LensModel>"))
         // Well-formed XML.
         _ = try XMLDocument(data: Data(xmp.utf8))
     }
@@ -223,7 +223,7 @@ struct MasterTests {
         let source = try #require(CGImageSourceCreateWithURL(save.url as CFURL, nil))
         let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
         let exif = properties?[kCGImagePropertyExifDictionary] as? [CFString: Any]
-        #expect(exif?[kCGImagePropertyExifLensModel] as? String == "Porte-film 6x7 (12345)")
+        #expect(exif?[kCGImagePropertyExifLensModel] as? String == "6x7 (12345)")
     }
 
     /// ImageIO (Preview's engine) decodes the master. 300 × 200: on macOS 26,

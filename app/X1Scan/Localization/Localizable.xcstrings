@@ -7811,18 +7811,6 @@
         }
       }
     },
-    "Holder %@": {
-      "comment": "Master DNG metadata, Lens field: the film holder; %@ is e.g. 6×7 (50200401)",
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porte-film %@"
-          }
-        }
-      }
-    },
     "DNG patent licence": {
       "comment": "About panel: heading above the DNG patent notice",
       "extractionState": "manual",
@@ -7831,18 +7819,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Licence de brevet DNG"
-          }
-        }
-      }
-    },
-    "Holder for mounted slides %@": {
-      "comment": "Master DNG metadata, Lens field: a holder for mounted slides; %@ is e.g. 5×5 (50200501)",
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porte-film diapositives montées %@"
           }
         }
       }

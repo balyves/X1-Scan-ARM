@@ -24,9 +24,15 @@ public struct MasterInfo: Sendable, Hashable {
     public var holderReference: String?
     public var holderCode: [Int]?
     /// The holder as the raw developers' Lens field shows it, e.g.
-    /// "Porte-film 6×7 (50200401)" (in the app's language; user's request of
-    /// 2026-11-26): EXIF LensModel, XMP aux:Lens and exifEX:LensModel.
+    /// "6×7 (50200401)", with no word in any language (user's decision of
+    /// 2026-11-26): EXIF LensModel ("6x7 (50200401)", ASCII), XMP aux:Lens
+    /// and exifEX:LensModel.
     public var lens: String?
+
+    /// "6×7 (50200401)", or the format alone without a reference.
+    public static func lens(for holder: Holder) -> String {
+        holder.format + (holder.reference.map { " (\($0))" } ?? "")
+    }
     /// The image window sent to the scanner: first CCD pixel (offset 14),
     /// pixels per line (offset 22), binning (byte 49), and the lines received.
     public var windowFirstColumn: Int?

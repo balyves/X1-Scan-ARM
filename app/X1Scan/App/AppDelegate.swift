@@ -32,7 +32,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         let model = AppModel(virtualScanner: virtualScanner)
         #endif
         self.model = model
-        model.holderLensName = { Strings.holderLensName($0) }
         model.journalLabels = Strings.journalLabels
         observers.append(Observing {
             NSApp.appearance = switch model.settings.appearance {
