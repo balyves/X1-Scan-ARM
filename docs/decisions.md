@@ -1858,8 +1858,10 @@ User's decisions of 2026-11-26 (lot 2 brief, plan, decisions 3 to 6):
   exports, holder, resolution, duration in seconds. Only appended to,
   never rewritten: each line is one `write` on a descriptor opened with
   `O_APPEND`, so two Macs writing to the same folder on a NAS add their
-  lines one after the other. A failure to write it does not stop anything
-  (`AppModel.lastJournalFailure`). The technical logs `x1scan-*` are
+  lines one after the other. A failure to write it does not stop anything; the
+  status bar then shows "Journal not written", the reason in its tooltip
+  (`AppModel.lastJournalFailure`; user's request of 2026-11-26), until the
+  next scan or the next line written. The technical logs `x1scan-*` are
   unchanged.
 - **Writing errors** (Q6): `disk-full` (ENOSPC, EDQUOT,
   NSFileWriteOutOfSpaceError) and `export-folder-unwritable` (EACCES,

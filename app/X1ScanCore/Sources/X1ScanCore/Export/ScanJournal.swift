@@ -32,6 +32,14 @@ public struct JournalEntry: Sendable, Hashable {
     }
 }
 
+/// Why a journal line could not be written.
+public enum JournalFailure: Sendable, Hashable {
+    /// Neither the file's folder nor the export folder exists.
+    case noFolder
+    /// macOS's reason.
+    case write(String)
+}
+
 /// The words of the journal, in the app's language (the app sets them; the
 /// header is written once, when the file is created).
 public struct JournalLabels: Sendable, Hashable {

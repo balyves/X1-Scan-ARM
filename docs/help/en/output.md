@@ -52,6 +52,7 @@ The Output tab (⌥⌘3) sets the exported file.
 - If Excel puts everything in one column: Data › Text to Columns, semicolon separator.
 - A scan that stopped or failed has its line too.
 - The journal is never rewritten: lines are added at the end.
+- If it could not be written, the status bar shows “Journal not written”. Its tooltip gives the reason. The warning stays until the next line written or the next scan.
 
 ## Before a scan {#before-scan}
 

@@ -265,6 +265,18 @@ enum Strings {
             : format
     }
 
+    /// Tooltip and VoiceOver value of the status bar's warning when the journal could not be written.
+    static func journalFailure(_ failure: JournalFailure) -> String {
+        switch failure {
+        case .noFolder:
+            String(localized: "The scan journal (X1Scan-journal.csv) could not be written: no export folder available.",
+                   comment: "Tooltip and VoiceOver value of the status bar warning Journal not written")
+        case .write(let detail):
+            String(localized: "The scan journal (X1Scan-journal.csv) could not be written: \(detail)",
+                   comment: "Tooltip and VoiceOver value of the status bar warning Journal not written; %@ is macOS's reason")
+        }
+    }
+
     /// The journal's header and words (X1Scan-journal.csv), in the app's language.
     static var journalLabels: JournalLabels {
         JournalLabels(

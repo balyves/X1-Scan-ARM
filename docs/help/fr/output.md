@@ -52,6 +52,7 @@ L’onglet Sortie (⌥⌘3) règle le fichier exporté.
 - Si Excel met tout dans une colonne : Données › Convertir, séparateur point-virgule.
 - Une numérisation arrêtée ou en échec a aussi sa ligne.
 - Le journal n’est jamais réécrit : les lignes s’ajoutent à la fin.
+- S’il n’a pas pu être écrit, la barre d’état affiche « Journal non écrit ». Son infobulle donne la raison. L’avertissement reste jusqu’à la prochaine ligne écrite ou la prochaine numérisation.
 
 ## Avant une numérisation {#before-scan}
 

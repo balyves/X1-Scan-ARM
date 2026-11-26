@@ -177,6 +177,38 @@ final class JournalAppTests {
         #expect(lines[1].contains(";scan;stopped;stopped-by-user;"))
     }
 
+    /// A journal that cannot be written is said (status bar), and cleared by the next line written.
+    @Test func journalFailureIsKept() async throws {
+        let folder = try temporaryDirectory()
+        folders.append(folder)
+        let model = try model(folder: folder)
+        // A directory where the journal file should be: the append fails.
+        try FileManager.default.createDirectory(at: folder.appending(path: ScanJournal.fileName), withIntermediateDirectories: false)
+        model.startScan()
+        await model.session.waitUntilIdle()
+        _ = try #require(try model.lastScanSave?.get())
+        guard case .write? = model.lastJournalFailure else {
+            Issue.record("expected a journal failure, got \(String(describing: model.lastJournalFailure))")
+            return
+        }
+        model.startPreview()
+        await model.session.waitUntilIdle()
+        #expect(model.lastJournalFailure != nil, "a preview writes no line: the warning stays")
+        try FileManager.default.removeItem(at: folder.appending(path: ScanJournal.fileName))
+        _ = try await model.export().get()
+        #expect(model.lastJournalFailure == nil)
+    }
+
+    /// No folder at all for the journal: said as such.
+    @Test func journalWithoutFolder() async throws {
+        let folder = try temporaryDirectory()
+        folders.append(folder)
+        let model = try model(folder: folder.appending(path: "gone"))
+        model.startScan()
+        await model.session.waitUntilIdle()
+        #expect(model.lastJournalFailure == .noFolder)
+    }
+
     @Test func checkBeforeTheScan() throws {
         #expect(try model(folder: nil).scanDestinationProblem() == ExportError.noFolder)
         let folder = try temporaryDirectory()

@@ -8380,6 +8380,42 @@
           }
         }
       }
+    },
+    "Journal not written": {
+      "comment": "Status bar warning: the scan journal X1Scan-journal.csv could not be written",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Journal non écrit"
+          }
+        }
+      }
+    },
+    "The scan journal (X1Scan-journal.csv) could not be written: %@": {
+      "comment": "Tooltip and VoiceOver value of the status bar warning Journal not written; %@ is macOS's reason",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le journal des numérisations (X1Scan-journal.csv) n’a pas pu être écrit : %@"
+          }
+        }
+      }
+    },
+    "The scan journal (X1Scan-journal.csv) could not be written: no export folder available.": {
+      "comment": "Tooltip and VoiceOver value of the status bar warning Journal not written",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le journal des numérisations (X1Scan-journal.csv) n’a pas pu être écrit : aucun dossier d’export disponible."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

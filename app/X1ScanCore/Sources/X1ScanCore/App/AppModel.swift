@@ -1006,8 +1006,9 @@ public final class AppModel {
 
     /// The journal's words, in the app's language (set by the app).
     public var journalLabels: JournalLabels = .english
-    /// Why the last journal line could not be written; nil when it was.
-    public private(set) var lastJournalFailure: String?
+    /// Why the last journal line could not be written; nil when it was
+    /// (shown in the status bar, user's request of 2026-11-26).
+    public private(set) var lastJournalFailure: JournalFailure?
     /// Start of the current run, for the journal's duration.
     private var runStartedAt: Date?
     /// The current scan already has its journal line.
@@ -1075,12 +1076,15 @@ public final class AppModel {
         let target = [folder, exportSettings.folder].compactMap { $0 }.first {
             manager.fileExists(atPath: $0.path, isDirectory: &isDirectory) && isDirectory.boolValue
         }
-        guard let target else { return }
+        guard let target else {
+            lastJournalFailure = .noFolder
+            return
+        }
         do {
             try ScanJournal.append(entry, labels: journalLabels, in: target)
             lastJournalFailure = nil
         } catch {
-            lastJournalFailure = error.localizedDescription
+            lastJournalFailure = .write(error.localizedDescription)
         }
     }
 
@@ -1150,6 +1154,7 @@ public final class AppModel {
         lastExport = nil
         runStartedAt = Date()
         runJournaled = false
+        if forScan { lastJournalFailure = nil }  // a preview writes no journal line
         scanSavedAt = nil
         measuredRevision = -1
         if !forScan {

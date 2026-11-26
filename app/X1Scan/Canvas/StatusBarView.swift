@@ -17,6 +17,20 @@ struct StatusBarView: View {
                 .lineLimit(1)
                 .truncationMode(.middle)  // keeps the end of a saved file's name
                 .foregroundStyle(statusColor(session.state))
+            if let failure = model.lastJournalFailure {
+                // Lot 2: the scan journal (X1Scan-journal.csv) could not be written.
+                Label {
+                    Text("Journal not written", comment: "Status bar warning: the scan journal X1Scan-journal.csv could not be written")
+                } icon: {
+                    Image(systemName: "exclamationmark.triangle.fill").symbolRenderingMode(.multicolor)
+                }
+                .lineLimit(1)
+                .fixedSize()  // the status text gives way (truncated in the middle), not the warning
+                .foregroundStyle(.secondary)
+                .help(Strings.journalFailure(failure))
+                .accessibilityElement(children: .combine)
+                .accessibilityValue(Strings.journalFailure(failure))
+            }
             if session.state == .running {
                 ProgressView(value: session.progress.fraction)
                     .frame(maxWidth: 160)
