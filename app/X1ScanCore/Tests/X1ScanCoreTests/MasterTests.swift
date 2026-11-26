@@ -286,7 +286,7 @@ struct MiniDNG {
 
     func uints(_ tag: UInt16) throws -> [Int] {
         let e = try #require(entries[tag])
-        return (0..<e.count).map { i in
+        return (0..<e.count).map { (i: Int) -> Int in
             let o = e.valueOffset
             return switch e.type {
             case 3: Int(bytes[o + 2 * i]) | Int(bytes[o + 2 * i + 1]) << 8

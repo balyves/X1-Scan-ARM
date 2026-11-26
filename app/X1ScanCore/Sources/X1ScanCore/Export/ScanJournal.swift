@@ -95,8 +95,8 @@ public enum ScanJournal {
             } catch let error as CocoaError where error.code == .fileWriteFileExists {
             }
         }
-        // O_APPEND and one write: two Macs writing to the same folder on a NAS
-        // add their lines after each other, never over one another.
+        // O_APPEND and one write per line. Two Macs on the same NAS folder never
+        // writing over each other is a [hypothesis] on SMB (docs/hypotheses.md).
         let descriptor = open(url.path, O_WRONLY | O_APPEND)
         guard descriptor >= 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
         defer { close(descriptor) }

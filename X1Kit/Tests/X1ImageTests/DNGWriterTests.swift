@@ -32,7 +32,7 @@ struct MiniDNG {
 
     func uints(_ tag: UInt16) throws -> [Int] {
         guard let e = entries[tag] else { throw ReadError.missing(tag) }
-        return (0..<e.count).map { i in
+        return (0..<e.count).map { (i: Int) -> Int in
             switch e.type {
             case 3: Int(Self.u16(data, e.valueOffset + 2 * i))
             case 4: Int(Self.u32(data, e.valueOffset + 4 * i))

@@ -256,7 +256,9 @@ enum MetadataBatch {
             }
             panel.orderOut(nil)
             Progress.current = nil
-            MetadataBatch.report(embedded: embedded, sidecars: sidecars, failed: failed, stopped: cancelled)
+            let done = embedded + sidecars + failed.count
+            MetadataBatch.report(embedded: embedded, sidecars: sidecars, failed: failed,
+                                 stopped: cancelled && done < files.count)
         }
     }
 }

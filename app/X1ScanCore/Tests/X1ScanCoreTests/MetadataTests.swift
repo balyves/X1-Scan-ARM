@@ -61,10 +61,14 @@ struct MetadataTests {
     @Test func embeddedInAnExport() throws {
         let folder = try temporaryDirectory()
         defer { MasterTests.remove(folder) }
-        let image = RGB16Image(width: 300, height: 200, samples: (0..<(300 * 200 * 3)).map { UInt16(truncatingIfNeeded: $0 * 7) })
+        let samples: [UInt16] = (0..<(300 * 200 * 3)).map { (index: Int) -> UInt16 in UInt16(truncatingIfNeeded: index * 7) }
+        let image = RGB16Image(width: 300, height: 200, samples: samples)
         let info = MasterInfo(source: .virtual, resolution: 2_000, appVersion: "0.2", date: Self.date)
+        // A DNG export's packet (with its TIFF orientation), not a master's.
+        let develop = DevelopInstructions(recipe: Recipe(), width: 300, height: 200)
         let original = DNGWriter.data(for: image, metadata: DNGMetadata(software: "X1 Scan 0.2", date: Self.date,
-                                                                         resolution: 2_000, xmp: XMPPacket.master(info)))
+                                                                         resolution: 2_000,
+                                                                         xmp: XMPPacket.master(info, develop: develop)))
         let url = folder.appending(path: "X1-001_v1.dng")
         try original.write(to: url)
         #expect(MetadataEditor.apply(Self.template(), to: url, date: Self.date) == .embedded)
@@ -122,6 +126,44 @@ struct MetadataTests {
         try original.write(to: url)
         #expect(MetadataEditor.apply(Self.template(), to: url) == .failed(.unreadableMetadata))
         #expect(try Data(contentsOf: url) == original)
+    }
+
+    /// A master unlocked and away from its recipe is still recognised by its packet: a sidecar.
+    @Test func unlockedMasterWithoutRecipe() throws {
+        let folder = try temporaryDirectory()
+        defer { MasterTests.remove(folder) }
+        let save = try MasterWriter.write(MasterTests.image, info: MasterTests.info(), recipe: Recipe(),
+                                          settings: MasterTests.settings(), folder: folder, lock: false)
+        let moved = folder.appending(path: "renamed.dng")
+        try FileManager.default.moveItem(at: save.url, to: moved)
+        let before = try MasterWriter.sha256(of: moved)
+        guard case .sidecar = MetadataEditor.apply(Self.template(), to: moved, date: Self.date) else {
+            Issue.record("a master gets a sidecar")
+            return
+        }
+        #expect(try MasterWriter.sha256(of: moved) == before)
+    }
+
+    /// A big-endian TIFF from another application: only the tag 700 entry and the end change.
+    @Test func bigEndianTIFF() throws {
+        var packet = Data(XMPPacket.empty(date: Self.date).utf8)
+        if packet.count % 2 == 1 { packet.append(0x20) }
+        // Header MM, IFD at 8 with 2 entries: 256 (SHORT 1) and 700 (BYTE, count, offset 38).
+        var file = Data([0x4D, 0x4D, 0x00, 0x2A, 0x00, 0x00, 0x00, 0x08, 0x00, 0x02])
+        file += Data([0x01, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00])
+        let count = UInt32(packet.count)
+        let countBytes: [UInt8] = [UInt8(count >> 24), UInt8(count >> 16 & 0xFF), UInt8(count >> 8 & 0xFF), UInt8(count & 0xFF)]
+        file += Data([0x02, 0xBC, 0x00, 0x01] + countBytes + [0x00, 0x00, 0x00, 0x26])
+        file += Data([0x00, 0x00, 0x00, 0x00])  // no next IFD
+        file += packet
+        #expect(TIFFXMP.packet(in: file) == packet)
+        let merged = try XMPMerge.apply(Self.template(), to: packet, date: Self.date)
+        let patched = try TIFFXMP.replacingPacket(in: file, with: merged)
+        #expect(TIFFXMP.packet(in: patched) == merged)
+        let entry = try #require(TIFFXMP.entry(in: file))
+        let changed: [Int] = (0..<file.count).filter { (index: Int) -> Bool in file[index] != patched[index] }
+        #expect(changed.allSatisfy { (index: Int) -> Bool in index >= entry.position + 4 && index < entry.position + 12 })
+        #expect(patched.count >= file.count + merged.count)
     }
 
     @Test func filesOfAFolder() throws {

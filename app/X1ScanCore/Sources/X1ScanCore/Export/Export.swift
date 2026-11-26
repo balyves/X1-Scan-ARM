@@ -597,9 +597,17 @@ public enum ExportService {
                 .write(to: url, options: .withoutOverwriting)
         } catch {
             if let recipeURL { try? fileManager.removeItem(at: recipeURL) }
+            removePartial(url, after: error, fileManager: fileManager)
             throw ExportError(writing: error)
         }
         return (url, choice.counter)
+    }
+
+    /// A file left half written by a failed write is removed, unless the
+    /// failure was that the file existed already (then it is not ours).
+    static func removePartial(_ url: URL, after error: any Error, fileManager: FileManager) {
+        if (error as? CocoaError)?.code == .fileWriteFileExists { return }
+        try? fileManager.removeItem(at: url)
     }
 
     /// `<master>_v1.tif`, `_v2.dng`…: the first version number free for
@@ -647,6 +655,7 @@ public enum ExportService {
             try dng.write(to: url, options: .withoutOverwriting)
         } catch {
             try? fileManager.removeItem(at: recipeURL)
+            removePartial(url, after: error, fileManager: fileManager)
             throw ExportError(writing: error)
         }
         return url

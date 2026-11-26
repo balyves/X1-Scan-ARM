@@ -66,7 +66,7 @@ public enum MetadataEditor {
         }
         do {
             let data = try Data(contentsOf: url)
-            guard let packet = TIFFXMP.packet(in: data) else {
+            guard let packet = TIFFXMP.packet(in: data), !isMasterPacket(packet) else {
                 return writeSidecar(template, for: url, date: date, fileManager: fileManager)
             }
             let merged = try XMPMerge.apply(template, to: packet, date: date)
@@ -84,6 +84,14 @@ public enum MetadataEditor {
         } catch {
             return .failed(failure(error))
         }
+    }
+
+    /// A master's own packet, even unlocked and away from its recipe: X1
+    /// Scan's scan fields without an export's TIFF orientation (a DNG export
+    /// always writes one; a TIFF export has no x1scan field).
+    static func isMasterPacket(_ packet: Data) -> Bool {
+        let text = String(decoding: packet, as: UTF8.self)
+        return text.contains("<x1scan:Source>") && !text.contains("<tiff:Orientation>")
     }
 
     /// A master: locked, or named as the master by the recipe beside it.

@@ -264,6 +264,7 @@ public enum MasterWriter {
         do {
             try dng.write(to: temporary, options: .withoutOverwriting)
         } catch {
+            try? fileManager.removeItem(at: temporary)  // a fresh UUID name: only ever ours
             throw ExportError(writing: error)
         }
         var url: URL
