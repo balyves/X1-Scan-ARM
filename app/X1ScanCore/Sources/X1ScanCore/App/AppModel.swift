@@ -965,10 +965,13 @@ public final class AppModel {
         let recipe = appliedRecipe
         var info = MasterInfo(source: lastPreviewWasReal ? .real : .virtual, resolution: ScanScript.resolution,
                               appVersion: appVersion, date: date, sample: sampleMark != nil)
+        info.publisher = MasterInfo.publisher(
+            fromCopyright: Bundle.main.object(forInfoDictionaryKey: "NSHumanReadableCopyright") as? String)
         if let holder = selectedHolder {
             info.holderFormat = holder.format
             info.holderReference = holder.reference
             info.holderCode = holder.code
+            info.lens = holderLensName?(holder)
         }
         if let window = try? PreviewSession.scanGeometry() {
             info.windowFirstColumn = window.firstColumn
@@ -993,6 +996,11 @@ public final class AppModel {
     private var appVersion: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev"
     }
+
+    /// The holder as written in the master's Lens field, in the app's language
+    /// ("Porte-film 6×7 (50200401)"); set by the app, which owns the translations.
+    /// Nil: no Lens field.
+    public var holderLensName: (@MainActor (Holder) -> String)?
 
     /// Masters are locked once written; tests turn it off so that their temporary folders can be removed.
     var locksMasters = true

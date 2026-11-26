@@ -210,9 +210,30 @@ struct DNGWriterTests {
         #expect(try file.uints(50_778) == [21])
         #expect(try file.entries[50_721]?.count == 9)
         #expect(try file.bytes(700) == Data(Self.xmp.utf8))
-        // No serial number, ever: tag 50735 (CameraSerialNumber) and EXIF are absent.
+        // No serial number, ever: tag 50735 (CameraSerialNumber) is absent; no lens, no EXIF IFD.
         #expect(file.entries[50_735] == nil)
         #expect(file.entries[34_665] == nil)
+    }
+
+    /// The holder as EXIF LensModel, in an EXIF IFD holding nothing else
+    /// (no BodySerialNumber), transliterated to ASCII; the pixels still read back.
+    @Test func lensModelInAnExifIFD() throws {
+        var metadata = Self.metadata
+        metadata.lensModel = "Porte-film 6×7 (50200401) é"
+        let data = DNGWriter.data(for: Self.image, metadata: metadata)
+        let file = try MiniDNG(data)
+        let exif = try file.uints(34_665)[0]
+        let count = Int(MiniDNG.u16(data, exif))
+        #expect(count == 1)
+        #expect(MiniDNG.u16(data, exif + 2) == 42_036 && MiniDNG.u16(data, exif + 4) == 2)
+        let length = Int(MiniDNG.u32(data, exif + 6)), offset = Int(MiniDNG.u32(data, exif + 10))
+        let text = String(decoding: data[offset..<(offset + length - 1)], as: UTF8.self)
+        #expect(text == "Porte-film 6x7 (50200401) e")
+        #expect(try file.samples() == Self.image.samples)
+        let source = try #require(CGImageSourceCreateWithData(data as CFData, nil))
+        let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
+        let exifProperties = properties?[kCGImagePropertyExifDictionary] as? [CFString: Any]
+        #expect(exifProperties?[kCGImagePropertyExifLensModel] as? String == "Porte-film 6x7 (50200401) e")
     }
 
     /// Extreme differences (0 next to 65 535, categories 15 and 16) and flat areas.

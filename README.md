@@ -145,3 +145,7 @@ your own risk.
 [MIT](LICENSE), except the application icon (`app/X1Scan/Icon/`):
 © 2026 BBH Solutions Visuelles Sàrl, **not** under the MIT licence; see
 [LICENSE-ICON](LICENSE-ICON).
+
+This product includes DNG technology under license by Adobe. (X1 Scan writes
+its masters as DNG files with its own encoder; Adobe's royalty-free DNG
+Specification patent license asks for this notice.)

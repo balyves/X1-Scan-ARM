@@ -1754,8 +1754,8 @@ User's decisions of 2026-11-26 (lot 2 brief and plan):
   T.81 Annex K). Tags: Make "X1 Scan", Model "Flextight X1" (the maker
   only as part of the scanner's model name, no logo, no profile),
   UniqueCameraModel "X1 Scan Flextight X1", Software, DateTime, resolution,
-  WhiteLevel 65 535, XMP. Never a serial number (no CameraSerialNumber, no
-  EXIF IFD).
+  WhiteLevel 65 535, XMP. Never a serial number (no CameraSerialNumber; the
+  EXIF IFD holds LensModel only).
 - **Why not Deflate** **[confirmed]** (2026-11-26, macOS 26, throwaway
   files outside the repository): ImageIO, hence Preview, gives no image for
   a DNG whose tiles are Deflate (compression 8), with or without the
@@ -1783,8 +1783,9 @@ User's decisions of 2026-11-26 (lot 2 brief and plan):
   Sample (discovery mode, which also writes the TIFF ImageDescription of
   samples). `x1scan:FocusPosition` (the position sent in the scan's
   window) exists in the writer but is not filled: the app session does not
-  keep it, and recording it means touching the session that runs the scan
-  (decision left to the user). Author and copyright (`dc:creator`,
+  keep it, and recording it means touching the session that runs the scan.
+  User's decision of 2026-11-26: left out of the master for now; it comes
+  with step 2 of the window calculator. Author and copyright (`dc:creator`,
   `dc:rights`): written once, from the default metadata template, nothing
   when it is empty (decision 4; the templates come in step E).
 - **Adobe's DNG Specification patent license** (royalty-free, for any
@@ -1793,7 +1794,20 @@ User's decisions of 2026-11-26 (lot 2 brief and plan):
   code and documentation: "This product includes DNG technology under
   license by Adobe." (wording of the copies found on 2026-11-26; some add
   "Systems Incorporated"). The notice is in `DNGWriter.swift`; its place in
-  the documentation (README, About) is the user's decision.
+  the documentation: README (licence section) and the About panel (user's
+  decision of 2026-11-26).
+- **Lens field** (user's request of 2026-11-26, after the step A tests:
+  Lightroom and Camera Raw showed none of the `x1scan:` fields): the
+  holder is also written as the lens, in the app's language, e.g.
+  "Porte-film 6×7 (50200401)": XMP `aux:Lens` and `exifEX:LensModel`, and
+  EXIF LensModel (42036) in an EXIF IFD that holds nothing else, in ASCII
+  ("6x7": EXIF ASCII has no "×"). The `x1scan:Holder…` fields stay.
+- **Software** (TIFF Software, `xmp:CreatorTool`; user's request of
+  2026-11-26): "X1 Scan <version> by <publisher>". The publisher's name is
+  not written in the code (CLAUDE.md, rule 2): it is read at run time from
+  the app's copyright line (`NSHumanReadableCopyright`), the text after
+  the year up to the first full stop, without a trailing legal form
+  (`MasterInfo.publisher(fromCopyright:)`).
 - **Check before relying on it**: the DNG opening in Lightroom, Camera Raw
   and Preview (user's test after step A); Adobe's `dng_validate` if
   installed, outside the repository.

@@ -262,6 +262,18 @@ enum Strings {
             : format
     }
 
+    /// The master's Lens field (EXIF LensModel, XMP aux:Lens): "Porte-film 6×7 (50200401)".
+    /// Written once in the master: a mounted-slides holder has its own wording.
+    static func holderLensName(_ holder: Holder) -> String {
+        let format = holder.isCustom ? holder.format : Holder.localizedDecimals(holder.format)
+        let title = holder.reference.map { "\(format) (\($0))" } ?? format
+        return holder.mountedSlides
+            ? String(localized: "Holder for mounted slides \(title)",
+                     comment: "Master DNG metadata, Lens field: a holder for mounted slides; %@ is e.g. 5×5 (50200501)")
+            : String(localized: "Holder \(title)",
+                     comment: "Master DNG metadata, Lens field: the film holder; %@ is e.g. 6×7 (50200401)")
+    }
+
     /// Panel menu: "6×7 (50200403)".
     static func holderMenuTitle(_ holder: Holder) -> String {
         guard let reference = holder.reference else { return holderName(holder) }

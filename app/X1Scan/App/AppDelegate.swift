@@ -32,6 +32,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         let model = AppModel(virtualScanner: virtualScanner)
         #endif
         self.model = model
+        model.holderLensName = { Strings.holderLensName($0) }
         observers.append(Observing {
             NSApp.appearance = switch model.settings.appearance {
             case .system: nil
@@ -69,11 +70,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
     // MARK: Menu actions (reached through the responder chain)
 
-    /// The standard About panel, with both licences as credits: the code is
-    /// MIT, the icon is not (LICENSE, LICENSE-ICON, copied into the app).
+    /// The standard About panel, with three credit sections: the icon licence
+    /// and the code licence (LICENSE-ICON, LICENSE, copied into the app; the
+    /// code is MIT, the icon is not), then the notice of Adobe's DNG patent licence.
     @objc func showAbout(_ sender: Any?) {
         NSApp.orderFrontStandardAboutPanel(options: [.credits: Self.aboutCredits()])
     }
+
+    /// The notice of Adobe's DNG Specification patent license, verbatim.
+    static let dngNotice = "This product includes DNG technology under license by Adobe."
 
     static func aboutCredits(bundle: Bundle = .main) -> NSAttributedString {
         // The icon licence first: it is short, and visible without scrolling.
@@ -94,6 +99,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             credits.append(NSAttributedString(string: title + "\n\n", attributes: heading))
             credits.append(NSAttributedString(string: unwrapped(text), attributes: body))
         }
+        // Required by Adobe's DNG Specification patent license (docs/decisions.md, "Master DNG"):
+        // a legal notice, in English in every language.
+        credits.append(NSAttributedString(string: "\n\n"))
+        credits.append(NSAttributedString(
+            string: String(localized: "DNG patent licence", comment: "About panel: heading above the DNG patent notice") + "\n\n",
+            attributes: heading))
+        credits.append(NSAttributedString(string: dngNotice, attributes: body))
         return credits
     }
 

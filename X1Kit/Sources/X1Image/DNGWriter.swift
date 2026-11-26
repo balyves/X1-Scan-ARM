@@ -28,15 +28,20 @@ public struct DNGMetadata: Sendable, Hashable {
     public var xmp: Data?
     /// TIFF ImageDescription (ASCII), only when given (discovery mode's samples).
     public var description: String?
+    /// EXIF LensModel (ASCII, in an EXIF IFD), only when given: the holder, so
+    /// that raw developers show it in their Lens field (user's request of
+    /// 2026-11-26). Characters outside ASCII are transliterated ("×" → "x").
+    public var lensModel: String?
 
     public init(software: String, date: Date, timeZone: TimeZone = .current, resolution: Int, xmp: Data? = nil,
-                description: String? = nil) {
+                description: String? = nil, lensModel: String? = nil) {
         self.software = software
         self.date = date
         self.timeZone = timeZone
         self.resolution = resolution
         self.xmp = xmp
         self.description = description
+        self.lensModel = lensModel
     }
 }
 
@@ -87,6 +92,13 @@ public enum DNGWriter {
         ifd.longs(324, [UInt32](repeating: 0, count: tiles.count))   // TileOffsets (set by the layout)
         ifd.longs(325, tiles.map { UInt32($0.count) })               // TileByteCounts
         if let xmp = metadata.xmp { ifd.bytes(700, xmp) }            // XMP
+        var exif: IFDBuilder?
+        if let lens = metadata.lensModel, !lens.isEmpty {
+            var sub = IFDBuilder()
+            sub.ascii(42_036, IFDBuilder.transliterated(lens))       // LensModel
+            exif = sub
+            ifd.long(34_665, 0)                                      // ExifIFD (set by the layout)
+        }
         ifd.bytes(50_706, Data([1, 4, 0, 0]))                        // DNGVersion
         ifd.bytes(50_707, Data([1, 1, 0, 0]))                        // DNGBackwardVersion
         ifd.ascii(50_708, DNGMetadata.uniqueCameraModel)             // UniqueCameraModel
@@ -96,7 +108,7 @@ public enum DNGWriter {
         ifd.srationals(50_730, [(0, 1)])                             // BaselineExposure
         ifd.short(50_778, 21)                                        // CalibrationIlluminant1: D65
         ifd.ascii(50_936, DNGMetadata.profileName)                   // ProfileName
-        return ifd.file(tiles: tiles, offsetsTag: 324)
+        return IFDBuilder.file(ifd: ifd, exif: exif, tiles: tiles)
     }
 
     /// Tiles in rows, left to right; edge tiles padded to the full size by
@@ -143,8 +155,8 @@ public enum DNGWriter {
     }
 }
 
-/// A little-endian classic TIFF with one IFD, its out-of-line values, then
-/// the image data. Values of 4 bytes or less are stored in the entry.
+/// One IFD of a little-endian classic TIFF, with its out-of-line values.
+/// Values of 4 bytes or less are stored in the entry.
 struct IFDBuilder {
     private struct Entry {
         var tag: UInt16
@@ -180,30 +192,27 @@ struct IFDBuilder {
         entries.append(Entry(tag: tag, type: 1, count: UInt32(data.count), data: data))
     }
 
-    /// The file: header | IFD | out-of-line values | tiles. `offsetsTag`
-    /// (LONG, one per tile) is filled with each tile's offset.
-    func file(tiles: [Data], offsetsTag: UInt16) -> Data {
-        let sorted = entries.sorted { $0.tag < $1.tag }
-        let ifdOffset = 8
-        let valuesOffset = ifdOffset + 2 + sorted.count * 12 + 4
-        // Out-of-line values: their sizes do not depend on the offsets.
-        var valuesSize = 0
-        for entry in sorted where entry.data.count > 4 { valuesSize += entry.data.count + entry.data.count % 2 }
-        let tilesOffset = valuesOffset + valuesSize
-        var offsets: [UInt32] = []
-        var position = tilesOffset
-        for tile in tiles {
-            offsets.append(UInt32(position))
-            position += tile.count + tile.count % 2
-        }
-        precondition(position <= Int(UInt32.max), "image too large for a classic TIFF")
+    /// ASCII with accents removed and "×" as "x"; anything else outside ASCII becomes "?".
+    static func transliterated(_ text: String) -> String {
+        let latin = text.replacingOccurrences(of: "×", with: "x")
+            .applyingTransform(.toLatin, reverse: false)?
+            .applyingTransform(.stripDiacritics, reverse: false) ?? text
+        return String(latin.unicodeScalars.map { $0.isASCII ? Character($0) : "?" })
+    }
 
-        var out = Data(capacity: position)
-        out += Data([0x49, 0x49, 0x2A, 0x00]) + Self.le32(UInt32(ifdOffset))
-        out += Self.le16(UInt16(sorted.count))
+    /// Bytes of this IFD and its out-of-line values when placed at `offset`:
+    /// entries, next IFD 0, values. Its size does not depend on `offset` or
+    /// on `patches` (same-size replacements of entry values, e.g. offsets).
+    func block(at offset: Int, patches: [UInt16: Data] = [:]) -> Data {
+        let sorted = entries.sorted { $0.tag < $1.tag }
+        let valuesOffset = offset + 2 + sorted.count * 12 + 4
+        var out = Self.le16(UInt16(sorted.count))
         var values = Data()
         for var entry in sorted {
-            if entry.tag == offsetsTag { entry.data = offsets.reduce(into: Data()) { $0 += Self.le32($1) } }
+            if let patch = patches[entry.tag] {
+                precondition(patch.count == entry.data.count, "a patch keeps the value's size")
+                entry.data = patch
+            }
             out += Self.le16(entry.tag) + Self.le16(entry.type) + Self.le32(entry.count)
             if entry.data.count <= 4 {
                 out += entry.data + Data(count: 4 - entry.data.count)
@@ -214,7 +223,32 @@ struct IFDBuilder {
             }
         }
         out += Self.le32(0)  // no next IFD
-        out += values
+        return out + values
+    }
+
+    /// The file: header | IFD 0 and its values | EXIF IFD and its values |
+    /// tiles. Tag 324 (TileOffsets) gets each tile's offset, tag 34665 the
+    /// EXIF IFD's.
+    static func file(ifd: IFDBuilder, exif: IFDBuilder?, tiles: [Data]) -> Data {
+        let ifdOffset = 8
+        let ifdSize = ifd.block(at: ifdOffset).count
+        let exifOffset = ifdOffset + ifdSize
+        let exifBlock = exif?.block(at: exifOffset) ?? Data()
+        let tilesOffset = exifOffset + exifBlock.count
+        var offsets: [UInt32] = []
+        var position = tilesOffset
+        for tile in tiles {
+            offsets.append(UInt32(position))
+            position += tile.count + tile.count % 2
+        }
+        precondition(position <= Int(UInt32.max), "image too large for a classic TIFF")
+        var patches: [UInt16: Data] = [324: offsets.reduce(into: Data()) { $0 += le32($1) }]
+        if exif != nil { patches[34_665] = le32(UInt32(exifOffset)) }
+
+        var out = Data(capacity: position)
+        out += Data([0x49, 0x49, 0x2A, 0x00]) + le32(UInt32(ifdOffset))
+        out += ifd.block(at: ifdOffset, patches: patches)
+        out += exifBlock
         for tile in tiles {
             out += tile
             if tile.count % 2 == 1 { out.append(0) }

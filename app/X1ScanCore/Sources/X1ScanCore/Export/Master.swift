@@ -23,6 +23,10 @@ public struct MasterInfo: Sendable, Hashable {
     public var holderFormat: String?
     public var holderReference: String?
     public var holderCode: [Int]?
+    /// The holder as the raw developers' Lens field shows it, e.g.
+    /// "Porte-film 6×7 (50200401)" (in the app's language; user's request of
+    /// 2026-11-26): EXIF LensModel, XMP aux:Lens and exifEX:LensModel.
+    public var lens: String?
     /// The image window sent to the scanner: first CCD pixel (offset 14),
     /// pixels per line (offset 22), binning (byte 49), and the lines received.
     public var windowFirstColumn: Int?
@@ -30,10 +34,14 @@ public struct MasterInfo: Sendable, Hashable {
     public var windowBinning: Int?
     public var lines: Int?
     /// The focus position sent in the scan's window (read on page 0x20 just
-    /// before); nil when not recorded.
+    /// before). Not filled for now (user's decision of 2026-11-26: it comes
+    /// with step 2 of the window calculator; docs/decisions.md, "Master DNG").
     public var focusPosition: Int?
     /// "0.2".
     public var appVersion: String
+    /// Who publishes the app, read from its copyright line (`publisher(fromCopyright:)`);
+    /// nil: "X1 Scan 0.2" alone.
+    public var publisher: String?
     public var date: Date
     /// Discovery mode: a synthetic image, never a scan.
     public var sample: Bool
@@ -50,7 +58,31 @@ public struct MasterInfo: Sendable, Hashable {
         self.sample = sample
     }
 
-    public var software: String { "X1 Scan \(appVersion)" }
+    /// TIFF Software and xmp:CreatorTool: "X1 Scan 0.2 by <publisher>" (user's
+    /// request of 2026-11-26), "X1 Scan 0.2" without a publisher.
+    public var software: String {
+        guard let publisher, !publisher.isEmpty else { return "X1 Scan \(appVersion)" }
+        return "X1 Scan \(appVersion) by \(publisher)"
+    }
+
+    /// The publisher's name from the app's copyright line ("© 2026 <name>
+    /// <legal form>. Code: …"): the text after the year up to the first
+    /// full stop, without a trailing legal form (Sàrl, SA, AG, GmbH, Ltd,
+    /// Inc, LLC…). The name itself is written only in that line (CLAUDE.md,
+    /// rule 2). Nil when the line does not have that shape.
+    public static func publisher(fromCopyright line: String?) -> String? {
+        guard let line, let symbol = line.firstIndex(of: "©") else { return nil }
+        var rest = line[line.index(after: symbol)...].trimmingCharacters(in: .whitespaces)
+        if let year = rest.prefix(while: \.isNumber).nonEmpty { rest = String(rest.dropFirst(year.count)) }
+        let name = rest.prefix { $0 != "." }.trimmingCharacters(in: .whitespaces)
+        var words = name.split(separator: " ").map(String.init)
+        let legalForms: Set<String> = ["sàrl", "sarl", "sa", "ag", "gmbh", "ltd", "inc", "llc", "sas", "sàrl.", "s.a."]
+        while let last = words.last, words.count > 1, legalForms.contains(last.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: ","))) {
+            words.removeLast()
+        }
+        let result = words.joined(separator: " ").trimmingCharacters(in: CharacterSet(charactersIn: ", "))
+        return result.isEmpty ? nil : result
+    }
 }
 
 /// The XMP packet of a master: XMP basic, Dublin Core (creator and rights
@@ -70,6 +102,11 @@ public enum XMPPacket {
         add("HolderFormat", info.holderFormat)
         add("HolderReference", info.holderReference)
         add("HolderCode", info.holderCode.map { $0.map(String.init).joined(separator: ",") })
+        // The holder in the Lens field of raw developers (aux:Lens) and EXIF's namespace.
+        if let lens = info.lens, !lens.isEmpty {
+            properties.append("   <aux:Lens>\(escaped(lens))</aux:Lens>")
+            properties.append("   <exifEX:LensModel>\(escaped(lens))</exifEX:LensModel>")
+        }
         add("WindowFirstColumn", info.windowFirstColumn.map(String.init))
         add("WindowWidth", info.windowWidth.map(String.init))
         add("WindowBinning", info.windowBinning.map(String.init))
@@ -94,6 +131,8 @@ public enum XMPPacket {
             #"  <rdf:Description rdf:about="""#,
             #"    xmlns:xmp="http://ns.adobe.com/xap/1.0/""#,
             #"    xmlns:dc="http://purl.org/dc/elements/1.1/""#,
+            #"    xmlns:aux="http://ns.adobe.com/exif/1.0/aux/""#,
+            #"    xmlns:exifEX="http://cipa.jp/exif/1.0/""#,
             "    xmlns:x1scan=\"\(namespace)\"",
             "    xmp:CreatorTool=\"\(escaped(info.software))\"",
             "    xmp:CreateDate=\"\(date)\"",
@@ -129,6 +168,10 @@ public enum XMPPacket {
         formatter.formatOptions = [.withInternetDateTime]
         return formatter.string(from: date)
     }
+}
+
+private extension Substring {
+    var nonEmpty: Substring? { isEmpty ? nil : self }
 }
 
 /// What `MasterWriter.write` wrote.
@@ -167,7 +210,7 @@ public enum MasterWriter {
         let dng = DNGWriter.data(for: image, metadata: DNGMetadata(
             software: info.software, date: info.date, timeZone: timeZone, resolution: info.resolution,
             xmp: XMPPacket.master(info, timeZone: timeZone),
-            description: sample.map { _ in SampleMark.description }))
+            description: sample.map { _ in SampleMark.description }, lensModel: info.lens))
         let taken = { (name: String) -> Bool in
             let url = folder.appending(path: name)
             return fileManager.fileExists(atPath: url.path)

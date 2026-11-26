@@ -28,6 +28,7 @@ struct MasterTests {
         info.windowWidth = 609
         info.windowBinning = 1
         info.lines = 30
+        info.lens = "Porte-film 6×7 (12345)"
         return info
     }
 
@@ -130,8 +131,38 @@ struct MasterTests {
         #expect(xmp.contains("<rdf:li>A &lt;b&gt; &amp; c</rdf:li>"))
         #expect(!xmp.contains("dc:rights"), "empty: not written")
         #expect(!xmp.contains("FocusPosition"), "not recorded: not written")
+        #expect(xmp.contains("<aux:Lens>Porte-film 6×7 (12345)</aux:Lens>"))
+        #expect(xmp.contains("<exifEX:LensModel>Porte-film 6×7 (12345)</exifEX:LensModel>"))
         // Well-formed XML.
         _ = try XMLDocument(data: Data(xmp.utf8))
+    }
+
+    /// Software "X1 Scan <version> by <publisher>", the publisher read from the
+    /// app's copyright line (an invented one here: no real name in the tests).
+    @Test func softwareAndPublisher() {
+        let line = "© 2026 Example Studio Sàrl. Code: MIT licence; icon not under the MIT licence"
+        #expect(MasterInfo.publisher(fromCopyright: line) == "Example Studio")
+        #expect(MasterInfo.publisher(fromCopyright: "© Example Labs GmbH") == "Example Labs")
+        #expect(MasterInfo.publisher(fromCopyright: "©2026 Solo.") == "Solo")
+        #expect(MasterInfo.publisher(fromCopyright: "no symbol") == nil)
+        #expect(MasterInfo.publisher(fromCopyright: nil) == nil)
+        var info = Self.info()
+        #expect(info.software == "X1 Scan 0.2")
+        info.publisher = MasterInfo.publisher(fromCopyright: line)
+        #expect(info.software == "X1 Scan 0.2 by Example Studio")
+    }
+
+    /// The holder also as EXIF LensModel (ASCII), read by ImageIO.
+    @Test func lensModelInTheMaster() throws {
+        let folder = try temporaryDirectory()
+        defer { Self.remove(folder) }
+        let samples: [UInt16] = (0..<(300 * 200 * 3)).map { (index: Int) -> UInt16 in UInt16(truncatingIfNeeded: index * 5) }
+        let save = try MasterWriter.write(RGB16Image(width: 300, height: 200, samples: samples), info: Self.info(),
+                                          recipe: Recipe(), settings: Self.settings(), folder: folder)
+        let source = try #require(CGImageSourceCreateWithURL(save.url as CFURL, nil))
+        let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
+        let exif = properties?[kCGImagePropertyExifDictionary] as? [CFString: Any]
+        #expect(exif?[kCGImagePropertyExifLensModel] as? String == "Porte-film 6x7 (12345)")
     }
 
     /// ImageIO (Preview's engine) decodes the master. 300 × 200: on macOS 26,
