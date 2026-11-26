@@ -17,7 +17,7 @@ Discovery mode lets you try X1 Scan without a scanner.
 ## Sample files {#files}
 
 - A file exported or scanned in discovery mode has the suffix “_sample” in its name.
-- Its TIFF description and its recipe mark it as a sample. It is not a scan.
+- The file’s description (TIFF or DNG) and its recipe mark it as a sample. It is not a scan.
 
 ## Leaving the mode {#leave}
 

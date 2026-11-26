@@ -17,7 +17,7 @@ Le mode découverte permet d’essayer X1 Scan sans scanner.
 ## Fichiers d’exemple {#files}
 
 - Un fichier exporté ou numérisé en mode découverte porte le suffixe « _exemple » dans son nom.
-- Sa description TIFF et sa recette le marquent comme exemple. Ce n’est pas une numérisation.
+- La description du fichier (TIFF ou DNG) et sa recette le marquent comme exemple. Ce n’est pas une numérisation.
 
 ## Quitter le mode {#leave}
 

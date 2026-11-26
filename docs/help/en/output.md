@@ -23,6 +23,15 @@ The Output tab (⌥⌘3) sets the exported file.
 - Also in File › Choose Export Folder…
 - “Show in Finder” shows the last exported file.
 
+## Master DNG {#master}
+
+- Each scan is saved once as a master: a linear DNG, still a negative, neither turned nor cropped.
+- It is compressed losslessly and holds the scan’s details: holder, resolution, frame sent, date, app version.
+- It is never written again. Its recipe notes its SHA-256 fingerprint.
+- It is locked in the Finder if the disk allows it. Otherwise the status bar says “not locked”.
+- Its colours are provisional, until a profile of the X1 exists: a colour negative should keep its orange mask.
+- Settings › Export › “Also save a raw TIFF” adds a 16-bit TIFF of the same pixels, next to the master. If it cannot be written, the status bar says so.
+
 ## Export {#export}
 
 - File › Export… (⇧⌘E) writes the image shown, turned, straightened and cropped.

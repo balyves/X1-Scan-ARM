@@ -41,6 +41,7 @@ final class ScanTests {
             return GuardedSimulatedConnection(sequence: sequence, scanner: scanner)
         }, captureFolder: captures)
         model.exportSettings = ExportSettings(folder: export, nameTemplate: "Scan-{n}")
+        model.locksMasters = false  // the temporary folders are removed (MasterTests checks the lock)
         return model
     }
 
@@ -118,7 +119,7 @@ final class ScanTests {
         #expect(model.session.kind == .scan && !undo.canUndo)
     }
 
-    @Test func virtualScanDecodesAndSavesTheTIFF() async throws {
+    @Test func virtualScanDecodesAndSavesTheMaster() async throws {
         let model = try model()
         #expect(model.toolbar.canScan && !model.toolbar.scanNeedsConfirmation)
         model.startScan()
@@ -129,9 +130,28 @@ final class ScanTests {
         #expect(model.session.progress.linesReceived == 1064)
         let url = try #require(try? model.lastScanSave?.get())
         let data = try Data(contentsOf: url)
-        #expect(url.lastPathComponent == "Scan-001.tif")
+        #expect(url.lastPathComponent == "Scan-001.dng")
         #expect(Self.resolution(of: data) == 2000)
         #expect(data.range(of: Data("FX1".utf8)) == nil, "no serial number in the file")
+        let xmp = String(decoding: data, as: UTF8.self)
+        #expect(xmp.contains("<x1scan:Source>virtual X1</x1scan:Source>"))
+        #expect(xmp.contains("<x1scan:Resolution>2000</x1scan:Resolution>"))
+        #expect(xmp.contains("<x1scan:Lines>614</x1scan:Lines>"))
+        let save = try #require(model.lastMasterSave)
+        let recipe = try Recipe.decode(from: Data(contentsOf: save.recipeURL))
+        #expect(recipe.master == MasterReference(file: "Scan-001.dng", sha256: try MasterWriter.sha256(of: url)))
+        #expect(save.rawTIFF == nil, "no raw TIFF unless asked for")
+    }
+
+    /// Settings > Export > "Also save a raw TIFF": beside the master, same name.
+    @Test func rawTIFFBesideTheMasterWhenAsked() async throws {
+        let model = try model()
+        model.exportSettings.savesRawTIFF = true
+        model.startScan()
+        await model.session.waitUntilIdle()
+        let tiff = try #require(try model.lastMasterSave?.rawTIFF?.get())
+        #expect(tiff.lastPathComponent == "Scan-001.tif")
+        #expect(Self.resolution(of: try Data(contentsOf: tiff)) == 2000)
     }
 
     /// Lot 1: the scan is saved as a master (pixels as decoded, with its

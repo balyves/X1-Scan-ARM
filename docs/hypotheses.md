@@ -188,3 +188,13 @@ older ones in `docs/protocol.md` §1-§11 are still to be added.
   (decisions.md, "Installation check"). Missing: a listing in that
   state. Settle: `ioreg` right after installing ASFireWire, before
   allowing it.
+
+## Master DNG (lot 2)
+
+- The provisional colour matrix (XYZ D65 → linear sRGB, AsShotNeutral
+  1 1 1) shows a colour negative with its orange mask in Camera Raw and
+  Lightroom (decisions.md, "Master DNG"). Missing: the DNG opened there.
+  Settle: open a master of a real scan in Camera Raw and Lightroom.
+- ImageIO refuses a DNG below a minimum size on each side, around
+  150-160 px (decisions.md, "Master DNG"). Missing: sizes between those
+  tried. Settle: a throwaway series of DNG sizes read with `sips`.

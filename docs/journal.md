@@ -1153,3 +1153,17 @@ MMEL2). Registry listings read only, kept outside the repository.
   on for more than 20 minutes) then 14 219. User's decision: the two
   reads after that move accept 13 451 to 14 475 (docs/decisions.md,
   "Real X1: cold calibration positions"; protocol.md §11).
+
+## 2026-11-26: lot 2, step A (master DNG)
+
+- The scan's master is now a linear DNG written by X1 Scan's own encoder
+  (docs/decisions.md, "Master DNG"); the raw TIFF becomes an option.
+- ImageIO (Preview) does not decode a DNG with Deflate tiles
+  **[confirmed]** (macOS 26, throwaway files): the encoder uses lossless
+  JPEG, as cameras do. ImageIO also gave no image for our smallest DNGs
+  (150 × 150 and below, 257 × 30) **[confirmed]**; its rule is not known.
+- Colour matrix provisional (linear sRGB primaries, no white balance)
+  **[hypothesis]** until the DNG is opened in Camera Raw and Lightroom.
+- Adobe's DNG patent license asks for a notice in the source and the
+  documentation; it is in the encoder's source, its place in the
+  documentation is for the user to decide.

@@ -11,6 +11,7 @@ This help describes the application as it is today.
 - [Hardware and connection](hardware.md)
 - [Discovery mode](discovery.md)
 - [Keyboard shortcuts](shortcuts.md)
+- [Master DNG](output.md#master)
 - [Troubleshooting](troubleshooting.md)
 
 ## The settings panel {#panel}

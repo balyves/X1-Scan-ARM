@@ -59,6 +59,7 @@ Cette aide décrit l’application telle qu’elle est aujourd’hui.
 - [Loupe](tool-zoom.md)
 - [Main](tool-hand.md)
 - [Masquer le panneau](index.md#hide-panel)
+- [Master DNG](output.md#master)
 - [Matériel et connexion](hardware.md)
 - [Mode découverte](discovery.md)
 - [Nom de fichier](output.md#name)

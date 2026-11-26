@@ -110,6 +110,9 @@ public struct ExportSettings: Sendable, Hashable, Codable {
         didSet { if format != oldValue { compression = Self.defaultCompression(for: format) } }
     }
     public var compression: TIFFCompression = .deflate
+    /// After a scan, a raw TIFF (16 bits, linear, the master's pixels) beside
+    /// the master DNG (Settings > Export). Off by default.
+    public var savesRawTIFF = false
 
     public static func defaultCompression(for format: TIFFFormat) -> TIFFCompression {
         format.bitsPerSample == 16 ? .deflate : .lzw
@@ -156,6 +159,7 @@ public struct ExportSettings: Sendable, Hashable, Codable {
 
     private enum CodingKeys: String, CodingKey {
         case folder, nameTemplate, format, compression, roll, validatedRoll, frame, incrementsFrame, counterStart, counterDigits
+        case savesRawTIFF
         case baseName  // step 2: `<baseName>-<date>-<nnn>.tif`
     }
 
@@ -180,6 +184,7 @@ public struct ExportSettings: Sendable, Hashable, Codable {
                                   Self.counterStartRange)
         counterDigits = Self.clamp(try container.decodeIfPresent(Int.self, forKey: .counterDigits) ?? 3,
                                    Self.counterDigitsRange)
+        savesRawTIFF = try container.decodeIfPresent(Bool.self, forKey: .savesRawTIFF) ?? false
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -194,6 +199,7 @@ public struct ExportSettings: Sendable, Hashable, Codable {
         try container.encode(incrementsFrame, forKey: .incrementsFrame)
         try container.encode(counterStart, forKey: .counterStart)
         try container.encode(counterDigits, forKey: .counterDigits)
+        try container.encode(savesRawTIFF, forKey: .savesRawTIFF)
     }
 }
 
@@ -247,8 +253,10 @@ public enum ExportService {
     /// name is used if free, then `-2`, `-3`… (with `counterDigits` digits)
     /// are added. An empty roll name removes `{roll}` and its separators
     /// first; an empty result uses the default template.
+    /// `fileExtension`: "tif" for an export, "dng" for a master.
     public static func fileName(settings: ExportSettings, date: Date, calendar: Calendar = .current,
-                                suffix: String = "", exists: (String) -> Bool) -> String {
+                                suffix: String = "", fileExtension: String = "tif",
+                                exists: (String) -> Bool) -> String {
         let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
         let day = String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
         let time = String(format: "%02d-%02d-%02d", parts.hour ?? 0, parts.minute ?? 0, parts.second ?? 0)
@@ -275,9 +283,9 @@ public enum ExportService {
             let formatted = padded(number, digits)
             let candidate: String
             if hasCounter {
-                candidate = name(template.replacingOccurrences(of: counter, with: formatted))! + suffix + ".tif"
+                candidate = name(template.replacingOccurrences(of: counter, with: formatted))! + suffix + "." + fileExtension
             } else {
-                candidate = name(template)! + (number == 1 ? "" : "-" + formatted) + suffix + ".tif"
+                candidate = name(template)! + (number == 1 ? "" : "-" + formatted) + suffix + "." + fileExtension
             }
             if !exists(candidate) { return candidate }
             number += 1

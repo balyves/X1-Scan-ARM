@@ -85,8 +85,9 @@ enum Strings {
 
     /// Status line of the window.
     @MainActor
-    static func sessionStatus(_ session: PreviewSession, scanSave: Result<URL, ExportError>? = nil) -> String {
-        if session.kind == .scan { return scanStatus(session, save: scanSave) }
+    static func sessionStatus(_ session: PreviewSession, scanSave: Result<URL, ExportError>? = nil,
+                              master: MasterSave? = nil) -> String {
+        if session.kind == .scan { return scanStatus(session, save: scanSave, master: master) }
         switch session.state {
         case .idle:
             return String(localized: "Ready", comment: "Status")
@@ -112,7 +113,10 @@ enum Strings {
 
     /// Status line of the window during and after a scan.
     @MainActor
-    static func scanStatus(_ session: PreviewSession, save: Result<URL, ExportError>?) -> String {
+    /// `master`: what the save wrote; a master left unlocked or a raw TIFF
+    /// asked for and not written is said in the status.
+    static func scanStatus(_ session: PreviewSession, save: Result<URL, ExportError>?,
+                           master: MasterSave? = nil) -> String {
         let progress = session.progress
         switch session.state {
         case .idle:
@@ -137,9 +141,24 @@ enum Strings {
         case .finished:
             switch save {
             case .success(let url)?:
-                return String(localized: "Scan complete: \(url.lastPathComponent)", comment: "Status, with the file saved")
+                let name = url.lastPathComponent
+                let unlocked = master.map { !$0.locked } ?? false
+                let tiffFailed: Bool = if case .failure? = master?.rawTIFF { true } else { false }
+                switch (unlocked, tiffFailed) {
+                case (true, true):
+                    return String(localized: "Scan complete: \(name), not locked, raw TIFF not saved",
+                                  comment: "Status: master saved but the volume refused the lock, and the raw TIFF asked for in Settings could not be written")
+                case (true, false):
+                    return String(localized: "Scan complete: \(name), not locked",
+                                  comment: "Status: master saved but the volume refused the lock (Finder Locked)")
+                case (false, true):
+                    return String(localized: "Scan complete: \(name), raw TIFF not saved",
+                                  comment: "Status: master saved; the raw TIFF asked for in Settings could not be written")
+                case (false, false):
+                    return String(localized: "Scan complete: \(name)", comment: "Status, with the file saved")
+                }
             case .failure?:
-                return String(localized: "Scan complete, not saved", comment: "Status: the TIFF could not be written")
+                return String(localized: "Scan complete, not saved", comment: "Status: the master could not be written")
             case nil:
                 return String(localized: "Scan complete", comment: "Status")
             }
@@ -216,16 +235,16 @@ enum Strings {
     /// Bottom bar: "Virtual X1 · Ready".
     @MainActor
     static func statusLine(_ line: ScannerStatusLine, session: PreviewSession,
-                           scanSave: Result<URL, ExportError>? = nil) -> String {
-        "\(source(line.source)) · \(statusDetail(line, session: session, scanSave: scanSave))"
+                           scanSave: Result<URL, ExportError>? = nil, master: MasterSave? = nil) -> String {
+        "\(source(line.source)) · \(statusDetail(line, session: session, scanSave: scanSave, master: master))"
     }
 
     /// The state alone: "Ready", "Identity read"…
     @MainActor
     static func statusDetail(_ line: ScannerStatusLine, session: PreviewSession,
-                             scanSave: Result<URL, ExportError>? = nil) -> String {
+                             scanSave: Result<URL, ExportError>? = nil, master: MasterSave? = nil) -> String {
         switch line.detail {
-        case .session: sessionStatus(session, scanSave: scanSave)
+        case .session: sessionStatus(session, scanSave: scanSave, master: master)
         case .unavailable: String(localized: "Unavailable", comment: "Status: virtual X1 fixtures missing")
         case .notRead: String(localized: "Not read", comment: "Scanner state")
         case .reading: String(localized: "Reading…", comment: "Status: reading the real X1")

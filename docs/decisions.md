@@ -1725,3 +1725,75 @@ or ⚠, a link to its help page and, where useful, a download link.
   (a device plugged in) is read again, three times at most. Help:
   hardware.md#installation, and a line in troubleshooting.md#no-scanner.
   Debug snapshot: `-X1ScanInstallationSnapshot` on invented registries.
+
+## Master DNG (lot 2, step A, 2026-11-26)
+
+User's decisions of 2026-11-26 (lot 2 brief and plan):
+
+- **The master** of a scan is a linear DNG, still a negative (not inverted),
+  corrected by the scan's white and black references as before, never
+  turned or cropped. Written once in the export folder (named by the export
+  template, `.dng`), never written again, locked ("Locked" in the Finder,
+  `FileAttributeKey.immutable`), its SHA-256 noted in the recipe
+  (`master: { file, sha256 }`, recipe version 2; version 1 files still read).
+  No `.fff` is ever written.
+- **Writing**: under a hidden temporary name in the same folder, then
+  `renamex_np(RENAME_EXCL)`: a name that appeared in between moves to the
+  next free one, nothing is replaced. The file is read back; the SHA-256 is
+  that of the bytes on disk. Then the recipe (written without overwriting;
+  if it fails the DNG is removed: a master is never left without its
+  recipe), then the lock. A volume that refuses the lock (some network
+  volumes) keeps an unlocked master (`MasterSave.locked`).
+- **Raw TIFF**: Settings › Export › "Also save a raw TIFF" (off by
+  default) writes the former 16-bit TIFF of the same pixels beside the
+  master, same name, not locked (it is not the master).
+- **Encoder**: our own (`X1Image.DNGWriter`, `X1Image.LosslessJPEG`; Q1 of
+  the plan). DNG 1.4 (backward version 1.1), one full-resolution IFD:
+  LinearRaw, RGB, 16 bits, 256 × 256 tiles, lossless JPEG (compression 7,
+  SOF3, predictor 1, one Huffman table per tile from its statistics, ITU-T
+  T.81 Annex K). Tags: Make "X1 Scan", Model "Flextight X1" (the maker
+  only as part of the scanner's model name, no logo, no profile),
+  UniqueCameraModel "X1 Scan Flextight X1", Software, DateTime, resolution,
+  WhiteLevel 65 535, XMP. Never a serial number (no CameraSerialNumber, no
+  EXIF IFD).
+- **Why not Deflate** **[confirmed]** (2026-11-26, macOS 26, throwaway
+  files outside the repository): ImageIO, hence Preview, gives no image for
+  a DNG whose tiles are Deflate (compression 8), with or without the
+  predictor, while it decodes the same file uncompressed or in lossless
+  JPEG. Lossless JPEG was the fallback agreed in the plan.
+- **Small images** **[confirmed]** for these sizes (same day): ImageIO
+  decoded none of our DNGs of 40 × 30, 100 × 100, 128 × 128, 150 × 150,
+  40 × 300 and 257 × 30, and decoded 160 × 160, 199 × 199, 255 × 255,
+  256 × 256, 300 × 150, 300 × 270 and larger. Its rule is not known (a
+  minimum on each side, around 150-160 px, fits these sizes)
+  **[hypothesis]**. A scan is far larger (609 × 614 for the captured
+  2 000 ppi frame). Tests use 300 × 200.
+- **Colour, provisional** (Q2) **[hypothesis]** until checked in Camera
+  Raw / Lightroom: ColorMatrix1 = XYZ (D65) → linear sRGB,
+  CalibrationIlluminant1 = D65, AsShotNeutral = 1 1 1, ProfileName "X1 Scan
+  provisional (linear sRGB primaries)": the scanner's values are read as
+  linear sRGB with no white balance; a colour negative should keep its
+  orange mask, with the raw developer's default tone curve. Replaced by the
+  input profile in lot 3. No ICC profile, no conversion before lot 3 (Q3).
+- **Metadata** in the DNG's XMP: `xmp:CreatorTool`, `xmp:CreateDate`,
+  and X1 Scan's namespace `http://ns.x1scanarm.org/x1scan/1.0/` (a name,
+  not a web page): Source (Flextight X1 / virtual X1), Resolution,
+  HolderFormat, HolderReference, HolderCode, WindowFirstColumn,
+  WindowWidth, WindowBinning (from the scan's window), Lines, AppVersion,
+  Sample (discovery mode, which also writes the TIFF ImageDescription of
+  samples). `x1scan:FocusPosition` (the position sent in the scan's
+  window) exists in the writer but is not filled: the app session does not
+  keep it, and recording it means touching the session that runs the scan
+  (decision left to the user). Author and copyright (`dc:creator`,
+  `dc:rights`): written once, from the default metadata template, nothing
+  when it is empty (decision 4; the templates come in step E).
+- **Adobe's DNG Specification patent license** (royalty-free, for any
+  software that reads or writes DNG; revocable for a licensee who sues
+  Adobe over DNG) asks that a notice be displayed prominently in the source
+  code and documentation: "This product includes DNG technology under
+  license by Adobe." (wording of the copies found on 2026-11-26; some add
+  "Systems Incorporated"). The notice is in `DNGWriter.swift`; its place in
+  the documentation (README, About) is the user's decision.
+- **Check before relying on it**: the DNG opening in Lightroom, Camera Raw
+  and Preview (user's test after step A); Adobe's `dng_validate` if
+  installed, outside the repository.

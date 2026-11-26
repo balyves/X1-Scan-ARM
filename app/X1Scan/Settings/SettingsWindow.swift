@@ -32,7 +32,7 @@ final class SettingsWindowController: NSWindowController {
         }
         pane(String(localized: "General", comment: "Settings tab"), "gearshape", height: 230, GeneralSettings(settings: model.settings))
         pane(String(localized: "Display", comment: "Settings tab"), "display", height: 280, DisplaySettings(settings: model.settings))
-        pane(String(localized: "Export", comment: "Palette title"), "square.and.arrow.up", height: 400, ExportSettingsForm(model: model))
+        pane(String(localized: "Export", comment: "Palette title"), "square.and.arrow.up", height: 520, ExportSettingsForm(model: model))
         pane(String(localized: "Holders", comment: "Settings tab"), "film.stack", height: 460, HolderSettings(model: model))
         pane(String(localized: "Scanner", comment: "Menu"), "scanner", height: 220, ScannerSettings(model: model))
 
@@ -190,6 +190,14 @@ struct ExportSettingsForm: View {
             }
             Section(String(localized: "File name", comment: "Export palette label")) {
                 ExportNameBuilder(model: model)
+            }
+            Section(String(localized: "After a scan", comment: "Settings > Export: section title")) {
+                Toggle(String(localized: "Also save a raw TIFF", comment: "Settings > Export: checkbox"),
+                       isOn: $model.exportSettings.savesRawTIFF)
+                Text("The master is always a DNG: linear, still a negative, locked once written if the disk allows it. The raw TIFF holds the same pixels, next to the master.",
+                     comment: "Settings > Export: note under Also save a raw TIFF")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)

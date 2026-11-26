@@ -4090,7 +4090,7 @@
       }
     },
     "Scan complete, not saved": {
-      "comment": "Status: the TIFF could not be written",
+      "comment": "Status: the master could not be written",
       "extractionState": "manual",
       "localizations": {
         "fr": {
@@ -7733,6 +7733,78 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aperçu incomplet : refaites un aperçu"
+          }
+        }
+      }
+    },
+    "After a scan": {
+      "comment": "Settings > Export: section title",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Après une numérisation"
+          }
+        }
+      }
+    },
+    "Also save a raw TIFF": {
+      "comment": "Settings > Export: switch",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer aussi un TIFF brut"
+          }
+        }
+      }
+    },
+    "The master is always a DNG: linear, still a negative, locked once written if the disk allows it. The raw TIFF holds the same pixels, next to the master.": {
+      "comment": "Settings > Export: note under Also save a raw TIFF",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le master est toujours un DNG : linéaire, encore en négatif, verrouillé une fois écrit si le disque le permet. Le TIFF brut contient les mêmes pixels, à côté du master."
+          }
+        }
+      }
+    },
+    "Scan complete: %@, not locked, raw TIFF not saved": {
+      "comment": "Status: master saved but the volume refused the lock, and the raw TIFF asked for in Settings could not be written",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Numérisation terminée : %@, non verrouillé, TIFF brut non enregistré"
+          }
+        }
+      }
+    },
+    "Scan complete: %@, not locked": {
+      "comment": "Status: master saved but the volume refused the lock (Finder Locked)",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Numérisation terminée : %@, non verrouillé"
+          }
+        }
+      }
+    },
+    "Scan complete: %@, raw TIFF not saved": {
+      "comment": "Status: master saved; the raw TIFF asked for in Settings could not be written",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Numérisation terminée : %@, TIFF brut non enregistré"
           }
         }
       }

@@ -619,7 +619,7 @@ public final class AppModel {
         didSet { saveExportSettings() }
     }
     public private(set) var lastExport: Result<URL, ExportError>?
-    /// The scan shown was saved as this master (raw TIFF and its recipe):
+    /// The scan shown was saved as this master (DNG and its recipe):
     /// Export then writes `<master>_v1.tif`, `_v2`… next to it.
     public private(set) var scanMaster: URL?
 
@@ -644,8 +644,10 @@ public final class AppModel {
     /// interrupted since: the X1 is in the state the scan needs. Not kept
     /// between launches.
     public private(set) var realPreviewCompletedThisLaunch = false
-    /// The TIFF saved after the last scan, or why it could not be.
+    /// The master saved after the last scan, or why it could not be.
     public private(set) var lastScanSave: Result<URL, ExportError>?
+    /// Details of that master: recipe, SHA-256, lock, raw TIFF.
+    public private(set) var lastMasterSave: MasterSave?
 
     /// The last real preview did not complete (stopped, anomaly, app quit or
     /// crashed while it ran): the next one asks for the X1 to be switched off
@@ -872,7 +874,7 @@ public final class AppModel {
         return false
     }
 
-    /// FlexColor's captured 2 000 ppi scan on the virtual X1; the TIFF is
+    /// FlexColor's captured 2 000 ppi scan on the virtual X1; the master is
     /// saved in the export folder at the end.
     public func startScan() {
         guard source == .virtual, toolbar.canScan, var virtualScanner else { return }
@@ -891,7 +893,7 @@ public final class AppModel {
     /// "Real X1: scan"): only with `EnableRealScan`, the real source, a real
     /// preview completed since launch with nothing interrupted since, and both
     /// checks confirmed. The guard lets through only the scan session with its
-    /// one substitution; every command is logged. The TIFF is saved at the end.
+    /// one substitution; every command is logged. The master is saved at the end.
     @discardableResult
     public func startRealScan(_ confirmation: RealScanConfirmation) -> Result<URL, RealPreviewError> {
         guard !discoveryMode, source == .real, confirmation.isComplete, toolbar.canScan, realStatus != .reading else {
@@ -949,25 +951,51 @@ public final class AppModel {
         return .success(log.textURL)
     }
 
-    /// Saves the scan as a 16-bit RGB TIFF (linear, no profile) in the export
-    /// folder, named by the export template, with the scan's resolution.
-    /// Nothing else goes into the file: no serial number, no description.
-    /// The same name rules as Export (roll name validated, frame number moved on).
+    /// Saves the scan's master (docs/decisions.md, "Master DNG"): a linear
+    /// DNG of the decoded pixels, still a negative, never turned or cropped,
+    /// written once in the export folder, named by the export template, with
+    /// its recipe (orientation, angle, and the master's SHA-256) and, if asked
+    /// (Settings > Export), a raw TIFF beside it; then locked. No serial
+    /// number. The same name rules as Export (roll name validated, frame
+    /// number moved on).
     private func saveScan(_ date: Date) {
         if exportSettings.needsRollValidation { exportSettings.validateRoll() }
-        var settings = exportSettings
-        settings.format = .rgb16
-        // The master: the decoded scan, never turned or cropped, and the recipe beside it
-        // (as applied to the scan: without the preview's frame).
+        let settings = exportSettings
+        // As applied to the scan: without the preview's frame.
         let recipe = appliedRecipe
-        let result = Result { () throws(ExportError) -> URL in
-            try ExportService.export(session.image, settings: settings, date: date, resolution: ScanScript.resolution,
-                                     recipe: recipe, sample: sampleMark)
+        var info = MasterInfo(source: lastPreviewWasReal ? .real : .virtual, resolution: ScanScript.resolution,
+                              appVersion: appVersion, date: date, sample: sampleMark != nil)
+        if let holder = selectedHolder {
+            info.holderFormat = holder.format
+            info.holderReference = holder.reference
+            info.holderCode = holder.code
         }
-        lastScanSave = result
-        if case .success(let url) = result { scanMaster = url }
+        if let window = try? PreviewSession.scanGeometry() {
+            info.windowFirstColumn = window.firstColumn
+            info.windowWidth = window.width
+            info.windowBinning = window.binning
+        }
+        info.lines = session.image?.height
+        let image = session.image, sample = sampleMark, lock = locksMasters
+        let result = Result { () throws(ExportError) -> MasterSave in
+            guard let folder = settings.folder else { throw .noFolder }
+            guard let image, image.height > 0, image.isComplete else { throw .noImage }
+            return try MasterWriter.write(image.exportImage, info: info, recipe: recipe, settings: settings,
+                                          folder: folder, sample: sample, rawTIFF: settings.savesRawTIFF, lock: lock)
+        }
+        lastMasterSave = try? result.get()
+        lastScanSave = result.map(\.url)
+        if case .success(let save) = result { scanMaster = save.url }
         if case .success = result, exportSettings.incrementsFrame { exportSettings.frame += 1 }
     }
+
+    /// The app's version ("0.2"), written in the master.
+    private var appVersion: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev"
+    }
+
+    /// Masters are locked once written; tests turn it off so that their temporary folders can be removed.
+    var locksMasters = true
 
     /// `forScan`: the exposure measured on the preview stays shown during and after the scan.
     private func prepareNewPreview(forScan: Bool = false) {
@@ -981,6 +1009,7 @@ public final class AppModel {
             exposureZonesSize = nil
         }
         scanMaster = nil
+        lastMasterSave = nil
         // Another image, whatever its size (user's decision after lot 1b): ⌘Z no longer
         // undoes a Reset made on the previous one.
         undoManager?.removeAllActions(withTarget: self)

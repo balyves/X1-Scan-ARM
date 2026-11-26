@@ -13,7 +13,7 @@ struct StatusBarView: View {
             if session.state == .stopping {
                 ProgressView().controlSize(.small)
             }
-            Text(Strings.statusLine(model.statusLine, session: session, scanSave: model.lastScanSave))
+            Text(Strings.statusLine(model.statusLine, session: session, scanSave: model.lastScanSave, master: model.lastMasterSave))
                 .lineLimit(1)
                 .truncationMode(.middle)  // keeps the end of a saved file's name
                 .foregroundStyle(statusColor(session.state))

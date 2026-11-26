@@ -23,6 +23,15 @@ L’onglet Sortie (⌥⌘3) règle le fichier exporté.
 - Aussi dans Fichier › Choisir le dossier d’export…
 - « Afficher dans le Finder » montre le dernier fichier exporté.
 
+## Master DNG {#master}
+
+- Chaque numérisation est enregistrée une fois comme master : un DNG linéaire, encore en négatif, ni tourné ni recadré.
+- Il est compressé sans perte et contient les données de la numérisation : porte-film, résolution, cadre envoyé, date, version de l’app.
+- Il n’est jamais réécrit. Sa recette note son empreinte SHA-256.
+- Il est verrouillé dans le Finder si le disque le permet. Sinon, la barre d’état indique « non verrouillé ».
+- Ses couleurs sont provisoires, en attendant un profil du X1 : un négatif couleur devrait garder son masque orangé.
+- Réglages › Exporter › « Enregistrer aussi un TIFF brut » ajoute un TIFF 16 bits des mêmes pixels, à côté du master. S’il ne peut pas être écrit, la barre d’état l’indique.
+
 ## Exporter {#export}
 
 - Fichier › Exporter… (⇧⌘E) écrit l’image affichée, tournée, redressée et recadrée.
