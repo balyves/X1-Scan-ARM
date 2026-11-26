@@ -150,7 +150,8 @@ After a stop by a safety check, switch the X1 off and on again before starting a
 
 ### Cannot write to the export folder {#export-folder-unwritable}
 
-- A protected folder, a read-only disk or a network volume (NAS) that no longer responds give this message.
+- Possible causes: a protected folder, a read-only disk, a network volume (NAS) that no longer responds or refuses a write operation.
+- On some network volumes, the master is written in another way than on a local disk. It never replaces an existing file.
 - A disconnected network volume gives “Export folder not found” instead.
 - Before a scan, X1 Scan checks that the folder can be written to.
 

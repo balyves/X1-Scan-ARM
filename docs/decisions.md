@@ -1744,6 +1744,19 @@ User's decisions of 2026-11-26 (lot 2 brief and plan):
   if it fails the DNG is removed: a master is never left without its
   recipe), then the lock. A volume that refuses the lock (some network
   volumes) keeps an unlocked master (`MasterSave.locked`).
+- **Network volumes** (2026-11-26, user's test on a Synology share): the
+  master was refused with "Operation not supported" (ENOTSUP), classed as
+  `write-failed`. `rename(2)` documents ENOTSUP for RENAME_EXCL "not
+  supported by the underlying filesystem"; that this was the cause on the
+  share is a **[hypothesis]** until the user's retest. Since then, when
+  the rename answers ENOTSUP, EOPNOTSUPP, EINVAL or ENOSYS, the master is
+  created under its final name with `open(O_CREAT | O_EXCL)`, written,
+  flushed (`fsync`) and read back; a file half written there is removed
+  (it was created by this write, so it is never another one). An existing
+  file is still never replaced (EEXIST moves to the next name). Not
+  atomic: a crash during that write can leave a partial master, without
+  recipe. ENOTSUP and EOPNOTSUPP are now classed as
+  `export-folder-unwritable`.
 - **Raw TIFF**: Settings › Export › "Also save a raw TIFF" (off by
   default) writes the former 16-bit TIFF of the same pixels beside the
   master, same name, not locked (it is not the master).

@@ -982,7 +982,7 @@ public final class AppModel {
             info.windowBinning = window.binning
         }
         info.lines = session.image?.height
-        let image = session.image, sample = sampleMark, lock = locksMasters
+        let image = session.image, sample = sampleMark, lock = locksMasters, rename = masterRenameExclusive
         let context = nameContext(ppi: ScanScript.resolution)
         let destination = settings.destination(date: date)
         let minimum = destination.map { rememberedCounter(in: $0) }
@@ -992,7 +992,7 @@ public final class AppModel {
             try ExportService.prepare(folder, settings: settings, fileManager: .default)
             return try MasterWriter.write(image.exportImage, info: info, recipe: recipe, settings: settings,
                                           folder: folder, sample: sample, rawTIFF: settings.savesRawTIFF, lock: lock,
-                                          context: context, minimumCounter: minimum)
+                                          context: context, minimumCounter: minimum, renameExclusive: rename)
         }
         if case .success(let save) = result, let folder = destination { remember(save.counter, in: folder) }
         lastMasterSave = try? result.get()
@@ -1162,6 +1162,9 @@ public final class AppModel {
     /// ("Porte-film 6×7 (50200401)"); set by the app, which owns the translations.
     /// Nil: no Lens field.
     public var holderLensName: (@MainActor (Holder) -> String)?
+
+    /// The master's rename without replacing; tests replace it to play a network volume.
+    var masterRenameExclusive: @Sendable (String, String) -> Int32 = MasterWriter.renameExclusive
 
     /// Masters are locked once written; tests turn it off so that their temporary folders can be removed.
     var locksMasters = true

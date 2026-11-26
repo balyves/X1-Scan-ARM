@@ -101,6 +101,67 @@ struct MasterTests {
         #expect(b.url.lastPathComponent == "Scan-004.dng", "-002 and -003 are taken by the files above")
     }
 
+    /// A network volume refuses the rename without replacing (ENOTSUP, seen on a
+    /// Synology share): the master is created exclusively instead, same bytes,
+    /// no temporary file left, an existing name never replaced.
+    @Test func networkVolumeWithoutExclusiveRename() throws {
+        let folder = try temporaryDirectory()
+        defer { Self.remove(folder) }
+        let unsupported: @Sendable (String, String) -> Int32 = { _, _ in ENOTSUP }
+        let first = try MasterWriter.write(Self.image, info: Self.info(), recipe: Recipe(), settings: Self.settings(),
+                                           folder: folder, renameExclusive: unsupported)
+        let second = try MasterWriter.write(Self.image, info: Self.info(), recipe: Recipe(), settings: Self.settings(),
+                                            folder: folder, renameExclusive: unsupported)
+        #expect(first.url.lastPathComponent == "Scan-001.dng" && second.url.lastPathComponent == "Scan-002.dng")
+        #expect(try MiniDNG(Data(contentsOf: first.url)).samples() == Self.image.samples)
+        #expect(try MasterWriter.sha256(of: first.url) == first.sha256)
+        let names = try FileManager.default.contentsOfDirectory(atPath: folder.path)
+        #expect(!names.contains { $0.hasSuffix(".tmp") }, "no temporary file left")
+        #expect(names.count == 4)
+    }
+
+    /// On the fallback, a file that appears under the chosen name in between is
+    /// not replaced: the next name is taken.
+    @Test func fallbackMovesOnWhenTheNameAppears() throws {
+        let folder = try temporaryDirectory()
+        defer { Self.remove(folder) }
+        let appearing: @Sendable (String, String) -> Int32 = { _, to in
+            if !FileManager.default.fileExists(atPath: to) { try? Data("x".utf8).write(to: URL(filePath: to)) }
+            return ENOTSUP
+        }
+        let save = try MasterWriter.write(Self.image, info: Self.info(), recipe: Recipe(), settings: Self.settings(),
+                                          folder: folder, renameExclusive: appearing)
+        #expect(save.url.lastPathComponent == "Scan-002.dng")
+        #expect(try String(contentsOf: folder.appending(path: "Scan-001.dng"), encoding: .utf8) == "x")
+        let names = try FileManager.default.contentsOfDirectory(atPath: folder.path)
+        #expect(!names.contains { $0.hasSuffix(".tmp") })
+    }
+
+    /// The exclusive creation refuses an existing file and leaves it as it was.
+    @Test func exclusiveCreationNeverReplaces() throws {
+        let folder = try temporaryDirectory()
+        defer { Self.remove(folder) }
+        let path = folder.appending(path: "a.dng").path
+        try Data("mine".utf8).write(to: URL(filePath: path))
+        #expect(MasterWriter.createExclusive(path, with: Data("new".utf8)) == EEXIST)
+        #expect(try String(contentsOfFile: path, encoding: .utf8) == "mine")
+        let fresh = folder.appending(path: "b.dng").path
+        #expect(MasterWriter.createExclusive(fresh, with: Data("new".utf8)) == 0)
+        #expect(try String(contentsOfFile: fresh, encoding: .utf8) == "new")
+    }
+
+    /// Another failure of the rename is reported, and the temporary file removed.
+    @Test func otherRenameFailure() throws {
+        let folder = try temporaryDirectory()
+        defer { Self.remove(folder) }
+        let failing: @Sendable (String, String) -> Int32 = { _, _ in EACCES }
+        #expect(throws: ExportError.folderUnwritable(String(cString: strerror(EACCES)))) {
+            try MasterWriter.write(Self.image, info: Self.info(), recipe: Recipe(), settings: Self.settings(),
+                                   folder: folder, renameExclusive: failing)
+        }
+        #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path).isEmpty)
+    }
+
     @Test func rawTIFFNameCountsAsTaken() throws {
         let folder = try temporaryDirectory()
         defer { Self.remove(folder) }

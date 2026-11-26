@@ -300,7 +300,8 @@ public enum ExportError: Error, Hashable, CustomStringConvertible {
     private init?(code: Int32, detail: String) {
         switch code {
         case ENOSPC, EDQUOT: self = .diskFull(detail)
-        case EACCES, EPERM, EROFS, ENOTCONN, EHOSTDOWN, EHOSTUNREACH, ENETDOWN, ENETUNREACH, ETIMEDOUT, ESTALE, ENXIO:
+        case EACCES, EPERM, EROFS, ENOTCONN, EHOSTDOWN, EHOSTUNREACH, ENETDOWN, ENETUNREACH, ETIMEDOUT, ESTALE, ENXIO,
+             ENOTSUP, EOPNOTSUPP:
             self = .folderUnwritable(detail)
         default: return nil
         }

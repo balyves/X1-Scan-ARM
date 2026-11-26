@@ -1180,3 +1180,12 @@ MMEL2). Registry listings read only, kept outside the repository.
   export-folder-unwritable, check of the folder and free space before a
   scan, "Choose Another Folder…" after a failed save (docs/decisions.md,
   "File names, batch sub-folder, journal").
+
+## 2026-11-26: lot 2, master on a network volume
+
+- User's test on a Synology share: master refused, "Operation not
+  supported" (ENOTSUP), and the retry led to the same refusal. Cause
+  assumed: RENAME_EXCL not supported on SMB **[hypothesis]**
+  (docs/hypotheses.md). Fallback: exclusive creation of the final file
+  (decisions.md, "Master DNG").
+

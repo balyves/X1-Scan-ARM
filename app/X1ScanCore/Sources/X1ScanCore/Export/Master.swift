@@ -192,7 +192,8 @@ public struct MasterSave: Sendable, Hashable {
 
 /// Writes a scan's master once (docs/decisions.md, "Master DNG"): a linear
 /// DNG of the scanner's pixels, still a negative, never turned or cropped.
-/// Written under a temporary name then renamed without replacing anything,
+/// Written under a temporary name then renamed without replacing anything
+/// (on a volume that refuses that rename, created exclusively instead),
 /// read back to compute its SHA-256, which goes into the recipe; then locked.
 /// Never overwritten, never written again.
 public enum MasterWriter {
@@ -205,6 +206,7 @@ public enum MasterWriter {
                              folder: URL, sample: SampleMark? = nil, rawTIFF: Bool = false, lock: Bool = true,
                              context: NameContext = NameContext(), minimumCounter: Int? = nil,
                              timeZone: TimeZone = .current,
+                             renameExclusive: @Sendable (String, String) -> Int32 = MasterWriter.renameExclusive,
                              fileManager: FileManager = .default) throws(ExportError) -> MasterSave {
         var isDirectory: ObjCBool = false
         guard fileManager.fileExists(atPath: folder.path, isDirectory: &isDirectory), isDirectory.boolValue else {
@@ -215,7 +217,11 @@ public enum MasterWriter {
             xmp: XMPPacket.master(info, timeZone: timeZone),
             description: sample.map { _ in SampleMark.description }, lensModel: info.lens))
         let taken = isTaken(in: folder, rawTIFF: rawTIFF, fileManager: fileManager)
-        // The DNG under a temporary name, then renamed only if the name is still free.
+        // The DNG under a temporary name, then renamed only if the name is still free
+        // (RENAME_EXCL). Some volumes refuse that rename (ENOTSUP on a Synology SMB
+        // share, 2026-11-26; that this was the cause is a [hypothesis], docs/hypotheses.md):
+        // the final file is then created exclusively (O_CREAT | O_EXCL) and written.
+        // Either way an existing file is never replaced.
         let temporary = folder.appending(path: ".x1scan-\(UUID().uuidString).tmp")
         do {
             try dng.write(to: temporary, options: .withoutOverwriting)
@@ -225,6 +231,7 @@ public enum MasterWriter {
         var url: URL
         var counter: Int?
         var refused: Set<String> = []
+        var renames = true
         while true {
             let choice = ExportService.fileNameChoice(settings: settings, date: info.date, context: context,
                                                       minimumCounter: minimumCounter, suffix: sample?.suffix ?? "",
@@ -232,14 +239,20 @@ public enum MasterWriter {
             let name = choice.name
             counter = choice.counter
             url = folder.appending(path: name)
-            if renamex_np(temporary.path, url.path, UInt32(RENAME_EXCL)) == 0 { break }
-            let code = errno
-            guard code == EEXIST else {
-                try? fileManager.removeItem(at: temporary)
-                throw ExportError(errno: code)
+            let code = renames ? renameExclusive(temporary.path, url.path) : createExclusive(url.path, with: dng)
+            if code == 0 { break }
+            if code == EEXIST {
+                refused.insert(name)  // appeared in between: the next free name
+                continue
             }
-            refused.insert(name)  // appeared in between: the next free name
+            if renames && Self.renameUnsupported.contains(code) {
+                renames = false  // the same name again, created exclusively
+                continue
+            }
+            try? fileManager.removeItem(at: temporary)
+            throw ExportError(errno: code)
         }
+        if !renames { try? fileManager.removeItem(at: temporary) }
         // Read back: the fingerprint is of what the disk holds.
         let sha256: String
         do {
@@ -296,6 +309,44 @@ public enum MasterWriter {
                 || fileManager.fileExists(atPath: Recipe.fileURL(forImage: url).path)
                 || (rawTIFF && fileManager.fileExists(atPath: url.deletingPathExtension().appendingPathExtension("tif").path))
         }
+    }
+
+    /// `renamex_np(RENAME_EXCL)`: 0, or the `errno` of the failure.
+    public static let renameExclusive: @Sendable (String, String) -> Int32 = { from, to in
+        renamex_np(from, to, UInt32(RENAME_EXCL)) == 0 ? 0 : errno
+    }
+
+    /// What a volume answers when it cannot rename without replacing.
+    static let renameUnsupported: Set<Int32> = [ENOTSUP, EOPNOTSUPP, EINVAL, ENOSYS]
+
+    /// Creates `path` only if it does not exist (O_CREAT | O_EXCL), writes
+    /// `data` and flushes it; 0, or the `errno` of the failure. A file left
+    /// half written is removed: it was created by this call with O_EXCL.
+    static func createExclusive(_ path: String, with data: Data) -> Int32 {
+        var descriptor: Int32
+        repeat { descriptor = open(path, O_WRONLY | O_CREAT | O_EXCL, 0o644) } while descriptor < 0 && errno == EINTR
+        guard descriptor >= 0 else { return errno }
+        var failure: Int32 = 0
+        data.withUnsafeBytes { buffer in
+            var offset = 0
+            while offset < buffer.count {
+                let written = Darwin.write(descriptor, buffer.baseAddress! + offset, buffer.count - offset)
+                if written < 0 {
+                    if errno == EINTR { continue }
+                    failure = errno
+                    return
+                }
+                if written == 0 {
+                    failure = EIO
+                    return
+                }
+                offset += written
+            }
+        }
+        if failure == 0, fsync(descriptor) != 0 { failure = errno }
+        if close(descriptor) != 0, failure == 0 { failure = errno }
+        if failure != 0 { unlink(path) }
+        return failure
     }
 
     /// SHA-256 of a file, lowercase hex (to check a master against its recipe).

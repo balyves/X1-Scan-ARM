@@ -198,3 +198,8 @@ older ones in `docs/protocol.md` §1-§11 are still to be added.
 - ImageIO refuses a DNG below a minimum size on each side, around
   150-160 px (decisions.md, "Master DNG"). Missing: sizes between those
   tried. Settle: a throwaway series of DNG sizes read with `sips`.
+- The Synology share refused the master because `renamex_np` with
+  RENAME_EXCL is not supported on SMB (ENOTSUP), not for another reason
+  (decisions.md, "Master DNG", Network volumes). Missing: a scan saved on
+  the share since the exclusive creation fallback. Settle: the user's
+  retest on the NAS.

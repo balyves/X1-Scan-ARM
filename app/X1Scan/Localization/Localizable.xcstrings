@@ -8022,13 +8022,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS refused to write there: protected folder, read-only disk, or network volume that no longer responds."
+            "value": "macOS refused to write there: protected folder, read-only disk, or network volume that no longer responds or refuses the operation."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS a refusé d’y écrire : dossier protégé, disque en lecture seule ou volume réseau qui ne répond plus."
+            "value": "macOS a refusé d’y écrire : dossier protégé, disque en lecture seule, ou volume réseau qui ne répond plus ou refuse l’opération."
           }
         }
       }

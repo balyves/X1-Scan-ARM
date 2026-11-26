@@ -150,7 +150,8 @@ Après un arrêt par un garde-fou, éteignez puis rallumez le X1 avant de recomm
 
 ### Écriture impossible dans le dossier d’export {#export-folder-unwritable}
 
-- Un dossier protégé, un disque en lecture seule ou un volume réseau (NAS) qui ne répond plus donnent ce message.
+- Causes possibles : un dossier protégé, un disque en lecture seule, un volume réseau (NAS) qui ne répond plus ou qui refuse une opération d’écriture.
+- Sur certains volumes réseau, le master est écrit autrement que sur un disque local. Il n’écrase jamais un fichier existant.
 - Un volume réseau déconnecté donne plutôt « Dossier d’export introuvable ».
 - Avant une numérisation, X1 Scan vérifie que le dossier est accessible en écriture.
 

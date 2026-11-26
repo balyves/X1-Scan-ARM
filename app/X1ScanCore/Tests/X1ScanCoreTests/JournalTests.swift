@@ -82,6 +82,8 @@ struct WriteErrorTests {
         #expect(ExportError(errno: EACCES) == .folderUnwritable(String(cString: strerror(EACCES))))
         #expect(ExportError(errno: ENOTCONN) == .folderUnwritable(String(cString: strerror(ENOTCONN))))
         #expect(ExportError(errno: EIO) == .write(String(cString: strerror(EIO))))
+        #expect(ExportError(errno: ENOTSUP) == .folderUnwritable(String(cString: strerror(ENOTSUP))))
+        #expect(ExportError(errno: EOPNOTSUPP) == .folderUnwritable(String(cString: strerror(EOPNOTSUPP))))
         let full = CocoaError(.fileWriteOutOfSpace)
         guard case .diskFull = ExportError(writing: full) else { Issue.record("out of space"); return }
         guard case .folderUnwritable = ExportError(writing: CocoaError(.fileWriteVolumeReadOnly)) else {
@@ -189,6 +191,41 @@ final class JournalAppTests {
             Issue.record("a read-only folder must be refused")
             return
         }
+    }
+
+    /// The NAS case (2026-11-26): the rename is not supported there; the scan's
+    /// master is written all the same, with its journal line.
+    @Test func masterOnANetworkVolume() async throws {
+        let folder = try temporaryDirectory()
+        folders.append(folder)
+        let model = try model(folder: folder)
+        model.masterRenameExclusive = { _, _ in ENOTSUP }
+        model.startScan()
+        await model.session.waitUntilIdle()
+        let master = try #require(try model.lastScanSave?.get())
+        #expect(master.lastPathComponent == "J-001.dng")
+        #expect(try journalLines(folder)[1].contains(";scan;completed;;J-001.dng;"))
+    }
+
+    /// A first folder that refuses the master, then another one: saved there.
+    @Test func anotherFolderAfterARefusal() async throws {
+        let refusing = try temporaryDirectory(), other = try temporaryDirectory()
+        folders += [refusing, other]
+        let model = try model(folder: refusing)
+        let refusedPath = refusing.path
+        model.masterRenameExclusive = { from, to in
+            to.hasPrefix(refusedPath) ? EACCES : MasterWriter.renameExclusive(from, to)
+        }
+        model.startScan()
+        await model.session.waitUntilIdle()
+        guard case .failure(.folderUnwritable)? = model.lastScanSave else {
+            Issue.record("expected folderUnwritable, got \(String(describing: model.lastScanSave))")
+            return
+        }
+        model.exportSettings.folder = other
+        model.saveScanAgain()
+        let master = try #require(try model.lastScanSave?.get())
+        #expect(master.deletingLastPathComponent().standardizedFileURL == other.standardizedFileURL)
     }
 
     /// Failing again keeps the image and the failure, for the message to come back.
