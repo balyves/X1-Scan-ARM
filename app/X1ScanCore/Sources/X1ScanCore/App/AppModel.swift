@@ -752,6 +752,7 @@ public final class AppModel {
                      realScanReady: realPreviewCompletedThisLaunch && !realPreviewNeedsPowerCycle,
                      imageIsComplete: imageIsComplete)
         if isExporting { state.canExport = false }  // one export at a time
+        if exportNeedsSavedScan { state.canExport = false }
         return state
     }
 
@@ -966,23 +967,7 @@ public final class AppModel {
         let settings = exportSettings
         // As applied to the scan: without the preview's frame.
         let recipe = appliedRecipe
-        var info = MasterInfo(source: lastPreviewWasReal ? .real : .virtual, resolution: ScanScript.resolution,
-                              appVersion: appVersion, date: date, sample: sampleMark != nil)
-        info.publisher = MasterInfo.publisher(
-            fromCopyright: Bundle.main.object(forInfoDictionaryKey: "NSHumanReadableCopyright") as? String)
-        if let holder = selectedHolder {
-            info.holderFormat = holder.format
-            info.holderReference = holder.reference
-            info.holderCode = holder.code
-            info.lens = MasterInfo.lens(for: holder)
-        }
-        info.owner = settings.scannerOwner
-        if let window = try? PreviewSession.scanGeometry() {
-            info.windowFirstColumn = window.firstColumn
-            info.windowWidth = window.width
-            info.windowBinning = window.binning
-        }
-        info.lines = session.image?.height
+        let info = scanInfo(date: date)
         let image = session.image, sample = sampleMark, lock = locksMasters, rename = masterRenameExclusive
         let context = nameContext(ppi: ScanScript.resolution)
         let destination = settings.destination(date: date)
@@ -999,8 +984,49 @@ public final class AppModel {
         lastMasterSave = try? result.get()
         journalScan(result, date: date, destination: destination)
         lastScanSave = result.map(\.url)
-        if case .success(let save) = result { scanMaster = save.url }
+        if case .success(let save) = result {
+            scanMaster = save.url
+            scanMasterInfo = info
+        }
         if case .success = result, exportSettings.incrementsFrame { exportSettings.frame += 1 }
+        // Settings > Export: "Also export after each scan" (off by default).
+        if case .success = result, exportSettings.exportsAfterScan {
+            Task { await self.export() }
+        }
+    }
+
+    /// What the master (and a DNG export) says about the scan shown.
+    private func scanInfo(date: Date) -> MasterInfo {
+        var info = MasterInfo(source: lastPreviewWasReal ? .real : .virtual, resolution: ScanScript.resolution,
+                              appVersion: appVersion, date: date, sample: sampleMark != nil)
+        info.publisher = MasterInfo.publisher(
+            fromCopyright: Bundle.main.object(forInfoDictionaryKey: "NSHumanReadableCopyright") as? String)
+        if let holder = selectedHolder {
+            info.holderFormat = holder.format
+            info.holderReference = holder.reference
+            info.holderCode = holder.code
+            info.lens = MasterInfo.lens(for: holder)
+        }
+        info.owner = exportSettings.scannerOwner
+        if let window = try? PreviewSession.scanGeometry() {
+            info.windowFirstColumn = window.firstColumn
+            info.windowWidth = window.width
+            info.windowBinning = window.binning
+        }
+        info.lines = session.image?.height
+        return info
+    }
+
+    /// The metadata written in `scanMaster`, reused by a DNG export.
+    private var scanMasterInfo: MasterInfo?
+
+    /// Opens a file just exported with the application of Settings > Export
+    /// (set by the app, which knows the applications).
+    public var openExported: (@MainActor (URL) -> Void)?
+
+    /// Export as DNG needs a saved scan: the master's pixels and metadata.
+    public var exportNeedsSavedScan: Bool {
+        exportSettings.fileType == .dng && !(session.kind == .scan && scanMaster != nil)
     }
 
     // MARK: Journal (lot 2, step C)
@@ -1166,6 +1192,7 @@ public final class AppModel {
             exposureZonesSize = nil
         }
         scanMaster = nil
+        scanMasterInfo = nil
         lastMasterSave = nil
         // Another image, whatever its size (user's decision after lot 1b): ⌘Z no longer
         // undoes a Reset made on the previous one.
@@ -1249,12 +1276,23 @@ public final class AppModel {
         let context = nameContext(ppi: session.kind == .scan ? resolution : nil)
         let destination = master == nil ? settings.destination(date: date) : nil
         let minimum = destination.map { rememberedCounter(in: $0) }
+        // DNG: from a saved scan only (Export is disabled otherwise).
+        if settings.fileType == .dng && master == nil { return .failure(.noImage) }
+        // The master's own metadata (holder, owner as they were at the scan).
+        let info = scanMasterInfo ?? scanInfo(date: scanSavedAt ?? date)
         isExporting = true
         let written = await Task.detached(priority: .userInitiated) {
             Result { () throws(ExportError) -> (url: URL, counter: Int?) in
-                try ExportService.exportFile(image, settings: settings, date: date, resolution: resolution,
-                                             recipe: recipe, applyRecipe: true, pixelAspectRatio: aspect, versionOf: master,
-                                             sample: sample, context: context, minimumCounter: minimum)
+                if settings.fileType == .dng, let master {
+                    guard let image, image.isComplete else { throw .noImage }
+                    let url = try ExportService.exportDNG(image.exportImage, info: info, recipe: recipe, versionOf: master,
+                                                          sample: sample)
+                    return (url, nil)
+                }
+                return try ExportService.exportFile(image, settings: settings, date: date, resolution: resolution,
+                                                    recipe: recipe, applyRecipe: true, pixelAspectRatio: aspect,
+                                                    versionOf: master, sample: sample, context: context,
+                                                    minimumCounter: minimum)
             }
         }.value
         isExporting = false
@@ -1277,6 +1315,7 @@ public final class AppModel {
         }
         // A version of a master is the same frame: the frame number does not move.
         if case .success = result, master == nil, exportSettings.incrementsFrame { exportSettings.frame += 1 }
+        if case .success(let url) = result { openExported?(url) }
         return result
     }
 
@@ -1357,7 +1396,8 @@ public final class AppModel {
         let name = ExportService.nextFileName(settings: settings, date: date, versionOf: master, withRecipe: true,
                                               sample: sampleMark,
                                               context: nameContext(ppi: session.kind == .scan ? ScanScript.resolution : nil),
-                                              minimumCounter: settings.destination(date: date).map { rememberedCounter(in: $0) })
+                                              minimumCounter: settings.destination(date: date).map { rememberedCounter(in: $0) },
+                                              fileExtension: settings.fileType.fileExtension)
         guard master == nil, let batch = settings.batchFolderName(date: date) else { return name }
         return batch + "/" + name
     }

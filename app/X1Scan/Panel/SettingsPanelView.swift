@@ -193,11 +193,26 @@ private struct OutputSection: View {
         let format = String(localized: "Format", comment: "Export palette label")
         let compression = String(localized: "Compression", comment: "Panel label")
         let name = String(localized: "Name", comment: "Panel label: file name template")
-        CompactControlRow(format, help: Strings.exportFormatHelp) {
-            CompactPopUp(format, help: Strings.exportFormatHelp, selection: $model.exportSettings.format,
-                         items: TIFFFormat.allCases.map { .init(Strings.exportFormat($0), $0) })
+        let type = String(localized: "Type", comment: "Panel label: export file type (TIFF or DNG)")
+        CompactControlRow(type, help: Strings.exportTypeHelp) {
+            CompactPopUp(type, help: Strings.exportTypeHelp, selection: $model.exportSettings.fileType,
+                         items: [.init("TIFF", ExportFileType.tiff), .init("DNG", ExportFileType.dng)])
         }
-        if model.exportSettings.format.usesSRGBCurve {
+        if model.exportNeedsSavedScan {
+            CompactDetailRow {
+                Label(Strings.exportNeedsSavedScan, systemImage: "exclamationmark.triangle")
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        if model.exportSettings.fileType == .tiff {
+            CompactControlRow(format, help: Strings.exportFormatHelp) {
+                CompactPopUp(format, help: Strings.exportFormatHelp, selection: $model.exportSettings.format,
+                             items: TIFFFormat.allCases.map { .init(Strings.exportFormat($0), $0) })
+            }
+        }
+        if model.exportSettings.fileType == .tiff && model.exportSettings.format.usesSRGBCurve {
             // A warning: stays visible, not in a tooltip.
             CompactDetailRow {
                 Label(String(localized: "8 bits: sRGB curve and profile (provisional); fewer levels than 16-bit linear.",
@@ -208,9 +223,11 @@ private struct OutputSection: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        CompactControlRow(compression, help: Strings.compressionHelp) {
-            CompactPopUp(compression, help: Strings.compressionHelp, selection: $model.exportSettings.compression,
-                         items: TIFFCompression.allCases.map { .init(Strings.compression($0), $0) })
+        if model.exportSettings.fileType == .tiff {
+            CompactControlRow(compression, help: Strings.compressionHelp) {
+                CompactPopUp(compression, help: Strings.compressionHelp, selection: $model.exportSettings.compression,
+                             items: TIFFCompression.allCases.map { .init(Strings.compression($0), $0) })
+            }
         }
         CompactControlRow(name, help: Strings.nameTemplateHelp) {
             HStack(spacing: CompactPanelMetrics.columnSpacing) {
@@ -227,15 +244,16 @@ private struct OutputSection: View {
                 .accessibilityLabel(Text("Edit Name Templates", comment: "VoiceOver label of the … button next to the name template menu"))
             }
         }
-        // The name the template gives now: the immediate result of the row above.
-        CompactDetailRow {
+        // The name the template gives now: the immediate result of the row above
+        // (none while DNG cannot be exported: the warning above says why).
+        if !model.exportNeedsSavedScan { CompactDetailRow {
             Text(ExportNameHelp.next(model))
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .truncationMode(.middle)
                 .help(ExportNameHelp.next(model))  // whole name when truncated
-        }
+        } }
         let folderLabel = String(localized: "Folder", comment: "Export palette label")
         let folderName = model.exportSettings.folder.map {
             FileManager.default.displayName(atPath: $0.path(percentEncoded: false))  // localized ("Bureau")
@@ -261,7 +279,8 @@ private struct OutputSection: View {
                 Task { await model.export() }
             }
                 .disabled(!model.toolbar.canExport)
-                .help(model.toolbar.exportNeedsCompleteImage ? Strings.exportIncomplete : Strings.tooltip(.export))
+                .help(model.toolbar.exportNeedsCompleteImage ? Strings.exportIncomplete
+                      : model.exportNeedsSavedScan ? Strings.exportNeedsSavedScan : Strings.tooltip(.export))
         }
         switch model.lastExport {
         case .success(let url):

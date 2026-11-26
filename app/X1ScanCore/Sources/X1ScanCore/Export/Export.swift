@@ -77,6 +77,24 @@ public enum ExportToken: String, Sendable, Hashable, CaseIterable {
     }
 }
 
+/// What Export writes (lot 2, step D).
+public enum ExportFileType: String, Sendable, Hashable, Codable, CaseIterable {
+    /// The recipe rendered into the pixels (turned, straightened, cropped).
+    case tiff
+    /// The master's pixels, not turned, with the recipe as instructions for
+    /// a raw developer; only from a saved scan.
+    case dng
+
+    public var fileExtension: String { self == .tiff ? "tif" : "dng" }
+}
+
+/// The application that opens a file just exported (lot 2, step D).
+public enum OpenAfterExport: String, Sendable, Hashable, Codable, CaseIterable {
+    case none, photoshop, lightroom
+    /// The application chosen by the user (`ExportSettings.openApplication`).
+    case other
+}
+
 /// Export settings, shared by the settings panel (Output) and Settings > Export,
 /// saved between launches.
 public struct ExportSettings: Sendable, Hashable, Codable {
@@ -122,6 +140,14 @@ public struct ExportSettings: Sendable, Hashable, Codable {
     /// The scanner's owner, written in each master (EXIF CameraOwnerName, XMP
     /// aux:OwnerName); empty by default: nothing written.
     public var scannerOwner = ""
+    /// TIFF (default) or DNG.
+    public var fileType: ExportFileType = .tiff
+    /// Opened after each export; none by default.
+    public var openAfterExport: OpenAfterExport = .none
+    /// The application for `.other`, remembered.
+    public var openApplication: URL?
+    /// After each saved scan, the export too (as Export would write it). Off by default.
+    public var exportsAfterScan = false
 
     public static func defaultCompression(for format: TIFFFormat) -> TIFFCompression {
         format.bitsPerSample == 16 ? .deflate : .lzw
@@ -197,6 +223,7 @@ public struct ExportSettings: Sendable, Hashable, Codable {
     private enum CodingKeys: String, CodingKey {
         case folder, nameTemplate, format, compression, roll, validatedRoll, frame, incrementsFrame, counterStart, counterDigits
         case savesRawTIFF, usesBatchFolder, batchNaming, batchName, scannerOwner
+        case fileType, openAfterExport, openApplication, exportsAfterScan
         case baseName  // step 2: `<baseName>-<date>-<nnn>.tif`
     }
 
@@ -226,6 +253,11 @@ public struct ExportSettings: Sendable, Hashable, Codable {
         batchNaming = (try container.decodeIfPresent(String.self, forKey: .batchNaming)).flatMap(BatchNaming.init(rawValue:)) ?? .name
         batchName = try container.decodeIfPresent(String.self, forKey: .batchName) ?? ""
         scannerOwner = try container.decodeIfPresent(String.self, forKey: .scannerOwner) ?? ""
+        fileType = (try container.decodeIfPresent(String.self, forKey: .fileType)).flatMap(ExportFileType.init(rawValue:)) ?? .tiff
+        openAfterExport = (try container.decodeIfPresent(String.self, forKey: .openAfterExport))
+            .flatMap(OpenAfterExport.init(rawValue:)) ?? .none
+        openApplication = try container.decodeIfPresent(URL.self, forKey: .openApplication)
+        exportsAfterScan = try container.decodeIfPresent(Bool.self, forKey: .exportsAfterScan) ?? false
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -245,6 +277,10 @@ public struct ExportSettings: Sendable, Hashable, Codable {
         try container.encode(batchNaming.rawValue, forKey: .batchNaming)
         try container.encode(batchName, forKey: .batchName)
         try container.encode(scannerOwner, forKey: .scannerOwner)
+        try container.encode(fileType.rawValue, forKey: .fileType)
+        try container.encode(openAfterExport.rawValue, forKey: .openAfterExport)
+        try container.encodeIfPresent(openApplication, forKey: .openApplication)
+        try container.encode(exportsAfterScan, forKey: .exportsAfterScan)
     }
 }
 
@@ -482,7 +518,7 @@ public enum ExportService {
                                     fileExtension: String = "tif", fileManager: FileManager = .default) -> String {
         let folder = master?.deletingLastPathComponent() ?? settings.destination(date: date)
         let taken = isTaken(in: folder, withRecipe: withRecipe, fileManager: fileManager)
-        return master.map { versionFileName(of: $0, exists: taken) }
+        return master.map { versionFileName(of: $0, fileExtension: fileExtension, exists: taken) }
             ?? fileName(settings: settings, date: date, context: context, minimumCounter: minimumCounter,
                         suffix: sample?.suffix ?? "", fileExtension: fileExtension, exists: taken)
     }
@@ -565,11 +601,53 @@ public enum ExportService {
         return (url, choice.counter)
     }
 
-    /// `<master>_v1.tif`, `_v2`…: the first version whose name is free.
-    public static func versionFileName(of master: URL, exists: (String) -> Bool) -> String {
+    /// `<master>_v1.tif`, `_v2.dng`…: the first version number free for
+    /// every type (a TIFF and a DNG version never share a number: they would
+    /// share a recipe).
+    public static func versionFileName(of master: URL, fileExtension: String = "tif",
+                                       exists: (String) -> Bool) -> String {
         let stem = master.deletingPathExtension().lastPathComponent
         var number = 1
-        while exists("\(stem)_v\(number).tif") { number += 1 }
-        return "\(stem)_v\(number).tif"
+        while ExportFileType.allCases.contains(where: { exists("\(stem)_v\(number).\($0.fileExtension)") }) { number += 1 }
+        return "\(stem)_v\(number).\(fileExtension)"
+    }
+
+    /// Writes a DNG version of `master` next to it: the scan's pixels as in
+    /// the master (not turned), its metadata, the recipe as instructions for
+    /// a raw developer (`DevelopInstructions`), and its recipe file. The
+    /// master is never touched; nothing is overwritten.
+    public static func exportDNG(_ image: RGB16Image, info: MasterInfo, recipe: Recipe, versionOf master: URL,
+                                 sample: SampleMark? = nil, timeZone: TimeZone = .current,
+                                 fileManager: FileManager = .default) throws(ExportError) -> URL {
+        let folder = master.deletingLastPathComponent()
+        var isDirectory: ObjCBool = false
+        guard fileManager.fileExists(atPath: folder.path, isDirectory: &isDirectory), isDirectory.boolValue else {
+            throw .folderMissing(folder.path)
+        }
+        let taken = isTaken(in: folder, withRecipe: true, fileManager: fileManager)
+        let url = folder.appending(path: versionFileName(of: master, fileExtension: "dng", exists: taken))
+        let develop = DevelopInstructions(recipe: recipe, width: image.width, height: image.height)
+        var metadata = DNGMetadata(software: info.software, date: info.date, timeZone: timeZone,
+                                   resolution: info.resolution, xmp: XMPPacket.master(info, develop: develop, timeZone: timeZone),
+                                   description: sample.map { _ in SampleMark.description }, lensModel: info.lens,
+                                   ownerName: info.owner?.trimmingCharacters(in: .whitespacesAndNewlines))
+        metadata.orientation = UInt16(develop.orientation)
+        let dng = DNGWriter.data(for: image, metadata: metadata)
+        // The recipe first: a file is never left on disk without its recipe.
+        var recipe = recipe
+        recipe.sample = sample != nil
+        let recipeURL = Recipe.fileURL(forImage: url)
+        do {
+            try recipe.jsonData().write(to: recipeURL, options: .withoutOverwriting)
+        } catch {
+            throw ExportError(writing: error)
+        }
+        do {
+            try dng.write(to: url, options: .withoutOverwriting)
+        } catch {
+            try? fileManager.removeItem(at: recipeURL)
+            throw ExportError(writing: error)
+        }
+        return url
     }
 }

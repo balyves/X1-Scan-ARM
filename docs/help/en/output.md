@@ -2,6 +2,13 @@
 
 The Output tab (⌥⌘3) sets the exported file.
 
+## Type {#type}
+
+- TIFF: the image shown, turned, straightened and cropped.
+- DNG: the master’s pixels, not turned, with its metadata. The orientation, angle and crop are written as instructions for Lightroom and Camera Raw, which keep them editable.
+- DNG is exported from a saved scan only. On a preview, Export is disabled.
+- Format and Compression concern TIFF only: with DNG, these rows go away.
+
 ## Format {#format}
 
 - RGB 16-bit linear, RGB 8-bit sRGB, Grey 16-bit linear or Grey 8-bit sRGB.
@@ -70,5 +77,7 @@ The Output tab (⌥⌘3) sets the exported file.
 - On a scan, the frame is not applied for now: Export turns and straightens the whole scan. See [Framing](prepare.md#framing).
 - Export is disabled after a preview that was stopped or failed, even if all its rows had arrived. Make a new preview.
 - A recipe (`.x1recipe.json`) is written next to it.
-- A saved scan is never replaced: its versions are named _v1, _v2…
+- A saved scan is never replaced: its versions are named _v1, _v2…, as TIFF or DNG, never sharing a number.
+- Settings › Export › “Open with”: no application, Photoshop, Lightroom or another application chosen. The choice is remembered.
+- Settings › Export › “Also export after each scan”: after the master, writes the export as File › Export… would. Off by default.
 - An existing file is never overwritten.

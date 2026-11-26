@@ -747,6 +747,28 @@ enum Strings {
         }
     }
 
+    /// Tooltip and VoiceOver help of the export type menu (lot 2).
+    static var exportTypeHelp: String {
+        String(localized: "TIFF: the image turned, straightened and cropped; DNG: the master's pixels with these settings for Lightroom, from a saved scan only.",
+               comment: "Tooltip of the export type menu (TIFF or DNG) of the settings panel")
+    }
+
+    /// Warning under the type menu, and tooltip of the disabled Export, when DNG is chosen without a saved scan.
+    static var exportNeedsSavedScan: String {
+        String(localized: "DNG: from a saved scan only. Scan, or choose TIFF.",
+               comment: "Warning and tooltip of the disabled Export: DNG export needs a saved scan (its master)")
+    }
+
+    /// "Photoshop", "Lightroom", "Other Application…".
+    static func openAfterExport(_ choice: OpenAfterExport) -> String {
+        switch choice {
+        case .none: String(localized: "open.none", defaultValue: "None", comment: "Settings > Export, Open After Export menu: open nothing")
+        case .photoshop: "Photoshop"
+        case .lightroom: "Lightroom"
+        case .other: String(localized: "Other Application…", comment: "Settings > Export, Open After Export menu: an application chosen by the user")
+        }
+    }
+
     /// Tooltip and VoiceOver help of the export format menu.
     static var exportFormatHelp: String {
         String(localized: "RGB 16-bit: the scanner's linear values after the white and dark references, without profile. Grey 16-bit: linear luminance (provisional weights). 8-bit: sRGB curve and profile (provisional).",

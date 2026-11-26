@@ -85,7 +85,7 @@ struct ExportNameBuilder: View {
             .font(.callout)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(ExportNameHelp.next(model))
+                if !model.exportNeedsSavedScan { Text(ExportNameHelp.next(model)) }
                 Text(ExportNameHelp.nextScan(model))
             }
             .font(.caption)

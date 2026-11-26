@@ -8452,6 +8452,204 @@
           }
         }
       }
+    },
+    "DNG: from a saved scan only. Scan, or choose TIFF.": {
+      "comment": "Warning and tooltip of the disabled Export: DNG export needs a saved scan (its master)",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DNG : seulement depuis une numérisation enregistrée. Numérisez, ou choisissez TIFF."
+          }
+        }
+      }
+    },
+    "open.none": {
+      "comment": "Settings > Export, Open After Export menu: open nothing",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune"
+          }
+        }
+      }
+    },
+    "Other Application…": {
+      "comment": "Settings > Export, Open After Export menu: an application chosen by the user",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autre application…"
+          }
+        }
+      }
+    },
+    "Type": {
+      "comment": "Panel label: export file type (TIFF or DNG)",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type"
+          }
+        }
+      }
+    },
+    "After an export": {
+      "comment": "Settings > Export: section title",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Après un export"
+          }
+        }
+      }
+    },
+    "Open with": {
+      "comment": "Settings > Export: application that opens each exported file",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir avec"
+          }
+        }
+      }
+    },
+    "Opens each exported file in this application.": {
+      "comment": "Tooltip of Settings > Export > Open with",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre chaque fichier exporté dans cette application."
+          }
+        }
+      }
+    },
+    "Choose Application…": {
+      "comment": "Settings > Export: button choosing the application of Open with",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir l’application…"
+          }
+        }
+      }
+    },
+    "Also export after each scan": {
+      "comment": "Settings > Export: switch, after the master an export as File > Export would write it",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exporter aussi après chaque numérisation"
+          }
+        }
+      }
+    },
+    "The file was exported; it was not opened.": {
+      "comment": "Alert after an export: informative text when the application to open it is missing",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le fichier a été exporté ; il n’a pas été ouvert."
+          }
+        }
+      }
+    },
+    "TIFF: the image turned, straightened and cropped; DNG: the master's pixels with these settings for Lightroom, from a saved scan only.": {
+      "comment": "Tooltip of the export type menu (TIFF or DNG) of the settings panel",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIFF : l’image tournée, redressée et recadrée ; DNG : les pixels du master avec ces réglages pour Lightroom, seulement depuis une numérisation enregistrée."
+          }
+        }
+      }
+    },
+    "After the master, writes the export as File › Export… would (type and settings of the Output tab).": {
+      "comment": "Tooltip of Settings > Export > Also export after each scan",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Après le master, écrit l’export comme Fichier › Exporter… (type et réglages de l’onglet Sortie)."
+          }
+        }
+      }
+    },
+    "Application": {
+      "comment": "Settings > Export: the application chosen for Open with",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Application"
+          }
+        }
+      }
+    },
+    "Chooses the application that opens each exported file.": {
+      "comment": "Tooltip of Settings > Export > Choose Application…",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisit l’application qui ouvre chaque fichier exporté."
+          }
+        }
+      }
+    },
+    "No application is chosen: choose it in Settings › Export.": {
+      "comment": "Alert after an export: Open with is Other Application… but none was chosen",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune application n’est choisie : choisissez-la dans Réglages › Exporter."
+          }
+        }
+      }
+    },
+    "%@ was not found on this Mac.": {
+      "comment": "Alert after an export: the application chosen in Settings > Export > Open with is not installed; %@ is its name",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est introuvable sur ce Mac."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

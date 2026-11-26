@@ -32,7 +32,7 @@ final class SettingsWindowController: NSWindowController {
         }
         pane(String(localized: "General", comment: "Settings tab"), "gearshape", height: 230, GeneralSettings(settings: model.settings))
         pane(String(localized: "Display", comment: "Settings tab"), "display", height: 280, DisplaySettings(settings: model.settings))
-        pane(String(localized: "Export", comment: "Palette title"), "square.and.arrow.up", height: 740, ExportSettingsForm(model: model))
+        pane(String(localized: "Export", comment: "Palette title"), "square.and.arrow.up", height: 860, ExportSettingsForm(model: model))
         pane(String(localized: "Holders", comment: "Settings tab"), "film.stack", height: 460, HolderSettings(model: model))
         pane(String(localized: "Scanner", comment: "Menu"), "scanner", height: 220, ScannerSettings(model: model))
 
@@ -219,14 +219,55 @@ struct ExportSettingsForm: View {
                      comment: "Settings > Export: note under Also save a raw TIFF")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                Toggle(String(localized: "Also export after each scan",
+                              comment: "Settings > Export: switch, after the master an export as File > Export would write it"),
+                       isOn: $model.exportSettings.exportsAfterScan)
+                    .help(Text("After the master, writes the export as File › Export… would (type and settings of the Output tab).",
+                               comment: "Tooltip of Settings > Export > Also export after each scan"))
                 TextField(String(localized: "Scanner owner", comment: "Settings > Export: owner of the scanner, written in each master DNG"),
                           text: $model.exportSettings.scannerOwner,
                           prompt: Text("Not written", comment: "Settings > Export: placeholder of the empty Scanner owner field"))
                     .help(Text("Written in each master (Owner field in Lightroom). Nothing is written when empty.",
                                comment: "Tooltip of Settings > Export > Scanner owner"))
             }
+            Section(String(localized: "After an export", comment: "Settings > Export: section title")) {
+                Picker(String(localized: "Open with", comment: "Settings > Export: application that opens each exported file"),
+                       selection: openWith) {
+                    ForEach(OpenAfterExport.allCases, id: \.self) { Text(Strings.openAfterExport($0)).tag($0) }
+                }
+                .help(Text("Opens each exported file in this application.", comment: "Tooltip of Settings > Export > Open with"))
+                if model.exportSettings.openAfterExport == .other {
+                    LabeledContent(String(localized: "Application", comment: "Settings > Export: the application chosen for Open with")) {
+                        HStack {
+                            if let application = model.exportSettings.openApplication {
+                                Text(verbatim: ExportOpener.displayName(of: application))
+                            } else {
+                                Text("None", comment: "No export folder chosen")
+                            }
+                            Button(String(localized: "Choose Application…",
+                                          comment: "Settings > Export: button choosing the application of Open with")) {
+                                _ = ExportOpener.chooseApplication(model: model)
+                            }
+                            .help(Text("Chooses the application that opens each exported file.",
+                                       comment: "Tooltip of Settings > Export > Choose Application…"))
+                        }
+                    }
+                }
+            }
         }
         .formStyle(.grouped)
+    }
+
+    /// "Other Application…" without an application chosen asks for one at
+    /// once; Cancel goes back to the previous choice.
+    private var openWith: Binding<OpenAfterExport> {
+        Binding {
+            model.exportSettings.openAfterExport
+        } set: { choice in
+            if choice == .other, model.exportSettings.openApplication == nil,
+               !ExportOpener.chooseApplication(model: model) { return }
+            model.exportSettings.openAfterExport = choice
+        }
     }
 }
 

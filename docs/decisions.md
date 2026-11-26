@@ -1892,3 +1892,39 @@ User's decisions of 2026-11-26 (lot 2 brief, plan, decisions 3 to 6):
   that has just failed (user's request of 2026-11-26); the chosen folder
   becomes the export folder. Failing again shows
   the message again.
+
+## Export: TIFF or DNG, open with, after each scan (lot 2, step D, 2026-11-26)
+
+User's decisions (lot 2 brief, plan, Q3):
+
+- **Type** (Output tab): TIFF (default), as before (the recipe rendered
+  into the pixels), or DNG. Format and Compression concern TIFF only.
+- **DNG export**: only from a saved scan (Export is disabled on a preview
+  or before the master is saved). The file is a version of the master,
+  next to it (`<master>_vN.dng`); TIFF and DNG versions share one
+  numbering (they would share a recipe file). Pixels: the scan's, as in
+  the master, never turned; metadata: those written in the master
+  (holder as lens, owner, scan fields), kept from the scan. The recipe goes
+  as instructions for a raw developer (`DevelopInstructions`): TIFF
+  Orientation (IFD 0 and `tiff:Orientation`) from the quarter turns and
+  mirror (mirror then turns clockwise: EXIF 1, 6, 3, 8; mirrored 2, 7, 4,
+  5), and `crs:HasCrop`, `crs:CropTop/Left/Bottom/Right`, `crs:CropAngle`
+  from the frame Export renders (the frame drawn, or with an angle the
+  largest frame without empty corners; with an angle and no frame, the
+  constraint off, the whole image, so that the angle is written). The
+  master is never touched.
+- **[hypothesis]** Lightroom's crop coordinates are in the stored image
+  (before the orientation) and its CropAngle has our angle's sign
+  (positive clockwise on screen), reversed by a mirror. To be checked in
+  Lightroom and Camera Raw (docs/hypotheses.md).
+- **No ICC profile, no conversion** (Q3): the menu comes with the input
+  profile in lot 3.
+- **Open with** (Settings › Export, remembered): none (default),
+  Photoshop (`com.adobe.Photoshop`), Lightroom (Lightroom Classic, else
+  Lightroom), or another application chosen by the user. A missing
+  application is said in an alert; the file stays exported.
+- **Also export after each scan** (Settings › Export, off by default; the
+  brief's "automatic rendering"): after the master, the export as File ›
+  Export would write it (type and settings of the Output tab), with its
+  journal line and "Open with".
+

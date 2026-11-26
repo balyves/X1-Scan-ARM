@@ -52,6 +52,7 @@ This help describes the application as it is today.
 - [Discovery mode](discovery.md)
 - [Export](output.md#export)
 - [Export folder](output.md#folder)
+- [Export type (TIFF or DNG)](output.md#type)
 - [Exposure](information.md#exposure)
 - [Exposure Zones](tool-exposure-zones.md)
 - [File name](output.md#name)

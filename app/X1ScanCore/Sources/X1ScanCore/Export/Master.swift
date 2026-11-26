@@ -102,7 +102,10 @@ public enum XMPPacket {
     /// X1 Scan's namespace (a name, not a web page).
     public static let namespace = "http://ns.x1scanarm.org/x1scan/1.0/"
 
-    public static func master(_ info: MasterInfo, timeZone: TimeZone = .current) -> Data {
+    /// `develop`: an export's instructions for raw developers (orientation,
+    /// crop, angle); nil for the master.
+    public static func master(_ info: MasterInfo, develop: DevelopInstructions? = nil,
+                              timeZone: TimeZone = .current) -> Data {
         var properties: [String] = []
         func add(_ name: String, _ value: String?) {
             guard let value, !value.isEmpty else { return }
@@ -130,6 +133,18 @@ public enum XMPPacket {
         add("AppVersion", info.appVersion)
         if info.sample { add("Sample", "True") }
 
+        if let develop {
+            properties.append("   <tiff:Orientation>\(develop.orientation)</tiff:Orientation>")
+            if let crop = develop.crop {
+                func number(_ value: Double) -> String { String(format: "%.6f", value) }
+                properties.append("   <crs:HasCrop>True</crs:HasCrop>")
+                properties.append("   <crs:CropTop>\(number(crop.minY))</crs:CropTop>")
+                properties.append("   <crs:CropLeft>\(number(crop.minX))</crs:CropLeft>")
+                properties.append("   <crs:CropBottom>\(number(crop.maxY))</crs:CropBottom>")
+                properties.append("   <crs:CropRight>\(number(crop.maxX))</crs:CropRight>")
+                properties.append("   <crs:CropAngle>\(number(develop.angle))</crs:CropAngle>")
+            }
+        }
         var dublinCore: [String] = []
         if let creator = info.creator?.trimmingCharacters(in: .whitespacesAndNewlines), !creator.isEmpty {
             dublinCore.append("   <dc:creator><rdf:Seq><rdf:li>\(escaped(creator))</rdf:li></rdf:Seq></dc:creator>")
@@ -148,6 +163,8 @@ public enum XMPPacket {
             #"    xmlns:dc="http://purl.org/dc/elements/1.1/""#,
             #"    xmlns:aux="http://ns.adobe.com/exif/1.0/aux/""#,
             #"    xmlns:exifEX="http://cipa.jp/exif/1.0/""#,
+            #"    xmlns:tiff="http://ns.adobe.com/tiff/1.0/""#,
+            #"    xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/""#,
             "    xmlns:x1scan=\"\(namespace)\"",
             "    xmp:CreatorTool=\"\(escaped(info.software))\"",
             "    xmp:CreateDate=\"\(date)\"",

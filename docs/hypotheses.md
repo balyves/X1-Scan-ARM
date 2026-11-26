@@ -198,3 +198,14 @@ older ones in `docs/protocol.md` §1-§11 are still to be added.
 - ImageIO refuses a DNG below a minimum size on each side, around
   150-160 px (decisions.md, "Master DNG"). Missing: sizes between those
   tried. Settle: a throwaway series of DNG sizes read with `sips`.
+
+## Export (lot 2)
+
+- Lightroom and Camera Raw read `crs:CropTop/Left/Bottom/Right` in the
+  stored image (before the TIFF orientation), and `crs:CropAngle` with
+  the sign of X1 Scan's angle (positive clockwise on screen), reversed by
+  a mirror (decisions.md, "Export: TIFF or DNG"). Missing: a DNG export
+  with a quarter turn, a mirror and an angle opened there. Settle: export
+  a scan turned a quarter, mirrored, with an angle of +2°, and compare
+  Lightroom's crop with X1 Scan's.
+

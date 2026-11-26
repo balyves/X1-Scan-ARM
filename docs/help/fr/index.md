@@ -76,4 +76,5 @@ Cette aide décrit l’application telle qu’elle est aujourd’hui.
 - [Réinitialiser le cadrage](prepare.md#reset)
 - [Résolution](scan.md#resolution)
 - [Sous-dossier par lot](output.md#batch)
+- [Type d’export (TIFF ou DNG)](output.md#type)
 - [Zones d’exposition](tool-exposure-zones.md)

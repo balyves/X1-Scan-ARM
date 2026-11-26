@@ -33,6 +33,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         #endif
         self.model = model
         model.journalLabels = Strings.journalLabels
+        model.openExported = { [weak model] url in
+            guard let model else { return }
+            ExportOpener.open(url, settings: model.exportSettings, window: NSApp.mainWindow)
+        }
         observers.append(Observing {
             NSApp.appearance = switch model.settings.appearance {
             case .system: nil

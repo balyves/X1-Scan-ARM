@@ -35,6 +35,8 @@ public struct DNGMetadata: Sendable, Hashable {
     /// EXIF CameraOwnerName (ASCII, in the EXIF IFD), only when given: the
     /// scanner's owner as set in Settings (user's request of 2026-11-26).
     public var ownerName: String?
+    /// TIFF Orientation, 1...8 (an export's instruction; the master's is 1).
+    public var orientation: UInt16 = 1
 
     public init(software: String, date: Date, timeZone: TimeZone = .current, resolution: Int, xmp: Data? = nil,
                 description: String? = nil, lensModel: String? = nil, ownerName: String? = nil) {
@@ -82,7 +84,7 @@ public enum DNGWriter {
         if let description = metadata.description { ifd.ascii(270, description) }  // ImageDescription
         ifd.ascii(271, DNGMetadata.make)                             // Make
         ifd.ascii(272, DNGMetadata.model)                            // Model
-        ifd.short(274, 1)                                            // Orientation: as stored
+        ifd.short(274, (1...8).contains(metadata.orientation) ? metadata.orientation : 1)  // Orientation
         ifd.short(277, 3)                                            // SamplesPerPixel
         let ppi = UInt32(max(metadata.resolution, 1))
         ifd.rationals(282, [(ppi, 1)])                               // XResolution

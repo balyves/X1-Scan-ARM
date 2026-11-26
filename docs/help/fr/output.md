@@ -2,6 +2,13 @@
 
 L’onglet Sortie (⌥⌘3) règle le fichier exporté.
 
+## Type {#type}
+
+- TIFF : l’image affichée, tournée, redressée et recadrée.
+- DNG : les pixels du master, non tournés, avec ses métadonnées. L’orientation, l’angle et le recadrage sont écrits comme instructions pour Lightroom et Camera Raw, qui les gardent modifiables.
+- Le DNG ne s’exporte que depuis une numérisation enregistrée. Sur un aperçu, Exporter est grisé.
+- Format et Compression ne concernent que le TIFF : avec DNG, ces lignes disparaissent.
+
 ## Format {#format}
 
 - RVB 16 bits linéaire, RVB 8 bits sRVB, Gris 16 bits linéaire ou Gris 8 bits sRVB.
@@ -70,5 +77,7 @@ L’onglet Sortie (⌥⌘3) règle le fichier exporté.
 - Sur un scan, le cadre n’est pas appliqué pour l’instant : Exporter tourne et redresse le scan entier. Voir [Cadrage](prepare.md#framing).
 - Exporter est grisé après un aperçu arrêté ou en échec, même si toutes ses lignes étaient arrivées. Refaites un aperçu.
 - Une recette (`.x1recipe.json`) est écrite à côté.
-- Une numérisation enregistrée n’est jamais remplacée : ses versions s’appellent _v1, _v2…
+- Une numérisation enregistrée n’est jamais remplacée : ses versions s’appellent _v1, _v2…, en TIFF ou en DNG, sans jamais partager un numéro.
+- Réglages › Exporter › « Ouvrir avec » : aucune application, Photoshop, Lightroom ou une autre application choisie. Le choix est mémorisé.
+- Réglages › Exporter › « Exporter aussi après chaque numérisation » : après le master, écrit l’export comme le ferait Fichier › Exporter… Désactivé par défaut.
 - Un fichier existant n’est jamais écrasé.
