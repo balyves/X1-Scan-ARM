@@ -820,6 +820,9 @@ enum Strings {
         case .date: String(localized: "Date", comment: "File name token button")
         case .time: String(localized: "Time", comment: "File name token button")
         case .counter: String(localized: "Number", comment: "File name token button: counter {n}")
+        case .holder: String(localized: "Holder", comment: "File name token button {holder}; also the panel label of the film holder")
+        case .ppi: String(localized: "Resolution", comment: "File name token button: resolution in ppi {ppi}")
+        case .batch: String(localized: "Batch", comment: "File name token button: batch sub-folder name {batch}")
         }
     }
 

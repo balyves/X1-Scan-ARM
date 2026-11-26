@@ -14,7 +14,11 @@ L’onglet Sortie (⌥⌘3) règle le fichier exporté.
 ## Nom de fichier {#name}
 
 - Un modèle de nom, avec des éléments comme {roll} (pellicule), {frame} (vue), la date ou un numéro.
-- Le nom du prochain fichier s’affiche dessous.
+- Autres éléments : {holder} (format du porte-film), {ppi} (résolution d’une numérisation) et {batch} (nom du sous-dossier du lot).
+- Un élément vide disparaît avec son séparateur.
+- Le numéro {n} n’est jamais réutilisé dans un dossier, même après l’effacement de son fichier. Il est commun à tous les modèles de ce dossier.
+- Départ ne fait pas redescendre le numéro sous le dernier utilisé dans ce dossier.
+- Le nom du prochain fichier s’affiche dessous. Réglages › Exporter montre aussi celui de la prochaine numérisation.
 - Le bouton {icon:more} à droite ouvre Réglages › Exporter pour modifier les modèles.
 
 ## Dossier {#folder}
@@ -22,6 +26,12 @@ L’onglet Sortie (⌥⌘3) règle le fichier exporté.
 - « Choisir… » choisit le dossier où l’export et la numérisation enregistrent les fichiers.
 - Aussi dans Fichier › Choisir le dossier d’export…
 - « Afficher dans le Finder » montre le dernier fichier exporté.
+
+## Sous-dossier par lot {#batch}
+
+- Réglages › Exporter › « Un sous-dossier par lot » range les fichiers dans un sous-dossier du dossier d’export.
+- Son nom est un nom libre, ou la date du jour. Un nom libre vide prend la date.
+- Il est créé avec le premier fichier. Le dossier d’export lui-même n’est jamais recréé.
 
 ## Master DNG {#master}
 

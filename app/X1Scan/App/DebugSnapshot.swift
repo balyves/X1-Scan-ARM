@@ -209,7 +209,8 @@ enum DebugSnapshot {
             if let settingsWindow = settings.window, let tabs = settingsWindow.contentViewController as? NSTabViewController {
                 for index in tabs.tabViewItems.indices {
                     tabs.selectedTabViewItemIndex = index
-                    try? await Task.sleep(for: .milliseconds(300))
+                    // Long enough for the window to finish resizing to the pane's height.
+                    try? await Task.sleep(for: .milliseconds(1_200))
                     guard let view = settingsWindow.contentView,
                           let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { continue }
                     view.cacheDisplay(in: view.bounds, to: rep)

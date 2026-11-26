@@ -32,7 +32,7 @@ final class SettingsWindowController: NSWindowController {
         }
         pane(String(localized: "General", comment: "Settings tab"), "gearshape", height: 230, GeneralSettings(settings: model.settings))
         pane(String(localized: "Display", comment: "Settings tab"), "display", height: 280, DisplaySettings(settings: model.settings))
-        pane(String(localized: "Export", comment: "Palette title"), "square.and.arrow.up", height: 520, ExportSettingsForm(model: model))
+        pane(String(localized: "Export", comment: "Palette title"), "square.and.arrow.up", height: 700, ExportSettingsForm(model: model))
         pane(String(localized: "Holders", comment: "Settings tab"), "film.stack", height: 460, HolderSettings(model: model))
         pane(String(localized: "Scanner", comment: "Menu"), "scanner", height: 220, ScannerSettings(model: model))
 
@@ -190,6 +190,27 @@ struct ExportSettingsForm: View {
             }
             Section(String(localized: "File name", comment: "Export palette label")) {
                 ExportNameBuilder(model: model)
+            }
+            Section(String(localized: "Batch sub-folder", comment: "Settings > Export: section title")) {
+                Toggle(String(localized: "One sub-folder per batch", comment: "Settings > Export: switch"),
+                       isOn: $model.exportSettings.usesBatchFolder)
+                if model.exportSettings.usesBatchFolder {
+                    Picker(String(localized: "Batch name", comment: "Settings > Export: how the batch sub-folder is named (free name or date)"),
+                           selection: $model.exportSettings.batchNaming) {
+                        Text("Free name", comment: "Settings > Export: batch sub-folder named as typed")
+                            .tag(ExportSettings.BatchNaming.name)
+                        Text("Date", comment: "File name token button").tag(ExportSettings.BatchNaming.date)
+                    }
+                    if model.exportSettings.batchNaming == .name {
+                        TextField(String(localized: "Batch", comment: "File name token button: batch sub-folder name {batch}"),
+                                  text: $model.exportSettings.batchName,
+                                  prompt: Text("Date if empty", comment: "Settings > Export: placeholder of the batch name field"))
+                    }
+                }
+                Text("Created in the export folder with the first file. {batch} puts its name in file names.",
+                     comment: "Settings > Export: note under the batch sub-folder settings; {batch} is a file name token, not translated")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
             Section(String(localized: "After a scan", comment: "Settings > Export: section title")) {
                 Toggle(String(localized: "Also save a raw TIFF", comment: "Settings > Export: checkbox"),

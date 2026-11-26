@@ -122,7 +122,7 @@ struct ExportTests {
         #expect(settings.counterDigits == 1)
         settings.counterStart = -3
         #expect(settings.counterStart == 0)
-        #expect(ExportToken.allCases.map(\.placeholder) == ["{roll}", "{frame}", "{date}", "{time}", "{n}"])
+        #expect(ExportToken.allCases.map(\.placeholder) == ["{roll}", "{frame}", "{date}", "{time}", "{n}", "{holder}", "{ppi}", "{batch}"])
     }
 
     @Test func templateIsSanitised() {

@@ -11,8 +11,14 @@ public enum ExportToken: String, Sendable, Hashable, CaseIterable {
     case date
     case time
     case counter = "n"
+    /// The holder's format, e.g. "6×7" (lot 2); empty when not specified.
+    case holder
+    /// The resolution in ppi, e.g. "2000" (lot 2); empty for a preview.
+    case ppi
+    /// The batch sub-folder's name (lot 2); empty without a batch sub-folder.
+    case batch
 
-    /// `{roll}`, `{frame}`, `{date}`, `{time}`, `{n}`.
+    /// `{roll}`, `{frame}`, `{date}`, `{time}`, `{n}`, `{holder}`, `{ppi}`, `{batch}`.
     public var placeholder: String { "{\(rawValue)}" }
 
     /// Characters that already separate two parts of a name.
@@ -123,6 +129,34 @@ public struct ExportSettings: Sendable, Hashable, Codable {
         didSet { counterDigits = Self.clamp(counterDigits, Self.counterDigitsRange) }
     }
 
+    /// How a batch sub-folder is named.
+    public enum BatchNaming: String, Sendable, Hashable, Codable, CaseIterable {
+        /// `batchName`, as typed (sanitised).
+        case name
+        /// The day of the file, yyyy-MM-dd.
+        case date
+    }
+    /// Files go into a sub-folder of `folder`, one per batch (lot 2), created
+    /// with the first file. Off by default.
+    public var usesBatchFolder = false
+    public var batchNaming: BatchNaming = .name
+    /// The batch's name for `.name`; an empty name uses the date.
+    public var batchName: String = ""
+
+    /// The batch sub-folder's name at `date`, nil without one.
+    public func batchFolderName(date: Date, calendar: Calendar = .current) -> String? {
+        guard usesBatchFolder else { return nil }
+        if batchNaming == .name, let name = ExportService.sanitizedFileName(batchName) { return name }
+        return ExportService.day(date, calendar: calendar)
+    }
+
+    /// Where new files go at `date`: `folder`, or its batch sub-folder.
+    public func destination(date: Date, calendar: Calendar = .current) -> URL? {
+        guard let folder else { return nil }
+        return batchFolderName(date: date, calendar: calendar).map { folder.appending(path: $0, directoryHint: .isDirectory) }
+            ?? folder
+    }
+
     /// Return pressed or the roll field left: passing to another roll puts
     /// the frame back to 1. Typing alone, or validating the same name, does not.
     public mutating func validateRoll() {
@@ -159,7 +193,7 @@ public struct ExportSettings: Sendable, Hashable, Codable {
 
     private enum CodingKeys: String, CodingKey {
         case folder, nameTemplate, format, compression, roll, validatedRoll, frame, incrementsFrame, counterStart, counterDigits
-        case savesRawTIFF
+        case savesRawTIFF, usesBatchFolder, batchNaming, batchName
         case baseName  // step 2: `<baseName>-<date>-<nnn>.tif`
     }
 
@@ -185,6 +219,9 @@ public struct ExportSettings: Sendable, Hashable, Codable {
         counterDigits = Self.clamp(try container.decodeIfPresent(Int.self, forKey: .counterDigits) ?? 3,
                                    Self.counterDigitsRange)
         savesRawTIFF = try container.decodeIfPresent(Bool.self, forKey: .savesRawTIFF) ?? false
+        usesBatchFolder = try container.decodeIfPresent(Bool.self, forKey: .usesBatchFolder) ?? false
+        batchNaming = (try container.decodeIfPresent(String.self, forKey: .batchNaming)).flatMap(BatchNaming.init(rawValue:)) ?? .name
+        batchName = try container.decodeIfPresent(String.self, forKey: .batchName) ?? ""
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -200,6 +237,22 @@ public struct ExportSettings: Sendable, Hashable, Codable {
         try container.encode(counterStart, forKey: .counterStart)
         try container.encode(counterDigits, forKey: .counterDigits)
         try container.encode(savesRawTIFF, forKey: .savesRawTIFF)
+        try container.encode(usesBatchFolder, forKey: .usesBatchFolder)
+        try container.encode(batchNaming.rawValue, forKey: .batchNaming)
+        try container.encode(batchName, forKey: .batchName)
+    }
+}
+
+/// What a file name is made of besides the settings (lot 2).
+public struct NameContext: Sendable, Hashable {
+    /// `{holder}`: the holder's format, e.g. "6×7"; empty when not specified.
+    public var holder: String
+    /// `{ppi}`: the resolution; nil for a preview.
+    public var ppi: Int?
+
+    public init(holder: String = "", ppi: Int? = nil) {
+        self.holder = holder
+        self.ppi = ppi
     }
 }
 
@@ -208,6 +261,12 @@ public enum ExportError: Error, Hashable, CustomStringConvertible {
     case noImage
     case folderMissing(String)
     case write(String)
+
+    /// An error of the file system while writing (step C maps disk full and
+    /// unwritable folders to their own cases).
+    public init(writing error: any Error) {
+        self = .write(error.localizedDescription)
+    }
 
     public var description: String {
         switch self {
@@ -249,28 +308,49 @@ public enum ExportService {
     }
 
     /// The file name for `settings` at `date`, with the first counter whose
-    /// file does not exist (from `counterStart`). Without `{n}`, the plain
-    /// name is used if free, then `-2`, `-3`… (with `counterDigits` digits)
-    /// are added. An empty roll name removes `{roll}` and its separators
-    /// first; an empty result uses the default template.
+    /// file does not exist (from `counterStart`, or `minimumCounter` if
+    /// higher: the counter remembered for the folder). Without `{n}`, the
+    /// plain name is used if free, then `-2`, `-3`… (with `counterDigits`
+    /// digits) are added. A token whose value is empty (`{roll}`, `{holder}`,
+    /// `{ppi}`, `{batch}`) is removed with its separators first; an empty
+    /// result uses the default template.
     /// `fileExtension`: "tif" for an export, "dng" for a master.
     public static func fileName(settings: ExportSettings, date: Date, calendar: Calendar = .current,
+                                context: NameContext = NameContext(), minimumCounter: Int? = nil,
                                 suffix: String = "", fileExtension: String = "tif",
                                 exists: (String) -> Bool) -> String {
-        let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
-        let day = String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+        fileNameChoice(settings: settings, date: date, calendar: calendar, context: context,
+                       minimumCounter: minimumCounter, suffix: suffix, fileExtension: fileExtension, exists: exists).name
+    }
+
+    /// `fileName`, and the value `{n}` took (nil without `{n}`).
+    public static func fileNameChoice(settings: ExportSettings, date: Date, calendar: Calendar = .current,
+                                      context: NameContext = NameContext(), minimumCounter: Int? = nil,
+                                      suffix: String = "", fileExtension: String = "tif",
+                                      exists: (String) -> Bool) -> (name: String, counter: Int?) {
+        let parts = calendar.dateComponents([.hour, .minute, .second], from: date)
         let time = String(format: "%02d-%02d-%02d", parts.hour ?? 0, parts.minute ?? 0, parts.second ?? 0)
         let frame = padded(settings.frame, 2)
-        // An empty roll name takes its separator with it ("X1--07" would look like a gap).
-        let rollIsEmpty = settings.roll.allSatisfy(\.isWhitespace)
+        // Free text last: a roll, holder or batch name that contains a token is kept as typed.
+        let free: [(ExportToken, String)] = [
+            (.roll, settings.roll), (.holder, context.holder), (.batch, settings.batchFolderName(date: date, calendar: calendar) ?? ""),
+        ]
+        let ppi = context.ppi.map(String.init) ?? ""
+        // An empty value takes its separator with it ("X1--07" would look like a gap).
         func name(_ template: String) -> String? {
-            let template = rollIsEmpty ? ExportToken.roll.removed(from: template) : template
-            // {roll} last: a roll name that contains a token is kept as typed.
-            return sanitizedFileName(template
+            var template = template
+            for (token, value) in free + [(.ppi, ppi)] where value.allSatisfy(\.isWhitespace) {
+                template = token.removed(from: template)
+            }
+            var text = template
                 .replacingOccurrences(of: ExportToken.frame.placeholder, with: frame)
-                .replacingOccurrences(of: ExportToken.date.placeholder, with: day)
+                .replacingOccurrences(of: ExportToken.date.placeholder, with: day(date, calendar: calendar))
                 .replacingOccurrences(of: ExportToken.time.placeholder, with: time)
-                .replacingOccurrences(of: ExportToken.roll.placeholder, with: settings.roll))
+                .replacingOccurrences(of: ExportToken.ppi.placeholder, with: ppi)
+            for (token, value) in free {
+                text = text.replacingOccurrences(of: token.placeholder, with: value)
+            }
+            return sanitizedFileName(text)
         }
         let counter = ExportToken.counter.placeholder
         // Checked with a sample number, so that a template made of {n} alone still counts as a name.
@@ -278,7 +358,7 @@ public enum ExportService {
             ? settings.nameTemplate : ExportSettings.defaultTemplate
         let hasCounter = template.contains(counter)
         let digits = settings.counterDigits
-        var number = hasCounter ? settings.counterStart : 1
+        var number = hasCounter ? max(settings.counterStart, minimumCounter ?? 0) : 1
         while true {
             let formatted = padded(number, digits)
             let candidate: String
@@ -287,8 +367,30 @@ public enum ExportService {
             } else {
                 candidate = name(template)! + (number == 1 ? "" : "-" + formatted) + suffix + "." + fileExtension
             }
-            if !exists(candidate) { return candidate }
+            if !exists(candidate) { return (candidate, hasCounter ? number : nil) }
             number += 1
+        }
+    }
+
+    /// "yyyy-MM-dd".
+    static func day(_ date: Date, calendar: Calendar) -> String {
+        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+    }
+
+    /// Creates the batch sub-folder of `destination` if needed (its parent,
+    /// the export folder, must exist: a missing folder is never recreated).
+    static func prepare(_ destination: URL, settings: ExportSettings, fileManager: FileManager) throws(ExportError) {
+        var isDirectory: ObjCBool = false
+        if fileManager.fileExists(atPath: destination.path, isDirectory: &isDirectory), isDirectory.boolValue { return }
+        guard let folder = settings.folder, destination.standardizedFileURL != folder.standardizedFileURL,
+              fileManager.fileExists(atPath: folder.path, isDirectory: &isDirectory), isDirectory.boolValue else {
+            throw .folderMissing(destination.path)
+        }
+        do {
+            try fileManager.createDirectory(at: destination, withIntermediateDirectories: false)
+        } catch {
+            throw ExportError(writing: error)
         }
     }
 
@@ -329,14 +431,17 @@ public enum ExportService {
 
     /// The name the next export would get, for the settings panel.
     /// Same rules as `export`: a version of `master` if given, and a name
-    /// counts as taken when the image or (`withRecipe`) its recipe exists.
+    /// counts as taken when the image or (`withRecipe`) its recipe exists,
+    /// in the batch sub-folder when there is one.
     public static func nextFileName(settings: ExportSettings, date: Date = Date(), versionOf master: URL? = nil,
                                     withRecipe: Bool = false, sample: SampleMark? = nil,
-                                    fileManager: FileManager = .default) -> String {
-        let folder = master?.deletingLastPathComponent() ?? settings.folder
+                                    context: NameContext = NameContext(), minimumCounter: Int? = nil,
+                                    fileExtension: String = "tif", fileManager: FileManager = .default) -> String {
+        let folder = master?.deletingLastPathComponent() ?? settings.destination(date: date)
         let taken = isTaken(in: folder, withRecipe: withRecipe, fileManager: fileManager)
         return master.map { versionFileName(of: $0, exists: taken) }
-            ?? fileName(settings: settings, date: date, suffix: sample?.suffix ?? "", exists: taken)
+            ?? fileName(settings: settings, date: date, context: context, minimumCounter: minimumCounter,
+                        suffix: sample?.suffix ?? "", fileExtension: fileExtension, exists: taken)
     }
 
     /// A file name is taken in `folder` when the image exists, or its recipe (`withRecipe`).
@@ -349,30 +454,48 @@ public enum ExportService {
         }
     }
 
-    /// Writes `image` into the settings' folder and returns the file's URL.
-    /// `resolution`: pixels per inch written in the file (72 for a preview,
-    /// the scan's resolution for a scan). With a `recipe`, its JSON file is
-    /// written next to the image (`<name>.x1recipe.json`); `applyRecipe`
-    /// renders the recipe into the pixels (Export), otherwise the pixels are
-    /// the scanner's (the scan's master). `versionOf`: the master this export
-    /// is made from; the file is then `<master>_v1.tif`, `_v2`… and never
-    /// replaces the master or another version.
+    /// `exportFile`, returning the URL only.
     public static func export(_ image: PreviewImage?, settings: ExportSettings, date: Date = Date(),
                               resolution: Int = 72, recipe: Recipe? = nil, applyRecipe: Bool = false,
                               pixelAspectRatio: Double = 1, versionOf master: URL? = nil, sample: SampleMark? = nil,
+                              context: NameContext = NameContext(), minimumCounter: Int? = nil,
                               fileManager: FileManager = .default) throws(ExportError) -> URL {
-        guard let folder = master?.deletingLastPathComponent() ?? settings.folder else { throw .noFolder }
+        try exportFile(image, settings: settings, date: date, resolution: resolution, recipe: recipe,
+                       applyRecipe: applyRecipe, pixelAspectRatio: pixelAspectRatio, versionOf: master, sample: sample,
+                       context: context, minimumCounter: minimumCounter, fileManager: fileManager).url
+    }
+
+    /// Writes `image` into the settings' folder (its batch sub-folder when
+    /// there is one, created with the first file) and returns the file's URL
+    /// and the value `{n}` took. `resolution`: pixels per inch written in the
+    /// file (72 for a preview, the scan's resolution for a scan). With a
+    /// `recipe`, its JSON file is written next to the image
+    /// (`<name>.x1recipe.json`); `applyRecipe` renders the recipe into the
+    /// pixels (Export). `versionOf`: the master this export is made from;
+    /// the file is then `<master>_v1.tif`, `_v2`… next to it, and never
+    /// replaces the master or another version.
+    public static func exportFile(_ image: PreviewImage?, settings: ExportSettings, date: Date = Date(),
+                                  resolution: Int = 72, recipe: Recipe? = nil, applyRecipe: Bool = false,
+                                  pixelAspectRatio: Double = 1, versionOf master: URL? = nil, sample: SampleMark? = nil,
+                                  context: NameContext = NameContext(), minimumCounter: Int? = nil,
+                                  fileManager: FileManager = .default) throws(ExportError) -> (url: URL, counter: Int?) {
+        guard let folder = master?.deletingLastPathComponent() ?? settings.destination(date: date) else { throw .noFolder }
         // An incomplete image is never exported (user's decision of 2026-11-25; Export is disabled then).
         guard let image, image.height > 0, image.isComplete else { throw .noImage }
-        var isDirectory: ObjCBool = false
-        guard fileManager.fileExists(atPath: folder.path, isDirectory: &isDirectory), isDirectory.boolValue else {
-            throw .folderMissing(folder.path)
+        if master == nil {
+            try prepare(folder, settings: settings, fileManager: fileManager)
+        } else {
+            var isDirectory: ObjCBool = false
+            guard fileManager.fileExists(atPath: folder.path, isDirectory: &isDirectory), isDirectory.boolValue else {
+                throw .folderMissing(folder.path)
+            }
         }
         let taken = isTaken(in: folder, withRecipe: recipe != nil, fileManager: fileManager)
         // A version of a sample's master keeps the master's name, suffix included.
-        let name = master.map { versionFileName(of: $0, exists: taken) }
-            ?? fileName(settings: settings, date: date, suffix: sample?.suffix ?? "", exists: taken)
-        let url = folder.appending(path: name)
+        let choice: (name: String, counter: Int?) = master.map { (versionFileName(of: $0, exists: taken), nil) }
+            ?? fileNameChoice(settings: settings, date: date, context: context, minimumCounter: minimumCounter,
+                              suffix: sample?.suffix ?? "", exists: taken)
+        let url = folder.appending(path: choice.name)
         let pixels = if let recipe, applyRecipe {
             RecipeRenderer.render(image.exportImage, pixelAspectRatio: pixelAspectRatio, recipe: recipe)
         } else {
@@ -387,16 +510,16 @@ public enum ExportService {
                 try recipe.jsonData().write(to: recipeURL, options: .withoutOverwriting)
             }
         } catch {
-            throw .write(error.localizedDescription)
+            throw ExportError(writing: error)
         }
         do {
             try tiffData(for: pixels, settings: settings, resolution: resolution, description: sample.map { _ in SampleMark.description })
                 .write(to: url, options: .withoutOverwriting)
         } catch {
             if let recipeURL { try? fileManager.removeItem(at: recipeURL) }
-            throw .write(error.localizedDescription)
+            throw ExportError(writing: error)
         }
-        return url
+        return (url, choice.counter)
     }
 
     /// `<master>_v1.tif`, `_v2`…: the first version whose name is free.

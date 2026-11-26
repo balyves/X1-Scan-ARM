@@ -73,4 +73,5 @@ Cette aide décrit l’application telle qu’elle est aujourd’hui.
 - [Règle de redressement](tool-rule.md)
 - [Réinitialiser le cadrage](prepare.md#reset)
 - [Résolution](scan.md#resolution)
+- [Sous-dossier par lot](output.md#batch)
 - [Zones d’exposition](tool-exposure-zones.md)

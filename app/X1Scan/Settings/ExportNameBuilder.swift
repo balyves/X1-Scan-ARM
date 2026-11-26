@@ -84,12 +84,15 @@ struct ExportNameBuilder: View {
             }
             .font(.callout)
 
-            Text(ExportNameHelp.next(model))
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .lineLimit(2)
-                .truncationMode(.middle)
-                .textSelection(.enabled)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(ExportNameHelp.next(model))
+                Text(ExportNameHelp.nextScan(model))
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .lineLimit(2)
+            .truncationMode(.middle)
+            .textSelection(.enabled)
         }
     }
 
@@ -131,5 +134,12 @@ enum ExportNameHelp {
     static func next(_ model: AppModel) -> String {
         _ = model.lastExport  // recomputed after each export: the number moves on
         return String(localized: "Next file: \(model.nextExportFileName())", comment: "Export: name of the next file")
+    }
+
+    /// The next scan's master: "Next scan: Lot A/X1-019.dng".
+    static func nextScan(_ model: AppModel) -> String {
+        _ = model.lastScanSave  // recomputed after each scan
+        return String(localized: "Next scan: \(model.nextScanFileName())",
+                      comment: "Export: name of the next scan's master DNG, with its batch sub-folder if any")
     }
 }

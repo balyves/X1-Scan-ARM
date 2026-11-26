@@ -627,6 +627,8 @@ public final class AppModel {
     private enum Keys {
         static let source = "ScannerSource"
         static let exportSettings = "ExportSettings"
+        /// Last `{n}` written in each folder (path → number), lot 2.
+        static let exportCounters = "ExportCounters"
         static let scanSettings = "ScanSettings"
         static let grid = "GridSettings"
         static let showsExposureZones = "ShowExposureZones"
@@ -980,16 +982,43 @@ public final class AppModel {
         }
         info.lines = session.image?.height
         let image = session.image, sample = sampleMark, lock = locksMasters
+        let context = nameContext(ppi: ScanScript.resolution)
+        let destination = settings.destination(date: date)
+        let minimum = destination.map { rememberedCounter(in: $0) }
         let result = Result { () throws(ExportError) -> MasterSave in
-            guard let folder = settings.folder else { throw .noFolder }
+            guard let folder = destination else { throw .noFolder }
             guard let image, image.height > 0, image.isComplete else { throw .noImage }
+            try ExportService.prepare(folder, settings: settings, fileManager: .default)
             return try MasterWriter.write(image.exportImage, info: info, recipe: recipe, settings: settings,
-                                          folder: folder, sample: sample, rawTIFF: settings.savesRawTIFF, lock: lock)
+                                          folder: folder, sample: sample, rawTIFF: settings.savesRawTIFF, lock: lock,
+                                          context: context, minimumCounter: minimum)
         }
+        if case .success(let save) = result, let folder = destination { remember(save.counter, in: folder) }
         lastMasterSave = try? result.get()
         lastScanSave = result.map(\.url)
         if case .success(let save) = result { scanMaster = save.url }
         if case .success = result, exportSettings.incrementsFrame { exportSettings.frame += 1 }
+    }
+
+    /// What file names are made of besides the settings: the holder chosen
+    /// and, for a scan, its resolution.
+    func nameContext(ppi: Int?) -> NameContext {
+        NameContext(holder: selectedHolder.map { ExportService.sanitizedFileName($0.format) ?? "" } ?? "", ppi: ppi)
+    }
+
+    /// The counter remembered for `folder`: the next `{n}` is never below it
+    /// plus one, even after files were removed (lot 2).
+    func rememberedCounter(in folder: URL) -> Int {
+        let counters = defaults.dictionary(forKey: Keys.exportCounters) as? [String: Int] ?? [:]
+        return (counters[folder.resolvingSymlinksInPath().standardizedFileURL.path] ?? -1) + 1
+    }
+
+    private func remember(_ counter: Int?, in folder: URL) {
+        guard let counter else { return }
+        var counters = defaults.dictionary(forKey: Keys.exportCounters) as? [String: Int] ?? [:]
+        let key = folder.resolvingSymlinksInPath().standardizedFileURL.path
+        counters[key] = max(counters[key] ?? counter, counter)
+        defaults.set(counters, forKey: Keys.exportCounters)
     }
 
     /// The app's version ("0.2"), written in the master.
@@ -1097,15 +1126,20 @@ public final class AppModel {
         let resolution = session.kind == .scan ? ScanScript.resolution : 72
         let image = session.image, settings = exportSettings, recipe = appliedRecipe, sample = sampleMark
         let aspect = viewport.pixelAspectRatio
+        let context = nameContext(ppi: session.kind == .scan ? resolution : nil)
+        let destination = master == nil ? settings.destination(date: date) : nil
+        let minimum = destination.map { rememberedCounter(in: $0) }
         isExporting = true
-        let result = await Task.detached(priority: .userInitiated) {
-            Result { () throws(ExportError) -> URL in
-                try ExportService.export(image, settings: settings, date: date, resolution: resolution,
-                                         recipe: recipe, applyRecipe: true, pixelAspectRatio: aspect, versionOf: master,
-                                         sample: sample)
+        let written = await Task.detached(priority: .userInitiated) {
+            Result { () throws(ExportError) -> (url: URL, counter: Int?) in
+                try ExportService.exportFile(image, settings: settings, date: date, resolution: resolution,
+                                             recipe: recipe, applyRecipe: true, pixelAspectRatio: aspect, versionOf: master,
+                                             sample: sample, context: context, minimumCounter: minimum)
             }
         }.value
         isExporting = false
+        if case .success(let file) = written, let destination { remember(file.counter, in: destination) }
+        let result = written.map(\.url)
         lastExport = result
         // A version of a master is the same frame: the frame number does not move.
         if case .success = result, master == nil, exportSettings.incrementsFrame { exportSettings.frame += 1 }
@@ -1183,10 +1217,29 @@ public final class AppModel {
     /// The name the next export would get.
     public func nextExportFileName(date: Date = Date()) -> String {
         // As the export will write it: with the roll name validated, a version of the
-        // scan's master when a saved scan is shown, a recipe beside it.
-        ExportService.nextFileName(settings: exportSettings.validated, date: date,
-                                   versionOf: session.kind == .scan ? scanMaster : nil, withRecipe: true,
-                                   sample: sampleMark)
+        // scan's master when a saved scan is shown, a recipe beside it, in the batch sub-folder.
+        let settings = exportSettings.validated
+        let master = session.kind == .scan ? scanMaster : nil
+        let name = ExportService.nextFileName(settings: settings, date: date, versionOf: master, withRecipe: true,
+                                              sample: sampleMark,
+                                              context: nameContext(ppi: session.kind == .scan ? ScanScript.resolution : nil),
+                                              minimumCounter: settings.destination(date: date).map { rememberedCounter(in: $0) })
+        guard master == nil, let batch = settings.batchFolderName(date: date) else { return name }
+        return batch + "/" + name
+    }
+
+    /// The name the next scan's master would get ("Lot-A/X1-019.dng"), lot 2.
+    public func nextScanFileName(date: Date = Date()) -> String {
+        let settings = exportSettings.validated
+        let destination = settings.destination(date: date)
+        let taken = destination.map { MasterWriter.isTaken(in: $0, rawTIFF: settings.savesRawTIFF) }
+        let name = ExportService.fileName(settings: settings, date: date, context: nameContext(ppi: ScanScript.resolution),
+                                          minimumCounter: destination.map { rememberedCounter(in: $0) },
+                                          suffix: sampleMark?.suffix ?? "", fileExtension: MasterWriter.fileExtension) {
+            taken?($0) ?? false
+        }
+        guard let batch = settings.batchFolderName(date: date) else { return name }
+        return batch + "/" + name
     }
 
     // MARK: Viewport

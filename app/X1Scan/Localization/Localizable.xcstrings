@@ -3196,7 +3196,8 @@
             "value": "Porte-film"
           }
         }
-      }
+      },
+      "comment": "Panel label: film holder; also a file name token button {holder}"
     },
     "Not specified": {
       "extractionState": "manual",
@@ -3218,7 +3219,8 @@
             "value": "Résolution"
           }
         }
-      }
+      },
+      "comment": "Panel label; also a file name token button {ppi}"
     },
     "Input": {
       "extractionState": "manual",
@@ -7841,6 +7843,102 @@
           "stringUnit": {
             "state": "translated",
             "value": "Porte-film diapositives montées %@"
+          }
+        }
+      }
+    },
+    "Batch": {
+      "comment": "File name token button: batch sub-folder name {batch}",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lot"
+          }
+        }
+      }
+    },
+    "Next scan: %@": {
+      "comment": "Export: name of the next scan's master DNG, with its batch sub-folder if any",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prochaine numérisation : %@"
+          }
+        }
+      }
+    },
+    "Batch sub-folder": {
+      "comment": "Settings > Export: section title",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sous-dossier par lot"
+          }
+        }
+      }
+    },
+    "One sub-folder per batch": {
+      "comment": "Settings > Export: switch",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un sous-dossier par lot"
+          }
+        }
+      }
+    },
+    "Free name": {
+      "comment": "Settings > Export: batch sub-folder named as typed",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom libre"
+          }
+        }
+      }
+    },
+    "Date if empty": {
+      "comment": "Settings > Export: placeholder of the batch name field",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date si vide"
+          }
+        }
+      }
+    },
+    "Created in the export folder with the first file. {batch} puts its name in file names.": {
+      "comment": "Settings > Export: note under the batch sub-folder settings; {batch} is a file name token, not translated",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créé dans le dossier d’export avec le premier fichier. {batch} met son nom dans les noms de fichier."
+          }
+        }
+      }
+    },
+    "Batch name": {
+      "comment": "Settings > Export: how the batch sub-folder is named (free name or date)",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom du lot"
           }
         }
       }

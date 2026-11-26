@@ -44,6 +44,7 @@ This help describes the application as it is today.
 - [Adapters and cable](hardware.md#chain)
 - [Angle](prepare.md#angle)
 - [ASFireWire](hardware.md#asfirewire)
+- [Batch sub-folder](output.md#batch)
 - [Compression](output.md#compression)
 - [Constrain to image](prepare.md#constrain)
 - [Crop](tool-crop.md)

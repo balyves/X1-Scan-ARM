@@ -186,6 +186,8 @@ public struct MasterSave: Sendable, Hashable {
     public var locked: Bool
     /// The raw TIFF beside it (Settings > Export), when asked for.
     public var rawTIFF: Result<URL, ExportError>?
+    /// The value `{n}` took in the name (nil without `{n}`), remembered for the folder.
+    public var counter: Int?
 }
 
 /// Writes a scan's master once (docs/decisions.md, "Master DNG"): a linear
@@ -201,6 +203,7 @@ public enum MasterWriter {
     /// its TIFF exists. `lock`: false only in tests.
     public static func write(_ image: RGB16Image, info: MasterInfo, recipe: Recipe, settings: ExportSettings,
                              folder: URL, sample: SampleMark? = nil, rawTIFF: Bool = false, lock: Bool = true,
+                             context: NameContext = NameContext(), minimumCounter: Int? = nil,
                              timeZone: TimeZone = .current,
                              fileManager: FileManager = .default) throws(ExportError) -> MasterSave {
         var isDirectory: ObjCBool = false
@@ -211,24 +214,23 @@ public enum MasterWriter {
             software: info.software, date: info.date, timeZone: timeZone, resolution: info.resolution,
             xmp: XMPPacket.master(info, timeZone: timeZone),
             description: sample.map { _ in SampleMark.description }, lensModel: info.lens))
-        let taken = { (name: String) -> Bool in
-            let url = folder.appending(path: name)
-            return fileManager.fileExists(atPath: url.path)
-                || fileManager.fileExists(atPath: Recipe.fileURL(forImage: url).path)
-                || (rawTIFF && fileManager.fileExists(atPath: url.deletingPathExtension().appendingPathExtension("tif").path))
-        }
+        let taken = isTaken(in: folder, rawTIFF: rawTIFF, fileManager: fileManager)
         // The DNG under a temporary name, then renamed only if the name is still free.
         let temporary = folder.appending(path: ".x1scan-\(UUID().uuidString).tmp")
         do {
             try dng.write(to: temporary, options: .withoutOverwriting)
         } catch {
-            throw .write(error.localizedDescription)
+            throw ExportError(writing: error)
         }
         var url: URL
+        var counter: Int?
         var refused: Set<String> = []
         while true {
-            let name = ExportService.fileName(settings: settings, date: info.date, suffix: sample?.suffix ?? "",
-                                              fileExtension: fileExtension) { taken($0) || refused.contains($0) }
+            let choice = ExportService.fileNameChoice(settings: settings, date: info.date, context: context,
+                                                      minimumCounter: minimumCounter, suffix: sample?.suffix ?? "",
+                                                      fileExtension: fileExtension) { taken($0) || refused.contains($0) }
+            let name = choice.name
+            counter = choice.counter
             url = folder.appending(path: name)
             if renamex_np(temporary.path, url.path, UInt32(RENAME_EXCL)) == 0 { break }
             let code = errno
@@ -266,7 +268,7 @@ public enum MasterWriter {
             throw .write(error.localizedDescription)
         }
         let locked = lock && (try? fileManager.setAttributes([.immutable: true], ofItemAtPath: url.path)) != nil
-        var save = MasterSave(url: url, recipeURL: recipeURL, sha256: sha256, locked: locked)
+        var save = MasterSave(url: url, recipeURL: recipeURL, sha256: sha256, locked: locked, counter: counter)
         if rawTIFF {
             let tiffURL = url.deletingPathExtension().appendingPathExtension("tif")
             var tiffSettings = settings
@@ -283,6 +285,17 @@ public enum MasterWriter {
             }
         }
         return save
+    }
+
+    /// A master's name is taken in `folder` when the DNG, its recipe or
+    /// (`rawTIFF`) its TIFF exists. Shared with the "Next scan" preview.
+    public static func isTaken(in folder: URL, rawTIFF: Bool, fileManager: FileManager = .default) -> (String) -> Bool {
+        { name in
+            let url = folder.appending(path: name)
+            return fileManager.fileExists(atPath: url.path)
+                || fileManager.fileExists(atPath: Recipe.fileURL(forImage: url).path)
+                || (rawTIFF && fileManager.fileExists(atPath: url.deletingPathExtension().appendingPathExtension("tif").path))
+        }
     }
 
     /// SHA-256 of a file, lowercase hex (to check a master against its recipe).
