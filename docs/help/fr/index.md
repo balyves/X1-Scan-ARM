@@ -18,6 +18,7 @@ Cette aide décrit l’application telle qu’elle est aujourd’hui.
 - [Préparer : Original et Cadrage](prepare.md)
 - [Scan](scan.md)
 - [Sortie](output.md)
+- [Métadonnées](metadata.md)
 - [Informations : Histogramme et Exposition](information.md)
 
 ### Masquer le panneau {#hide-panel}
@@ -63,6 +64,7 @@ Cette aide décrit l’application telle qu’elle est aujourd’hui.
 - [Masquer le panneau](index.md#hide-panel)
 - [Master DNG](output.md#master)
 - [Matériel et connexion](hardware.md)
+- [Métadonnées (modèles IPTC)](metadata.md)
 - [Mode découverte](discovery.md)
 - [Nom de fichier](output.md#name)
 - [Numériser](scan.md#scan-button)

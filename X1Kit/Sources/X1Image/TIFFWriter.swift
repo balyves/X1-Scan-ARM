@@ -94,8 +94,9 @@ public enum TIFFWriter {
 
     /// `resolution`: pixels per inch written in XResolution / YResolution (72 by default).
     /// `description`: an ImageDescription (ASCII), only when given (the application's samples).
+    /// `xmp`: an XMP packet (tag 700), only when given.
     public static func data(for image: RGB16Image, format: TIFFFormat, compression: TIFFCompression,
-                            iccProfile: Data?, resolution: Int = 72, description: String? = nil) -> Data {
+                            iccProfile: Data?, resolution: Int = 72, description: String? = nil, xmp: Data? = nil) -> Data {
         let samples = ExportConversion.samples(of: image, as: format)
         var pixels = bytes(of: samples, bitsPerSample: format.bitsPerSample)
         if compression != .none {
@@ -109,7 +110,7 @@ public enum TIFFWriter {
         }
         return container(width: image.width, height: image.height, format: format, compression: compression,
                          strip: strip, iccProfile: iccProfile, resolution: UInt32(max(resolution, 1)),
-                         description: description)
+                         description: description, xmp: xmp)
     }
 
     public static func write(_ image: RGB16Image, to url: URL) throws {
@@ -158,7 +159,8 @@ public enum TIFFWriter {
     }
 
     private static func container(width: Int, height: Int, format: TIFFFormat, compression: TIFFCompression,
-                                  strip: Data, iccProfile: Data?, resolution: UInt32, description: String?) -> Data {
+                                  strip: Data, iccProfile: Data?, resolution: UInt32, description: String?,
+                                  xmp: Data? = nil) -> Data {
         // Layout: header | IFD | BitsPerSample (RGB) | XResolution | YResolution | ICC profile | strip
         var entries: [(tag: UInt16, type: UInt16, count: UInt32, value: UInt32, extra: Data?)] = []
         func short(_ tag: UInt16, _ value: UInt16) { entries.append((tag, 3, 1, UInt32(value), nil)) }
@@ -190,6 +192,7 @@ public enum TIFFWriter {
         short(284, 1)                                                    // PlanarConfiguration: interleaved
         short(296, 2)                                                    // ResolutionUnit: inch
         if compression != .none { short(317, 2) }                       // Predictor: horizontal
+        if let xmp { block(700, 1, UInt32(xmp.count), xmp) }             // XMP
         if let iccProfile { block(34675, 7, UInt32(iccProfile.count), iccProfile) }  // ICC profile
         entries.sort { $0.tag < $1.tag }
 

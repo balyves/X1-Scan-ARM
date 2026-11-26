@@ -618,6 +618,13 @@ public final class AppModel {
     public var exportSettings: ExportSettings {
         didSet { saveExportSettings() }
     }
+    /// Metadata templates (Settings › Metadata, lot 2 step E): the default one
+    /// goes into exports; its author and copyright into the master, once.
+    public var metadataTemplates: MetadataTemplates {
+        didSet {
+            if let data = try? JSONEncoder().encode(metadataTemplates) { defaults.set(data, forKey: Keys.metadataTemplates) }
+        }
+    }
     public private(set) var lastExport: Result<URL, ExportError>?
     /// The scan shown was saved as this master (DNG and its recipe):
     /// Export then writes `<master>_v1.tif`, `_v2`… next to it.
@@ -629,6 +636,8 @@ public final class AppModel {
         static let exportSettings = "ExportSettings"
         /// Last `{n}` written in each folder (path → number), lot 2.
         static let exportCounters = "ExportCounters"
+        /// Metadata templates and the default one (lot 2, step E).
+        static let metadataTemplates = "MetadataTemplates"
         static let scanSettings = "ScanSettings"
         static let grid = "GridSettings"
         static let showsExposureZones = "ShowExposureZones"
@@ -721,6 +730,8 @@ public final class AppModel {
             .flatMap { try? JSONDecoder().decode(GridSettings.self, from: $0) } ?? GridSettings()
         exportSettings = defaults.data(forKey: Keys.exportSettings)
             .flatMap { try? JSONDecoder().decode(ExportSettings.self, from: $0) } ?? ExportSettings()
+        metadataTemplates = defaults.data(forKey: Keys.metadataTemplates)
+            .flatMap { try? JSONDecoder().decode(MetadataTemplates.self, from: $0) } ?? MetadataTemplates()
         // Not saved here: "last chosen" is the last source chosen in the interface
         // (`source.didSet`), never one imposed at launch (startup setting or
         // the -StartupSource argument).
@@ -1008,6 +1019,12 @@ public final class AppModel {
             info.lens = MasterInfo.lens(for: holder)
         }
         info.owner = exportSettings.scannerOwner
+        // Author and copyright of the default template, written once in the master
+        // (user's decision 4 of 2026-11-26); nothing when it is empty.
+        if let template = metadataTemplates.defaultTemplate {
+            info.creator = template.creator
+            info.rights = template.copyright
+        }
         if let window = try? PreviewSession.scanGeometry() {
             info.windowFirstColumn = window.firstColumn
             info.windowWidth = window.width
@@ -1280,19 +1297,22 @@ public final class AppModel {
         if settings.fileType == .dng && master == nil { return .failure(.noImage) }
         // The master's own metadata (holder, owner as they were at the scan).
         let info = scanMasterInfo ?? scanInfo(date: scanSavedAt ?? date)
+        let template = metadataTemplates.defaultTemplate
+        let software = info.software  // "X1 Scan <version> by <publisher>", as in the master
         isExporting = true
         let written = await Task.detached(priority: .userInitiated) {
             Result { () throws(ExportError) -> (url: URL, counter: Int?) in
                 if settings.fileType == .dng, let master {
                     guard let image, image.isComplete else { throw .noImage }
                     let url = try ExportService.exportDNG(image.exportImage, info: info, recipe: recipe, versionOf: master,
-                                                          sample: sample)
+                                                          sample: sample, template: template)
                     return (url, nil)
                 }
+                let xmp = XMPPacket.export(software: software, date: date, template: template)
                 return try ExportService.exportFile(image, settings: settings, date: date, resolution: resolution,
                                                     recipe: recipe, applyRecipe: true, pixelAspectRatio: aspect,
                                                     versionOf: master, sample: sample, context: context,
-                                                    minimumCounter: minimum)
+                                                    minimumCounter: minimum, xmp: xmp)
             }
         }.value
         isExporting = false

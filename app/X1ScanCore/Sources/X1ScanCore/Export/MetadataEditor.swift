@@ -1,0 +1,253 @@
+// SPDX-License-Identifier: MIT
+import Foundation
+
+/// Writes a metadata template into files already saved (lot 2, step E;
+/// docs/decisions.md, "Metadata"), never their pixels:
+/// - an export (TIFF or DNG) whose first IFD has an XMP packet (tag 700):
+///   the merged packet is appended at the end of a copy, the entry points
+///   to it, and the copy replaces the file; every other byte is unchanged;
+/// - a master (locked, or named as master by the recipe beside it), a
+///   Hasselblad .fff / .3f (read only: never written), or a TIFF without an
+///   XMP packet: a sidecar `<name>.xmp`, created or merged.
+public enum MetadataEditor {
+    public enum Outcome: Sendable, Hashable {
+        /// The XMP inside the file was updated.
+        case embedded
+        /// A sidecar `.xmp` was written next to the file.
+        case sidecar(URL)
+        /// Not a file this editor handles.
+        case skipped
+        case failed(Failure)
+    }
+
+    /// Why a file could not be edited (the app says it in its language).
+    public enum Failure: Sendable, Hashable {
+        /// The file's XMP packet could not be read as XML.
+        case unreadableMetadata
+        /// macOS refused to read or write; its reason (not translated by the app).
+        case file(String)
+    }
+
+    static func failure(_ error: any Error) -> Failure {
+        error is XMPMerge.MergeError || error is TIFFXMP.PatchError || (error as NSError).domain == XMLParser.errorDomain
+            ? .unreadableMetadata : .file(error.localizedDescription)
+    }
+
+    /// Extensions of the files a folder brings in.
+    public static let handledExtensions: Set<String> = ["tif", "tiff", "dng", "fff", "3f"]
+    /// Read only: only a sidecar, never a write into the file.
+    public static let readOnlyExtensions: Set<String> = ["fff", "3f"]
+
+    /// The files of `urls` (files as given, folders listed without going
+    /// into sub-folders) this editor handles, sorted by name.
+    public static func files(in urls: [URL], fileManager: FileManager = .default) -> [URL] {
+        var result: [URL] = []
+        for url in urls {
+            var isDirectory: ObjCBool = false
+            guard fileManager.fileExists(atPath: url.path, isDirectory: &isDirectory) else { continue }
+            if isDirectory.boolValue {
+                let names = (try? fileManager.contentsOfDirectory(atPath: url.path)) ?? []
+                result += names.filter { !$0.hasPrefix(".") }.map { url.appending(path: $0) }
+                    .filter { handledExtensions.contains($0.pathExtension.lowercased()) }
+            } else if handledExtensions.contains(url.pathExtension.lowercased()) {
+                result.append(url)
+            }
+        }
+        return result.sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }
+    }
+
+    /// Applies `template` to `url`.
+    public static func apply(_ template: MetadataTemplate, to url: URL, date: Date = Date(),
+                             fileManager: FileManager = .default) -> Outcome {
+        let ext = url.pathExtension.lowercased()
+        guard handledExtensions.contains(ext) else { return .skipped }
+        if readOnlyExtensions.contains(ext) || isProtected(url, fileManager: fileManager) {
+            return writeSidecar(template, for: url, date: date, fileManager: fileManager)
+        }
+        do {
+            let data = try Data(contentsOf: url)
+            guard let packet = TIFFXMP.packet(in: data) else {
+                return writeSidecar(template, for: url, date: date, fileManager: fileManager)
+            }
+            let merged = try XMPMerge.apply(template, to: packet, date: date)
+            let patched = try TIFFXMP.replacingPacket(in: data, with: merged)
+            // A copy beside it, then swapped in: the file is never left half written.
+            let temporary = url.deletingLastPathComponent().appending(path: ".x1scan-\(UUID().uuidString).tmp")
+            try patched.write(to: temporary, options: .withoutOverwriting)
+            do {
+                _ = try fileManager.replaceItemAt(url, withItemAt: temporary)
+            } catch {
+                try? fileManager.removeItem(at: temporary)
+                throw error
+            }
+            return .embedded
+        } catch {
+            return .failed(failure(error))
+        }
+    }
+
+    /// A master: locked, or named as the master by the recipe beside it.
+    static func isProtected(_ url: URL, fileManager: FileManager) -> Bool {
+        if (try? fileManager.attributesOfItem(atPath: url.path)[.immutable] as? Bool) == true { return true }
+        guard let data = try? Data(contentsOf: Recipe.fileURL(forImage: url)),
+              let recipe = try? Recipe.decode(from: data) else { return false }
+        return recipe.master?.file == url.lastPathComponent
+    }
+
+    /// `<name>.xmp` beside `url` (Adobe's sidecar name), merged if it exists.
+    public static func sidecarURL(for url: URL) -> URL {
+        url.deletingPathExtension().appendingPathExtension("xmp")
+    }
+
+    static func writeSidecar(_ template: MetadataTemplate, for url: URL, date: Date,
+                             fileManager: FileManager) -> Outcome {
+        let sidecar = sidecarURL(for: url)
+        do {
+            let existing = fileManager.fileExists(atPath: sidecar.path) ? try Data(contentsOf: sidecar) : nil
+            let merged = try XMPMerge.apply(template, to: existing, date: date)
+            try merged.write(to: sidecar, options: .atomic)
+            return .sidecar(sidecar)
+        } catch {
+            return .failed(failure(error))
+        }
+    }
+}
+
+/// Merges a template into an XMP packet: the template's non-empty
+/// properties replace those of the packet, everything else is kept.
+public enum XMPMerge {
+    public enum MergeError: Error { case noDescription }
+
+    /// `packet` nil: a new packet with the template only.
+    public static func apply(_ template: MetadataTemplate, to packet: Data?, date: Date) throws -> Data {
+        let source = packet ?? Data(XMPPacket.empty(date: date).utf8)
+        let document = try XMLDocument(data: source, options: [.nodePreserveWhitespace])
+        let rdf = "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+        guard let description = try document.nodes(forXPath: "//*[local-name()='Description']").first as? XMLElement,
+              description.uri == rdf else { throw MergeError.noDescription }
+        for (prefix, uri) in XMPNamespaces.all where description.namespace(forPrefix: prefix) == nil {
+            description.addNamespace(XMLNode.namespace(withName: prefix, stringValue: uri) as! XMLNode)
+        }
+        let uris = Dictionary(uniqueKeysWithValues: XMPNamespaces.all.map { ($0.prefix, $0.uri) })
+        // Remove what the template replaces, as element or attribute.
+        for (prefix, name) in template.writtenProperties {
+            guard let uri = uris[prefix] else { continue }
+            for child in description.children ?? [] {
+                if let element = child as? XMLElement, element.localName == name, element.uri == uri { element.detach() }
+            }
+            for attribute in description.attributes ?? [] where attribute.localName == name && attribute.uri == uri {
+                description.removeAttribute(forName: attribute.name ?? "")
+            }
+        }
+        // The new elements, parsed inside a wrapper that declares the namespaces.
+        let declarations = (XMPNamespaces.all + [("rdf", rdf)]).map { #"xmlns:\#($0.0)="\#($0.1)""# }.joined(separator: " ")
+        let fragment = "<wrapper \(declarations)>" + template.xmpElements.joined() + "</wrapper>"
+        let wrapper = try XMLDocument(xmlString: fragment, options: []).rootElement()
+        for child in wrapper?.children ?? [] {
+            child.detach()
+            description.addChild(child)
+        }
+        if let modify = description.attribute(forName: "xmp:MetadataDate") {
+            modify.stringValue = XMPPacket.isoDate(date, .current)
+        } else {
+            description.addAttribute(XMLNode.attribute(withName: "xmp:MetadataDate", uri: uris["xmp"]!,
+                                                       stringValue: XMPPacket.isoDate(date, .current)) as! XMLNode)
+        }
+        return document.xmlData(options: [.nodePreserveWhitespace])
+    }
+}
+
+/// The XMP packet (tag 700) of the first IFD of a classic TIFF or DNG.
+public enum TIFFXMP {
+    public enum PatchError: Error { case notTIFF, noPacket, tooLarge }
+
+    struct Entry { var position: Int; var type: UInt16; var count: Int; var offset: Int; var bigEndian: Bool }
+
+    static func entry(in data: Data) -> Entry? {
+        let bytes = [UInt8](data.prefix(16))
+        guard bytes.count >= 8 else { return nil }
+        let big: Bool
+        switch (bytes[0], bytes[1]) {
+        case (0x49, 0x49): big = false
+        case (0x4D, 0x4D): big = true
+        default: return nil
+        }
+        func u16(_ o: Int) -> Int {
+            guard o + 2 <= data.count else { return 0 }
+            let a = Int(data[data.startIndex + o]), b = Int(data[data.startIndex + o + 1])
+            return big ? a << 8 | b : b << 8 | a
+        }
+        func u32(_ o: Int) -> Int { big ? u16(o) << 16 | u16(o + 2) : u16(o + 2) << 16 | u16(o) }
+        guard u16(2) == 42 else { return nil }
+        let ifd = u32(4)
+        let count = u16(ifd)
+        guard ifd > 0, ifd + 2 + count * 12 <= data.count else { return nil }
+        for i in 0..<count {
+            let at = ifd + 2 + 12 * i
+            guard u16(at) == 700 else { continue }
+            let type = UInt16(u16(at + 2)), n = u32(at + 4)
+            guard type == 1 || type == 7 else { return nil }
+            let offset = n <= 4 ? at + 8 : u32(at + 8)
+            guard offset + n <= data.count else { return nil }
+            return Entry(position: at, type: type, count: n, offset: offset, bigEndian: big)
+        }
+        return nil
+    }
+
+    /// The packet, nil without one.
+    public static func packet(in data: Data) -> Data? {
+        guard let e = entry(in: data) else { return nil }
+        return data.subdata(in: (data.startIndex + e.offset)..<(data.startIndex + e.offset + e.count))
+    }
+
+    /// `data` with `packet` appended (at an even offset) and the tag 700
+    /// entry pointing to it. Every other byte is unchanged.
+    public static func replacingPacket(in data: Data, with packet: Data) throws -> Data {
+        guard let e = entry(in: data) else { throw PatchError.noPacket }
+        var out = data
+        if out.count % 2 == 1 { out.append(0) }
+        let offset = out.count
+        guard offset + packet.count <= Int(UInt32.max), packet.count > 4 else { throw PatchError.tooLarge }
+        out.append(packet)
+        func put32(_ value: Int, at position: Int) {
+            let v = UInt32(value)
+            let bytes: [UInt8] = e.bigEndian
+                ? [UInt8(v >> 24 & 0xFF), UInt8(v >> 16 & 0xFF), UInt8(v >> 8 & 0xFF), UInt8(v & 0xFF)]
+                : [UInt8(v & 0xFF), UInt8(v >> 8 & 0xFF), UInt8(v >> 16 & 0xFF), UInt8(v >> 24 & 0xFF)]
+            out.replaceSubrange((out.startIndex + position)..<(out.startIndex + position + 4), with: bytes)
+        }
+        put32(packet.count, at: e.position + 4)
+        put32(offset, at: e.position + 8)
+        return out
+    }
+}
+
+extension XMPPacket {
+    /// The packet of a TIFF export: the creating software and date, and the
+    /// template's fields. Always written, so that its metadata can be edited
+    /// later inside the file (`MetadataEditor`).
+    public static func export(software: String, date: Date, template: MetadataTemplate?) -> Data {
+        let base = empty(date: date).replacingOccurrences(
+            of: "    xmp:MetadataDate=",
+            with: "    xmp:CreatorTool=\"\(escaped(software))\"\n    xmp:CreateDate=\"\(isoDate(date, .current))\"\n    xmp:MetadataDate=")
+        guard let template, !template.isEmpty,
+              let merged = try? XMPMerge.apply(template, to: Data(base.utf8), date: date) else { return Data(base.utf8) }
+        return merged
+    }
+
+    /// A packet with an empty description, for a new sidecar.
+    static func empty(date: Date) -> String {
+        let namespaces = XMPNamespaces.all.map { "    xmlns:\($0.prefix)=\"\($0.uri)\"" }.joined(separator: "\n")
+        return [
+            #"<?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?>"#,
+            #"<x:xmpmeta xmlns:x="adobe:ns:meta/">"#,
+            #" <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">"#,
+            #"  <rdf:Description rdf:about="""#,
+            namespaces + "\n    xmp:MetadataDate=\"\(isoDate(date, .current))\">",
+            "  </rdf:Description>",
+            " </rdf:RDF>",
+            "</x:xmpmeta>",
+            #"<?xpacket end="w"?>"#,
+        ].joined(separator: "\n")
+    }
+}

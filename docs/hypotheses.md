@@ -209,3 +209,11 @@ older ones in `docs/protocol.md` §1-§11 are still to be added.
   a scan turned a quarter, mirrored, with an angle of +2°, and compare
   Lightroom's crop with X1 Scan's.
 
+## Metadata (lot 2)
+
+- Lightroom opens the X1's .fff and the Flextight .3f files and reads
+  the sidecar .xmp X1 Scan writes next to them (decisions.md,
+  "Metadata"). Missing: such files imported into Lightroom. Settle:
+  import a .3f and a .fff with their .xmp and look for the template's
+  fields.
+

@@ -8442,7 +8442,7 @@
       }
     },
     "Not written": {
-      "comment": "Settings > Export: placeholder of the empty Scanner owner field",
+      "comment": "Placeholder of an empty field whose value is not written: Settings > Export > Scanner owner, Settings > Metadata fields",
       "extractionState": "manual",
       "localizations": {
         "fr": {
@@ -8647,6 +8647,612 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ est introuvable sur ce Mac."
+          }
+        }
+      }
+    },
+    "Metadata": {
+      "comment": "Settings tab",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Métadonnées"
+          }
+        }
+      }
+    },
+    "Templates": {
+      "comment": "Settings > Metadata: section title",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modèles"
+          }
+        }
+      }
+    },
+    "Template": {
+      "comment": "Settings > Metadata: the template being edited",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modèle"
+          }
+        }
+      }
+    },
+    "New Template": {
+      "comment": "Settings > Metadata: name of a template just added",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau modèle"
+          }
+        }
+      }
+    },
+    "Adds a template.": {
+      "comment": "Tooltip of the + button of Settings > Metadata",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoute un modèle."
+          }
+        }
+      }
+    },
+    "Add Template": {
+      "comment": "VoiceOver label of the + button of Settings > Metadata",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter un modèle"
+          }
+        }
+      }
+    },
+    "Removes the template shown.": {
+      "comment": "Tooltip of the − button of Settings > Metadata",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprime le modèle affiché."
+          }
+        }
+      }
+    },
+    "Remove Template": {
+      "comment": "VoiceOver label of the − button of Settings > Metadata",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer le modèle"
+          }
+        }
+      }
+    },
+    "Default": {
+      "comment": "Settings > Metadata: the template applied to exports and, for author and copyright, to the master",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Par défaut"
+          }
+        }
+      }
+    },
+    "Fields": {
+      "comment": "Settings > Metadata: section title, the fields of the template shown",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Champs"
+          }
+        }
+      }
+    },
+    "Author": {
+      "comment": "Settings > Metadata: IPTC creator",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auteur"
+          }
+        }
+      }
+    },
+    "Copyright": {
+      "comment": "Settings > Metadata: IPTC copyright notice",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copyright"
+          }
+        }
+      }
+    },
+    "Contact": {
+      "comment": "Settings > Metadata: IPTC creator's e-mail",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contact"
+          }
+        }
+      }
+    },
+    "E-mail": {
+      "comment": "Settings > Metadata: placeholder of the Contact field",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-mail"
+          }
+        }
+      }
+    },
+    "Keywords": {
+      "comment": "Settings > Metadata: IPTC keywords",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mots-clés"
+          }
+        }
+      }
+    },
+    "Separated by commas": {
+      "comment": "Settings > Metadata: placeholder of the Keywords field",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Séparés par des virgules"
+          }
+        }
+      }
+    },
+    "Caption": {
+      "comment": "Settings > Metadata: IPTC description",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Légende"
+          }
+        }
+      }
+    },
+    "Credit": {
+      "comment": "Settings > Metadata: IPTC credit line",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crédit"
+          }
+        }
+      }
+    },
+    "Files already scanned": {
+      "comment": "Settings > Metadata: section title",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fichiers déjà numérisés"
+          }
+        }
+      }
+    },
+    "Edit Metadata of Files…": {
+      "comment": "Menu item and button: apply a template to files already saved",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier les métadonnées de fichiers…"
+          }
+        }
+      }
+    },
+    "No metadata template yet.": {
+      "comment": "Alert of Edit Metadata of Files… without templates",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun modèle de métadonnées pour l’instant."
+          }
+        }
+      }
+    },
+    "Create one in Settings › Metadata.": {
+      "comment": "Alert of Edit Metadata of Files… without templates",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créez-en un dans Réglages › Métadonnées."
+          }
+        }
+      }
+    },
+    "Apply a template to %lld files?": {
+      "comment": "Confirmation of Edit Metadata of Files…; %lld is the number of files",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Apply a template to %lld file?"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Apply a template to %lld files?"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Appliquer un modèle à %lld fichier ?"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Appliquer un modèle à %lld fichiers ?"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Apply": {
+      "comment": "Button of Edit Metadata of Files…",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appliquer"
+          }
+        }
+      }
+    },
+    "In the file: %lld. In a sidecar .xmp: %lld.": {
+      "comment": "Result of Edit Metadata of Files…; the numbers of files",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans le fichier : %lld. Dans un fichier .xmp à côté : %lld."
+          }
+        }
+      }
+    },
+    "Not written: %lld.": {
+      "comment": "Result of Edit Metadata of Files…; the number of failures",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Not written: %lld."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Not written: %lld."
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Non écrit : %lld."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Non écrits : %lld."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Edit Metadata of Files": {
+      "comment": "Title of the result of Edit Metadata of Files…",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier les métadonnées de fichiers"
+          }
+        }
+      }
+    },
+    "metadata.none": {
+      "comment": "Settings > Metadata: no template",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun"
+          }
+        }
+      }
+    },
+    "Applied to every export; its author and copyright are also written in each master, once. The first template created becomes the default.": {
+      "comment": "Tooltip of Settings > Metadata > Default",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appliqué à chaque export ; son auteur et son copyright sont aussi écrits dans chaque master, une seule fois. Le premier modèle créé devient le modèle par défaut."
+          }
+        }
+      }
+    },
+    "Applies a template to files or a folder: inside TIFF and DNG files that already have XMP metadata, in a sidecar .xmp for masters and the others.": {
+      "comment": "Tooltip of Edit Metadata of Files…",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Applique un modèle à des fichiers ou à un dossier : dans les fichiers TIFF et DNG qui ont déjà des métadonnées XMP, dans un fichier .xmp à côté pour les masters et les autres."
+          }
+        }
+      }
+    },
+    "Files (TIFF, DNG, FFF, 3F) or folders whose metadata to edit. Sub-folders are not gone into.": {
+      "comment": "Open panel message of Edit Metadata of Files…",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fichiers (TIFF, DNG, FFF, 3F) ou dossiers dont modifier les métadonnées. Les sous-dossiers ne sont pas parcourus."
+          }
+        }
+      }
+    },
+    "No TIFF, DNG, FFF or 3F file was chosen (sub-folders are not gone into).": {
+      "comment": "Result of Edit Metadata of Files…",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun fichier TIFF, DNG, FFF ou 3F n’a été choisi (les sous-dossiers ne sont pas parcourus)."
+          }
+        }
+      }
+    },
+    "Its filled fields replace those of the files. Pixels are never rewritten. TIFF and DNG files that already have XMP metadata are changed inside; masters, Hasselblad files and the others get a sidecar .xmp.": {
+      "comment": "Confirmation of Edit Metadata of Files…",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ses champs remplis remplacent ceux des fichiers. Les pixels ne sont jamais réécrits. Les fichiers TIFF et DNG qui ont déjà des métadonnées XMP sont modifiés dans le fichier ; les masters, les fichiers Hasselblad et les autres reçoivent un fichier .xmp à côté."
+          }
+        }
+      }
+    },
+    "Stopped before the end.": {
+      "comment": "Result of Edit Metadata of Files… after Cancel",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêté avant la fin."
+          }
+        }
+      }
+    },
+    "its XMP metadata cannot be read": {
+      "comment": "Result of Edit Metadata of Files…: why a file was not written",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ses métadonnées XMP sont illisibles"
+          }
+        }
+      }
+    },
+    "%@: %@": {
+      "comment": "Result of Edit Metadata of Files…: a file name and why it was not written",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ : %2$@"
+          }
+        }
+      }
+    },
+    "The template whose fields are shown below.": {
+      "comment": "Tooltip of Settings > Metadata > Template",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le modèle dont les champs sont affichés dessous."
+          }
+        }
+      }
+    },
+    "Untitled": {
+      "comment": "Settings > Metadata: placeholder of an empty template name",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sans titre"
+          }
+        }
+      }
+    },
+    "The template's name, in the menus.": {
+      "comment": "Tooltip of Settings > Metadata > Name",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le nom du modèle, dans les menus."
+          }
+        }
+      }
+    },
+    "Written as the creator (dc:creator; Creator in Lightroom).": {
+      "comment": "Tooltip of Settings > Metadata > Author",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écrit comme créateur (dc:creator ; Créateur dans Lightroom)."
+          }
+        }
+      }
+    },
+    "Written as the copyright notice (dc:rights; Copyright in Lightroom).": {
+      "comment": "Tooltip of Settings > Metadata > Copyright",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écrit comme mention de copyright (dc:rights ; Copyright dans Lightroom)."
+          }
+        }
+      }
+    },
+    "Written as the credit line (photoshop:Credit; Credit Line in Lightroom).": {
+      "comment": "Tooltip of Settings > Metadata > Credit",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écrit comme ligne de crédit (photoshop:Credit ; Ligne de crédit dans Lightroom)."
+          }
+        }
+      }
+    },
+    "Written as the creator's work e-mail (Iptc4xmpCore:CiEmailWork; Email in Lightroom's IPTC Contact).": {
+      "comment": "Tooltip of Settings > Metadata > Contact",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écrit comme e-mail professionnel du créateur (Iptc4xmpCore:CiEmailWork ; E-mail du contact IPTC dans Lightroom)."
+          }
+        }
+      }
+    },
+    "Written as keywords (dc:subject; Keywords in Lightroom), separated by commas or semicolons.": {
+      "comment": "Tooltip of Settings > Metadata > Keywords",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écrits comme mots-clés (dc:subject ; Mots-clés dans Lightroom), séparés par des virgules ou des points-virgules."
+          }
+        }
+      }
+    },
+    "Written as the caption (dc:description; Caption in Lightroom).": {
+      "comment": "Tooltip of Settings > Metadata > Caption",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écrit comme légende (dc:description ; Légende dans Lightroom)."
           }
         }
       }

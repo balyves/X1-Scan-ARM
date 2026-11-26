@@ -134,6 +134,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         settingsController?.showWindow(nil)
     }
 
+    /// File > Edit Metadata of Files… (lot 2, step E).
+    @objc func editMetadataOfFiles(_ sender: Any?) {
+        guard let model else { return }
+        MetadataBatch.run(model: model, window: NSApp.mainWindow)
+    }
+
     /// Settings > Export, from the panel's Edit… button.
     @objc func showExportSettings(_ sender: Any?) {
         guard let model else { return }

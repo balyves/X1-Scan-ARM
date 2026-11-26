@@ -1928,3 +1928,40 @@ User's decisions (lot 2 brief, plan, Q3):
   Export would write it (type and settings of the Output tab), with its
   journal line and "Open with".
 
+## Metadata: templates and editing saved files (lot 2, step E, 2026-11-26)
+
+User's decisions (lot 2 brief, plan, Q5, decision 4):
+
+- **Templates** (Settings › Metadata, saved with the preferences):
+  name, author (`dc:creator`), copyright (`dc:rights`), contact
+  (`Iptc4xmpCore:CreatorContactInfo/CiEmailWork`), keywords
+  (`dc:subject`), caption (`dc:description`), credit
+  (`photoshop:Credit`). An empty field is not written. One template is
+  the default (the first one created, or none).
+- **Where**: the default template goes into every export (TIFF: an XMP
+  packet, tag 700, now always written with `xmp:CreatorTool` and
+  `xmp:CreateDate`; DNG: its packet). Its author and copyright only are
+  written in the master, once, when the master is written (decision 4);
+  nothing when the template is empty or there is none.
+- **Editing files already saved** (File › Edit Metadata of Files…): files
+  or a folder (not its sub-folders), TIFF, DNG, FFF, 3F. The template's
+  filled fields replace the same properties, every other property stays
+  (`XMPMerge`). Pixels are never rewritten:
+  - an export (TIFF or DNG with an XMP packet in its first IFD): the
+    merged packet is appended at the end of a copy, the tag 700 entry
+    points to it, the copy replaces the file (`replaceItemAt`); every
+    other byte is unchanged, the old packet stays as unused bytes;
+  - a master (locked, or named as master by the recipe beside it), a
+    .fff / .3f (read only, never written) or a TIFF without XMP packet: a
+    sidecar `<name>.xmp`, created or merged (Q5). Lightroom does not read
+    a sidecar next to a DNG or a TIFF: a master's later metadata stay
+    outside Lightroom, hence author and copyright written in the master at
+    once. Whether Lightroom opens the X1's .fff and the Flextight .3f, and
+    reads their sidecars, is a **[hypothesis]** (docs/hypotheses.md).
+  - Any TIFF or DNG with an XMP packet in its first IFD is edited in
+    place, also a file from another application; the confirmation says so.
+  - The first template created becomes the default; removing the default
+    makes the first one left the default.
+  - Off the main thread, one file at a time, with a progress window and
+    Cancel (stops after the file being written).
+

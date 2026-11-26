@@ -19,6 +19,7 @@ This help describes the application as it is today.
 - [Prepare: Original and Framing](prepare.md)
 - [Scan](scan.md)
 - [Output](output.md)
+- [Metadata](metadata.md)
 - [Information: Histogram and Exposure](information.md)
 
 ### Hiding the panel {#hide-panel}
@@ -66,6 +67,7 @@ This help describes the application as it is today.
 - [Histogram](information.md#histogram)
 - [Holder](prepare.md#holder)
 - [Keyboard shortcuts](shortcuts.md)
+- [Metadata (IPTC templates)](metadata.md)
 - [Orientation](prepare.md#orientation)
 - [Preview](first-scan.md#preview)
 - [Proportions](prepare.md#proportions)

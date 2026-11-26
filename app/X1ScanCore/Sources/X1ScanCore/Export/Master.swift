@@ -104,7 +104,9 @@ public enum XMPPacket {
 
     /// `develop`: an export's instructions for raw developers (orientation,
     /// crop, angle); nil for the master.
-    public static func master(_ info: MasterInfo, develop: DevelopInstructions? = nil,
+    /// `template`: the IPTC fields of an export (its author and copyright
+    /// replace the master's when given).
+    public static func master(_ info: MasterInfo, develop: DevelopInstructions? = nil, template: MetadataTemplate? = nil,
                               timeZone: TimeZone = .current) -> Data {
         var properties: [String] = []
         func add(_ name: String, _ value: String?) {
@@ -145,11 +147,12 @@ public enum XMPPacket {
                 properties.append("   <crs:CropAngle>\(number(develop.angle))</crs:CropAngle>")
             }
         }
-        var dublinCore: [String] = []
-        if let creator = info.creator?.trimmingCharacters(in: .whitespacesAndNewlines), !creator.isEmpty {
+        var dublinCore: [String] = template?.xmpElements ?? []
+        let replaced = Set((template?.writtenProperties ?? []).map(\.name))
+        if !replaced.contains("creator"), let creator = info.creator?.trimmingCharacters(in: .whitespacesAndNewlines), !creator.isEmpty {
             dublinCore.append("   <dc:creator><rdf:Seq><rdf:li>\(escaped(creator))</rdf:li></rdf:Seq></dc:creator>")
         }
-        if let rights = info.rights?.trimmingCharacters(in: .whitespacesAndNewlines), !rights.isEmpty {
+        if !replaced.contains("rights"), let rights = info.rights?.trimmingCharacters(in: .whitespacesAndNewlines), !rights.isEmpty {
             dublinCore.append(#"   <dc:rights><rdf:Alt><rdf:li xml:lang="x-default">"#
                               + "\(escaped(rights))</rdf:li></rdf:Alt></dc:rights>")
         }
@@ -164,6 +167,8 @@ public enum XMPPacket {
             #"    xmlns:aux="http://ns.adobe.com/exif/1.0/aux/""#,
             #"    xmlns:exifEX="http://cipa.jp/exif/1.0/""#,
             #"    xmlns:tiff="http://ns.adobe.com/tiff/1.0/""#,
+            #"    xmlns:photoshop="http://ns.adobe.com/photoshop/1.0/""#,
+            #"    xmlns:Iptc4xmpCore="http://iptc.org/std/Iptc4xmpCore/1.0/xmlns/""#,
             #"    xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/""#,
             "    xmlns:x1scan=\"\(namespace)\"",
             "    xmp:CreatorTool=\"\(escaped(info.software))\"",

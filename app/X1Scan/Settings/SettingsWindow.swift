@@ -8,7 +8,7 @@ import X1ScanCore
 /// SwiftUI form; the window takes the height of the pane shown.
 @MainActor
 final class SettingsWindowController: NSWindowController {
-    enum Pane: Int { case general, display, export, holders, scanner }
+    enum Pane: Int { case general, display, export, metadata, holders, scanner }
 
     /// Shows the window on `pane`.
     func show(_ pane: Pane) {
@@ -33,6 +33,7 @@ final class SettingsWindowController: NSWindowController {
         pane(String(localized: "General", comment: "Settings tab"), "gearshape", height: 230, GeneralSettings(settings: model.settings))
         pane(String(localized: "Display", comment: "Settings tab"), "display", height: 280, DisplaySettings(settings: model.settings))
         pane(String(localized: "Export", comment: "Palette title"), "square.and.arrow.up", height: 860, ExportSettingsForm(model: model))
+        pane(String(localized: "Metadata", comment: "Settings tab"), "text.badge.star", height: 560, MetadataSettings(model: model))
         pane(String(localized: "Holders", comment: "Settings tab"), "film.stack", height: 460, HolderSettings(model: model))
         pane(String(localized: "Scanner", comment: "Menu"), "scanner", height: 220, ScannerSettings(model: model))
 
@@ -226,7 +227,7 @@ struct ExportSettingsForm: View {
                                comment: "Tooltip of Settings > Export > Also export after each scan"))
                 TextField(String(localized: "Scanner owner", comment: "Settings > Export: owner of the scanner, written in each master DNG"),
                           text: $model.exportSettings.scannerOwner,
-                          prompt: Text("Not written", comment: "Settings > Export: placeholder of the empty Scanner owner field"))
+                          prompt: Text("Not written", comment: "Placeholder of an empty field whose value is not written: Settings > Export > Scanner owner, Settings > Metadata fields"))
                     .help(Text("Written in each master (Owner field in Lightroom). Nothing is written when empty.",
                                comment: "Tooltip of Settings > Export > Scanner owner"))
             }

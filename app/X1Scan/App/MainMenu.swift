@@ -83,6 +83,8 @@ enum MainMenu {
                           #selector(MainWindowController.exportImage(_:)), shortcut: .export))
         menu.addItem(item(String(localized: "Choose Export Folder…", comment: "Menu item"),
                           #selector(MainWindowController.chooseExportFolder(_:))))
+        menu.addItem(item(String(localized: "Edit Metadata of Files…", comment: "Menu item and button: apply a template to files already saved"),
+                          #selector(AppDelegate.editMetadataOfFiles(_:))))
         menu.addItem(.separator())
         // Lot A: discovery mode; the title becomes Leave Discovery Mode inside it (validateMenuItem).
         menu.addItem(item(Strings.enterDiscovery, #selector(MainWindowController.toggleDiscoveryMode(_:))))

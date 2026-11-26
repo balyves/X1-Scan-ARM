@@ -483,14 +483,14 @@ public enum ExportService {
 
     /// The TIFF bytes for any RGB image (the preview or scan with its recipe applied).
     public static func tiffData(for image: RGB16Image, settings: ExportSettings, resolution: Int = 72,
-                                description: String? = nil) -> Data {
+                                description: String? = nil, xmp: Data? = nil) -> Data {
         let profile: Data? = switch settings.format {
         case .rgb8: ExportService.srgbProfile
         case .gray8: ICCProfiles.graySRGB
         case .rgb16, .gray16: nil
         }
         return TIFFWriter.data(for: image, format: settings.format, compression: settings.compression,
-                               iccProfile: profile, resolution: resolution, description: description)
+                               iccProfile: profile, resolution: resolution, description: description, xmp: xmp)
     }
 
     /// ColorSync's sRGB profile. 8 bits is never written without it: if it were
@@ -556,7 +556,7 @@ public enum ExportService {
     public static func exportFile(_ image: PreviewImage?, settings: ExportSettings, date: Date = Date(),
                                   resolution: Int = 72, recipe: Recipe? = nil, applyRecipe: Bool = false,
                                   pixelAspectRatio: Double = 1, versionOf master: URL? = nil, sample: SampleMark? = nil,
-                                  context: NameContext = NameContext(), minimumCounter: Int? = nil,
+                                  context: NameContext = NameContext(), minimumCounter: Int? = nil, xmp: Data? = nil,
                                   fileManager: FileManager = .default) throws(ExportError) -> (url: URL, counter: Int?) {
         guard let folder = master?.deletingLastPathComponent() ?? settings.destination(date: date) else { throw .noFolder }
         // An incomplete image is never exported (user's decision of 2026-11-25; Export is disabled then).
@@ -592,7 +592,8 @@ public enum ExportService {
             throw ExportError(writing: error)
         }
         do {
-            try tiffData(for: pixels, settings: settings, resolution: resolution, description: sample.map { _ in SampleMark.description })
+            try tiffData(for: pixels, settings: settings, resolution: resolution,
+                         description: sample.map { _ in SampleMark.description }, xmp: xmp)
                 .write(to: url, options: .withoutOverwriting)
         } catch {
             if let recipeURL { try? fileManager.removeItem(at: recipeURL) }
@@ -617,7 +618,7 @@ public enum ExportService {
     /// a raw developer (`DevelopInstructions`), and its recipe file. The
     /// master is never touched; nothing is overwritten.
     public static func exportDNG(_ image: RGB16Image, info: MasterInfo, recipe: Recipe, versionOf master: URL,
-                                 sample: SampleMark? = nil, timeZone: TimeZone = .current,
+                                 sample: SampleMark? = nil, template: MetadataTemplate? = nil, timeZone: TimeZone = .current,
                                  fileManager: FileManager = .default) throws(ExportError) -> URL {
         let folder = master.deletingLastPathComponent()
         var isDirectory: ObjCBool = false
@@ -628,7 +629,7 @@ public enum ExportService {
         let url = folder.appending(path: versionFileName(of: master, fileExtension: "dng", exists: taken))
         let develop = DevelopInstructions(recipe: recipe, width: image.width, height: image.height)
         var metadata = DNGMetadata(software: info.software, date: info.date, timeZone: timeZone,
-                                   resolution: info.resolution, xmp: XMPPacket.master(info, develop: develop, timeZone: timeZone),
+                                   resolution: info.resolution, xmp: XMPPacket.master(info, develop: develop, template: template, timeZone: timeZone),
                                    description: sample.map { _ in SampleMark.description }, lensModel: info.lens,
                                    ownerName: info.owner?.trimmingCharacters(in: .whitespacesAndNewlines))
         metadata.orientation = UInt16(develop.orientation)
