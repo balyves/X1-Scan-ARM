@@ -7206,13 +7206,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The folder chosen no longer exists, or its disk is not connected."
+            "value": "The folder chosen no longer exists, or its disk or network volume is not connected."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le dossier choisi n’existe plus, ou son disque n’est pas branché."
+            "value": "Le dossier choisi n’existe plus, ou son disque ou volume réseau n’est pas connecté."
           }
         }
       }
@@ -7260,13 +7260,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS refused to write the file: disk full, protected folder or disk disconnected."
+            "value": "macOS refused to write the file, for a reason other than space or access."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS a refusé d’écrire le fichier : disque plein, dossier protégé ou disque débranché."
+            "value": "macOS a refusé d’écrire le fichier, pour une autre raison que la place ou l’accès."
           }
         }
       }
@@ -7939,6 +7939,480 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nom du lot"
+          }
+        }
+      }
+    },
+    "issue.disk-full.title": {
+      "comment": "Error message disk-full: short title, what happened",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The disk is full"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le disque est plein"
+          }
+        }
+      }
+    },
+    "issue.disk-full.cause": {
+      "comment": "Error message disk-full: the likely cause, one sentence",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There is not enough free space on the disk of the export folder."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il n’y a plus assez d’espace libre sur le disque du dossier d’export."
+          }
+        }
+      }
+    },
+    "issue.disk-full.step1": {
+      "comment": "Error message disk-full: step 1 of what to do",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free some space on that disk, or choose a folder on another disk: File › Choose Export Folder…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Libérez de l’espace sur ce disque, ou choisissez un dossier sur un autre disque : Fichier › Choisir le dossier d’export…"
+          }
+        }
+      }
+    },
+    "issue.export-folder-unwritable.title": {
+      "comment": "Error message export-folder-unwritable: short title, what happened",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cannot write to the export folder"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écriture impossible dans le dossier d’export"
+          }
+        }
+      }
+    },
+    "issue.export-folder-unwritable.cause": {
+      "comment": "Error message export-folder-unwritable: the likely cause, one sentence",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS refused to write there: protected folder, read-only disk, or network volume that no longer responds."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS a refusé d’y écrire : dossier protégé, disque en lecture seule ou volume réseau qui ne répond plus."
+          }
+        }
+      }
+    },
+    "issue.export-folder-unwritable.step1": {
+      "comment": "Error message export-folder-unwritable: step 1 of what to do",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For a network volume (NAS), check in the Finder that it responds."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour un volume réseau (NAS), vérifiez dans le Finder qu’il répond."
+          }
+        }
+      }
+    },
+    "issue.export-folder-unwritable.step2": {
+      "comment": "Error message export-folder-unwritable: step 2 of what to do",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose another folder if needed: File › Choose Export Folder…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez au besoin un autre dossier : Fichier › Choisir le dossier d’export…"
+          }
+        }
+      }
+    },
+    "journal.type": {
+      "comment": "Scan journal column: scan or export",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type"
+          }
+        }
+      }
+    },
+    "journal.result": {
+      "comment": "Scan journal column: completed, stopped or error",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Result"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Résultat"
+          }
+        }
+      }
+    },
+    "journal.message": {
+      "comment": "Scan journal column: identifier of the error message, e.g. write-failed",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message"
+          }
+        }
+      }
+    },
+    "journal.master": {
+      "comment": "Scan journal column: the master DNG's file name",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Master"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Master"
+          }
+        }
+      }
+    },
+    "journal.recipe": {
+      "comment": "Scan journal column: the recipe file's name",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recipe"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recette"
+          }
+        }
+      }
+    },
+    "journal.raw-tiff": {
+      "comment": "Scan journal column: the raw TIFF's file name",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raw TIFF"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIFF brut"
+          }
+        }
+      }
+    },
+    "journal.exports": {
+      "comment": "Scan journal column: exported files' names",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exports"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exports"
+          }
+        }
+      }
+    },
+    "journal.resolution": {
+      "comment": "Scan journal column: resolution in pixels per inch",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resolution (ppi)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Résolution (ppp)"
+          }
+        }
+      }
+    },
+    "journal.duration": {
+      "comment": "Scan journal column: duration of the scan in seconds",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duration (s)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durée (s)"
+          }
+        }
+      }
+    },
+    "journal.scan": {
+      "comment": "Scan journal value, Type column: a scan",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "scan"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "numérisation"
+          }
+        }
+      }
+    },
+    "journal.export": {
+      "comment": "Scan journal value, Type column: an export",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "export"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "export"
+          }
+        }
+      }
+    },
+    "journal.completed": {
+      "comment": "Scan journal value, Result column",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "completed"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "réussi"
+          }
+        }
+      }
+    },
+    "journal.stopped": {
+      "comment": "Scan journal value, Result column: stopped by the user",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "stopped"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "arrêté"
+          }
+        }
+      }
+    },
+    "journal.error": {
+      "comment": "Scan journal value, Result column",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "error"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "erreur"
+          }
+        }
+      }
+    },
+    "The disk is full: %@": {
+      "comment": "Export error",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le disque est plein : %@"
+          }
+        }
+      }
+    },
+    "The folder cannot be written to: %@": {
+      "comment": "Export error",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le dossier n’est pas accessible en écriture : %@"
+          }
+        }
+      }
+    },
+    "Choose Another Folder…": {
+      "comment": "Button of the message after a scan whose master could not be written: choose another export folder and save the master there",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir un autre dossier…"
+          }
+        }
+      }
+    },
+    "Not enough space: %@ free, %@ needed for the scan.": {
+      "comment": "Error before a scan: free space on the export folder's disk, and the space needed (twice the estimated size of the files); e.g. 120 MB free, 300 MB needed",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas assez de place : %1$@ libres, %2$@ nécessaires pour la numérisation."
+          }
+        }
+      }
+    },
+    "The image stays shown: “Choose Another Folder…” saves its master in the folder you choose, which becomes the export folder. Nothing is scanned again.": {
+      "comment": "Step added to the message after a scan whose master could not be written, next to the Choose Another Folder… button",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’image reste affichée : « Choisir un autre dossier… » enregistre son master dans le dossier choisi, qui devient le dossier d’export. Rien n’est numérisé à nouveau."
+          }
+        }
+      }
+    },
+    "journal.date": {
+      "comment": "Scan journal column: date and time",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date"
+          }
+        }
+      }
+    },
+    "journal.holder": {
+      "comment": "Scan journal column: the film holder",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Holder"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porte-film"
           }
         }
       }

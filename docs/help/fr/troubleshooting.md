@@ -136,12 +136,23 @@ Après un arrêt par un garde-fou, éteignez puis rallumez le X1 avant de recomm
 
 ### Dossier d’export introuvable {#export-folder-missing}
 
-- Un disque externe débranché ou un dossier renommé donnent ce message.
+- Un disque externe ou un volume réseau débranché, ou un dossier renommé, donnent ce message.
 
 ### Le fichier n’a pas pu être écrit {#write-failed}
 
 - Un fichier existant n’est jamais écrasé : ce n’est pas la cause.
-- Après une numérisation, l’image reste affichée. Vous pouvez l’exporter ailleurs avec Fichier › Exporter….
+- Après une numérisation, l’image reste affichée : « Choisir un autre dossier… » enregistre son master ailleurs.
+
+### Le disque est plein {#disk-full}
+
+- Avant une numérisation, X1 Scan vérifie qu’il reste au moins deux fois la taille estimée des fichiers.
+- Si l’écriture échoue après la numérisation, l’image reste affichée : « Choisir un autre dossier… » enregistre son master dans le dossier choisi, sans refaire la numérisation. Ce dossier devient le dossier d’export.
+
+### Écriture impossible dans le dossier d’export {#export-folder-unwritable}
+
+- Un dossier protégé, un disque en lecture seule ou un volume réseau (NAS) qui ne répond plus donnent ce message.
+- Un volume réseau déconnecté donne plutôt « Dossier d’export introuvable ».
+- Avant une numérisation, X1 Scan vérifie que le dossier est accessible en écriture.
 
 ### Porte-film absent ou non pris en charge {#holder-missing}
 

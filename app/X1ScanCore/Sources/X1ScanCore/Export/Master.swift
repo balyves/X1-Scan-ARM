@@ -236,7 +236,7 @@ public enum MasterWriter {
             let code = errno
             guard code == EEXIST else {
                 try? fileManager.removeItem(at: temporary)
-                throw .write(String(cString: strerror(code)))
+                throw ExportError(errno: code)
             }
             refused.insert(name)  // appeared in between: the next free name
         }
@@ -253,7 +253,7 @@ public enum MasterWriter {
             throw error
         } catch {
             try? fileManager.removeItem(at: url)
-            throw .write(error.localizedDescription)
+            throw ExportError(writing: error)
         }
         // The recipe, with the master's name and fingerprint. Without it the master is removed:
         // a master is never left without its recipe.
@@ -265,7 +265,7 @@ public enum MasterWriter {
             try recipe.jsonData().write(to: recipeURL, options: .withoutOverwriting)
         } catch {
             try? fileManager.removeItem(at: url)
-            throw .write(error.localizedDescription)
+            throw ExportError(writing: error)
         }
         let locked = lock && (try? fileManager.setAttributes([.immutable: true], ofItemAtPath: url.path)) != nil
         var save = MasterSave(url: url, recipeURL: recipeURL, sha256: sha256, locked: locked, counter: counter)
@@ -279,7 +279,7 @@ public enum MasterWriter {
                                                description: sample.map { _ in SampleMark.description })
                         .write(to: tiffURL, options: .withoutOverwriting)
                 } catch {
-                    throw .write(error.localizedDescription)
+                    throw ExportError(writing: error)
                 }
                 return tiffURL
             }

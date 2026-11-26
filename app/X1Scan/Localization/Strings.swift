@@ -216,6 +216,12 @@ enum Strings {
         case .noImage: String(localized: "There is no image to export.", comment: "Export error")
         case .folderMissing(let path): String(localized: "Folder not found: \(path)", comment: "Export error")
         case .write(let detail): String(localized: "The file could not be written: \(detail)", comment: "Export error")
+        case .diskFull(let detail): String(localized: "The disk is full: \(detail)", comment: "Export error")
+        case .notEnoughSpace(let free, let needed):
+            String(localized: "Not enough space: \(ByteCountFormatter.string(fromByteCount: Int64(free), countStyle: .file)) free, \(ByteCountFormatter.string(fromByteCount: Int64(needed), countStyle: .file)) needed for the scan.",
+                   comment: "Error before a scan: free space on the export folder's disk, and the space needed (twice the estimated size of the files); e.g. 120 MB free, 300 MB needed")
+        case .folderUnwritable(let detail):
+            String(localized: "The folder cannot be written to: \(detail)", comment: "Export error")
         }
     }
 
@@ -273,6 +279,33 @@ enum Strings {
             : String(localized: "Holder \(title)",
                      comment: "Master DNG metadata, Lens field: the film holder; %@ is e.g. 6×7 (50200401)")
     }
+
+    /// The journal's header and words (X1Scan-journal.csv), in the app's language.
+    static var journalLabels: JournalLabels {
+        JournalLabels(
+            columns: [
+                String(localized: "journal.date", defaultValue: "Date", comment: "Scan journal column: date and time"),
+                String(localized: "journal.type", defaultValue: "Type", comment: "Scan journal column: scan or export"),
+                String(localized: "journal.result", defaultValue: "Result", comment: "Scan journal column: completed, stopped or error"),
+                String(localized: "journal.message", defaultValue: "Message", comment: "Scan journal column: identifier of the error message, e.g. write-failed"),
+                String(localized: "journal.master", defaultValue: "Master", comment: "Scan journal column: the master DNG's file name"),
+                String(localized: "journal.recipe", defaultValue: "Recipe", comment: "Scan journal column: the recipe file's name"),
+                String(localized: "journal.raw-tiff", defaultValue: "Raw TIFF", comment: "Scan journal column: the raw TIFF's file name"),
+                String(localized: "journal.exports", defaultValue: "Exports", comment: "Scan journal column: exported files' names"),
+                String(localized: "journal.holder", defaultValue: "Holder", comment: "Scan journal column: the film holder"),
+                String(localized: "journal.resolution", defaultValue: "Resolution (ppi)", comment: "Scan journal column: resolution in pixels per inch"),
+                String(localized: "journal.duration", defaultValue: "Duration (s)", comment: "Scan journal column: duration of the scan in seconds"),
+            ],
+            scan: String(localized: "journal.scan", defaultValue: "scan", comment: "Scan journal value, Type column: a scan"),
+            export: String(localized: "journal.export", defaultValue: "export", comment: "Scan journal value, Type column: an export"),
+            completed: String(localized: "journal.completed", defaultValue: "completed", comment: "Scan journal value, Result column"),
+            stopped: String(localized: "journal.stopped", defaultValue: "stopped", comment: "Scan journal value, Result column: stopped by the user"),
+            error: String(localized: "journal.error", defaultValue: "error", comment: "Scan journal value, Result column"))
+    }
+
+    /// The step a message gets when it offers "Choose Another Folder…".
+    static let chooseAnotherFolderStep = String(localized: "The image stays shown: “Choose Another Folder…” saves its master in the folder you choose, which becomes the export folder. Nothing is scanned again.",
+                                                comment: "Step added to the message after a scan whose master could not be written, next to the Choose Another Folder… button")
 
     /// Panel menu: "6×7 (50200403)".
     static func holderMenuTitle(_ holder: Holder) -> String {

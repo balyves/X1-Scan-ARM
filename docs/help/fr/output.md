@@ -43,6 +43,22 @@ L’onglet Sortie (⌥⌘3) règle le fichier exporté.
 - Ses couleurs sont provisoires, en attendant un profil du X1 : un négatif couleur devrait garder son masque orangé.
 - Réglages › Exporter › « Enregistrer aussi un TIFF brut » ajoute un TIFF 16 bits des mêmes pixels, à côté du master. S’il ne peut pas être écrit, la barre d’état l’indique.
 
+## Journal des numérisations {#journal}
+
+- Chaque dossier où X1 Scan écrit contient un fichier X1Scan-journal.csv. Il s’ouvre dans Numbers ou Excel.
+- Une ligne par numérisation ou par export : date, fichiers, porte-film, résolution, durée et résultat.
+- Le résultat est « réussi », « arrêté » ou « erreur ». La colonne Message donne alors l’identifiant du message, par exemple disk-full ou stopped-by-user (voir [Dépannage](troubleshooting.md)).
+- « erreur » avec un master : le master est écrit, mais pas le TIFF brut demandé.
+- Si Excel met tout dans une colonne : Données › Convertir, séparateur point-virgule.
+- Une numérisation arrêtée ou en échec a aussi sa ligne.
+- Le journal n’est jamais réécrit : les lignes s’ajoutent à la fin.
+
+## Avant une numérisation {#before-scan}
+
+- X1 Scan vérifie que le dossier d’export est accessible en écriture et qu’il reste au moins deux fois la taille estimée des fichiers.
+- Sinon, la numérisation ne démarre pas et un message dit pourquoi.
+- Si le master ne peut pas être écrit après la numérisation, « Choisir un autre dossier… » l’enregistre dans le dossier choisi, sans refaire la numérisation. Ce dossier devient le dossier d’export.
+
 ## Exporter {#export}
 
 - Fichier › Exporter… (⇧⌘E) écrit l’image affichée, tournée, redressée et recadrée.

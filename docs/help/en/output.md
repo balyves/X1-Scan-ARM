@@ -43,6 +43,22 @@ The Output tab (⌥⌘3) sets the exported file.
 - Its colours are provisional, until a profile of the X1 exists: a colour negative should keep its orange mask.
 - Settings › Export › “Also save a raw TIFF” adds a 16-bit TIFF of the same pixels, next to the master. If it cannot be written, the status bar says so.
 
+## Scan journal {#journal}
+
+- Each folder where X1 Scan writes holds a file X1Scan-journal.csv. It opens in Numbers or Excel.
+- One line per scan or export: date, files, holder, resolution, duration and result.
+- The result is “completed”, “stopped” or “error”. The Message column then gives the message’s identifier, e.g. disk-full or stopped-by-user (see [Troubleshooting](troubleshooting.md)).
+- “error” with a master: the master is written, but not the raw TIFF asked for.
+- If Excel puts everything in one column: Data › Text to Columns, semicolon separator.
+- A scan that stopped or failed has its line too.
+- The journal is never rewritten: lines are added at the end.
+
+## Before a scan {#before-scan}
+
+- X1 Scan checks that the export folder can be written to and that at least twice the estimated size of the files is free.
+- Otherwise the scan does not start and a message says why.
+- If the master cannot be written after the scan, “Choose Another Folder…” saves it in the folder you choose, without scanning again. That folder becomes the export folder.
+
 ## Export {#export}
 
 - File › Export… (⇧⌘E) writes the image shown, turned, straightened and cropped.

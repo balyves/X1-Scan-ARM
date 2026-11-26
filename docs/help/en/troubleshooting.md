@@ -136,12 +136,23 @@ After a stop by a safety check, switch the X1 off and on again before starting a
 
 ### Export folder not found {#export-folder-missing}
 
-- An external disk disconnected or a renamed folder give this message.
+- An external disk or a network volume disconnected, or a renamed folder, give this message.
 
 ### The file could not be written {#write-failed}
 
 - An existing file is never overwritten: that is not the cause.
-- After a scan, the image stays shown. You can export it elsewhere with File › Export….
+- After a scan, the image stays shown: “Choose Another Folder…” saves its master elsewhere.
+
+### The disk is full {#disk-full}
+
+- Before a scan, X1 Scan checks that at least twice the estimated size of the files is free.
+- If writing fails after the scan, the image stays shown: “Choose Another Folder…” saves its master in the folder you choose, without scanning again. That folder becomes the export folder.
+
+### Cannot write to the export folder {#export-folder-unwritable}
+
+- A protected folder, a read-only disk or a network volume (NAS) that no longer responds give this message.
+- A disconnected network volume gives “Export folder not found” instead.
+- Before a scan, X1 Scan checks that the folder can be written to.
 
 ### No holder, or holder not supported {#holder-missing}
 

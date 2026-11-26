@@ -961,6 +961,7 @@ public final class AppModel {
     /// number. The same name rules as Export (roll name validated, frame
     /// number moved on).
     private func saveScan(_ date: Date) {
+        if scanSavedAt == nil { scanSavedAt = date }
         if exportSettings.needsRollValidation { exportSettings.validateRoll() }
         let settings = exportSettings
         // As applied to the scan: without the preview's frame.
@@ -995,9 +996,140 @@ public final class AppModel {
         }
         if case .success(let save) = result, let folder = destination { remember(save.counter, in: folder) }
         lastMasterSave = try? result.get()
+        journalScan(result, date: date, destination: destination)
         lastScanSave = result.map(\.url)
         if case .success(let save) = result { scanMaster = save.url }
         if case .success = result, exportSettings.incrementsFrame { exportSettings.frame += 1 }
+    }
+
+    // MARK: Journal (lot 2, step C)
+
+    /// The journal's words, in the app's language (set by the app).
+    public var journalLabels: JournalLabels = .english
+    /// Why the last journal line could not be written; nil when it was.
+    public private(set) var lastJournalFailure: String?
+    /// Start of the current run, for the journal's duration.
+    private var runStartedAt: Date?
+    /// The current scan already has its journal line.
+    private var runJournaled = false
+    /// When the current scan ended and was first saved.
+    private var scanSavedAt: Date?
+
+    /// "6×7 (50200401)", for the journal.
+    private var holderForJournal: String? {
+        selectedHolder.map { holder in holder.format + (holder.reference.map { " (\($0))" } ?? "") }
+    }
+
+    /// A line for the scan just saved (or not saved).
+    private func journalScan(_ result: Result<MasterSave, ExportError>, date: Date, destination: URL?) {
+        var entry = JournalEntry(date: date, kind: .scan, outcome: .completed)
+        entry.holder = holderForJournal
+        entry.resolution = ScanScript.resolution
+        entry.duration = runStartedAt.map { date.timeIntervalSince($0) }
+        var folder = destination
+        switch result {
+        case .success(let save):
+            entry.master = save.url.lastPathComponent
+            entry.recipe = save.recipeURL.lastPathComponent
+            if case .success(let tiff)? = save.rawTIFF { entry.rawTIFF = tiff.lastPathComponent }
+            if case .failure(let error)? = save.rawTIFF {
+                entry.outcome = .error
+                entry.issue = IssueClassifier.id(for: error).rawValue
+            }
+            folder = save.url.deletingLastPathComponent()
+        case .failure(let error):
+            entry.outcome = .error
+            entry.issue = IssueClassifier.id(for: error).rawValue
+        }
+        runJournaled = true
+        writeJournal(entry, preferring: folder)
+    }
+
+    /// A line for a scan that stopped or failed before its master
+    /// (called by the window when the session ends that way).
+    public func recordScanEnd(_ state: PreviewSession.State) {
+        guard session.kind == .scan, !runJournaled else { return }
+        let date = Date()
+        var entry: JournalEntry
+        switch state {
+        case .stopped(let outcome):
+            entry = JournalEntry(date: date, kind: .scan, outcome: .stopped)
+            entry.issue = (IssueClassifier.stopFailed(outcome) ? IssueID.stopIncomplete : .stoppedByUser).rawValue
+        case .failed(let failure):
+            entry = JournalEntry(date: date, kind: .scan, outcome: .error)
+            entry.issue = IssueClassifier.id(for: failure).rawValue
+        default:
+            return
+        }
+        entry.holder = holderForJournal
+        entry.resolution = ScanScript.resolution
+        entry.duration = runStartedAt.map { date.timeIntervalSince($0) }
+        runJournaled = true
+        writeJournal(entry, preferring: exportSettings.destination(date: date))
+    }
+
+    /// Into `folder` if it exists, else the export folder if it exists; nowhere otherwise.
+    private func writeJournal(_ entry: JournalEntry, preferring folder: URL?) {
+        let manager = FileManager.default
+        var isDirectory: ObjCBool = false
+        let target = [folder, exportSettings.folder].compactMap { $0 }.first {
+            manager.fileExists(atPath: $0.path, isDirectory: &isDirectory) && isDirectory.boolValue
+        }
+        guard let target else { return }
+        do {
+            try ScanJournal.append(entry, labels: journalLabels, in: target)
+            lastJournalFailure = nil
+        } catch {
+            lastJournalFailure = error.localizedDescription
+        }
+    }
+
+    // MARK: Before a scan (lot 2, step C; user's decision 5 of 2026-11-26)
+
+    /// Bytes the scan's files take at most: the master (uncompressed size)
+    /// and, if asked, the raw TIFF. From the scan script's window and lines.
+    public var estimatedScanBytes: Int {
+        let lines = PreviewSession.scanScript.reduce(0) { total, step in
+            step.kind == .read(.image) || step.kind == .read(.leadIn) ? total + Int(step.command.cdb[4]) : total
+        }
+        let width = (try? PreviewSession.scanGeometry().width) ?? 0
+        let one = width * lines * 6
+        return exportSettings.savesRawTIFF ? 2 * one : one
+    }
+
+    /// Why a scan could not save its master, checked before it starts: no
+    /// folder, a folder missing or not writable, or less free space than
+    /// twice `estimatedScanBytes`. Nothing is sent to the scanner here.
+    public func scanDestinationProblem() -> ExportError? {
+        guard let folder = exportSettings.folder else { return .noFolder }
+        let manager = FileManager.default
+        var isDirectory: ObjCBool = false
+        guard manager.fileExists(atPath: folder.path, isDirectory: &isDirectory), isDirectory.boolValue else {
+            return .folderMissing(folder.path)
+        }
+        let destination = exportSettings.destination(date: Date()) ?? folder
+        let checked = manager.fileExists(atPath: destination.path) ? destination : folder
+        guard manager.isWritableFile(atPath: checked.path) else { return .folderUnwritable(checked.path) }
+        // The higher of the two: "important usage" counts purgeable space on the
+        // system volume, and may be missing or 0 on external and network volumes.
+        let keys: Set<URLResourceKey> = [.volumeAvailableCapacityForImportantUsageKey, .volumeAvailableCapacityKey]
+        if let values = try? checked.resourceValues(forKeys: keys) {
+            let readings: [Int] = [values.volumeAvailableCapacityForImportantUsage.map(Int.init), values.volumeAvailableCapacity]
+                .compactMap { $0 }.filter { $0 > 0 }
+            let needed = 2 * estimatedScanBytes
+            if let free = readings.max(), free < needed { return .notEnoughSpace(free: free, needed: needed) }
+        }
+        return nil
+    }
+
+    /// After a scan whose master could not be written: try again (in the
+    /// export folder as it is now, e.g. another one just chosen). The image
+    /// is still the scan's: nothing is scanned again.
+    public func saveScanAgain() {
+        guard session.kind == .scan, session.state == .finished, case .failure? = lastScanSave else { return }
+        runJournaled = false
+        // The scan's own date (name, DNG, journal), not the time of this new try.
+        saveScan(scanSavedAt ?? Date())
     }
 
     /// What file names are made of besides the settings: the holder chosen
@@ -1037,6 +1169,9 @@ public final class AppModel {
     /// `forScan`: the exposure measured on the preview stays shown during and after the scan.
     private func prepareNewPreview(forScan: Bool = false) {
         lastExport = nil
+        runStartedAt = Date()
+        runJournaled = false
+        scanSavedAt = nil
         measuredRevision = -1
         if !forScan {
             // A new preview: no measure of the previous one over its rows.
@@ -1141,6 +1276,20 @@ public final class AppModel {
         if case .success(let file) = written, let destination { remember(file.counter, in: destination) }
         let result = written.map(\.url)
         lastExport = result
+        var entry = JournalEntry(date: date, kind: .export, outcome: .completed)
+        entry.master = master?.lastPathComponent
+        entry.holder = holderForJournal
+        entry.resolution = session.kind == .scan ? resolution : nil
+        switch result {
+        case .success(let url):
+            entry.exports = [url.lastPathComponent]
+            entry.recipe = Recipe.fileURL(forImage: url).lastPathComponent
+            writeJournal(entry, preferring: url.deletingLastPathComponent())
+        case .failure(let error):
+            entry.outcome = .error
+            entry.issue = IssueClassifier.id(for: error).rawValue
+            writeJournal(entry, preferring: master?.deletingLastPathComponent() ?? destination)
+        }
         // A version of a master is the same frame: the frame number does not move.
         if case .success = result, master == nil, exportSettings.incrementsFrame { exportSettings.frame += 1 }
         return result

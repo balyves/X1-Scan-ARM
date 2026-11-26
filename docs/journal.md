@@ -1167,3 +1167,16 @@ MMEL2). Registry listings read only, kept outside the repository.
 - Adobe's DNG patent license asks for a notice in the source and the
   documentation; it is in the encoder's source, its place in the
   documentation is for the user to decide.
+
+## 2026-11-26: lot 2, steps B and C (names, batch sub-folder, journal)
+
+- User's tests of step A: points 1, 2 and 4 passed (user's words); the
+  holder did not appear in the metadata shown by Lightroom and Camera Raw,
+  so it is also written as the lens (XMP aux:Lens, EXIF LensModel);
+  Software names the publisher, read from the app's copyright line.
+- Step B: tokens {holder}, {ppi}, {batch}; optional batch sub-folder;
+  {n} remembered per folder.
+- Step C: X1Scan-journal.csv, messages disk-full and
+  export-folder-unwritable, check of the folder and free space before a
+  scan, "Choose Another Folder…" after a failed save (docs/decisions.md,
+  "File names, batch sub-folder, journal").

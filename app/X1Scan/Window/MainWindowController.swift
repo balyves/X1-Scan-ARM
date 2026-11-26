@@ -204,12 +204,26 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
     @objc func startScan(_ sender: Any?) {
         let toolbar = model.toolbar
         guard toolbar.canScan else { return }
+        // Lot 2, step C: the folder must be reachable and have room before anything is sent.
+        if let problem = model.scanDestinationProblem() {
+            showIssue(UserIssue(IssueClassifier.id(for: problem),
+                                context: String(localized: "The scan could not start", comment: "Alert title"),
+                                details: Strings.exportError(problem)))
+            return
+        }
         guard toolbar.scanNeedsConfirmation else {
             model.startScan()
             return
         }
         guard let window else { return }
         RealScanConfirmationAlert.run(for: window) { [model] confirmation in
+            // Checked again: the confirmation may stay open while the user goes to the scanner.
+            if let problem = model.scanDestinationProblem() {
+                self.showIssue(UserIssue(IssueClassifier.id(for: problem),
+                                         context: String(localized: "The scan could not start", comment: "Alert title"),
+                                         details: Strings.exportError(problem)))
+                return
+            }
             if case .failure(let error) = model.startRealScan(confirmation), let id = IssueClassifier.id(for: error) {
                 self.showIssue(UserIssue(id, context: String(localized: "The scan could not start", comment: "Alert title"),
                                          details: error.description))
@@ -328,6 +342,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
     /// the alerts before lot A; only the presentation changed (step B): the
     /// technical text goes to Details, the advice to the steps.
     private func alertIfNeeded(for state: PreviewSession.State) {
+        model.recordScanEnd(state)  // the journal's line for a scan that stopped or failed
         switch state {
         case .failed(let failure):
             var details = failure.description
@@ -365,11 +380,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
             }
             showIssue(UserIssue(IssueClassifier.id(for: failure), context: context, extraSteps: steps, details: details))
         case .finished where model.session.kind == .scan:
-            if case .failure(let error) = model.lastScanSave {
-                showIssue(UserIssue(IssueClassifier.id(for: error),
-                                    context: String(localized: "The scan could not be saved", comment: "Alert title"),
-                                    details: Strings.exportError(error)))
-            }
+            if case .failure(let error) = model.lastScanSave { showScanSaveFailure(error) }
         case .stopped(let outcome) where model.lastPreviewWasReal && model.session.kind == .scan:
             // Stop, change of source or quit during a scan on the real X1. `1b 00 08 06 01 00`
             // counts as SCAN: after it, the stop command was sent.
@@ -386,6 +397,25 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         default:
             break
         }
+    }
+
+    /// The scan's master could not be written. The image is still the scan's:
+    /// "Choose Another Folder…" saves it there; failing again shows this again.
+    private func showScanSaveFailure(_ error: ExportError) {
+        let chooseAnother = String(localized: "Choose Another Folder…",
+                                   comment: "Button of the message after a scan whose master could not be written: choose another export folder and save the master there")
+        let window = self.window, model = self.model
+        let chooseAndSave: @MainActor () -> Void = { [weak self] in
+            ExportFolderPanel.choose(for: window, model: model) {
+                model.saveScanAgain()
+                if case .failure(let again) = model.lastScanSave { self?.showScanSaveFailure(again) }
+            }
+        }
+        showIssue(UserIssue(IssueClassifier.id(for: error),
+                            context: String(localized: "The scan could not be saved", comment: "Alert title"),
+                            extraSteps: [Strings.chooseAnotherFolderStep],
+                            details: Strings.exportError(error)),
+                  extra: [(chooseAnother, chooseAndSave)])
     }
 
     /// A run on the real X1 stopped on request (or by a change of source, or quitting).
@@ -436,7 +466,8 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
 /// The folder chooser of the panel, Settings > Export and File > Choose Export Folder.
 @MainActor
 enum ExportFolderPanel {
-    static func choose(for window: NSWindow?, model: AppModel) {
+    /// `chosen`: run after a folder was chosen (not after Cancel).
+    static func choose(for window: NSWindow?, model: AppModel, chosen: (@MainActor () -> Void)? = nil) {
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
@@ -445,7 +476,10 @@ enum ExportFolderPanel {
         panel.prompt = String(localized: "Choose", comment: "Open panel button")
         panel.directoryURL = model.exportSettings.folder
         let completion: (NSApplication.ModalResponse) -> Void = { response in
-            if response == .OK, let url = panel.url { model.exportSettings.folder = url }
+            if response == .OK, let url = panel.url {
+                model.exportSettings.folder = url
+                chosen?()
+            }
         }
         if let window { panel.beginSheetModal(for: window, completionHandler: completion) } else {
             completion(panel.runModal())

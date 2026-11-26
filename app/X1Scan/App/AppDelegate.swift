@@ -33,6 +33,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         #endif
         self.model = model
         model.holderLensName = { Strings.holderLensName($0) }
+        model.journalLabels = Strings.journalLabels
         observers.append(Observing {
             NSApp.appearance = switch model.settings.appearance {
             case .system: nil

@@ -39,6 +39,9 @@ public enum IssueID: String, Sendable, Hashable, CaseIterable {
     case noExportFolder = "no-export-folder"
     case exportFolderMissing = "export-folder-missing"
     case writeFailed = "write-failed"
+    /// Lot 2, step C.
+    case diskFull = "disk-full"
+    case exportFolderUnwritable = "export-folder-unwritable"
     /// Reserved: no capture shows how the X1 answers without a holder, so
     /// nothing leads here yet; nothing is guessed (docs/decisions.md, "Lot A: error catalogue").
     case holderMissing = "holder-missing"
@@ -172,6 +175,8 @@ public enum IssueClassifier {
         case .noFolder: .noExportFolder
         case .folderMissing: .exportFolderMissing
         case .write: .writeFailed
+        case .diskFull, .notEnoughSpace: .diskFull
+        case .folderUnwritable: .exportFolderUnwritable
         case .noImage: .unknown  // Export is disabled without an image
         }
     }

@@ -261,11 +261,49 @@ public enum ExportError: Error, Hashable, CustomStringConvertible {
     case noImage
     case folderMissing(String)
     case write(String)
+    /// Not enough space on the disk (lot 2, step C).
+    case diskFull(String)
+    /// Checked before a scan: bytes free on the export folder's volume, and
+    /// bytes needed (twice the estimated size of the scan's files).
+    case notEnoughSpace(free: Int, needed: Int)
+    /// The folder cannot be written to: permissions, a read-only volume, or
+    /// a network volume that is not reachable (lot 2, step C).
+    case folderUnwritable(String)
 
-    /// An error of the file system while writing (step C maps disk full and
-    /// unwritable folders to their own cases).
+    /// An error of the file system while writing: a full disk and a folder
+    /// that cannot be written to (or a network volume gone) get their own
+    /// cases, anything else is `.write`.
     public init(writing error: any Error) {
-        self = .write(error.localizedDescription)
+        let detail = error.localizedDescription
+        let ns = error as NSError
+        var codes: [Int32] = []
+        if ns.domain == NSPOSIXErrorDomain { codes.append(Int32(ns.code)) }
+        if let underlying = ns.userInfo[NSUnderlyingErrorKey] as? NSError, underlying.domain == NSPOSIXErrorDomain {
+            codes.append(Int32(underlying.code))
+        }
+        if ns.domain == NSCocoaErrorDomain {
+            switch ns.code {
+            case NSFileWriteOutOfSpaceError: self = .diskFull(detail); return
+            case NSFileWriteNoPermissionError, NSFileWriteVolumeReadOnlyError: self = .folderUnwritable(detail); return
+            default: break
+            }
+        }
+        self = codes.lazy.compactMap { Self(code: $0, detail: detail) }.first ?? .write(detail)
+    }
+
+    /// A POSIX error (`errno`) while writing.
+    public init(errno code: Int32) {
+        let detail = String(cString: strerror(code))
+        self = Self(code: code, detail: detail) ?? .write(detail)
+    }
+
+    private init?(code: Int32, detail: String) {
+        switch code {
+        case ENOSPC, EDQUOT: self = .diskFull(detail)
+        case EACCES, EPERM, EROFS, ENOTCONN, EHOSTDOWN, EHOSTUNREACH, ENETDOWN, ENETUNREACH, ETIMEDOUT, ESTALE, ENXIO:
+            self = .folderUnwritable(detail)
+        default: return nil
+        }
     }
 
     public var description: String {
@@ -274,6 +312,9 @@ public enum ExportError: Error, Hashable, CustomStringConvertible {
         case .noImage: "no image to export"
         case .folderMissing(let path): "folder not found: \(path)"
         case .write(let detail): "could not write the file: \(detail)"
+        case .diskFull(let detail): "the disk is full: \(detail)"
+        case .notEnoughSpace(let free, let needed): "not enough space: \(free) bytes free, \(needed) needed"
+        case .folderUnwritable(let detail): "the folder cannot be written to: \(detail)"
         }
     }
 }

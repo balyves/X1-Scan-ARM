@@ -1811,3 +1811,62 @@ User's decisions of 2026-11-26 (lot 2 brief and plan):
 - **Check before relying on it**: the DNG opening in Lightroom, Camera Raw
   and Preview (user's test after step A); Adobe's `dng_validate` if
   installed, outside the repository.
+
+## File names, batch sub-folder, journal (lot 2, steps B and C, 2026-11-26)
+
+User's decisions of 2026-11-26 (lot 2 brief, plan, decisions 3 to 6):
+
+- **Name tokens** (step B): `{holder}` (the holder's format), `{ppi}` (a
+  scan's resolution; empty for a preview), `{batch}` (the batch
+  sub-folder's name), next to `{roll}`, `{frame}`, `{date}`, `{time}`,
+  `{n}`. Batch and roll are distinct (decision 3). An empty token goes
+  away with its separator; a free text holding a token is kept as typed.
+- **Batch sub-folder** (Settings › Export, off by default): a free name or
+  the day's date (an empty name takes the date), created inside the
+  export folder with the first file. The export folder itself is never
+  recreated (a missing disk is not replaced by an empty folder). Masters
+  and preview exports go there; versions stay next to their master.
+- **Counter** `{n}`: remembered per folder (UserDefaults
+  `ExportCounters`, path with symbolic links resolved → last number). The
+  next number is the higher of "From" and the remembered one plus one,
+  then the first free: a number is never used twice in a folder, even
+  after its file was deleted. Shared by every template in that folder.
+  Without `{n}`, the `-2`, `-3` suffixes are not remembered.
+- **Journal** (step C, Q4): `X1Scan-journal.csv` in each folder where a
+  master or an export is written (the batch sub-folder if any; for a scan
+  that stopped or failed, that folder if it exists, else the export
+  folder, else none). CSV, UTF-8 with a byte order mark, ";" between
+  fields, CRLF, RFC 4180 quoting; header in the app's language, written
+  once when the file is created. Columns: date (local, yyyy-MM-dd
+  HH:mm:ss), type (scan / export), result (completed / stopped / error),
+  message (the `IssueID`, e.g. `disk-full`), master, recipe, raw TIFF,
+  exports, holder, resolution, duration in seconds. Only appended to,
+  never rewritten: each line is one `write` on a descriptor opened with
+  `O_APPEND`, so two Macs writing to the same folder on a NAS add their
+  lines one after the other. A failure to write it does not stop anything
+  (`AppModel.lastJournalFailure`). The technical logs `x1scan-*` are
+  unchanged.
+- **Writing errors** (Q6): `disk-full` (ENOSPC, EDQUOT,
+  NSFileWriteOutOfSpaceError) and `export-folder-unwritable` (EACCES,
+  EPERM, EROFS, a network volume gone: ENOTCONN, EHOSTDOWN, EHOSTUNREACH,
+  ENETDOWN, ENETUNREACH, ETIMEDOUT, ESTALE, ENXIO; read-only and
+  permission Cocoa errors) join `export-folder-missing` and
+  `write-failed`, with their texts and Troubleshooting entries.
+- **Before a scan** (decision 5): the window checks, before the scan
+  starts (virtual X1, or before the real X1's confirmation), that the
+  export folder exists and can be written to, and that the free space is
+  at least twice the estimated size: the scan window's width times the
+  lines the scan script reads, 6 bytes per pixel, doubled again when the
+  raw TIFF is asked for. The free space is the higher of the volume's two
+  readings (`volumeAvailableCapacityForImportantUsage`, which may be
+  missing or 0 on external and network volumes, and
+  `volumeAvailableCapacity`). For the real X1, the check runs again after
+  its confirmation, just before the scan starts. Otherwise the scan does not start and the message
+  says why. Nothing in the scan path changes: no command, no guard, no
+  script; the check is in `MainWindowController.startScan` and
+  `AppModel.scanDestinationProblem`.
+- **After a failed save**: the image stays the scan's; the message offers
+  "Choose Another Folder…", which saves the master there
+  (`AppModel.saveScanAgain`), without scanning again, with the scan's own
+  date; the chosen folder becomes the export folder. Failing again shows
+  the message again.
