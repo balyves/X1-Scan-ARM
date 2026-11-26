@@ -11,7 +11,6 @@ This help describes the application as it is today.
 - [Hardware and connection](hardware.md)
 - [Discovery mode](discovery.md)
 - [Keyboard shortcuts](shortcuts.md)
-- [Master DNG](output.md#master)
 - [Troubleshooting](troubleshooting.md)
 
 ## The settings panel {#panel}
@@ -19,7 +18,6 @@ This help describes the application as it is today.
 - [Prepare: Original and Framing](prepare.md)
 - [Scan](scan.md)
 - [Output](output.md)
-- [Metadata](metadata.md)
 - [Information: Histogram and Exposure](information.md)
 
 ### Hiding the panel {#hide-panel}
@@ -29,6 +27,13 @@ This help describes the application as it is today.
 - To show it again: drag the line on the left of the tool column to the left, choose View › Show Settings Panel (⌥⌘P), or a tab (⌥⌘1 to ⌥⌘3).
 - With the panel hidden, preview and scan stay in the Scanner menu: Preview… (⌘R) and Scan… (⇧⌘R).
 - The panel keeps its width, and the application remembers whether it is hidden. This also works in full screen.
+
+## Files {#files}
+
+- [Export](export.md)
+- [Master DNG](master.md)
+- [Scan journal](journal.md)
+- [Metadata](metadata.md)
 
 ## The tools {#tools}
 
@@ -46,12 +51,13 @@ This help describes the application as it is today.
 - [Angle](prepare.md#angle)
 - [ASFireWire](hardware.md#asfirewire)
 - [Batch sub-folder](output.md#batch)
-- [Before a scan](output.md#before-scan)
+- [Before a scan](master.md#before-scan)
 - [Compression](output.md#compression)
 - [Constrain to image](prepare.md#constrain)
 - [Crop](tool-crop.md)
 - [Discovery mode](discovery.md)
-- [Export](output.md#export)
+- [Edit Metadata of Files…](metadata.md#files)
+- [Export](export.md#export)
 - [Export folder](output.md#folder)
 - [Export type (TIFF or DNG)](output.md#type)
 - [Exposure](information.md#exposure)
@@ -67,15 +73,19 @@ This help describes the application as it is today.
 - [Histogram](information.md#histogram)
 - [Holder](prepare.md#holder)
 - [Keyboard shortcuts](shortcuts.md)
+- [Master DNG](master.md#master)
 - [Metadata (IPTC templates)](metadata.md)
+- [Open with](export.md#export)
 - [Orientation](prepare.md#orientation)
 - [Preview](first-scan.md#preview)
 - [Proportions](prepare.md#proportions)
+- [Raw TIFF](master.md#master)
 - [Reset Framing](prepare.md#reset)
 - [Resolution](scan.md#resolution)
 - [Scale](scan.md#scale)
 - [Scan](scan.md#scan-button)
-- [Scan journal](output.md#journal)
+- [Scan journal](journal.md#journal)
+- [Scanner owner](master.md#master)
 - [Straighten](tool-rule.md)
 - [Straightening Rule](tool-rule.md)
 - [Troubleshooting](troubleshooting.md)

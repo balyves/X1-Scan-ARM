@@ -18,7 +18,6 @@ Cette aide décrit l’application telle qu’elle est aujourd’hui.
 - [Préparer : Original et Cadrage](prepare.md)
 - [Scan](scan.md)
 - [Sortie](output.md)
-- [Métadonnées](metadata.md)
 - [Informations : Histogramme et Exposition](information.md)
 
 ### Masquer le panneau {#hide-panel}
@@ -28,6 +27,13 @@ Cette aide décrit l’application telle qu’elle est aujourd’hui.
 - Pour le réafficher : faites glisser vers la gauche le trait à gauche de la colonne d’outils, choisissez Présentation › Afficher le panneau de réglages (⌥⌘P), ou un onglet (⌥⌘1 à ⌥⌘3).
 - Panneau masqué, l’aperçu et la numérisation restent dans le menu Scanner : Aperçu… (⌘R) et Numériser… (⇧⌘R).
 - Le panneau garde sa largeur, et l’application se souvient s’il est masqué. Cela marche aussi en plein écran.
+
+## Fichiers {#files}
+
+- [Export](export.md)
+- [Master DNG](master.md)
+- [Journal des numérisations](journal.md)
+- [Métadonnées](metadata.md)
 
 ## Les outils {#tools}
 
@@ -45,32 +51,35 @@ Cette aide décrit l’application telle qu’elle est aujourd’hui.
 - [Angle](prepare.md#angle)
 - [Aperçu](first-scan.md#preview)
 - [ASFireWire](hardware.md#asfirewire)
-- [Avant une numérisation](output.md#before-scan)
+- [Avant une numérisation](master.md#before-scan)
 - [Cadrage](prepare.md#framing)
 - [Compression](output.md#compression)
 - [Contraindre à l’image](prepare.md#constrain)
 - [Dépannage](troubleshooting.md)
 - [Dossier d’export](output.md#folder)
 - [Échelle](scan.md#scale)
-- [Exporter](output.md#export)
+- [Exporter](export.md#export)
 - [Exposition](information.md#exposure)
 - [Film](prepare.md#film)
 - [Format](output.md#format)
 - [Grille](tool-grid.md)
 - [Histogramme](information.md#histogram)
-- [Journal des numérisations](output.md#journal)
+- [Journal des numérisations](journal.md#journal)
 - [Loupe](tool-zoom.md)
 - [Main](tool-hand.md)
 - [Masquer le panneau](index.md#hide-panel)
-- [Master DNG](output.md#master)
+- [Master DNG](master.md#master)
 - [Matériel et connexion](hardware.md)
 - [Métadonnées (modèles IPTC)](metadata.md)
 - [Mode découverte](discovery.md)
+- [Modifier les métadonnées de fichiers…](metadata.md#files)
 - [Nom de fichier](output.md#name)
 - [Numériser](scan.md#scan-button)
 - [Orientation](prepare.md#orientation)
+- [Ouvrir avec](export.md#export)
 - [Porte-film](prepare.md#holder)
 - [Proportions](prepare.md#proportions)
+- [Propriétaire du scanner](master.md#master)
 - [Raccourcis clavier](shortcuts.md)
 - [Recadrage](tool-crop.md)
 - [Redresser](tool-rule.md)
@@ -78,5 +87,6 @@ Cette aide décrit l’application telle qu’elle est aujourd’hui.
 - [Réinitialiser le cadrage](prepare.md#reset)
 - [Résolution](scan.md#resolution)
 - [Sous-dossier par lot](output.md#batch)
+- [TIFF brut](master.md#master)
 - [Type d’export (TIFF ou DNG)](output.md#type)
 - [Zones d’exposition](tool-exposure-zones.md)

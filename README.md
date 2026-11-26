@@ -68,7 +68,14 @@ without a scanner (File > Try Without a Scanner).
 6. ~~Preview driven by our own code.~~ Done (2026-11-16): FlexColor's
    sequence right after power-on, replayed byte for byte on a real X1 from
    macOS 26 Tahoe through ASFireWire 0.6.0.
-7. Full scan, 3F/TIFF output.
+7. Full scan. Output (lot 2 of the application, 2026-11-26, on the virtual
+   X1 and with FlexColor's captured 2 000 ppi scan): each scan is saved
+   once as a linear DNG master (still a negative, lossless, locked, its
+   SHA-256 in the recipe beside it); exports as TIFF (recipe rendered) or
+   DNG (master's pixels, the recipe as instructions for Lightroom); file
+   name tokens, batch sub-folders, a scan journal (X1Scan-journal.csv),
+   IPTC metadata templates and the editing of files already saved. No
+   .fff/.3f is ever written.
 8. Colour: input ICC profile built from an IT8.7/1 target, film rendering.
 
 Planned for lot 3 of the application (`docs/decisions.md`, "Lot 1b"): RGB
@@ -99,7 +106,6 @@ scanning) depend on sequences captured from FlexColor:
 - Scan all openings of a holder.
 - Guided calibration.
 - Image Capture and Photoshop integration.
-- Linear DNG export, for raw, non-destructive editing in Lightroom.
 - ICC profile embedded at export (Adobe RGB, ProPhoto, sRGB, Display P3).
 - Re-open existing 3F files with their FlexColor settings and export them to
   DNG/TIFF; settings that need a Hasselblad film profile are reported, not
@@ -108,9 +114,8 @@ scanning) depend on sequences captured from FlexColor:
 - Move the crop frame with the keyboard: arrow keys move it by one step
   (one preview pixel), Shift + arrow keys by ten, with VoiceOver announcing
   the new position and size.
-- Metadata palette (IPTC/XMP via ImageIO): credit, copyright, title,
-  keywords; reusable templates applied at export; batch editing of
-  already-scanned files, with a preview before writing.
+- A preview of the metadata before a batch edit writes them (templates,
+  export and batch editing exist since lot 2).
 
 ## Related projects
 
@@ -147,5 +152,5 @@ your own risk.
 [LICENSE-ICON](LICENSE-ICON).
 
 This product includes DNG technology under license by Adobe. (X1 Scan writes
-its masters as DNG files with its own encoder; Adobe's royalty-free DNG
+its masters and DNG exports with its own encoder; Adobe's royalty-free DNG
 Specification patent license asks for this notice.)

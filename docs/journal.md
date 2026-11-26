@@ -1158,8 +1158,10 @@ MMEL2). Registry listings read only, kept outside the repository.
 
 - The scan's master is now a linear DNG written by X1 Scan's own encoder
   (docs/decisions.md, "Master DNG"); the raw TIFF becomes an option.
-- ImageIO (Preview) does not decode a DNG with Deflate tiles
-  **[confirmed]** (macOS 26, throwaway files): the encoder uses lossless
+- ImageIO (Preview) did not decode our DNGs with Deflate tiles
+  **[confirmed]** for those files (macOS 26, throwaway files; whether any
+  Deflate DNG is refused, or ours were malformed, was not checked with a
+  validator): the encoder uses lossless
   JPEG, as cameras do. ImageIO also gave no image for our smallest DNGs
   (150 × 150 and below, 257 × 30) **[confirmed]**; its rule is not known.
 - Colour matrix provisional (linear sRGB primaries, no white balance)
@@ -1191,3 +1193,19 @@ MMEL2). Registry listings read only, kept outside the repository.
 - User's retest on the Synology share: the master is written there since
   the exclusive creation fallback **[confirmed]**; removed from
   docs/hypotheses.md.
+
+## 2026-11-26: lot 2, steps D, E and F (export, metadata, help)
+
+- After the NAS retest: Lens field in English ("Film holder 6×7 …"),
+  Scanner owner (EXIF CameraOwnerName, XMP aux:OwnerName), "Choose Another
+  Folder…" opening on Pictures.
+- Step D: export as TIFF or DNG (a version of the master, the recipe as
+  Lightroom instructions: crop space and angle sign a [hypothesis],
+  docs/hypotheses.md), Open with, export after each scan.
+- Step E: IPTC templates, default template in exports and (author,
+  copyright) in the master; File › Edit Metadata of Files… (in place for
+  TIFF/DNG with XMP, sidecar for masters, .fff/.3f and the others).
+- Step F: help pages Export, Master DNG, Scan journal, Metadata (fr/en),
+  About (DNG notice), Shortcuts; README.
+- The check of free space before a scan (step C) was removed at the
+  user's request (f63fc27); the check of the export folder stays.

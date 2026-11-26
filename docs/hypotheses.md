@@ -217,3 +217,11 @@ older ones in `docs/protocol.md` §1-§11 are still to be added.
   import a .3f and a .fff with their .xmp and look for the template's
   fields.
 
+## Journal (lot 2)
+
+- Two Macs appending to the same X1Scan-journal.csv on an SMB share
+  never write over each other's lines (each line is one `write` with
+  `O_APPEND`; decisions.md, "File names, batch sub-folder, journal").
+  Missing: two Macs scanning or exporting into the same NAS folder at the
+  same time. Settle: such a session, then count the lines.
+

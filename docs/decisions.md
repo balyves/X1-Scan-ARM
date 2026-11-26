@@ -1864,8 +1864,10 @@ User's decisions of 2026-11-26 (lot 2 brief, plan, decisions 3 to 6):
   message (the `IssueID`, e.g. `disk-full`), master, recipe, raw TIFF,
   exports, holder, resolution, duration in seconds. Only appended to,
   never rewritten: each line is one `write` on a descriptor opened with
-  `O_APPEND`, so two Macs writing to the same folder on a NAS add their
-  lines one after the other. A failure to write it does not stop anything; the
+  `O_APPEND`. That two Macs writing to the same folder on a NAS (SMB)
+  never write over each other's lines is a **[hypothesis]**
+  (docs/hypotheses.md): smbfs may compute the end of the file on the
+  client. A failure to write it does not stop anything; the
   status bar then shows "Journal not written", the reason in its tooltip
   (`AppModel.lastJournalFailure`; user's request of 2026-11-26), until the
   next scan or the next line written. The technical logs `x1scan-*` are
@@ -1954,7 +1956,8 @@ User's decisions (lot 2 brief, plan, Q5, decision 4):
   - a master (locked, or named as master by the recipe beside it), a
     .fff / .3f (read only, never written) or a TIFF without XMP packet: a
     sidecar `<name>.xmp`, created or merged (Q5). Lightroom does not read
-    a sidecar next to a DNG or a TIFF: a master's later metadata stay
+    a sidecar next to a DNG or a TIFF (Adobe's documented behaviour, not
+    tested here): a master's later metadata stay
     outside Lightroom, hence author and copyright written in the master at
     once. Whether Lightroom opens the X1's .fff and the Flextight .3f, and
     reads their sidecars, is a **[hypothesis]** (docs/hypotheses.md).
@@ -1964,4 +1967,14 @@ User's decisions (lot 2 brief, plan, Q5, decision 4):
     makes the first one left the default.
   - Off the main thread, one file at a time, with a progress window and
     Cancel (stops after the file being written).
+
+## Help pages of lot 2 (step F, 2026-11-26)
+
+- The Output page describes the Output tab and the batch sub-folder
+  setting (type, format, compression, name, folder, batch sub-folder). New pages, same names and
+  anchors in both languages: Export (`export.md`: versions, Open with,
+  after each scan), Master DNG (`master.md`: the file, before a scan),
+  Scan journal (`journal.md`), Metadata (`metadata.md`), listed under a
+  new "Files" heading of the home page. About gives the DNG patent
+  notice; Shortcuts says which new commands have none.
 
