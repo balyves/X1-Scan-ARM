@@ -976,6 +976,7 @@ public final class AppModel {
             info.holderCode = holder.code
             info.lens = MasterInfo.lens(for: holder)
         }
+        info.owner = settings.scannerOwner
         if let window = try? PreviewSession.scanGeometry() {
             info.windowFirstColumn = window.firstColumn
             info.windowWidth = window.width

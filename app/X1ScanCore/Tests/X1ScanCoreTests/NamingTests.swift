@@ -63,8 +63,11 @@ struct NamingTests {
         settings.batchName = "Lot"
         let decoded = try JSONDecoder().decode(ExportSettings.self, from: JSONEncoder().encode(settings))
         #expect(decoded.usesBatchFolder && decoded.batchNaming == .date && decoded.batchName == "Lot")
+        var owned = settings
+        owned.scannerOwner = "Atelier Exemple"
+        #expect(try JSONDecoder().decode(ExportSettings.self, from: JSONEncoder().encode(owned)).scannerOwner == "Atelier Exemple")
         let old = try JSONDecoder().decode(ExportSettings.self, from: Data(#"{"nameTemplate":"A-{n}"}"#.utf8))
-        #expect(!old.usesBatchFolder && old.batchNaming == .name && old.batchName.isEmpty)
+        #expect(!old.usesBatchFolder && old.batchNaming == .name && old.batchName.isEmpty && old.scannerOwner.isEmpty)
     }
 }
 

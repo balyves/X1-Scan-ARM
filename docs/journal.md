@@ -1188,4 +1188,6 @@ MMEL2). Registry listings read only, kept outside the repository.
   assumed: RENAME_EXCL not supported on SMB **[hypothesis]**
   (docs/hypotheses.md). Fallback: exclusive creation of the final file
   (decisions.md, "Master DNG").
-
+- User's retest on the Synology share: the master is written there since
+  the exclusive creation fallback **[confirmed]**; removed from
+  docs/hypotheses.md.

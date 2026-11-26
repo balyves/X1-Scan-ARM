@@ -8416,6 +8416,42 @@
           }
         }
       }
+    },
+    "Scanner owner": {
+      "comment": "Settings > Export: owner of the scanner, written in each master DNG",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Propriétaire du scanner"
+          }
+        }
+      }
+    },
+    "Written in each master (Owner field in Lightroom). Nothing is written when empty.": {
+      "comment": "Tooltip of Settings > Export > Scanner owner",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écrit dans chaque master (champ Propriétaire de Lightroom). Rien n’est écrit s’il est vide."
+          }
+        }
+      }
+    },
+    "Not written": {
+      "comment": "Settings > Export: placeholder of the empty Scanner owner field",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non écrit"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

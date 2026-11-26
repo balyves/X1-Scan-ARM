@@ -23,16 +23,21 @@ public struct MasterInfo: Sendable, Hashable {
     public var holderFormat: String?
     public var holderReference: String?
     public var holderCode: [Int]?
-    /// The holder as the raw developers' Lens field shows it, e.g.
-    /// "6×7 (50200401)", with no word in any language (user's decision of
-    /// 2026-11-26): EXIF LensModel ("6x7 (50200401)", ASCII), XMP aux:Lens
-    /// and exifEX:LensModel.
+    /// The holder as the raw developers' Lens field shows it, always in
+    /// English like Software (user's decision of 2026-11-26): "Film holder
+    /// 6×7 (50200401)" in XMP aux:Lens and exifEX:LensModel, "Film holder
+    /// 6x7 (50200401)" in EXIF LensModel (ASCII).
     public var lens: String?
 
-    /// "6×7 (50200401)", or the format alone without a reference.
+    /// "Film holder 6×7 (50200401)", without the reference when there is none.
     public static func lens(for holder: Holder) -> String {
-        holder.format + (holder.reference.map { " (\($0))" } ?? "")
+        "Film holder " + holder.format + (holder.reference.map { " (\($0))" } ?? "")
     }
+
+    /// The scanner's owner (Settings › Export; empty by default): EXIF
+    /// CameraOwnerName and XMP aux:OwnerName ("Owner" in Lightroom).
+    /// Nothing is written when empty.
+    public var owner: String?
     /// The image window sent to the scanner: first CCD pixel (offset 14),
     /// pixels per line (offset 22), binning (byte 49), and the lines received.
     public var windowFirstColumn: Int?
@@ -108,6 +113,10 @@ public enum XMPPacket {
         add("HolderFormat", info.holderFormat)
         add("HolderReference", info.holderReference)
         add("HolderCode", info.holderCode.map { $0.map(String.init).joined(separator: ",") })
+        // The scanner's owner ("Owner" in Lightroom).
+        if let owner = info.owner?.trimmingCharacters(in: .whitespacesAndNewlines), !owner.isEmpty {
+            properties.append("   <aux:OwnerName>\(escaped(owner))</aux:OwnerName>")
+        }
         // The holder in the Lens field of raw developers (aux:Lens) and EXIF's namespace.
         if let lens = info.lens, !lens.isEmpty {
             properties.append("   <aux:Lens>\(escaped(lens))</aux:Lens>")
@@ -221,11 +230,12 @@ public enum MasterWriter {
         let dng = DNGWriter.data(for: image, metadata: DNGMetadata(
             software: info.software, date: info.date, timeZone: timeZone, resolution: info.resolution,
             xmp: XMPPacket.master(info, timeZone: timeZone),
-            description: sample.map { _ in SampleMark.description }, lensModel: info.lens))
+            description: sample.map { _ in SampleMark.description }, lensModel: info.lens,
+            ownerName: info.owner?.trimmingCharacters(in: .whitespacesAndNewlines)))
         let taken = isTaken(in: folder, rawTIFF: rawTIFF, fileManager: fileManager)
         // The DNG under a temporary name, then renamed only if the name is still free
         // (RENAME_EXCL). Some volumes refuse that rename (ENOTSUP on a Synology SMB
-        // share, 2026-11-26; that this was the cause is a [hypothesis], docs/hypotheses.md):
+        // share, 2026-11-26, confirmed by the fallback working there):
         // the final file is then created exclusively (O_CREAT | O_EXCL) and written.
         // Either way an existing file is never replaced.
         let temporary = folder.appending(path: ".x1scan-\(UUID().uuidString).tmp")

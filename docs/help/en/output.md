@@ -37,7 +37,8 @@ The Output tab (⌥⌘3) sets the exported file.
 
 - Each scan is saved once as a master: a linear DNG, still a negative, neither turned nor cropped.
 - It is compressed losslessly and holds the scan’s details: holder, resolution, frame sent, date, app version.
-- The master’s Lens field holds the holder, e.g. “6×7 (50200401)” (“6x7” in EXIF).
+- The master’s Lens field holds the holder, in English, e.g. “Film holder 6×7 (50200401)” (“6x7” in EXIF).
+- Settings › Export › “Scanner owner”: written in each master (Owner field in Lightroom). Empty by default: nothing is written.
 - It is never written again. Its recipe notes its SHA-256 fingerprint.
 - It is locked in the Finder if the disk allows it. Otherwise the status bar says “not locked”.
 - Its colours are provisional, until a profile of the X1 exists: a colour negative should keep its orange mask.

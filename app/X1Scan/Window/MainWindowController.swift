@@ -406,7 +406,8 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
                                    comment: "Button of the message after a scan whose master could not be written: choose another export folder and save the master there")
         let window = self.window, model = self.model
         let chooseAndSave: @MainActor () -> Void = { [weak self] in
-            ExportFolderPanel.choose(for: window, model: model) {
+            // A local folder to start from, not the one that has just failed.
+            ExportFolderPanel.choose(for: window, model: model, startingAt: ExportFolderPanel.localFolder) {
                 model.saveScanAgain()
                 if case .failure(let again) = model.lastScanSave { self?.showScanSaveFailure(again) }
             }
@@ -467,14 +468,25 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
 @MainActor
 enum ExportFolderPanel {
     /// `chosen`: run after a folder was chosen (not after Cancel).
-    static func choose(for window: NSWindow?, model: AppModel, chosen: (@MainActor () -> Void)? = nil) {
+    /// Pictures, else the Desktop, else the home folder: where "Choose Another
+    /// Folder…" starts after a failed save.
+    static var localFolder: URL {
+        let manager = FileManager.default
+        return [FileManager.SearchPathDirectory.picturesDirectory, .desktopDirectory]
+            .lazy.compactMap { manager.urls(for: $0, in: .userDomainMask).first }
+            .first { manager.fileExists(atPath: $0.path) } ?? manager.homeDirectoryForCurrentUser
+    }
+
+    /// `startingAt`: the folder the panel opens on (the export folder by default).
+    static func choose(for window: NSWindow?, model: AppModel, startingAt start: URL? = nil,
+                       chosen: (@MainActor () -> Void)? = nil) {
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.canCreateDirectories = true
         panel.allowsMultipleSelection = false
         panel.prompt = String(localized: "Choose", comment: "Open panel button")
-        panel.directoryURL = model.exportSettings.folder
+        panel.directoryURL = start ?? model.exportSettings.folder
         let completion: (NSApplication.ModalResponse) -> Void = { response in
             if response == .OK, let url = panel.url {
                 model.exportSettings.folder = url

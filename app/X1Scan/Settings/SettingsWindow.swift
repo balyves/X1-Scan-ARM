@@ -32,7 +32,7 @@ final class SettingsWindowController: NSWindowController {
         }
         pane(String(localized: "General", comment: "Settings tab"), "gearshape", height: 230, GeneralSettings(settings: model.settings))
         pane(String(localized: "Display", comment: "Settings tab"), "display", height: 280, DisplaySettings(settings: model.settings))
-        pane(String(localized: "Export", comment: "Palette title"), "square.and.arrow.up", height: 700, ExportSettingsForm(model: model))
+        pane(String(localized: "Export", comment: "Palette title"), "square.and.arrow.up", height: 740, ExportSettingsForm(model: model))
         pane(String(localized: "Holders", comment: "Settings tab"), "film.stack", height: 460, HolderSettings(model: model))
         pane(String(localized: "Scanner", comment: "Menu"), "scanner", height: 220, ScannerSettings(model: model))
 
@@ -219,6 +219,11 @@ struct ExportSettingsForm: View {
                      comment: "Settings > Export: note under Also save a raw TIFF")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                TextField(String(localized: "Scanner owner", comment: "Settings > Export: owner of the scanner, written in each master DNG"),
+                          text: $model.exportSettings.scannerOwner,
+                          prompt: Text("Not written", comment: "Settings > Export: placeholder of the empty Scanner owner field"))
+                    .help(Text("Written in each master (Owner field in Lightroom). Nothing is written when empty.",
+                               comment: "Tooltip of Settings > Export > Scanner owner"))
             }
         }
         .formStyle(.grouped)

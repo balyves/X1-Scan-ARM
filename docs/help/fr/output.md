@@ -37,7 +37,8 @@ L’onglet Sortie (⌥⌘3) règle le fichier exporté.
 
 - Chaque numérisation est enregistrée une fois comme master : un DNG linéaire, encore en négatif, ni tourné ni recadré.
 - Il est compressé sans perte et contient les données de la numérisation : porte-film, résolution, cadre envoyé, date, version de l’app.
-- Le champ Objectif du master contient le porte-film, par exemple « 6×7 (50200401) » (« 6x7 » dans l’EXIF).
+- Le champ Objectif du master contient le porte-film, en anglais, par exemple « Film holder 6×7 (50200401) » (« 6x7 » dans l’EXIF).
+- Réglages › Exporter › « Propriétaire du scanner » : écrit dans chaque master (champ Propriétaire de Lightroom). Vide par défaut : rien n’est écrit.
 - Il n’est jamais réécrit. Sa recette note son empreinte SHA-256.
 - Il est verrouillé dans le Finder si le disque le permet. Sinon, la barre d’état indique « non verrouillé ».
 - Ses couleurs sont provisoires, en attendant un profil du X1 : un négatif couleur devrait garder son masque orangé.

@@ -119,6 +119,9 @@ public struct ExportSettings: Sendable, Hashable, Codable {
     /// After a scan, a raw TIFF (16 bits, linear, the master's pixels) beside
     /// the master DNG (Settings > Export). Off by default.
     public var savesRawTIFF = false
+    /// The scanner's owner, written in each master (EXIF CameraOwnerName, XMP
+    /// aux:OwnerName); empty by default: nothing written.
+    public var scannerOwner = ""
 
     public static func defaultCompression(for format: TIFFFormat) -> TIFFCompression {
         format.bitsPerSample == 16 ? .deflate : .lzw
@@ -193,7 +196,7 @@ public struct ExportSettings: Sendable, Hashable, Codable {
 
     private enum CodingKeys: String, CodingKey {
         case folder, nameTemplate, format, compression, roll, validatedRoll, frame, incrementsFrame, counterStart, counterDigits
-        case savesRawTIFF, usesBatchFolder, batchNaming, batchName
+        case savesRawTIFF, usesBatchFolder, batchNaming, batchName, scannerOwner
         case baseName  // step 2: `<baseName>-<date>-<nnn>.tif`
     }
 
@@ -222,6 +225,7 @@ public struct ExportSettings: Sendable, Hashable, Codable {
         usesBatchFolder = try container.decodeIfPresent(Bool.self, forKey: .usesBatchFolder) ?? false
         batchNaming = (try container.decodeIfPresent(String.self, forKey: .batchNaming)).flatMap(BatchNaming.init(rawValue:)) ?? .name
         batchName = try container.decodeIfPresent(String.self, forKey: .batchName) ?? ""
+        scannerOwner = try container.decodeIfPresent(String.self, forKey: .scannerOwner) ?? ""
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -240,6 +244,7 @@ public struct ExportSettings: Sendable, Hashable, Codable {
         try container.encode(usesBatchFolder, forKey: .usesBatchFolder)
         try container.encode(batchNaming.rawValue, forKey: .batchNaming)
         try container.encode(batchName, forKey: .batchName)
+        try container.encode(scannerOwner, forKey: .scannerOwner)
     }
 }
 

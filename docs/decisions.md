@@ -1748,7 +1748,8 @@ User's decisions of 2026-11-26 (lot 2 brief and plan):
   master was refused with "Operation not supported" (ENOTSUP), classed as
   `write-failed`. `rename(2)` documents ENOTSUP for RENAME_EXCL "not
   supported by the underlying filesystem"; that this was the cause on the
-  share is a **[hypothesis]** until the user's retest. Since then, when
+  share is **[confirmed]** by the user's retest (2026-11-26: the master
+  is written on the share since the fallback). Since then, when
   the rename answers ENOTSUP, EOPNOTSUPP, EINVAL or ENOSYS, the master is
   created under its final name with `open(O_CREAT | O_EXCL)`, written,
   flushed (`fsync`) and read back; a file half written there is removed
@@ -1768,7 +1769,7 @@ User's decisions of 2026-11-26 (lot 2 brief and plan):
   only as part of the scanner's model name, no logo, no profile),
   UniqueCameraModel "X1 Scan Flextight X1", Software, DateTime, resolution,
   WhiteLevel 65 535, XMP. Never a serial number (no CameraSerialNumber; the
-  EXIF IFD holds LensModel only).
+  EXIF IFD holds LensModel and CameraOwnerName only).
 - **Why not Deflate** **[confirmed]** (2026-11-26, macOS 26, throwaway
   files outside the repository): ImageIO, hence Preview, gives no image for
   a DNG whose tiles are Deflate (compression 8), with or without the
@@ -1811,12 +1812,18 @@ User's decisions of 2026-11-26 (lot 2 brief and plan):
   decision of 2026-11-26).
 - **Lens field** (user's request of 2026-11-26, after the step A tests:
   Lightroom and Camera Raw showed none of the `x1scan:` fields): the
-  holder is also written as the lens, with no word in any language (user's
-  decision of 2026-11-26, after a first version "Porte-film 6×7 …" in the
-  app's language): "6×7 (50200401)" in XMP `aux:Lens` and
-  `exifEX:LensModel`, "6x7 (50200401)" in EXIF LensModel (42036), in an
-  EXIF IFD that holds nothing else (EXIF ASCII has no "×"). The
-  `x1scan:Holder…` fields stay.
+  holder is also written as the lens, always in English like Software
+  (user's decision of 2026-11-26, after two first versions: "Porte-film
+  6×7 …" in the app's language, then "6×7 …" alone): "Film holder 6×7
+  (50200401)" in XMP `aux:Lens` and `exifEX:LensModel`, "Film holder 6x7
+  (50200401)" in EXIF LensModel (42036), in the EXIF IFD (EXIF ASCII has
+  no "×"). The `x1scan:Holder…` fields stay.
+- **Scanner owner** (user's request of 2026-11-26): Settings › Export ›
+  "Scanner owner", empty by default, written in each master as EXIF
+  CameraOwnerName (42032, ASCII, transliterated) and XMP `aux:OwnerName`
+  ("Owner" in Lightroom); nothing when empty. It is the user's own data,
+  kept in the app's preferences and in their files, never in the
+  repository.
 - **Software** (TIFF Software, `xmp:CreatorTool`; user's request of
   2026-11-26): "X1 Scan <version> by <publisher>". The publisher's name is
   not written in the code (CLAUDE.md, rule 2): it is read at run time from
@@ -1881,5 +1888,7 @@ User's decisions of 2026-11-26 (lot 2 brief, plan, decisions 3 to 6):
 - **After a failed save**: the image stays the scan's; the message offers
   "Choose Another Folder…", which saves the master there
   (`AppModel.saveScanAgain`), without scanning again, with the scan's own
-  date; the chosen folder becomes the export folder. Failing again shows
+  date; its panel opens on Pictures (else the Desktop), not on the folder
+  that has just failed (user's request of 2026-11-26); the chosen folder
+  becomes the export folder. Failing again shows
   the message again.

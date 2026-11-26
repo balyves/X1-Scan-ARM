@@ -32,9 +32,12 @@ public struct DNGMetadata: Sendable, Hashable {
     /// that raw developers show it in their Lens field (user's request of
     /// 2026-11-26). Characters outside ASCII are transliterated ("×" → "x").
     public var lensModel: String?
+    /// EXIF CameraOwnerName (ASCII, in the EXIF IFD), only when given: the
+    /// scanner's owner as set in Settings (user's request of 2026-11-26).
+    public var ownerName: String?
 
     public init(software: String, date: Date, timeZone: TimeZone = .current, resolution: Int, xmp: Data? = nil,
-                description: String? = nil, lensModel: String? = nil) {
+                description: String? = nil, lensModel: String? = nil, ownerName: String? = nil) {
         self.software = software
         self.date = date
         self.timeZone = timeZone
@@ -42,6 +45,7 @@ public struct DNGMetadata: Sendable, Hashable {
         self.xmp = xmp
         self.description = description
         self.lensModel = lensModel
+        self.ownerName = ownerName
     }
 }
 
@@ -93,9 +97,12 @@ public enum DNGWriter {
         ifd.longs(325, tiles.map { UInt32($0.count) })               // TileByteCounts
         if let xmp = metadata.xmp { ifd.bytes(700, xmp) }            // XMP
         var exif: IFDBuilder?
-        if let lens = metadata.lensModel, !lens.isEmpty {
+        let owner = metadata.ownerName.flatMap { $0.isEmpty ? nil : $0 }
+        let lens = metadata.lensModel.flatMap { $0.isEmpty ? nil : $0 }
+        if owner != nil || lens != nil {
             var sub = IFDBuilder()
-            sub.ascii(42_036, IFDBuilder.transliterated(lens))       // LensModel
+            if let owner { sub.ascii(42_032, IFDBuilder.transliterated(owner)) }  // CameraOwnerName
+            if let lens { sub.ascii(42_036, IFDBuilder.transliterated(lens)) }    // LensModel
             exif = sub
             ifd.long(34_665, 0)                                      // ExifIFD (set by the layout)
         }

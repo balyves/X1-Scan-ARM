@@ -192,10 +192,29 @@ struct MasterTests {
         #expect(xmp.contains("<rdf:li>A &lt;b&gt; &amp; c</rdf:li>"))
         #expect(!xmp.contains("dc:rights"), "empty: not written")
         #expect(!xmp.contains("FocusPosition"), "not recorded: not written")
-        #expect(xmp.contains("<aux:Lens>6×7 (12345)</aux:Lens>"))
-        #expect(xmp.contains("<exifEX:LensModel>6×7 (12345)</exifEX:LensModel>"))
+        #expect(xmp.contains("<aux:Lens>Film holder 6×7 (12345)</aux:Lens>"))
+        #expect(xmp.contains("<exifEX:LensModel>Film holder 6×7 (12345)</exifEX:LensModel>"))
         // Well-formed XML.
         _ = try XMLDocument(data: Data(xmp.utf8))
+    }
+
+    /// The scanner's owner: EXIF CameraOwnerName and XMP aux:OwnerName; nothing when empty.
+    @Test func ownerInTheMaster() throws {
+        let folder = try temporaryDirectory()
+        defer { Self.remove(folder) }
+        var info = Self.info()
+        info.owner = "Atelier Exemple"
+        let samples: [UInt16] = (0..<(300 * 200 * 3)).map { (index: Int) -> UInt16 in UInt16(truncatingIfNeeded: index * 3) }
+        let save = try MasterWriter.write(RGB16Image(width: 300, height: 200, samples: samples), info: info,
+                                          recipe: Recipe(), settings: Self.settings(), folder: folder)
+        let source = try #require(CGImageSourceCreateWithURL(save.url as CFURL, nil))
+        let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
+        let exif = properties?[kCGImagePropertyExifDictionary] as? [CFString: Any]
+        #expect(exif?[kCGImagePropertyExifCameraOwnerName] as? String == "Atelier Exemple")
+        let text = String(decoding: try Data(contentsOf: save.url), as: UTF8.self)
+        #expect(text.contains("<aux:OwnerName>Atelier Exemple</aux:OwnerName>"))
+        info.owner = "  "
+        #expect(!String(decoding: XMPPacket.master(info), as: UTF8.self).contains("OwnerName"), "empty: nothing")
     }
 
     /// Software "X1 Scan <version> by <publisher>", the publisher read from the
@@ -223,7 +242,7 @@ struct MasterTests {
         let source = try #require(CGImageSourceCreateWithURL(save.url as CFURL, nil))
         let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
         let exif = properties?[kCGImagePropertyExifDictionary] as? [CFString: Any]
-        #expect(exif?[kCGImagePropertyExifLensModel] as? String == "6x7 (12345)")
+        #expect(exif?[kCGImagePropertyExifLensModel] as? String == "Film holder 6x7 (12345)")
     }
 
     /// ImageIO (Preview's engine) decodes the master. 300 × 200: on macOS 26,
