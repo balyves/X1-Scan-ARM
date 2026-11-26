@@ -8357,18 +8357,6 @@
         }
       }
     },
-    "Not enough space: %@ free, %@ needed for the scan.": {
-      "comment": "Error before a scan: free space on the export folder's disk, and the space needed (twice the estimated size of the files); e.g. 120 MB free, 300 MB needed",
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pas assez de place : %1$@ libres, %2$@ nécessaires pour la numérisation."
-          }
-        }
-      }
-    },
     "The image stays shown: “Choose Another Folder…” saves its master in the folder you choose, which becomes the export folder. Nothing is scanned again.": {
       "comment": "Step added to the message after a scan whose master could not be written, next to the Choose Another Folder… button",
       "extractionState": "manual",

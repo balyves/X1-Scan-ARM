@@ -185,7 +185,6 @@ final class JournalAppTests {
         #expect(try model(folder: missing).scanDestinationProblem() == ExportError.folderMissing(missing.path))
         let model = try model(folder: folder)
         #expect(model.scanDestinationProblem() == nil)
-        #expect(model.estimatedScanBytes > 609 * 614 * 6, "the window's width times the lines read, 6 bytes each")
         try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: folder.path)
         guard case .folderUnwritable? = model.scanDestinationProblem() else {
             Issue.record("a read-only folder must be refused")

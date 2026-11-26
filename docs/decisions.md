@@ -1866,18 +1866,14 @@ User's decisions of 2026-11-26 (lot 2 brief, plan, decisions 3 to 6):
   permission Cocoa errors) join `export-folder-missing` and
   `write-failed`, with their texts and Troubleshooting entries.
 - **Before a scan** (decision 5): the window checks, before the scan
-  starts (virtual X1, or before the real X1's confirmation), that the
-  export folder exists and can be written to, and that the free space is
-  at least twice the estimated size: the scan window's width times the
-  lines the scan script reads, 6 bytes per pixel, doubled again when the
-  raw TIFF is asked for. The free space is the higher of the volume's two
-  readings (`volumeAvailableCapacityForImportantUsage`, which may be
-  missing or 0 on external and network volumes, and
-  `volumeAvailableCapacity`). For the real X1, the check runs again after
-  its confirmation, just before the scan starts. Otherwise the scan does not start and the message
-  says why. Nothing in the scan path changes: no command, no guard, no
-  script; the check is in `MainWindowController.startScan` and
-  `AppModel.scanDestinationProblem`.
+  starts (virtual X1, and for the real X1 again after its confirmation),
+  that the export folder exists and can be written to; otherwise the scan
+  does not start and the message says why. The free space is not checked
+  (user's decision of 2026-11-26, after a first version that compared it
+  with twice the estimated size): a full disk is said when the write
+  fails (`disk-full`), with "Choose Another Folder…". Nothing in the scan
+  path changes: no command, no guard, no script; the check is in
+  `MainWindowController.startScan` and `AppModel.scanDestinationProblem`.
 - **After a failed save**: the image stays the scan's; the message offers
   "Choose Another Folder…", which saves the master there
   (`AppModel.saveScanAgain`), without scanning again, with the scan's own

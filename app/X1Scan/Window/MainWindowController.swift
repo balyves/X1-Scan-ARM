@@ -204,7 +204,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
     @objc func startScan(_ sender: Any?) {
         let toolbar = model.toolbar
         guard toolbar.canScan else { return }
-        // Lot 2, step C: the folder must be reachable and have room before anything is sent.
+        // Lot 2, step C: the folder must exist and be writable before anything is sent.
         if let problem = model.scanDestinationProblem() {
             showIssue(UserIssue(IssueClassifier.id(for: problem),
                                 context: String(localized: "The scan could not start", comment: "Alert title"),

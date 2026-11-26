@@ -263,9 +263,6 @@ public enum ExportError: Error, Hashable, CustomStringConvertible {
     case write(String)
     /// Not enough space on the disk (lot 2, step C).
     case diskFull(String)
-    /// Checked before a scan: bytes free on the export folder's volume, and
-    /// bytes needed (twice the estimated size of the scan's files).
-    case notEnoughSpace(free: Int, needed: Int)
     /// The folder cannot be written to: permissions, a read-only volume, or
     /// a network volume that is not reachable (lot 2, step C).
     case folderUnwritable(String)
@@ -314,7 +311,6 @@ public enum ExportError: Error, Hashable, CustomStringConvertible {
         case .folderMissing(let path): "folder not found: \(path)"
         case .write(let detail): "could not write the file: \(detail)"
         case .diskFull(let detail): "the disk is full: \(detail)"
-        case .notEnoughSpace(let free, let needed): "not enough space: \(free) bytes free, \(needed) needed"
         case .folderUnwritable(let detail): "the folder cannot be written to: \(detail)"
         }
     }

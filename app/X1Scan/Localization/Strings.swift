@@ -217,9 +217,6 @@ enum Strings {
         case .folderMissing(let path): String(localized: "Folder not found: \(path)", comment: "Export error")
         case .write(let detail): String(localized: "The file could not be written: \(detail)", comment: "Export error")
         case .diskFull(let detail): String(localized: "The disk is full: \(detail)", comment: "Export error")
-        case .notEnoughSpace(let free, let needed):
-            String(localized: "Not enough space: \(ByteCountFormatter.string(fromByteCount: Int64(free), countStyle: .file)) free, \(ByteCountFormatter.string(fromByteCount: Int64(needed), countStyle: .file)) needed for the scan.",
-                   comment: "Error before a scan: free space on the export folder's disk, and the space needed (twice the estimated size of the files); e.g. 120 MB free, 300 MB needed")
         case .folderUnwritable(let detail):
             String(localized: "The folder cannot be written to: \(detail)", comment: "Export error")
         }

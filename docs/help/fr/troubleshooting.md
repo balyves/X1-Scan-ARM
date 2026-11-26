@@ -145,7 +145,7 @@ Après un arrêt par un garde-fou, éteignez puis rallumez le X1 avant de recomm
 
 ### Le disque est plein {#disk-full}
 
-- Avant une numérisation, X1 Scan vérifie qu’il reste au moins deux fois la taille estimée des fichiers.
+- L’espace libre n’est pas vérifié avant la numérisation : ce message vient quand l’écriture échoue, après une numérisation ou un export.
 - Si l’écriture échoue après la numérisation, l’image reste affichée : « Choisir un autre dossier… » enregistre son master dans le dossier choisi, sans refaire la numérisation. Ce dossier devient le dossier d’export.
 
 ### Écriture impossible dans le dossier d’export {#export-folder-unwritable}

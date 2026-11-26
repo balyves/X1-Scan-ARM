@@ -1086,20 +1086,10 @@ public final class AppModel {
 
     // MARK: Before a scan (lot 2, step C; user's decision 5 of 2026-11-26)
 
-    /// Bytes the scan's files take at most: the master (uncompressed size)
-    /// and, if asked, the raw TIFF. From the scan script's window and lines.
-    public var estimatedScanBytes: Int {
-        let lines = PreviewSession.scanScript.reduce(0) { total, step in
-            step.kind == .read(.image) || step.kind == .read(.leadIn) ? total + Int(step.command.cdb[4]) : total
-        }
-        let width = (try? PreviewSession.scanGeometry().width) ?? 0
-        let one = width * lines * 6
-        return exportSettings.savesRawTIFF ? 2 * one : one
-    }
-
     /// Why a scan could not save its master, checked before it starts: no
-    /// folder, a folder missing or not writable, or less free space than
-    /// twice `estimatedScanBytes`. Nothing is sent to the scanner here.
+    /// folder, or a folder missing or not writable. The free space is not
+    /// checked (user's decision of 2026-11-26): a full disk is said when the
+    /// write fails, with "Choose Another Folder…". Nothing is sent to the scanner here.
     public func scanDestinationProblem() -> ExportError? {
         guard let folder = exportSettings.folder else { return .noFolder }
         let manager = FileManager.default
@@ -1110,15 +1100,6 @@ public final class AppModel {
         let destination = exportSettings.destination(date: Date()) ?? folder
         let checked = manager.fileExists(atPath: destination.path) ? destination : folder
         guard manager.isWritableFile(atPath: checked.path) else { return .folderUnwritable(checked.path) }
-        // The higher of the two: "important usage" counts purgeable space on the
-        // system volume, and may be missing or 0 on external and network volumes.
-        let keys: Set<URLResourceKey> = [.volumeAvailableCapacityForImportantUsageKey, .volumeAvailableCapacityKey]
-        if let values = try? checked.resourceValues(forKeys: keys) {
-            let readings: [Int] = [values.volumeAvailableCapacityForImportantUsage.map(Int.init), values.volumeAvailableCapacity]
-                .compactMap { $0 }.filter { $0 > 0 }
-            let needed = 2 * estimatedScanBytes
-            if let free = readings.max(), free < needed { return .notEnoughSpace(free: free, needed: needed) }
-        }
         return nil
     }
 

@@ -145,7 +145,7 @@ After a stop by a safety check, switch the X1 off and on again before starting a
 
 ### The disk is full {#disk-full}
 
-- Before a scan, X1 Scan checks that at least twice the estimated size of the files is free.
+- The free space is not checked before the scan: this message comes when writing fails, after a scan or an export.
 - If writing fails after the scan, the image stays shown: “Choose Another Folder…” saves its master in the folder you choose, without scanning again. That folder becomes the export folder.
 
 ### Cannot write to the export folder {#export-folder-unwritable}

@@ -55,7 +55,7 @@ The Output tab (⌥⌘3) sets the exported file.
 
 ## Before a scan {#before-scan}
 
-- X1 Scan checks that the export folder can be written to and that at least twice the estimated size of the files is free.
+- X1 Scan checks that the export folder exists and can be written to.
 - Otherwise the scan does not start and a message says why.
 - If the master cannot be written after the scan, “Choose Another Folder…” saves it in the folder you choose, without scanning again. That folder becomes the export folder.
 

@@ -55,7 +55,7 @@ L’onglet Sortie (⌥⌘3) règle le fichier exporté.
 
 ## Avant une numérisation {#before-scan}
 
-- X1 Scan vérifie que le dossier d’export est accessible en écriture et qu’il reste au moins deux fois la taille estimée des fichiers.
+- X1 Scan vérifie que le dossier d’export existe et est accessible en écriture.
 - Sinon, la numérisation ne démarre pas et un message dit pourquoi.
 - Si le master ne peut pas être écrit après la numérisation, « Choisir un autre dossier… » l’enregistre dans le dossier choisi, sans refaire la numérisation. Ce dossier devient le dossier d’export.
 

@@ -175,7 +175,7 @@ public enum IssueClassifier {
         case .noFolder: .noExportFolder
         case .folderMissing: .exportFolderMissing
         case .write: .writeFailed
-        case .diskFull, .notEnoughSpace: .diskFull
+        case .diskFull: .diskFull
         case .folderUnwritable: .exportFolderUnwritable
         case .noImage: .unknown  // Export is disabled without an image
         }
