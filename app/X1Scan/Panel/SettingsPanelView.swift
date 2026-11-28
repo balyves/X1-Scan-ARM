@@ -313,7 +313,8 @@ private struct OutputSection: View {
     }
 }
 
-/// Preview (Stop while a preview runs) and Scan.
+/// Preview (Stop while a preview runs), Scan and Export (user's request of
+/// 2026-11-28: the three steps side by side).
 private struct ActionButtons: View {
     @Bindable var model: AppModel
 
@@ -352,6 +353,18 @@ private struct ActionButtons: View {
             .help(toolbar.scanBlock.map(Strings.scanBlock)
                   ?? (toolbar.scanNeedsConfirmation
                       ? Strings.tooltip(.scanReal) : Strings.tooltip(.scanVirtual)))
+            Button {
+                // Through the window, as File › Export…: a failure is shown as an issue.
+                NSApp.sendAction(#selector(MainWindowController.exportImage(_:)), to: nil, from: nil)
+            } label: {
+                Text(String(localized: "panel.export", defaultValue: "Export", comment: "Panel button: export the image shown"))
+                    .frame(maxWidth: .infinity)
+            }
+            .disabled(!toolbar.canExport)
+            .tint(toolbar.canExport ? nil : .gray)  // a disabled prominent button stays tinted in dark mode
+            .help(toolbar.exportNeedsCompleteImage ? Strings.exportIncomplete
+                  : model.exportNeedsSavedScan ? Strings.exportNeedsSavedScan
+                  : model.exportSettings.folder == nil ? Strings.exportError(.noFolder) : Strings.tooltip(.export))
         }
         .controlSize(.large)
         .buttonStyle(.borderedProminent)

@@ -69,4 +69,4 @@ Cette page suit le chemin complet, du branchement au fichier enregistré.
 État du X1 : **indifférent**.
 
 - À la fin, la numérisation est enregistrée telle quelle dans le dossier d’export, avec sa recette.
-- Choisissez Fichier › Exporter… (⇧⌘E) pour écrire une version tournée et redressée (le cadre n’est pas appliqué à un scan pour l’instant) : voir [Sortie](output.md).
+- Cliquez sur « Exporter » en bas du panneau, ou choisissez Fichier › Exporter… (⇧⌘E), pour écrire une version tournée et redressée (le cadre n’est pas appliqué à un scan pour l’instant) : voir [Sortie](output.md).

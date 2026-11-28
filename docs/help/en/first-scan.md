@@ -69,4 +69,4 @@ X1: **on**, nothing moved since the preview. FlexColor: **closed**.
 X1: **either**.
 
 - At the end, the scan is saved as it is in the export folder, with its recipe.
-- Choose File › Export… (⇧⌘E) to write a turned and straightened version (the frame is not applied to a scan for now): see [Output](output.md).
+- Click “Export” at the bottom of the panel, or choose File › Export… (⇧⌘E), to write a turned and straightened version (the frame is not applied to a scan for now): see [Output](output.md).
