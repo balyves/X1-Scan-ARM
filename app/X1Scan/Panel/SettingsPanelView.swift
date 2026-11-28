@@ -274,14 +274,8 @@ private struct OutputSection: View {
                 .help(Strings.chooseFolderHelp)
             }
         }
-        CompactDetailRow {
-            Button(String(localized: "panel.export", defaultValue: "Export", comment: "Panel button: export the image shown")) {
-                Task { await model.export() }
-            }
-                .disabled(!model.toolbar.canExport)
-                .help(model.toolbar.exportNeedsCompleteImage ? Strings.exportIncomplete
-                      : model.exportNeedsSavedScan ? Strings.exportNeedsSavedScan : Strings.tooltip(.export))
-        }
+        // Export itself is the button at the bottom of the panel (user's decision
+        // of 2026-11-29); its result stays here.
         switch model.lastExport {
         case .success(let url):
             CompactDetailRow {
