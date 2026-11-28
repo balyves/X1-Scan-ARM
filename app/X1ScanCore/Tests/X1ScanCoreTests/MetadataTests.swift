@@ -115,6 +115,35 @@ struct MetadataTests {
         #expect(MetadataEditor.apply(Self.template(), to: folder.appending(path: "a.jpg"), date: Self.date) == .skipped)
     }
 
+    /// The raw TIFF beside a master gets `<name>.tif.xmp`: the master keeps
+    /// `<name>.xmp` (user's decision of 2026-11-28, option a).
+    @Test func rawTIFFSidecarDoesNotShareTheMasters() throws {
+        let folder = try temporaryDirectory()
+        defer { MasterTests.remove(folder) }
+        let save = try MasterWriter.write(MasterTests.image, info: MasterTests.info(), recipe: Recipe(),
+                                          settings: MasterTests.settings(), folder: folder, rawTIFF: true)
+        let tiff = try #require(try save.rawTIFF?.get())
+        let before = try Data(contentsOf: tiff)
+        guard case .sidecar(let tiffSidecar) = MetadataEditor.apply(Self.template(), to: tiff, date: Self.date),
+              case .sidecar(let masterSidecar) = MetadataEditor.apply(Self.template(), to: save.url, date: Self.date) else {
+            Issue.record("the raw TIFF and the master get a sidecar each")
+            return
+        }
+        #expect(tiffSidecar.lastPathComponent == "Scan-001.tif.xmp")
+        #expect(masterSidecar.lastPathComponent == "Scan-001.xmp")
+        #expect(try Data(contentsOf: tiff) == before, "the raw TIFF is not written")
+        // A TIFF alone, or a .fff beside the master, keeps Adobe's usual name.
+        let alone = folder.appending(path: "Other.tif")
+        #expect(MetadataEditor.sidecarURL(for: alone).lastPathComponent == "Other.xmp")
+        #expect(MetadataEditor.sidecarURL(for: folder.appending(path: "Scan-001.fff")).lastPathComponent == "Scan-001.xmp")
+        // A TIFF beside a DNG edited inside (a DNG export, or one from another application) keeps it too.
+        let export = folder.appending(path: "Edited.dng")
+        let image = RGB16Image(width: 4, height: 2, samples: [UInt16](repeating: 9, count: 24))
+        let packet = XMPPacket.export(software: "X1 Scan 0.2", date: Self.date, template: nil)
+        try TIFFWriter.data(for: image, format: .rgb16, compression: .none, iccProfile: nil, xmp: packet).write(to: export)
+        #expect(MetadataEditor.sidecarURL(for: folder.appending(path: "Edited.tif")).lastPathComponent == "Edited.xmp")
+    }
+
     /// A broken XMP packet is said as such, the file left as it was.
     @Test func unreadablePacket() throws {
         let folder = try temporaryDirectory()

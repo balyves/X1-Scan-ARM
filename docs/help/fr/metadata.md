@@ -25,4 +25,5 @@ Les modèles de métadonnées réunissent les champs IPTC d’un auteur ou d’u
 - Les pixels ne sont jamais réécrits.
 - Fichiers TIFF et DNG qui ont déjà des métadonnées XMP (les exports de X1 Scan, mais aussi ceux d’autres applications) : les métadonnées sont modifiées dans le fichier.
 - Masters, fichiers Hasselblad (.fff, .3f) et TIFF sans métadonnées XMP (par exemple un export d’une version plus ancienne) : un fichier .xmp du même nom est écrit à côté. Le master verrouillé n’est jamais modifié.
+- Le TIFF brut écrit à côté d’un master reçoit un fichier .tif.xmp (par exemple X1-001.tif.xmp) : le fichier X1-001.xmp reste celui du master.
 - Lightroom ne lit pas un fichier .xmp à côté d’un DNG ni d’un TIFF. Pour qu’un master porte un auteur, choisissez le modèle par défaut avant de numériser.

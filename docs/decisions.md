@@ -1982,7 +1982,14 @@ User's decisions (lot 2 brief, plan, Q5, decision 4):
     other byte is unchanged, the old packet stays as unused bytes;
   - a master (locked, or named as master by the recipe beside it), a
     .fff / .3f (read only, never written) or a TIFF without XMP packet: a
-    sidecar `<name>.xmp`, created or merged (Q5). Lightroom does not read
+    sidecar `<name>.xmp`, created or merged (Q5). A TIFF beside a master
+    DNG of the same name (the raw TIFF of a scan, without XMP) gets
+    `<name>.tif.xmp`, so that the two never share one sidecar (user's
+    decision of 2026-11-28, option a); not Adobe's convention, no other
+    software is expected to read it. A .fff or .3f beside a DNG, a TIFF
+    beside a DNG edited inside, or a TIFF alone keep `<name>.xmp`. The name
+    depends on the folder when the template is applied: a raw TIFF moved
+    away from its master gets `<name>.xmp` next time. Lightroom does not read
     a sidecar next to a DNG or a TIFF (Adobe's documented behaviour, not
     tested here): a master's later metadata stay
     outside Lightroom, hence author and copyright written in the master at

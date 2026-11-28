@@ -25,4 +25,5 @@ Metadata templates gather the IPTC fields of an author or a studio. They are set
 - Pixels are never rewritten.
 - TIFF and DNG files that already have XMP metadata (X1 Scan’s exports, but also those of other applications): the metadata are changed inside the file.
 - Masters, Hasselblad files (.fff, .3f) and TIFFs without XMP metadata (an export of an older version, for example): a .xmp file of the same name is written next to them. The locked master is never changed.
+- The raw TIFF written next to a master gets a .tif.xmp file (for example X1-001.tif.xmp): the X1-001.xmp file stays the master’s.
 - Lightroom does not read a .xmp file next to a DNG or a TIFF. For a master to carry an author, choose the default template before scanning.

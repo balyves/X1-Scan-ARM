@@ -104,13 +104,32 @@ public enum MetadataEditor {
     }
 
     /// `<name>.xmp` beside `url` (Adobe's sidecar name), merged if it exists.
-    public static func sidecarURL(for url: URL) -> URL {
-        url.deletingPathExtension().appendingPathExtension("xmp")
+    /// A TIFF beside a master DNG of the same name (the raw TIFF of a scan)
+    /// gets `<name>.tif.xmp` instead: `<name>.xmp` is the master's (user's
+    /// decision of 2026-11-28, option a). Not Adobe's convention: no other
+    /// software is expected to read it. Any other file (a .fff beside a DNG
+    /// made by another application, a TIFF alone) keeps `<name>.xmp`.
+    public static func sidecarURL(for url: URL, fileManager: FileManager = .default) -> URL {
+        let stem = url.deletingPathExtension()
+        if ["tif", "tiff"].contains(url.pathExtension.lowercased()),
+           let master = ["dng", "DNG"].lazy.map({ stem.appendingPathExtension($0) })
+               .first(where: { fileManager.fileExists(atPath: $0.path) }),
+           takesSidecar(master, fileManager: fileManager) {
+            return url.appendingPathExtension("xmp")
+        }
+        return stem.appendingPathExtension("xmp")
+    }
+
+    /// A DNG that gets a sidecar rather than an edit inside: a master.
+    static func takesSidecar(_ dng: URL, fileManager: FileManager) -> Bool {
+        if isProtected(dng, fileManager: fileManager) { return true }
+        guard let data = try? Data(contentsOf: dng), let packet = TIFFXMP.packet(in: data) else { return true }
+        return isMasterPacket(packet)
     }
 
     static func writeSidecar(_ template: MetadataTemplate, for url: URL, date: Date,
                              fileManager: FileManager) -> Outcome {
-        let sidecar = sidecarURL(for: url)
+        let sidecar = sidecarURL(for: url, fileManager: fileManager)
         do {
             let existing = fileManager.fileExists(atPath: sidecar.path) ? try Data(contentsOf: sidecar) : nil
             let merged = try XMPMerge.apply(template, to: existing, date: date)

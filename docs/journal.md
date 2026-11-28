@@ -1221,3 +1221,5 @@ MMEL2). Registry listings read only, kept outside the repository.
   it is a [hypothesis] (docs/hypotheses.md).
 - TIFF version without make, model, owner or lens: TIFF exports now
   carry them (IFD 0 Make / Model, XMP), as DNG exports already did.
+- Raw TIFF beside a master: its sidecar is `<name>.tif.xmp`, the
+  master keeps `<name>.xmp` (user's decision of 2026-11-28, option a).
