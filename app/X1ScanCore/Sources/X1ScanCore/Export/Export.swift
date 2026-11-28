@@ -482,15 +482,17 @@ public enum ExportService {
     }
 
     /// The TIFF bytes for any RGB image (the preview or scan with its recipe applied).
+    /// `writesDevice`: TIFF Make and Model as in the master (`DNGMetadata`).
     public static func tiffData(for image: RGB16Image, settings: ExportSettings, resolution: Int = 72,
-                                description: String? = nil, xmp: Data? = nil) -> Data {
+                                description: String? = nil, xmp: Data? = nil, writesDevice: Bool = false) -> Data {
         let profile: Data? = switch settings.format {
         case .rgb8: ExportService.srgbProfile
         case .gray8: ICCProfiles.graySRGB
         case .rgb16, .gray16: nil
         }
         return TIFFWriter.data(for: image, format: settings.format, compression: settings.compression,
-                               iccProfile: profile, resolution: resolution, description: description, xmp: xmp)
+                               iccProfile: profile, resolution: resolution, description: description, xmp: xmp,
+                               make: writesDevice ? DNGMetadata.make : nil, model: writesDevice ? DNGMetadata.model : nil)
     }
 
     /// ColorSync's sRGB profile. 8 bits is never written without it: if it were
@@ -552,11 +554,14 @@ public enum ExportService {
     /// (`<name>.x1recipe.json`); `applyRecipe` renders the recipe into the
     /// pixels (Export). `versionOf`: the master this export is made from;
     /// the file is then `<master>_v1.tif`, `_v2`… next to it, and never
-    /// replaces the master or another version.
+    /// replaces the master or another version. `writesDevice`: TIFF Make and
+    /// Model as in the master (an export from the app's scanner, user's tests
+    /// of 2026-11-28).
     public static func exportFile(_ image: PreviewImage?, settings: ExportSettings, date: Date = Date(),
                                   resolution: Int = 72, recipe: Recipe? = nil, applyRecipe: Bool = false,
                                   pixelAspectRatio: Double = 1, versionOf master: URL? = nil, sample: SampleMark? = nil,
                                   context: NameContext = NameContext(), minimumCounter: Int? = nil, xmp: Data? = nil,
+                                  writesDevice: Bool = false,
                                   fileManager: FileManager = .default) throws(ExportError) -> (url: URL, counter: Int?) {
         guard let folder = master?.deletingLastPathComponent() ?? settings.destination(date: date) else { throw .noFolder }
         // An incomplete image is never exported (user's decision of 2026-11-25; Export is disabled then).
@@ -593,7 +598,7 @@ public enum ExportService {
         }
         do {
             try tiffData(for: pixels, settings: settings, resolution: resolution,
-                         description: sample.map { _ in SampleMark.description }, xmp: xmp)
+                         description: sample.map { _ in SampleMark.description }, xmp: xmp, writesDevice: writesDevice)
                 .write(to: url, options: .withoutOverwriting)
         } catch {
             if let recipeURL { try? fileManager.removeItem(at: recipeURL) }

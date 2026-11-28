@@ -1308,11 +1308,12 @@ public final class AppModel {
                                                           sample: sample, template: template)
                     return (url, nil)
                 }
-                let xmp = XMPPacket.export(software: software, date: date, template: template)
+                // The scan's device fields (make, model, holder, owner), as in the master.
+                let xmp = XMPPacket.export(software: software, date: date, template: template, device: info)
                 return try ExportService.exportFile(image, settings: settings, date: date, resolution: resolution,
                                                     recipe: recipe, applyRecipe: true, pixelAspectRatio: aspect,
                                                     versionOf: master, sample: sample, context: context,
-                                                    minimumCounter: minimum, xmp: xmp)
+                                                    minimumCounter: minimum, xmp: xmp, writesDevice: true)
             }
         }.value
         isExporting = false

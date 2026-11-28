@@ -1958,6 +1958,20 @@ User's decisions (lot 2 brief, plan, Q5, decision 4):
   `xmp:CreateDate`; DNG: its packet). Its author and copyright only are
   written in the master, once, when the master is written (decision 4);
   nothing when the template is empty or there is none.
+- **Device fields in every export** (user's request of 2026-11-28, after a
+  TIFF version without make, model, owner or lens): a TIFF export gets
+  TIFF Make "X1 Scan" and Model "Flextight X1" in IFD 0 and, in its XMP,
+  `tiff:Make`, `tiff:Model`, `aux:Lens` and `exifEX:LensModel` (the
+  holder), `aux:OwnerName`, from the master's own information (or, for a
+  preview, from the holder and owner set at the time). No `x1scan:`
+  field: a packet with them is a master's (`MetadataEditor`). A DNG
+  export already carried them (the master's packet and EXIF IFD); both
+  are now tested (`versionsCarryTheScanFields`). No EXIF IFD in a TIFF
+  export: the lens and the owner are in XMP only. For a preview, the
+  holder and the owner are those set when exporting (open point for the
+  user). Make and model are written for the virtual X1 too, as in the
+  master, whose `x1scan:Source` says "virtual X1"; a TIFF version has no
+  such field.
 - **Editing files already saved** (File › Edit Metadata of Files…): files
   or a folder (not its sub-folders), TIFF, DNG, FFF, 3F. The template's
   filled fields replace the same properties, every other property stays

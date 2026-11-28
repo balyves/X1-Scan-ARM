@@ -188,6 +188,43 @@ final class ExportDNGTests {
         #expect(!model.exportNeedsSavedScan && model.toolbar.canExport)
     }
 
+    /// TIFF and DNG versions carry the scan's fields as in the master (make,
+    /// model, holder as the lens, owner) besides the template's (user's tests
+    /// of 2026-11-28: a TIFF version had none of them).
+    @Test func versionsCarryTheScanFields() async throws {
+        let (model, _) = try model()
+        model.holders.setOwned("50200401", true)
+        model.scanSettings.holderID = "50200401"
+        model.exportSettings.scannerOwner = "Atelier Exemple"
+        var templates = MetadataTemplates(templates: [MetadataTests.template()])
+        templates.defaultID = templates.templates[0].id
+        model.metadataTemplates = templates
+        model.startScan()
+        await model.session.waitUntilIdle()
+        model.refreshImage()
+        let tiffURL = try await model.export().get()
+        model.exportSettings.fileType = .dng
+        let dngURL = try await model.export().get()
+        #expect(tiffURL.pathExtension == "tif" && dngURL.pathExtension == "dng")
+        for url in [tiffURL, dngURL] {
+            let data = try Data(contentsOf: url)
+            let source = try #require(CGImageSourceCreateWithData(data as CFData, nil))
+            let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
+            let tiff = properties?[kCGImagePropertyTIFFDictionary] as? [CFString: Any]
+            #expect(tiff?[kCGImagePropertyTIFFMake] as? String == "X1 Scan", "\(url.lastPathComponent)")
+            #expect(tiff?[kCGImagePropertyTIFFModel] as? String == "Flextight X1", "\(url.lastPathComponent)")
+            let packet = try #require(TIFFXMP.packet(in: data))
+            let text = String(decoding: packet, as: UTF8.self)
+            #expect(text.contains("Film holder 24×36 / 36×24 (50200401)"), "lens: \(url.lastPathComponent)")
+            #expect(text.contains("Atelier Exemple"), "owner: \(url.lastPathComponent)")
+            #expect(text.contains("A. Author") && text.contains("author@example.com"), "template: \(url.lastPathComponent)")
+            #expect(!MetadataEditor.isMasterPacket(packet), "a version is never taken for a master")
+        }
+        let tiffText = String(decoding: try #require(TIFFXMP.packet(in: Data(contentsOf: tiffURL))), as: UTF8.self)
+        #expect(tiffText.contains(#"tiff:Make="X1 Scan""#) && tiffText.contains(#"aux:OwnerName="Atelier Exemple""#))
+        #expect(!tiffText.contains("x1scan:"), "no scan fields in a TIFF version")
+    }
+
     /// "Also export after each scan": the master, then its first version; the opener is called.
     @Test func exportAfterEachScan() async throws {
         let (model, folder) = try model()

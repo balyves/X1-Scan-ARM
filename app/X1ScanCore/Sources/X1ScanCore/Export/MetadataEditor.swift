@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import Foundation
+import X1Image
 
 /// Writes a metadata template into files already saved (lot 2, step E;
 /// docs/decisions.md, "Metadata"), never their pixels:
@@ -231,16 +232,42 @@ public enum TIFFXMP {
 }
 
 extension XMPPacket {
-    /// The packet of a TIFF export: the creating software and date, and the
-    /// template's fields. Always written, so that its metadata can be edited
-    /// later inside the file (`MetadataEditor`).
-    public static func export(software: String, date: Date, template: MetadataTemplate?) -> Data {
-        let base = empty(date: date).replacingOccurrences(
-            of: "    xmp:MetadataDate=",
-            with: "    xmp:CreatorTool=\"\(escaped(software))\"\n    xmp:CreateDate=\"\(isoDate(date, .current))\"\n    xmp:MetadataDate=")
+    /// The packet of a TIFF export: the creating software and date, the
+    /// scan's device fields as in the master (`device`: make, model, the
+    /// holder as the lens, the scanner's owner; user's tests of 2026-11-28),
+    /// and the template's fields. Always written, so that its metadata can be
+    /// edited later inside the file (`MetadataEditor`). Never X1 Scan's own
+    /// scan fields: a packet with them is a master's (`isMasterPacket`).
+    public static func export(software: String, date: Date, template: MetadataTemplate?,
+                              device: MasterInfo? = nil) -> Data {
+        var attributes = "    xmp:CreatorTool=\"\(escaped(software))\"\n    xmp:CreateDate=\"\(isoDate(date, .current))\"\n"
+        if let device {
+            attributes += deviceNamespaces.map { "    xmlns:\($0.prefix)=\"\($0.uri)\"\n" }.joined()
+            for (name, value) in deviceFields(device) { attributes += "    \(name)=\"\(escaped(value))\"\n" }
+        }
+        let base = empty(date: date).replacingOccurrences(of: "    xmp:MetadataDate=", with: attributes + "    xmp:MetadataDate=")
         guard let template, !template.isEmpty,
               let merged = try? XMPMerge.apply(template, to: Data(base.utf8), date: date) else { return Data(base.utf8) }
         return merged
+    }
+
+    static let deviceNamespaces: [(prefix: String, uri: String)] = [
+        ("tiff", "http://ns.adobe.com/tiff/1.0/"),
+        ("aux", "http://ns.adobe.com/exif/1.0/aux/"),
+        ("exifEX", "http://cipa.jp/exif/1.0/"),
+    ]
+
+    /// Make and model as in the master's IFD 0, the holder as the lens and
+    /// the owner as in its XMP; empty values are left out.
+    static func deviceFields(_ info: MasterInfo) -> [(name: String, value: String)] {
+        var fields: [(name: String, value: String)] = [("tiff:Make", DNGMetadata.make), ("tiff:Model", DNGMetadata.model)]
+        if let lens = info.lens, !lens.isEmpty {
+            fields += [("aux:Lens", lens), ("exifEX:LensModel", lens)]
+        }
+        if let owner = info.owner?.trimmingCharacters(in: .whitespacesAndNewlines), !owner.isEmpty {
+            fields.append(("aux:OwnerName", owner))
+        }
+        return fields
     }
 
     /// A packet with an empty description, for a new sidecar.

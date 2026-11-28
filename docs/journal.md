@@ -1219,3 +1219,5 @@ MMEL2). Registry listings read only, kept outside the repository.
   XResolution / YResolution (IFD 0 read back) **[confirmed]**; `sips`
   reads 72. The resolution is now also in XMP; whether Camera Raw takes
   it is a [hypothesis] (docs/hypotheses.md).
+- TIFF version without make, model, owner or lens: TIFF exports now
+  carry them (IFD 0 Make / Model, XMP), as DNG exports already did.

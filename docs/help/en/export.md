@@ -11,6 +11,7 @@ File › Export… (⇧⌘E) writes a version of the image shown. The type (TIFF
 - On a scan, the frame is not applied for now: Export turns and straightens the whole scan. See [Framing](prepare.md#framing).
 - Export is disabled after a preview that was stopped or failed, even if all its rows had arrived. Make a new preview.
 - A recipe (`.x1recipe.json`) is written next to it.
+- Every export, TIFF or DNG, carries the scan’s information: make “X1 Scan”, model “Flextight X1”, the holder as the lens and, when it is filled in (Settings › Export), the scanner owner. The fields of the default [metadata template](metadata.md#default) are added.
 - A saved scan is never replaced: its versions are named _v1, _v2…, as TIFF or DNG, never sharing a number.
 - Settings › Export › “Open with”: None, Photoshop, Lightroom or Other Application… (then “Choose Application…”). The choice is remembered.
 - Settings › Export › “Also export after each scan”: after the master, writes the export as File › Export… would. Off by default.

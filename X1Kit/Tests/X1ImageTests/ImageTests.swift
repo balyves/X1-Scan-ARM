@@ -43,6 +43,22 @@ struct CorrectionTests {
         #expect(decoded.bitsPerComponent == 16)
         #expect(decoded.bitsPerPixel == 48)
     }
+
+    /// Make and Model (ASCII, NUL-terminated), read back by ImageIO; an
+    /// empty string writes no entry.
+    @Test func makeAndModel() throws {
+        let image = RGB16Image(width: 3, height: 2, samples: (0..<18).map { UInt16($0 * 3000) })
+        let data = TIFFWriter.data(for: image, format: .rgb16, compression: .none, iccProfile: nil,
+                                   make: "X1 Scan", model: "Flextight X1")
+        let source = try #require(CGImageSourceCreateWithData(data as CFData, nil))
+        let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
+        let tiff = properties?[kCGImagePropertyTIFFDictionary] as? [CFString: Any]
+        #expect(tiff?[kCGImagePropertyTIFFMake] as? String == "X1 Scan")
+        #expect(tiff?[kCGImagePropertyTIFFModel] as? String == "Flextight X1")
+        let plain = TIFFWriter.data(for: image, format: .rgb16, compression: .none, iccProfile: nil)
+        let empty = TIFFWriter.data(for: image, format: .rgb16, compression: .none, iccProfile: nil, make: "", model: "")
+        #expect(empty == plain, "empty: no entry")
+    }
 }
 
 struct PreviewDecodeTests {
