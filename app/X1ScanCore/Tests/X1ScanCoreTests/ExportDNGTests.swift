@@ -129,6 +129,54 @@ final class ExportDNGTests {
         #expect(try await model.export().get().lastPathComponent == "D-001_v2.tif")
     }
 
+    /// Settings › Export › Scanner owner, filled before the scan, reaches the
+    /// master (EXIF CameraOwnerName, XMP aux:OwnerName); the scan resolution
+    /// is in IFD 0 and in XMP (user's tests of 2026-11-28).
+    @Test func ownerAndResolutionInTheMaster() async throws {
+        let (model, _) = try model()
+        model.exportSettings.scannerOwner = "Atelier Exemple"
+        model.startScan()
+        await model.session.waitUntilIdle()
+        let master = try #require(try model.lastScanSave?.get())
+        let data = try Data(contentsOf: master)
+        let source = try #require(CGImageSourceCreateWithData(data as CFData, nil))
+        let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
+        let exif = properties?[kCGImagePropertyExifDictionary] as? [CFString: Any]
+        #expect(exif?[kCGImagePropertyExifCameraOwnerName] as? String == "Atelier Exemple")
+        let file = try MiniDNG(data)
+        for tag in [UInt16(282), UInt16(283)] {
+            let entry = try #require(file.entries[tag])
+            let numerator: Int = Self.le32(file.bytes, at: entry.valueOffset)
+            let denominator: Int = Self.le32(file.bytes, at: entry.valueOffset + 4)
+            #expect(entry.type == 5 && numerator == 2000 && denominator == 1, "tag \(tag): 2000/1")
+        }
+        let text = String(decoding: data, as: UTF8.self)
+        #expect(text.contains("<aux:OwnerName>Atelier Exemple</aux:OwnerName>"))
+        #expect(text.contains("<tiff:XResolution>2000/1</tiff:XResolution>"))
+        #expect(text.contains("<tiff:YResolution>2000/1</tiff:YResolution>"))
+        #expect(text.contains("<tiff:ResolutionUnit>2</tiff:ResolutionUnit>"))
+    }
+
+    private static func le32(_ bytes: [UInt8], at offset: Int) -> Int {
+        (0..<4).reduce(0) { (sum: Int, i: Int) -> Int in sum | Int(bytes[offset + i]) << (8 * i) }
+    }
+
+    /// The owner typed in Settings is kept in the preferences: a new model on
+    /// the same defaults (the app launched again) reads it back.
+    @Test func ownerKeptInThePreferences() throws {
+        let suite = "X1ScanCoreTests-\(UUID().uuidString)"
+        suites.append(suite)
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        let first = AppModel(virtualScanner: { throw TimeoutError() }, inspector: ScannerInspector {
+            FakeConnection(responses: [:], openError: TransportError.deviceBusy)
+        }, defaults: defaults)
+        first.exportSettings.scannerOwner = "Atelier Exemple"
+        let again = AppModel(virtualScanner: { throw TimeoutError() }, inspector: ScannerInspector {
+            FakeConnection(responses: [:], openError: TransportError.deviceBusy)
+        }, defaults: defaults)
+        #expect(again.exportSettings.scannerOwner == "Atelier Exemple")
+    }
+
     /// DNG needs a saved scan: Export is disabled on a preview.
     @Test func dngNeedsASavedScan() async throws {
         let (model, _) = try model()

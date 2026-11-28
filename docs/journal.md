@@ -1209,3 +1209,13 @@ MMEL2). Registry listings read only, kept outside the repository.
   About (DNG notice), Shortcuts; README.
 - The check of free space before a scan (step C) was removed at the
   user's request (f63fc27); the check of the export folder stays.
+
+## 2026-11-28: lot 2, user's tests of D, E, F
+
+- Master without owner in Lightroom: the app's preferences held an empty
+  owner when read afterwards; the path is now tested (preferences kept,
+  export settings to the master). Not explained further.
+- Camera Raw showed 300 ppi for a master. The file holds 2000/1 in
+  XResolution / YResolution (IFD 0 read back) **[confirmed]**; `sips`
+  reads 72. The resolution is now also in XMP; whether Camera Raw takes
+  it is a [hypothesis] (docs/hypotheses.md).

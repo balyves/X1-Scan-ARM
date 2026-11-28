@@ -115,6 +115,13 @@ public enum XMPPacket {
         }
         add("Source", info.source.rawValue)
         add("Resolution", String(info.resolution))
+        // The scan resolution also in XMP, as in IFD 0. [hypothesis] Camera Raw
+        // may still open a raw file at its Workflow Options resolution (300 ppi
+        // by default) whatever the file says.
+        let ppi = max(info.resolution, 1)
+        properties.append("   <tiff:XResolution>\(ppi)/1</tiff:XResolution>")
+        properties.append("   <tiff:YResolution>\(ppi)/1</tiff:YResolution>")
+        properties.append("   <tiff:ResolutionUnit>2</tiff:ResolutionUnit>")
         add("HolderFormat", info.holderFormat)
         add("HolderReference", info.holderReference)
         add("HolderCode", info.holderCode.map { $0.map(String.init).joined(separator: ",") })

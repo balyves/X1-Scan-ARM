@@ -198,6 +198,12 @@ older ones in `docs/protocol.md` §1-§11 are still to be added.
 - ImageIO refuses a DNG below a minimum size on each side, around
   150-160 px (decisions.md, "Master DNG"). Missing: sizes between those
   tried. Settle: a throwaway series of DNG sizes read with `sips`.
+- Camera Raw opens a master at its Workflow Options resolution (300 ppi
+  by default) whatever the file says, IFD 0 or XMP `tiff:XResolution`
+  (decisions.md, "Master DNG", Resolution). Missing: a master with the
+  XMP fields opened in Camera Raw. Settle: open a new master in Camera
+  Raw, then change the Workflow Options resolution and see whether the
+  value shown in Photoshop follows.
 
 ## Export (lot 2)
 

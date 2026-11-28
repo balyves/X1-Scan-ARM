@@ -1823,7 +1823,20 @@ User's decisions of 2026-11-26 (lot 2 brief and plan):
   CameraOwnerName (42032, ASCII, transliterated) and XMP `aux:OwnerName`
   ("Owner" in Lightroom); nothing when empty. It is the user's own data,
   kept in the app's preferences and in their files, never in the
-  repository.
+  repository. User's test of 2026-11-28: a master without owner, while the
+  app's preferences held an empty owner when read afterwards. Now tested
+  (`ExportDNGTests`): the owner kept in the preferences across a new
+  model, and from the export settings to the master. Not tested: the
+  Settings text field itself.
+- **Resolution** (user's test of 2026-11-28: Camera Raw showed 300 ppi;
+  the file holds 2000/1 in XResolution / YResolution, read back the same
+  day): also written in XMP `tiff:XResolution`, `tiff:YResolution`,
+  `tiff:ResolutionUnit`. **[hypothesis]** Camera Raw opens a raw file at
+  the resolution of its Workflow Options (300 ppi by default) whatever the
+  file says; whether the XMP fields change that is to be seen in the
+  user's next test. Observed on 2026-11-28: `sips -g dpiWidth <master>.dng`
+  gives 72 for the same master, so macOS's raw decoder does not take the
+  file's value either.
 - **Software** (TIFF Software, `xmp:CreatorTool`; user's request of
   2026-11-26): "X1 Scan <version> by <publisher>". The publisher's name is
   not written in the code (CLAUDE.md, rule 2): it is read at run time from
