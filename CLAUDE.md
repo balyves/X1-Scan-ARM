@@ -46,6 +46,18 @@ Scope: **Flextight X1 only**. Other Flextight / Imacon models are out of scope.
    always masked); a `screencapture -o -l <window id>` capture must not
    show an unmasked serial, a client's film or a private path. Written
    outside the repository (`~/X1-captures/ui/<date>/`).
+
+   Never drive the interface of any application, X1 Scan included, also
+   an instance launched for a test (user's decision of 2026-11-29): no
+   clicks, keystrokes or synthetic events, no window or menu control
+   through AppleScript, System Events, the accessibility API or
+   `CGEvent`. Allowed: launching an app (`open`, a binary with arguments,
+   the debug snapshot options), other commands that send no event to an
+   interface (build, tests, `defaults`, `screencapture -l` with a window
+   id read from `CGWindowListCopyWindowInfo`), and `kill` on a process the
+   agent launched itself; quitting any other instance is left to the
+   user. On 2026-11-28, keystrokes meant for a test instance reached the
+   user's own instance and terminal.
 3. **Licence**: the project is MIT, except the application icon
    (`app/X1Scan/Icon/`, `LICENSE-ICON`; docs/decisions.md, "Application
    icon"). `LICENSE` stays the standard MIT text, unchanged except its
