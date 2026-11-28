@@ -1036,6 +1036,11 @@ public final class AppModel {
 
     /// The metadata written in `scanMaster`, reused by a DNG export.
     private var scanMasterInfo: MasterInfo?
+    /// The holder and owner as they were when the preview shown completed
+    /// (user's decision of 2026-11-29): its exports carry them, even if the
+    /// panel changed since. Frozen by the first render of the complete image
+    /// (`refreshImage`). Only its lens and owner are read for a preview.
+    private var previewDeviceInfo: MasterInfo?
 
     /// Opens a file just exported with the application of Settings > Export
     /// (set by the app, which knows the applications).
@@ -1210,6 +1215,7 @@ public final class AppModel {
         }
         scanMaster = nil
         scanMasterInfo = nil
+        previewDeviceInfo = nil
         lastMasterSave = nil
         // Another image, whatever its size (user's decision after lot 1b): ⌘Z no longer
         // undoes a Reset made on the previous one.
@@ -1295,8 +1301,9 @@ public final class AppModel {
         let minimum = destination.map { rememberedCounter(in: $0) }
         // DNG: from a saved scan only (Export is disabled otherwise).
         if settings.fileType == .dng && master == nil { return .failure(.noImage) }
-        // The master's own metadata (holder, owner as they were at the scan).
-        let info = scanMasterInfo ?? scanInfo(date: scanSavedAt ?? date)
+        // The master's own metadata (holder, owner as they were at the scan), or
+        // for a preview those frozen when it completed.
+        let info = scanMasterInfo ?? previewDeviceInfo ?? scanInfo(date: scanSavedAt ?? date)
         let template = metadataTemplates.defaultTemplate
         let software = info.software  // "X1 Scan <version> by <publisher>", as in the master
         isExporting = true
@@ -1472,6 +1479,10 @@ public final class AppModel {
             histogram = .empty
             renderTask?.cancel()
             return
+        }
+        // A complete preview: its holder and owner are frozen for its exports.
+        if session.kind != .scan, previewDeviceInfo == nil, image.isComplete {
+            previewDeviceInfo = scanInfo(date: Date())
         }
         // Preview pixels are 3 times taller than wide; a scan's are square
         // (2 000 ppi both ways, docs/protocol.md §10).

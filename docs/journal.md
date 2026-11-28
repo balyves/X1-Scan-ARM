@@ -1223,3 +1223,5 @@ MMEL2). Registry listings read only, kept outside the repository.
   carry them (IFD 0 Make / Model, XMP), as DNG exports already did.
 - Raw TIFF beside a master: its sidecar is `<name>.tif.xmp`, the
   master keeps `<name>.xmp` (user's decision of 2026-11-28, option a).
+- Export of a preview: holder and owner frozen when the preview
+  completes (user's decision of 2026-11-29).

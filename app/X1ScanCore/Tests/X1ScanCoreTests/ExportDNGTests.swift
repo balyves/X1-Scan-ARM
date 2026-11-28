@@ -225,6 +225,30 @@ final class ExportDNGTests {
         #expect(!tiffText.contains("x1scan:"), "no scan fields in a TIFF version")
     }
 
+    /// A preview's export carries the holder and owner set when the preview
+    /// completed, not those changed afterwards (user's decision of 2026-11-29).
+    @Test func previewExportKeepsItsHolderAndOwner() async throws {
+        let (model, _) = try model()
+        model.holders.setOwned("50200401", true)
+        model.holders.setOwned("50200403", true)
+        model.scanSettings.holderID = "50200401"
+        model.exportSettings.scannerOwner = "Atelier Exemple"
+        model.startPreview()
+        // Rendered while incomplete: nothing frozen yet, the panel can still change.
+        try await waitUntil { model.session.image.map { !$0.isComplete } ?? false }
+        model.refreshImage()
+        model.scanSettings.holderID = "50200403"
+        await model.session.waitUntilIdle()
+        model.refreshImage()  // complete: frozen here
+        model.scanSettings.holderID = "50200401"
+        model.exportSettings.scannerOwner = "Autre"
+        let url = try await model.export().get()
+        let packet = try #require(TIFFXMP.packet(in: Data(contentsOf: url)))
+        let text = String(decoding: packet, as: UTF8.self)
+        #expect(text.contains("(50200403)") && !text.contains("(50200401)"), "the holder when the preview completed")
+        #expect(text.contains(#"aux:OwnerName="Atelier Exemple""#), "the owner when the preview completed")
+    }
+
     /// "Also export after each scan": the master, then its first version; the opener is called.
     @Test func exportAfterEachScan() async throws {
         let (model, folder) = try model()

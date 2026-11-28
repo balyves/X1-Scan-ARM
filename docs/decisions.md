@@ -1963,13 +1963,17 @@ User's decisions (lot 2 brief, plan, Q5, decision 4):
   TIFF Make "X1 Scan" and Model "Flextight X1" in IFD 0 and, in its XMP,
   `tiff:Make`, `tiff:Model`, `aux:Lens` and `exifEX:LensModel` (the
   holder), `aux:OwnerName`, from the master's own information (or, for a
-  preview, from the holder and owner set at the time). No `x1scan:`
+  preview, from the holder and owner frozen when it completed). No `x1scan:`
   field: a packet with them is a master's (`MetadataEditor`). A DNG
   export already carried them (the master's packet and EXIF IFD); both
   are now tested (`versionsCarryTheScanFields`). No EXIF IFD in a TIFF
   export: the lens and the owner are in XMP only. For a preview, the
-  holder and the owner are those set when exporting (open point for the
-  user). Make and model are written for the virtual X1 too, as in the
+  holder and the owner are frozen when the preview completes (user's
+  decision of 2026-11-29): changing them in the panel afterwards does not
+  change what its exports say. In practice: at the first render of the
+  complete image (`AppModel.refreshImage`, called by the canvas on each
+  new image revision), after its last row; without that render (no main
+  window), the export falls back to the values set when exporting. Make and model are written for the virtual X1 too, as in the
   master, whose `x1scan:Source` says "virtual X1"; a TIFF version has no
   such field.
 - **Editing files already saved** (File › Edit Metadata of Files…): files
