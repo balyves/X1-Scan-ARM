@@ -8,7 +8,7 @@ L’onglet Développer (⌥⌘3) transforme l’image affichée en positif. Rien
 - Un DNG positif exporté par X1 Scan s’ouvre en positif : sa recette indique que la conversion est déjà faite.
 - Un aperçu est converti une fois complet ; pendant qu’il se fait, ou s’il a été arrêté, il reste tel que numérisé.
 - Un négatif est converti en densités : la densité de chaque canal, moins celle de la base du film, puis inversée. Un négatif N&B utilise la moyenne de ses trois canaux.
-- Base : la base vierge du film, retirée. Pour l’instant elle est estimée sur la partie la plus claire du film, le bord vierge quand il est dans l’image ; la lumière qui passe à côté du film, les perforations et les fentes du porte-film sont écartées quand elles approchent la saturation. La ligne affiche « Estimée » et les densités R, V, B de la base. La pipette de base vient ensuite.
+- Base : la base vierge du film, retirée. Mesurée à la [pipette de base](tool-base-pipette.md) (I) sur le bord vierge : la ligne affiche « Mesurée ». En attendant, elle est estimée sur la partie la plus claire du film, le bord vierge quand il est dans l’image ; la lumière qui passe à côté du film, les perforations et les fentes du porte-film sont écartées quand elles approchent la saturation : la ligne affiche « Estimée ». Suivent les densités R, V, B de la base.
 - Profil : « Neutre (sans profil) ». Pas encore de profil du scanner ni d’interprétation de film : les valeurs du scanner sont converties telles quelles. Le profil du scanner viendra dans une version ultérieure.
 - Annuler la conversion réaffiche l’image telle que numérisée, un négatif en négatif. Le film et la base restent dans la recette : Appliquer la conversion ramène le positif.
 

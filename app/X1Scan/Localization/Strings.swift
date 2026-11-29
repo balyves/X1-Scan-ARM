@@ -38,6 +38,8 @@ enum Strings {
         case .crop: String(localized: "tool.crop", defaultValue: "Crop", comment: "Tool: framing rectangle")
         case .straighten: String(localized: "tool.straighten", defaultValue: "Straightening Rule",
                                  comment: "Tool: draw a line along what should be horizontal or vertical")
+        case .basePipette: String(localized: "tool.basePipette", defaultValue: "Base Pipette",
+                                  comment: "Tool: measures the clear film base of a negative (Develop › Conversion)")
         }
     }
 
@@ -1020,7 +1022,7 @@ extension Strings {
         String(localized: "conversion.film.help", defaultValue: "Film of the image shown, the same as in Prepare; choosing one converts the image, never the master.", comment: "Tooltip of the Film menu of Develop › Conversion")
     }
     static var conversionBaseHelp: String {
-        String(localized: "conversion.base.help", defaultValue: "The clear film base the conversion removes, estimated from the brightest part of the film (densities R, G, B).", comment: "Tooltip of the Base row of Develop › Conversion")
+        String(localized: "conversion.base.help", defaultValue: "The clear film base the conversion removes: measured with the base pipette, or estimated from the brightest part of the film (densities R, G, B).", comment: "Tooltip of the Base row of Develop › Conversion")
     }
     static var conversionNeutralProfile: String {
         String(localized: "conversion.profile.neutral", defaultValue: "Neutral (no profile)", comment: "Develop panel: the input profile used (no scanner profile yet)")
@@ -1067,5 +1069,28 @@ extension Strings {
         case .positive: String(localized: "dng.content.positive", defaultValue: "Positive (converted)", comment: "Output, DNG content: the converted image")
         case .negative: String(localized: "dng.content.negative", defaultValue: "As scanned", comment: "Output, DNG content: the pixels as scanned (a negative stays a negative)")
         }
+    }
+}
+
+/// The base pipette and its loupe (lot 3a).
+extension Strings {
+    static var basePipetteBanner: String {
+        let escape = keyNames.escape
+        return String(localized: "pipette.base.banner", defaultValue: "Click the clear edge of the film · \(escape) cancels", comment: "Banner at the top of the image while the base pipette is active; %@: the name of the Escape key")
+    }
+    static var loupeNotUniform: String {
+        String(localized: "loupe.notUniform", defaultValue: "Area not uniform", comment: "Pixel loupe: the 5 × 5 measured area varies too much (dust, grain, edge of the image)")
+    }
+    /// "D  R 0.10  G 0.35  B 0.60".
+    static func loupeDensities(_ densities: [Double]) -> String {
+        let values = densities.map { $0.formatted(.number.precision(.fractionLength(2)).grouping(.never)) }
+        guard values.count == 3 else { return "" }
+        return String(localized: "loupe.densities", defaultValue: "D  R \(values[0])  G \(values[1])  B \(values[2])", comment: "Pixel loupe: densities R G B of the measured area (French: R V B)")
+    }
+}
+
+extension Strings {
+    static var measureBaseAction: String {
+        String(localized: "pipette.base.action", defaultValue: "Measure the base under the pointer", comment: "VoiceOver action of the image while the base pipette is active")
     }
 }

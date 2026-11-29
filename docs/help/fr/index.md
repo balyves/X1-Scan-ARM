@@ -43,6 +43,7 @@ Cette aide décrit l’application telle qu’elle est aujourd’hui.
 - {icon:zoom} [Loupe](tool-zoom.md)
 - {icon:crop} [Recadrage](tool-crop.md)
 - {icon:rule} [Règle de redressement](tool-rule.md)
+- {icon:base-pipette} [Pipette de base](tool-base-pipette.md)
 - {icon:grid} [Grille](tool-grid.md)
 - {icon:exposure-zones} [Zones d’exposition](tool-exposure-zones.md)
 
@@ -80,6 +81,7 @@ Cette aide décrit l’application telle qu’elle est aujourd’hui.
 - [Orientation](prepare.md#orientation)
 - [Ouvrir avec](export.md#export)
 - [Ouvrir une image (Fichier › Ouvrir…)](open.md)
+- [Pipette de base](tool-base-pipette.md)
 - [Porte-film](prepare.md#holder)
 - [Proportions](prepare.md#proportions)
 - [Propriétaire du scanner](master.md#master)

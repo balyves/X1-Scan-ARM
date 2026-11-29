@@ -11,6 +11,9 @@ public enum Tool: String, Sendable, Hashable, CaseIterable, Codable {
     case crop
     /// The straightening rule (lot 1): a line along what should be horizontal or vertical.
     case straighten
+    /// The base pipette (lot 3a): a click on the clear edge of a negative
+    /// measures its film base, with a pixel loupe. Never sent to the scanner.
+    case basePipette
 
     /// Single-key shortcut, as in image editors.
     public var key: Character {
@@ -19,6 +22,7 @@ public enum Tool: String, Sendable, Hashable, CaseIterable, Codable {
         case .zoom: "z"
         case .crop: "c"
         case .straighten: "r"
+        case .basePipette: "i"
         }
     }
 

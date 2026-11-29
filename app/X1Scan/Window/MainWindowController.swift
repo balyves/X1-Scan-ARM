@@ -43,7 +43,9 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
             guard !event.isARepeat else { return nil }
             switch shortcut {
             case .swapProportions: self.model.toggleCropPortrait()
-            case .tool(let tool): self.model.tools.selected = tool
+            case .tool(let tool):
+                self.model.tools.selected = tool
+                if self.model.tools.selected != tool { NSSound.beep() }  // the base pipette needs a negative
             default: break
             }
             return nil
@@ -136,6 +138,9 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         case #selector(selectZoomTool(_:)): menuItem.state = model.tools.selected == .zoom ? .on : .off
         case #selector(selectCropTool(_:)): menuItem.state = model.tools.selected == .crop ? .on : .off
         case #selector(selectStraightenTool(_:)): menuItem.state = model.tools.selected == .straighten ? .on : .off
+        case #selector(selectBasePipetteTool(_:)):
+            menuItem.state = model.tools.selected == .basePipette ? .on : .off
+            return model.basePipetteAvailable
         case #selector(zoomToFit(_:)): menuItem.state = model.viewport.mode == .fit ? .on : .off
         case #selector(zoomToFill(_:)): menuItem.state = model.viewport.mode == .fill ? .on : .off
         case #selector(zoomToStep(_:)):
@@ -329,6 +334,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
     @objc func selectZoomTool(_ sender: Any?) { model.tools.selected = .zoom }
     @objc func selectCropTool(_ sender: Any?) { model.tools.selected = .crop }
     @objc func selectStraightenTool(_ sender: Any?) { model.tools.selected = .straighten }
+    @objc func selectBasePipetteTool(_ sender: Any?) { model.tools.selected = .basePipette }
     @objc func toggleSettingsPanel(_ sender: Any?) { model.panel.toggleHidden() }
     /// View > Prepare Tab… (⌥⌘1…): the tab, and the panel if it was hidden.
     @objc func selectPanelTab(_ sender: Any?) {

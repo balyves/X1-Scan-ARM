@@ -4,10 +4,10 @@ import X1ScanCore
 
 /// The narrow tool bar between the image and the settings panel (lot 1b),
 /// in groups separated by a thin line, from the top: Navigate (hand, zoom),
-/// Frame (crop, rule; they open Prepare > Framing), then Show (grid,
-/// exposure zones) right under Frame (user's request of 2026-11-21; the
-/// order may change). Only tools that work are shown (the pipettes and the
-/// densitometer come with lot 3).
+/// Frame (crop, rule; they open Prepare > Framing), Measure (the base
+/// pipette, lot 3a), then Show (grid, exposure zones) (user's request of
+/// 2026-11-21; the order may change). Only tools that work are shown (the
+/// neutral pipette and the densitometer come with lots 3b and 3c).
 struct ToolColumnView: View {
     @Bindable var model: AppModel
 
@@ -18,6 +18,10 @@ struct ToolColumnView: View {
             separator
             tool(.crop)
             tool(.straighten)
+            separator
+            // Measure (lot 3a): the base pipette, on a complete negative.
+            tool(.basePipette)
+                .disabled(!model.basePipetteAvailable)
             separator
             gridButton
             zonesButton

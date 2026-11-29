@@ -14,6 +14,7 @@ public enum AppIcon: String, CaseIterable, Sendable {
     case rule
     case grid
     case exposureZones = "exposure-zones"
+    case basePipette = "base-pipette"
     // Settings panel.
     case rotateLeft = "rotate-left"
     case rotateRight = "rotate-right"
@@ -41,6 +42,7 @@ public enum AppIcon: String, CaseIterable, Sendable {
         case .grid: .symbol("grid")
         // Half hatched, echoing the hatched noise zone of the exposure gauge: a display, not a warning.
         case .exposureZones: .symbol("circle.lefthalf.striped.horizontal")
+        case .basePipette: .symbol("eyedropper")
         case .rotateLeft: .symbol("rotate.left")
         case .rotateRight: .symbol("rotate.right")
         case .mirror: .symbol("arrow.left.and.right.righttriangle.left.righttriangle.right")
@@ -64,6 +66,7 @@ public enum AppIcon: String, CaseIterable, Sendable {
         case .zoom: .zoom
         case .crop: .crop
         case .straighten: .rule
+        case .basePipette: .basePipette
         }
     }
 }

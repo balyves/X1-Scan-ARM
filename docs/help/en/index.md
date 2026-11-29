@@ -43,6 +43,7 @@ This help describes the application as it is today.
 - {icon:zoom} [Zoom](tool-zoom.md)
 - {icon:crop} [Crop](tool-crop.md)
 - {icon:rule} [Straightening Rule](tool-rule.md)
+- {icon:base-pipette} [Base Pipette](tool-base-pipette.md)
 - {icon:grid} [Grid](tool-grid.md)
 - {icon:exposure-zones} [Exposure Zones](tool-exposure-zones.md)
 
@@ -52,6 +53,7 @@ This help describes the application as it is today.
 - [Adapters and cable](hardware.md#chain)
 - [Angle](prepare.md#angle)
 - [ASFireWire](hardware.md#asfirewire)
+- [Base pipette](tool-base-pipette.md)
 - [Batch sub-folder](output.md#batch)
 - [Before a scan](master.md#before-scan)
 - [Compression](output.md#compression)

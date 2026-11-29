@@ -30,7 +30,7 @@ extension Strings {
         case .temporaryHand: String(localized: "help.shortcut.temporaryHand", defaultValue: "Hand, while the key is held", comment: "Help, Keyboard Shortcuts page: the space bar")
         case .swapProportions: cropSwap
         case .done: String(localized: "help.shortcut.done", defaultValue: "Done: leave crop mode and keep the changes", comment: "Help, Keyboard Shortcuts page: Return in crop mode")
-        case .escape: String(localized: "help.shortcut.escape", defaultValue: "Stop a preview or a scan; in crop mode, cancel the changes", comment: "Help, Keyboard Shortcuts page: Esc")
+        case .escape: String(localized: "help.shortcut.escape", defaultValue: "Stop a preview or a scan; in crop mode, cancel the changes; with the base pipette, cancel it", comment: "Help, Keyboard Shortcuts page: Esc")
         case .angle: String(localized: "help.shortcut.angle", defaultValue: "Fine rotation, to the next whole degree (Crop or Rule)", comment: "Help, Keyboard Shortcuts page: left and right arrows")
         case .angleLarge: String(localized: "help.shortcut.angleLarge", defaultValue: "Fine rotation, to the next multiple of 5° (Crop or Rule)", comment: "Help, Keyboard Shortcuts page: Shift with the arrows")
         case .panelTab(let tab): panelTabMenuItem(tab)

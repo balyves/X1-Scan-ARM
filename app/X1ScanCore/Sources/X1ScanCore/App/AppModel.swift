@@ -229,6 +229,12 @@ public final class AppModel {
     }
     public var tools = ToolState() {
         didSet {
+            // The base pipette (lot 3a) needs a complete negative; Esc goes back to the tool before it.
+            if tools.selected == .basePipette && oldValue.selected != .basePipette {
+                guard basePipetteAvailable else { tools.selected = oldValue.selected; return }
+                // Not back into crop mode (it would open Prepare › Framing): the hand instead.
+                pipetteReturnTool = oldValue.showsCropOptions ? .hand : oldValue.selected
+            }
             trackCropMode(from: oldValue)
             // The rule's line goes with its tool; Space's temporary hand keeps it (user's decision of 2026-11-25).
             if tools.selected != .straighten, ruleLine != nil { ruleLine = nil }
@@ -408,6 +414,8 @@ public final class AppModel {
             stop()
         } else if toolbar.isStopping {
             return
+        } else if tools.selected == .basePipette {
+            tools.selected = pipetteReturnTool  // the base pipette: cancelled, nothing measured
         } else if tools.showsCropOptions {
             cancelCrop()
         }
@@ -1641,6 +1649,7 @@ public final class AppModel {
     /// the latest result.
     public func refreshImage() {
         guard !showingPlaceholder else { return }
+        leavePipetteIfUnavailable()
         let revision = imageRevision
         guard revision != renderedRevision else {
             refreshDisplay()  // the conversion or the zoom level may have changed
@@ -1740,6 +1749,7 @@ public final class AppModel {
         conversion.enabled = true
         recipe.conversion = conversion
         if imageKind != .file { scanSettings.filmType = type }
+        leavePipetteIfUnavailable()
     }
 
     /// "Undo conversion" and back: the raw image, the settings kept.
@@ -1754,6 +1764,42 @@ public final class AppModel {
         var conversion = conversionSettings
         conversion.setMargin(margin)
         recipe.conversion = conversion
+    }
+
+    // MARK: Base pipette (lot 3a, step D)
+
+    /// The tool selected before the base pipette, given back by Esc or a measure.
+    @ObservationIgnored private var pipetteReturnTool: Tool = .hand
+
+    /// The base pipette can be used: a complete image whose film is a negative.
+    public var basePipetteAvailable: Bool { currentImage?.isComplete == true && filmType.isNegative }
+
+    /// The pipette goes when it can no longer measure (a positive film, a new
+    /// image, a preview starting): back to the tool before it.
+    func leavePipetteIfUnavailable() {
+        if tools.selected == .basePipette && !basePipetteAvailable { tools.selected = pipetteReturnTool }
+    }
+
+    /// What the pixel loupe shows at `pixel` of the image shown (raw pixels,
+    /// before the conversion); nil outside, or too near the border.
+    public func loupeReading(at pixel: PixelCoordinate) -> LoupeReading? {
+        guard let image = currentImage else { return nil }
+        return LoupeReading.read(image.corrected, width: image.width, height: image.height, at: pixel)
+    }
+
+    /// The click of the base pipette: the 5 × 5 area at `pixel` becomes the
+    /// recipe's measured base, the conversion is applied, and the tool
+    /// before the pipette comes back. False when nothing could be measured.
+    @discardableResult
+    public func measureBase(at pixel: PixelCoordinate) -> Bool {
+        guard basePipetteAvailable, let reading = loupeReading(at: pixel) else { return false }
+        var conversion = conversionSettings
+        conversion.base = FilmBase(transmission: reading.transmission, origin: .measured,
+                                   point: CGPoint(x: pixel.x, y: pixel.y), size: LoupeReading.areaSide)
+        conversion.enabled = true
+        recipe.conversion = conversion
+        tools.selected = pipetteReturnTool
+        return true
     }
 
     /// The base used by the conversion shown (measured, from the roll or

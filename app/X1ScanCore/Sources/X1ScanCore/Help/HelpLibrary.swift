@@ -28,7 +28,7 @@ public struct HelpLibrary: Sendable {
     /// The first one is the home page.
     public static let pageIDs: [String] = [
         "index", "first-scan", "hardware", "prepare", "scan", "develop", "output", "export", "master", "open", "journal", "metadata", "information",
-        "tool-hand", "tool-zoom", "tool-crop", "tool-rule", "tool-grid", "tool-exposure-zones",
+        "tool-hand", "tool-zoom", "tool-crop", "tool-rule", "tool-base-pipette", "tool-grid", "tool-exposure-zones",
         "shortcuts", "troubleshooting", "discovery", "about",
     ]
     /// Languages of the help; any other system language gets English, as the rest of the app.

@@ -265,7 +265,7 @@ extension AppShortcut {
 /// added at the end in parentheses by `text(_:)`. The application
 /// translates `key`; the parentheses are the same in every language.
 public enum ShortcutTooltip: String, Sendable, CaseIterable {
-    case handTool, zoomTool, cropTool, ruleTool
+    case handTool, zoomTool, cropTool, ruleTool, basePipetteTool
     case ruleButton, straightenRow, swapProportions, done, angle
     case prepareTab, scanTab, developTab, outputTab
     case rotateCounterclockwise, rotateClockwise, gridButton
@@ -278,6 +278,7 @@ public enum ShortcutTooltip: String, Sendable, CaseIterable {
         case .zoomTool: "Zoom: click to zoom in, ⌥-click to zoom out"
         case .cropTool: "Crop: draw and adjust the frame, in Prepare › Framing"
         case .ruleTool: "Straightening Rule: draw a line along what should be horizontal or vertical"
+        case .basePipetteTool: "Base Pipette: click the clear edge of a negative to measure its film base"
         case .ruleButton: "Draw a line along what should be horizontal or vertical"
         case .straightenRow: "Straighten the image with the rule, or from the frame's edges in a later version"
         case .swapProportions: "Swap Width and Height"
@@ -308,6 +309,7 @@ public enum ShortcutTooltip: String, Sendable, CaseIterable {
         case .zoomTool: [.tool(.zoom)]
         case .cropTool: [.tool(.crop)]
         case .ruleTool, .ruleButton, .straightenRow: [.tool(.straighten)]
+        case .basePipetteTool: [.tool(.basePipette)]
         case .swapProportions: [.swapProportions]
         case .done: [.done, .escape]
         case .angle: [.angle, .angleLarge]
@@ -334,6 +336,7 @@ public enum ShortcutTooltip: String, Sendable, CaseIterable {
         case .zoom: .zoomTool
         case .crop: .cropTool
         case .straighten: .ruleTool
+        case .basePipette: .basePipetteTool
         }
     }
 

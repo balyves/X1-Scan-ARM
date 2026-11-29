@@ -311,7 +311,7 @@ final class ImageCanvasView: NSView {
         switch actingTool {
         case .hand: dragStart == nil ? .openHand : .closedHand
         case .zoom: NSEvent.modifierFlags.contains(.option) ? .zoomOut : .zoomIn
-        case .crop, .straighten: .crosshair
+        case .crop, .straighten, .basePipette: .crosshair
         }
     }
 
@@ -330,14 +330,36 @@ final class ImageCanvasView: NSView {
 
     override func mouseMoved(with event: NSEvent) {
         model.pointer = pixel(for: event)
+        updatePointerLocation(event)
     }
 
     override func mouseExited(with event: NSEvent) {
         model.pointer = nil
+        pointerLocation?.location = nil
+    }
+
+    /// The loupe's anchor (lot 3a): the pointer in the image area, top left origin.
+    var pointerLocation: CanvasPointer?
+
+    private func updatePointerLocation(_ event: NSEvent) {
+        guard let pointerLocation, let scrollView = enclosingScrollView else { return }
+        let point = scrollView.convert(event.locationInWindow, from: nil)
+        pointerLocation.location = CGPoint(x: point.x, y: scrollView.isFlipped ? point.y : scrollView.bounds.height - point.y)
     }
 
     private func pixel(for event: NSEvent) -> PixelCoordinate? {
         model.viewport.pixel(atDocumentPoint: convert(event.locationInWindow, from: nil))
+    }
+
+    // MARK: Accessibility
+
+    /// The base pipette's click as a named action (lot 3a): measures under the pointer.
+    override func accessibilityCustomActions() -> [NSAccessibilityCustomAction]? {
+        guard model.tools.selected == .basePipette else { return super.accessibilityCustomActions() }
+        return [NSAccessibilityCustomAction(name: Strings.measureBaseAction) { [weak self] in
+            guard let self, let pixel = self.model.pointer else { return false }
+            return self.model.measureBase(at: pixel)
+        }]
     }
 
     // MARK: Mouse
@@ -358,6 +380,10 @@ final class ImageCanvasView: NSView {
             cropDrag = cropDrag(startingAt: point)
         case .straighten:
             model.beginRule(at: point)
+        case .basePipette:
+            // Lot 3a: the 5 × 5 area under the pointer becomes the measured base.
+            if let pixel = pixel(for: event), model.measureBase(at: pixel) { return }
+            NSSound.beep()
         }
     }
 
@@ -410,7 +436,7 @@ final class ImageCanvasView: NSView {
             }
         case .straighten:
             model.dragRule(to: convert(event.locationInWindow, from: nil))
-        case .zoom:
+        case .zoom, .basePipette:
             break
         }
     }
@@ -437,7 +463,7 @@ final class ImageCanvasView: NSView {
     /// The tool keys and X are handled by the window, wherever the focus is
     /// (`MainWindowController.windowKey(_:)`), and the space bar while the
     /// pointer is over the image (`MainWindowController.pointerKey(_:)`); the
-    /// canvas handles Esc, and in crop mode the arrows and Return
+    /// canvas handles Esc (a run, crop mode, the base pipette), and in crop mode the arrows and Return
     /// (`AppShortcut.canvasKeys`, the source of their tooltips too).
     override func keyDown(with event: NSEvent) {
         let cropping = model.tools.showsCropOptions

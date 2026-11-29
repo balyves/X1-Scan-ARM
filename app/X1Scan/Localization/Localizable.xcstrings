@@ -5658,13 +5658,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stop a preview or a scan; in crop mode, cancel the changes"
+            "value": "Stop a preview or a scan; in crop mode, cancel the changes; with the base pipette, cancel it"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Arrêter un aperçu ou une numérisation ; en recadrage, annuler les changements"
+            "value": "Arrêter un aperçu ou une numérisation ; en recadrage, annuler les changements ; avec la pipette de base, l’annuler"
           }
         }
       }
@@ -9528,13 +9528,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The clear film base the conversion removes, estimated from the brightest part of the film (densities R, G, B)."
+            "value": "The clear film base the conversion removes: measured with the base pipette, or estimated from the brightest part of the film (densities R, G, B)."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La base du film que la conversion retire, estimée sur la partie la plus claire du film (densités R, V, B)."
+            "value": "La base du film que la conversion retire : mesurée à la pipette de base, ou estimée sur la partie la plus claire du film (densités R, V, B)."
           }
         }
       }
@@ -9859,6 +9859,114 @@
           "stringUnit": {
             "state": "translated",
             "value": "En cours"
+          }
+        }
+      }
+    },
+    "tool.basePipette": {
+      "comment": "Tool: measures the clear film base of a negative (Develop › Conversion)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base Pipette"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pipette de base"
+          }
+        }
+      }
+    },
+    "pipette.base.banner": {
+      "comment": "Banner at the top of the image while the base pipette is active; %@: the name of the Escape key",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Click the clear edge of the film · %@ cancels"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cliquez sur le bord vierge du film · %@ annule"
+          }
+        }
+      }
+    },
+    "loupe.notUniform": {
+      "comment": "Pixel loupe: the 5 × 5 measured area varies too much (dust, grain, edge of the image)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Area not uniform"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zone non uniforme"
+          }
+        }
+      }
+    },
+    "loupe.densities": {
+      "comment": "Pixel loupe: densities R G B of the measured area (French: R V B)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "D  R %1$@  G %2$@  B %3$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "D  R %1$@  V %2$@  B %3$@"
+          }
+        }
+      }
+    },
+    "Base Pipette: click the clear edge of a negative to measure its film base": {
+      "comment": "Tooltip of the base pipette in the tool column",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base Pipette: click the clear edge of a negative to measure its film base"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pipette de base : cliquez sur le bord vierge d’un négatif pour mesurer la base du film"
+          }
+        }
+      }
+    },
+    "pipette.base.action": {
+      "comment": "VoiceOver action of the image while the base pipette is active",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measure the base under the pointer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesurer la base sous le pointeur"
           }
         }
       }

@@ -12,6 +12,8 @@ final class CanvasViewController: NSViewController {
     private let canvas: ImageCanvasView
     private var observers: [Observing] = []
     private var appliedDocumentSize: CGSize = .zero
+    /// The pointer for the base pipette's loupe (lot 3a).
+    private let pointer = CanvasPointer()
 
     init(model: AppModel) {
         self.model = model
@@ -42,6 +44,13 @@ final class CanvasViewController: NSViewController {
         banner.sizingOptions = [.intrinsicContentSize]
         root.addSubview(banner)
 
+        // The base pipette's banner and loupe (lot 3a), over the image, never taking a click.
+        canvas.pointerLocation = pointer
+        let overlay = PassThroughHostingView(rootView: PipetteOverlay(model: model, pointer: pointer))
+        overlay.translatesAutoresizingMaskIntoConstraints = false
+        overlay.sizingOptions = []  // sized by the image area only, never by its content
+        root.addSubview(overlay)
+
         let status = NSHostingView(rootView: StatusBarView(model: model))
         status.translatesAutoresizingMaskIntoConstraints = false
         root.addSubview(status)
@@ -58,6 +67,10 @@ final class CanvasViewController: NSViewController {
             status.leadingAnchor.constraint(equalTo: root.leadingAnchor),
             status.trailingAnchor.constraint(equalTo: root.trailingAnchor),
             status.bottomAnchor.constraint(equalTo: root.bottomAnchor),
+            overlay.leadingAnchor.constraint(equalTo: scrollView.leadingAnchor),
+            overlay.trailingAnchor.constraint(equalTo: scrollView.trailingAnchor),
+            overlay.topAnchor.constraint(equalTo: scrollView.topAnchor),
+            overlay.bottomAnchor.constraint(equalTo: scrollView.bottomAnchor),
         ])
         view = root
 
