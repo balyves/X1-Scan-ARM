@@ -4,6 +4,7 @@ The Rule straightens a tilted image.
 
 - Key: R. The tool opens Prepare › [Framing](prepare.md#framing).
 - Draw a line along what should be horizontal or vertical.
+- When the image is larger than the image area, drag the end of the line near its edge: the image scrolls, faster closer to the edge, so that a long line can be drawn. Scrolling stops at the image’s end.
 - The image turns so that the line becomes straight. The [angle](prepare.md#angle) shows the correction.
 - Return keeps the correction. Esc cancels it.
 - The line stays on screen until you change tool. If you hold Space to move the image, the line stays. Pressed while you draw the line, Space acts only after you release the mouse button.

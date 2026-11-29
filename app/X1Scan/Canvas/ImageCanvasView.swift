@@ -478,12 +478,16 @@ final class ImageCanvasView: NSView {
             }
         case .straighten:
             model.dragRule(to: convert(event.locationInWindow, from: nil))
+            // Lot 3a+: near the edge of the view, the image scrolls, so that a long line can be drawn.
+            ruleDragLocation = event.locationInWindow
+            startRuleAutoscroll()
         case .zoom, .basePipette:
             break
         }
     }
 
     override func mouseUp(with event: NSEvent) {
+        stopRuleAutoscroll()
         dragStart = nil
         cropDrag = nil
         // The rule turns the image: the line drawn is then horizontal (or vertical).
@@ -491,6 +495,72 @@ final class ImageCanvasView: NSView {
         drag = nil
         updateCursor()
         window?.invalidateCursorRects(for: self)
+    }
+
+    // MARK: Rule autoscroll (lot 3a+)
+
+    /// The pointer of the rule's drag, in window coordinates; nil outside a drag.
+    private var ruleDragLocation: NSPoint?
+    private var ruleAutoscrollTimer: Timer?
+    /// Width of the zone along the view's edges where the image scrolls, in screen points.
+    static let autoscrollZone: CGFloat = 32
+    /// Fastest scroll, in screen points per tick (at the very edge or beyond).
+    static let autoscrollSpeed: CGFloat = 24
+
+    private func startRuleAutoscroll() {
+        guard ruleAutoscrollTimer == nil, autoscrollOffset() != .zero else { return }
+        // Also while the mouse rests near the edge: the drag sends no event then.
+        let timer = Timer(timeInterval: 1.0 / 30, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.ruleAutoscrollTick() }
+        }
+        RunLoop.main.add(timer, forMode: .common)  // also during event tracking
+        ruleAutoscrollTimer = timer
+    }
+
+    override func viewWillMove(toWindow newWindow: NSWindow?) {
+        super.viewWillMove(toWindow: newWindow)
+        if newWindow == nil { stopRuleAutoscroll() }
+    }
+
+    private func stopRuleAutoscroll() {
+        ruleAutoscrollTimer?.invalidate()
+        ruleAutoscrollTimer = nil
+        ruleDragLocation = nil
+    }
+
+    private func ruleAutoscrollTick() {
+        guard let location = ruleDragLocation, NSEvent.pressedMouseButtons & 1 != 0,
+              actingTool == .straighten, let clip = enclosingScrollView?.contentView else {  // Space acts after the drag
+            stopRuleAutoscroll()
+            return
+        }
+        let offset = autoscrollOffset()
+        guard offset != .zero else { stopRuleAutoscroll(); return }
+        let before = clip.bounds.origin
+        clip.scroll(to: NSPoint(x: before.x + offset.width, y: before.y + offset.height))
+        enclosingScrollView?.reflectScrolledClipView(clip)
+        guard clip.bounds.origin != before else { stopRuleAutoscroll(); return }  // the image's end
+        // The pointer stays still on screen: the line follows the image under it.
+        let point = convert(location, from: nil)
+        model.dragRule(to: point)
+        model.pointer = model.viewport.pixel(atDocumentPoint: point)
+    }
+
+    /// How far to scroll for the drag's pointer, in document coordinates:
+    /// zero away from the edges; faster closer to an edge, and beyond it.
+    private func autoscrollOffset() -> CGSize {
+        guard let location = ruleDragLocation, let clip = enclosingScrollView?.contentView else { return .zero }
+        let scale = max(enclosingScrollView?.magnification ?? 1, 0.01)
+        let point = clip.convert(location, from: nil)  // clip view coordinates (document units)
+        let visible = clip.bounds
+        let zone = Self.autoscrollZone / scale
+        func speed(_ depth: CGFloat) -> CGFloat {
+            depth <= 0 ? 0 : min(depth / zone, 1) * Self.autoscrollSpeed / scale
+        }
+        let dx = speed(point.x - (visible.maxX - zone)) - speed(visible.minX + zone - point.x)
+        // Point and bounds are in the clip view's own coordinates, flipped or not: the same rule.
+        let dy = speed(point.y - (visible.maxY - zone)) - speed(visible.minY + zone - point.y)
+        return CGSize(width: dx, height: dy)
     }
 
     /// Zoom tool: next step in or out, keeping the clicked point under the pointer.
