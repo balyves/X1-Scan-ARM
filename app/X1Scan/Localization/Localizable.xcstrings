@@ -9256,6 +9256,186 @@
           }
         }
       }
+    },
+    "issue.file-unreadable.title": {
+      "comment": "Error message file-unreadable: short title, what happened",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file could not be opened"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le fichier n’a pas pu être ouvert"
+          }
+        }
+      }
+    },
+    "issue.file-unreadable.cause": {
+      "comment": "Error message file-unreadable: the likely cause, one sentence",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "X1 Scan reads its own master DNGs and the pixels of FlexColor 3F files; this file is of another kind, or damaged."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "X1 Scan lit ses propres masters DNG et les pixels des fichiers 3F de FlexColor ; ce fichier est d’un autre type, ou endommagé."
+          }
+        }
+      }
+    },
+    "issue.file-unreadable.step1": {
+      "comment": "Error message file-unreadable: step 1 of what to do",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check that it is a master written by X1 Scan, or a .fff or .3f file from FlexColor."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifiez qu’il s’agit d’un master écrit par X1 Scan, ou d’un fichier .fff ou .3f de FlexColor."
+          }
+        }
+      }
+    },
+    "issue.file-unreadable.step2": {
+      "comment": "Error message file-unreadable: step 2 of what to do",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try a copy of the file from your backup."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Essayez une copie du fichier tirée de votre sauvegarde."
+          }
+        }
+      }
+    },
+    "menu.openImage": {
+      "comment": "Menu item (File menu): opens a master DNG or a FlexColor 3F file, read only; also its line on the help's Keyboard Shortcuts page",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir…"
+          }
+        }
+      }
+    },
+    "open.failed": {
+      "comment": "Error message: the operation that failed (File > Open…)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open failed"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échec de l’ouverture"
+          }
+        }
+      }
+    },
+    "open.panel.message": {
+      "comment": "Open panel: what can be opened",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a master DNG written by X1 Scan, or a FlexColor 3F file (.fff, .3f). The file is only read."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez un master DNG écrit par X1 Scan, ou un fichier 3F de FlexColor (.fff, .3f). Le fichier est seulement lu."
+          }
+        }
+      }
+    },
+    "status.opened": {
+      "comment": "Status line while an opened file is shown: its name",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · read only"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · lecture seule"
+          }
+        }
+      }
+    },
+    "status.opening": {
+      "comment": "Status line while a file is being read: its name",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opening %@…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouverture de %@…"
+          }
+        }
+      }
+    },
+    "status.opened.recipeNotRead": {
+      "comment": "Status line: an opened file whose recipe file exists but could not be read (written by a newer version, or damaged)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · read only · its recipe could not be read"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · lecture seule · sa recette n’a pas pu être lue"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

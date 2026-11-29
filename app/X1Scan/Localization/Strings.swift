@@ -984,3 +984,25 @@ extension Strings {
         String(localized: "Check Again", comment: "Installation check: button")
     }
 }
+
+/// File > Open… (lot 3a).
+extension Strings {
+    static var openImageMenuItem: String {
+        String(localized: "menu.openImage", defaultValue: "Open…", comment: "Menu item (File menu): opens a master DNG or a FlexColor 3F file, read only; also its line on the help's Keyboard Shortcuts page")
+    }
+    static var openFailed: String {
+        String(localized: "open.failed", defaultValue: "Open failed", comment: "Error message: the operation that failed (File > Open…)")
+    }
+    static var openPanelMessage: String {
+        String(localized: "open.panel.message", defaultValue: "Choose a master DNG written by X1 Scan, or a FlexColor 3F file (.fff, .3f). The file is only read.", comment: "Open panel: what can be opened")
+    }
+    static func openedStatus(_ name: String) -> String {
+        String(localized: "status.opened", defaultValue: "\(name) · read only", comment: "Status line while an opened file is shown: its name")
+    }
+    static func openedWithoutRecipeStatus(_ name: String) -> String {
+        String(localized: "status.opened.recipeNotRead", defaultValue: "\(name) · read only · its recipe could not be read", comment: "Status line: an opened file whose recipe file exists but could not be read (written by a newer version, or damaged)")
+    }
+    static func openingStatus(_ name: String) -> String {
+        String(localized: "status.opening", defaultValue: "Opening \(name)…", comment: "Status line while a file is being read: its name")
+    }
+}

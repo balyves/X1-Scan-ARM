@@ -32,7 +32,7 @@ public enum DNGReader {
             throw .unsupported("DNG compression \(compression)")
         }
         try scaleToWhiteLevel(&image, file: file)
-        return DecodedImage(image: image, sourceChannels: 3, sourceBits: 16)
+        return DecodedImage(image: image, sourceChannels: 3, sourceBits: 16, resolution: file.pixelsPerInch)
     }
 
     /// Lossless JPEG tiles, decoded in parallel.

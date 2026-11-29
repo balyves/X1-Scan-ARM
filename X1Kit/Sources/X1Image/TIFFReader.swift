@@ -94,6 +94,26 @@ public struct TIFFFile: Sendable {
         return first
     }
 
+    /// The first RATIONAL value of `tag`; nil when absent, of another type or with a zero denominator.
+    public func rational(_ tag: UInt16) -> Double? {
+        guard let entry = entries[tag], entry.type == 5, entry.count >= 1 else { return nil }
+        let numerator = Self.u32(bytes, entry.valueOffset, bigEndian)
+        let denominator = Self.u32(bytes, entry.valueOffset + 4, bigEndian)
+        return denominator == 0 ? nil : Double(numerator) / Double(denominator)
+    }
+
+    /// Pixels per inch from XResolution and ResolutionUnit (inch or
+    /// centimetre); nil when the file does not say.
+    public var pixelsPerInch: Int? {
+        guard let value = rational(282), value > 0 else { return nil }
+        let unit = (try? integer(296, default: 2)) ?? 2
+        switch unit {
+        case 2: return Int(value.rounded())
+        case 3: return Int((value * 2.54).rounded())
+        default: return nil
+        }
+    }
+
     /// ASCII value of `tag`, up to its first NUL; nil when absent.
     public func ascii(_ tag: UInt16) -> String? {
         guard let entry = entries[tag], entry.type == 2 else { return nil }
@@ -129,11 +149,14 @@ public struct DecodedImage: Sendable, Equatable {
     public var sourceChannels: Int
     /// Bits per sample in the file (8 or 16); 8-bit values are scaled to 16 bits.
     public var sourceBits: Int
+    /// Pixels per inch the file states; nil when it does not.
+    public var resolution: Int?
 
-    public init(image: RGB16Image, sourceChannels: Int, sourceBits: Int) {
+    public init(image: RGB16Image, sourceChannels: Int, sourceBits: Int, resolution: Int? = nil) {
         self.image = image
         self.sourceChannels = sourceChannels
         self.sourceBits = sourceBits
+        self.resolution = resolution
     }
 }
 
@@ -193,6 +216,6 @@ public enum TIFFImageReader {
             }
         }
         return DecodedImage(image: RGB16Image(width: width, height: height, samples: samples),
-                            sourceChannels: channels, sourceBits: bits)
+                            sourceChannels: channels, sourceBits: bits, resolution: file.pixelsPerInch)
     }
 }

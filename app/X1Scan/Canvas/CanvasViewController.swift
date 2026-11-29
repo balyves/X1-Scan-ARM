@@ -80,7 +80,7 @@ final class CanvasViewController: NSViewController {
         })
         observers.append(Observing { [weak self] in
             guard let self else { return }
-            _ = model.session.imageRevision
+            _ = model.imageRevision
             model.refreshImage()
         })
     }

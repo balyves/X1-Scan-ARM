@@ -13,7 +13,7 @@ struct StatusBarView: View {
             if session.state == .stopping {
                 ProgressView().controlSize(.small)
             }
-            Text(Strings.statusLine(model.statusLine, session: session, scanSave: model.lastScanSave, master: model.lastMasterSave))
+            Text(statusText)
                 .lineLimit(1)
                 .truncationMode(.middle)  // keeps the end of a saved file's name
                 .foregroundStyle(statusColor(session.state))
@@ -42,8 +42,8 @@ struct StatusBarView: View {
                     .monospacedDigit()
                     .help(Text("Uncompressed size of the file an export would write now", comment: "Tooltip"))
             }
-            if session.image != nil { RGBReadout(model: model) }
-            ZoomComboBox(model: model, magnification: model.viewport.magnification, enabled: session.image != nil)
+            if model.currentImage != nil { RGBReadout(model: model) }
+            ZoomComboBox(model: model, magnification: model.viewport.magnification, enabled: model.currentImage != nil)
                 .frame(width: 118)
         }
         .font(.callout)
@@ -53,7 +53,19 @@ struct StatusBarView: View {
         .background(.bar)
     }
 
+    /// The scanner's state, or the opened file's name while one is shown (lot 3a).
+    private var statusText: String {
+        if let name = model.openingName { return Strings.openingStatus(name) }
+        if let opened = model.openedImage {
+            let name = opened.url.lastPathComponent
+            return opened.recipeProblem == nil ? Strings.openedStatus(name) : Strings.openedWithoutRecipeStatus(name)
+        }
+        return Strings.statusLine(model.statusLine, session: model.session, scanSave: model.lastScanSave,
+                                  master: model.lastMasterSave)
+    }
+
     private func statusColor(_ state: PreviewSession.State) -> Color {
+        if model.openedImage != nil { return .primary }
         if model.statusLine.detail == .failed || model.statusLine.detail == .unavailable { return .red }
         guard model.statusLine.detail == .session else { return .primary }
         switch state {

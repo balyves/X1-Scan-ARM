@@ -155,6 +155,12 @@ Après un arrêt par un garde-fou, éteignez puis rallumez le X1 avant de recomm
 - Un volume réseau déconnecté donne plutôt « Dossier d’export introuvable ».
 - Avant une numérisation, X1 Scan vérifie que le dossier est accessible en écriture.
 
+### Le fichier n’a pas pu être ouvert {#file-unreadable}
+
+- Fichier › Ouvrir… lit les masters DNG écrits par X1 Scan, et les pixels des fichiers 3F de FlexColor (.fff, .3f).
+- Le sélecteur ne propose que les fichiers .dng, .fff et .3f. Un DNG d’appareil photo (mosaïque) ou un 3F compressé est refusé avec ce message.
+- Le volet « Détails » indique ce que contient le fichier et que X1 Scan ne lit pas.
+
 ### Porte-film absent ou non pris en charge {#holder-missing}
 
 - Ce message est prévu pour une version ultérieure. X1 Scan ne détecte pas encore le porte-film.

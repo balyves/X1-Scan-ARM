@@ -79,6 +79,9 @@ enum MainMenu {
 
     private static func fileMenu() -> NSMenu {
         let menu = NSMenu(title: String(localized: "File", comment: "Menu"))
+        // Lot 3a: a master DNG or a FlexColor 3F, read only.
+        menu.addItem(item(Strings.openImageMenuItem, #selector(MainWindowController.openImage(_:)), shortcut: .openImage))
+        menu.addItem(.separator())
         menu.addItem(item(String(localized: "Export…", comment: "Menu item"),
                           #selector(MainWindowController.exportImage(_:)), shortcut: .export))
         menu.addItem(item(String(localized: "Choose Export Folder…", comment: "Menu item"),

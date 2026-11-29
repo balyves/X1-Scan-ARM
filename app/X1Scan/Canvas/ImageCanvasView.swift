@@ -144,7 +144,7 @@ final class ImageCanvasView: NSView {
         sourceLayer.position = .zero
         sourceLayer.setAffineTransform(viewport.displayTransform)
         pendingLayer.frame = CGRect(origin: .zero, size: sourceSize)
-        pendingLayer.isHidden = image == nil && model.session.image == nil
+        pendingLayer.isHidden = image == nil && model.currentImage == nil
         imageLayer.contents = image
         if let image {
             // Only the rows received so far, stretched by the aspect ratio.
@@ -164,8 +164,8 @@ final class ImageCanvasView: NSView {
     /// The frame: dashed outside crop mode; in crop mode solid, with handles, the rest darkened.
     private func updateCrop(_ viewport: Viewport) {
         // On a scan the frame cannot be edited (frameAppliesToImage): no handles.
-        let editing = model.tools.showsCropOptions && model.session.image != nil && model.frameAppliesToImage
-        guard let frame = model.cropFrameInDocument, model.session.image != nil else {
+        let editing = model.tools.showsCropOptions && model.currentImage != nil && model.frameAppliesToImage
+        guard let frame = model.cropFrameInDocument, model.currentImage != nil else {
             cropLayer.isHidden = true
             shadeLayer.isHidden = true
             handlesLayer.isHidden = true
@@ -251,7 +251,7 @@ final class ImageCanvasView: NSView {
     /// The zone overlay: only on the preview it was measured on.
     private func updateZones(_ viewport: Viewport) {
         let size = model.exposureZonesSize
-        guard model.showsExposureZones, model.session.kind == .preview, let zones = model.exposureZones,
+        guard model.showsExposureZones, model.imageKind == .preview, let zones = model.exposureZones,
               let size, size.width == viewport.imageWidth, size.height == viewport.imageHeight else {
             zonesLayer.isHidden = true
             zonesLayer.contents = nil
@@ -272,7 +272,7 @@ final class ImageCanvasView: NSView {
             area = model.cropFrameInDocument ?? area
             kind = model.cropGridKind
         }
-        guard let kind, model.session.image != nil, area.width > 0 else {
+        guard let kind, model.currentImage != nil, area.width > 0 else {
             gridLayer.isHidden = true
             return
         }
@@ -351,7 +351,7 @@ final class ImageCanvasView: NSView {
         case .zoom:
             zoom(at: point, out: event.modifierFlags.contains(.option))
         case .crop:
-            guard model.session.image != nil else { return }
+            guard model.currentImage != nil else { return }
             cropDrag = cropDrag(startingAt: point)
         case .straighten:
             model.beginRule(at: point)
@@ -424,7 +424,7 @@ final class ImageCanvasView: NSView {
 
     /// Zoom tool: next step in or out, keeping the clicked point under the pointer.
     private func zoom(at point: NSPoint, out: Bool) {
-        guard model.session.image != nil, let scrollView = enclosingScrollView else { return }
+        guard model.currentImage != nil, let scrollView = enclosingScrollView else { return }
         if out { model.zoomOut() } else { model.zoomIn() }
         scrollView.setMagnification(CGFloat(model.viewport.magnification), centeredAt: point)
     }

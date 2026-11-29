@@ -155,6 +155,12 @@ After a stop by a safety check, switch the X1 off and on again before starting a
 - A disconnected network volume gives “Export folder not found” instead.
 - Before a scan, X1 Scan checks that the folder can be written to.
 
+### The file could not be opened {#file-unreadable}
+
+- File › Open… reads a master DNG written by X1 Scan, and the pixels of FlexColor 3F files (.fff, .3f).
+- The Open panel offers .dng, .fff and .3f files only. A DNG from a camera (a mosaic) or a compressed 3F is refused with this message.
+- The “Details” part says what the file contains that X1 Scan does not read.
+
 ### No holder, or holder not supported {#holder-missing}
 
 - This message is planned for a later version. X1 Scan does not detect the holder yet.

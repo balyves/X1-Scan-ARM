@@ -319,7 +319,7 @@ public final class AppModel {
     /// calculator is connected, so the frame drawn on the preview cannot match
     /// it. Neither drawn on the scan nor applied by Export; orientation and
     /// angle still are.
-    public var frameAppliesToImage: Bool { !(session.kind == .scan && session.image != nil) }
+    public var frameAppliesToImage: Bool { !(imageKind == .scan && currentImage != nil) }
 
     /// The recipe as shown and exported: on a scan, without the frame and with
     /// free proportions (the constraint then only keeps the corners filled).
@@ -552,7 +552,7 @@ public final class AppModel {
 
     /// A rule started at `point` (display coordinates), with the rule tool only.
     public func beginRule(at point: CGPoint) {
-        guard tools.effective == .straighten, session.image != nil else { return }
+        guard tools.effective == .straighten, currentImage != nil else { return }
         ruleLine = RuleLine(start: point, end: point)
     }
 
@@ -606,9 +606,9 @@ public final class AppModel {
         didSet { defaults.set(showsExposureZones, forKey: Keys.showsExposureZones) }
     }
     private var exposureTask: Task<Void, Never>?
-    private var measuredRevision = -1
+    private var measuredRevision = ImageRevision.none
     private var histogramTask: Task<Void, Never>?
-    private var renderedRevision = -1
+    private var renderedRevision = ImageRevision.none
     /// Set by startPreview: the next image gets the zoom of Settings > Display.
     private var startupZoomPending = true
     private var renderTask: Task<Void, Never>?
@@ -629,6 +629,126 @@ public final class AppModel {
     /// The scan shown was saved as this master (DNG and its recipe):
     /// Export then writes `<master>_v1.tif`, `_v2`… next to it.
     public private(set) var scanMaster: URL?
+
+    // MARK: Opened file (lot 3a, File > Open…)
+
+    /// The file shown instead of the session's image; nil: the session's
+    /// preview or scan is shown. Read only, never written.
+    public private(set) var openedImage: OpenedImage?
+    /// Increases every time `openedImage` changes.
+    private var openedRevision = 0
+    /// The name of the file being read; nil when none is.
+    public private(set) var openingName: String?
+    public var isOpening: Bool { openingName != nil }
+    /// The session's recipe while a file is shown, given back when the file closes.
+    private var sessionRecipe: Recipe?
+
+    /// The exposure shown: the last preview's, hidden while a file is shown
+    /// (it does not describe that file).
+    public var shownExposure: ExposureReading? { imageKind == .file ? nil : exposure }
+
+    /// The image shown: the opened file, or the session's preview or scan.
+    public var currentImage: PreviewImage? { openedImage?.image ?? session.image }
+
+    /// What the image shown is.
+    public var imageKind: ShownImageKind {
+        if openedImage != nil { return .file }
+        return session.kind == .scan ? .scan : .preview
+    }
+
+    /// Changes whenever the image shown gains rows or is replaced.
+    public var imageRevision: ImageRevision {
+        ImageRevision(session: session.imageRevision, opened: openedRevision)
+    }
+
+    /// Pixels per inch of the image shown: the scan's, the file's, or 72 for a preview.
+    var imageResolution: Int {
+        switch imageKind {
+        case .scan: ScanScript.resolution
+        case .file: openedImage?.resolution ?? 72
+        case .preview: 72
+        }
+    }
+
+    /// The master an export is a version of: the saved scan shown, or the
+    /// master DNG opened; nil for a preview or a 3F.
+    var exportMaster: URL? {
+        switch imageKind {
+        case .scan: scanMaster
+        case .file: openedImage?.format == .masterDNG ? openedImage?.url : nil
+        case .preview: nil
+        }
+    }
+
+    /// File > Open is possible: no run in progress, no file being read.
+    public var canOpenImage: Bool { !session.isBusy && !isOpening && realStatus != .reading }
+
+    /// Reads `url` off the main actor and shows it with its recipe (or a new
+    /// one). The session's image stays as it was, hidden until the next run.
+    @discardableResult
+    public func openImage(at url: URL) async -> Result<OpenedImage, OpenedImage.OpenError> {
+        openingName = url.lastPathComponent
+        let result = await Task.detached(priority: .userInitiated) {
+            Result { () throws(OpenedImage.OpenError) -> OpenedImage in try OpenedImage.read(url) }
+        }.value
+        openingName = nil
+        guard case .success(let opened) = result else { return result }
+        show(opened)
+        return result
+    }
+
+    /// Shows an image already read (tests, and `openImage`).
+    func show(_ opened: OpenedImage) {
+        renderTask?.cancel()
+        lastExport = nil
+        if openedImage == nil { sessionRecipe = recipe }  // the preview's turns and frame, kept
+        openedImage = opened
+        openedRevision += 1
+        // The image's size first, so that `refreshImage` keeps the recipe's frame.
+        viewport.setImage(width: opened.image.width, height: opened.image.height,
+                          pixelAspectRatio: ScanDecoding.pixelAspectRatio)
+        if settings.startupZoom == .fit { viewport.fit() } else { viewport.actualSize() }
+        startupZoomPending = false
+        cropEntry = nil
+        recipe = opened.recipe
+        undoManager?.removeAllActions(withTarget: self)
+        ruleLine = nil
+    }
+
+    /// Back to the session's image (a run starts, or the file is closed).
+    public func closeOpenedImage() {
+        guard openedImage != nil else { return }
+        openedImage = nil
+        openedRevision += 1
+        // The image's size first, so that `refreshImage` keeps the session recipe's frame.
+        if let image = session.image {
+            viewport.setImage(width: image.width, height: image.expectedHeight,
+                              pixelAspectRatio: session.kind == .scan ? ScanDecoding.pixelAspectRatio
+                                  : PreviewGeometry.pixelAspectRatio)
+        }
+        recipe = sessionRecipe ?? Recipe()
+        sessionRecipe = nil
+        cropEntry = nil
+        startupZoomPending = true
+        undoManager?.removeAllActions(withTarget: self)
+        ruleLine = nil
+    }
+
+    /// What an export of the opened file says about it: the file's
+    /// resolution and date, the app; no holder, no owner (unknown for a file).
+    private func openedInfo(_ opened: OpenedImage) -> MasterInfo {
+        let modified = (try? opened.url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
+        var info = MasterInfo(source: .real, resolution: opened.resolution, appVersion: appVersion,
+                              date: modified ?? Date(), sample: opened.recipe.sample)
+        info.publisher = MasterInfo.publisher(
+            fromCopyright: Bundle.main.object(forInfoDictionaryKey: "NSHumanReadableCopyright") as? String)
+        if let template = metadataTemplates.defaultTemplate {
+            info.creator = template.creator
+            info.rights = template.copyright
+        }
+        info.lines = opened.image.height
+        return info
+    }
 
     private let defaults: UserDefaults
     private enum Keys {
@@ -748,6 +868,7 @@ public final class AppModel {
     /// (session of 2026-11-25: the virtual X1's preview stopped after its last
     /// row could still be exported); no image counts as complete here.
     public var imageIsComplete: Bool {
+        if openedImage != nil { return true }  // a file is read whole
         switch session.state {
         case .stopped, .failed: return session.image == nil
         default: return session.image?.isComplete ?? true
@@ -756,7 +877,7 @@ public final class AppModel {
 
     public var toolbar: ToolbarState {
         var state = ToolbarState(source: source, session: session.state, virtualAvailable: virtualScanner != nil,
-                     hasImage: (session.image?.height ?? 0) > 0, hasExportFolder: exportSettings.folder != nil,
+                     hasImage: (currentImage?.height ?? 0) > 0, hasExportFolder: exportSettings.folder != nil,
                      realPreviewEnabled: realPreviewEnabled, scanAvailable: virtualScanner?.scanFixture != nil,
                      scanHasExportFolder: exportSettings.folder != nil,
                      realScanEnabled: realScanEnabled,
@@ -798,7 +919,7 @@ public final class AppModel {
     }
 
     public var pixelReading: PixelReading? {
-        guard let pointer, let image = session.image else { return nil }
+        guard let pointer, let image = currentImage else { return nil }
         return PixelProbe.reading(at: pointer, in: image)
     }
 
@@ -1048,7 +1169,7 @@ public final class AppModel {
 
     /// Export as DNG needs a saved scan: the master's pixels and metadata.
     public var exportNeedsSavedScan: Bool {
-        exportSettings.fileType == .dng && !(session.kind == .scan && scanMaster != nil)
+        exportSettings.fileType == .dng && exportMaster == nil
     }
 
     // MARK: Journal (lot 2, step C)
@@ -1169,7 +1290,9 @@ public final class AppModel {
     /// What file names are made of besides the settings: the holder chosen
     /// and, for a scan, its resolution.
     func nameContext(ppi: Int?) -> NameContext {
-        NameContext(holder: selectedHolder.map { ExportService.sanitizedFileName($0.format) ?? "" } ?? "", ppi: ppi)
+        // An opened file: the panel's holder says nothing about it (lot 3a).
+        guard imageKind != .file else { return NameContext(holder: "", ppi: openedImage?.statedResolution) }
+        return NameContext(holder: selectedHolder.map { ExportService.sanitizedFileName($0.format) ?? "" } ?? "", ppi: ppi)
     }
 
     /// The counter remembered for `folder`: the next `{n}` is never below it
@@ -1205,7 +1328,9 @@ public final class AppModel {
         runJournaled = false
         if forScan { lastJournalFailure = nil }  // a preview writes no journal line
         scanSavedAt = nil
-        measuredRevision = -1
+        measuredRevision = .none
+        // A run replaces the file shown (lot 3a): its pixels come next.
+        closeOpenedImage()
         if !forScan {
             // A new preview: no measure of the previous one over its rows.
             exposureTask?.cancel()
@@ -1225,7 +1350,7 @@ public final class AppModel {
         // rows arrive (refreshImage). The crop rectangle is kept if the size is the same.
         startupZoomPending = true
         // The session counts image revisions from 0 again: the next one must be rendered.
-        renderedRevision = -1
+        renderedRevision = .none
     }
 
     private func makePreviewLog(_ date: Date) throws -> CaptureLog {
@@ -1292,18 +1417,20 @@ public final class AppModel {
         if exportSettings.needsRollValidation { exportSettings.validateRoll() }
         // The recipe applied to the image shown, written as a new file with its recipe:
         // a version of the scan's master, or a preview named by the template.
-        let master = session.kind == .scan ? scanMaster : nil
-        let resolution = session.kind == .scan ? ScanScript.resolution : 72
-        let image = session.image, settings = exportSettings, recipe = appliedRecipe, sample = sampleMark
+        let master = exportMaster
+        let resolution = imageResolution
+        let image = currentImage, settings = exportSettings, recipe = appliedRecipe, sample = sampleMark
         let aspect = viewport.pixelAspectRatio
-        let context = nameContext(ppi: session.kind == .scan ? resolution : nil)
+        let context = nameContext(ppi: imageKind == .preview ? nil : resolution)
         let destination = master == nil ? settings.destination(date: date) : nil
         let minimum = destination.map { rememberedCounter(in: $0) }
         // DNG: from a saved scan only (Export is disabled otherwise).
         if settings.fileType == .dng && master == nil { return .failure(.noImage) }
         // The master's own metadata (holder, owner as they were at the scan), or
         // for a preview those frozen when it completed.
-        let info = scanMasterInfo ?? previewDeviceInfo ?? scanInfo(date: scanSavedAt ?? date)
+        let info = openedImage.map(openedInfo) ?? scanMasterInfo ?? previewDeviceInfo ?? scanInfo(date: scanSavedAt ?? date)
+        // A 3F may come from another scanner: its export names no device.
+        let writesDevice = openedImage?.format != .flexColor3F
         let template = metadataTemplates.defaultTemplate
         let software = info.software  // "X1 Scan <version> by <publisher>", as in the master
         isExporting = true
@@ -1320,7 +1447,7 @@ public final class AppModel {
                 return try ExportService.exportFile(image, settings: settings, date: date, resolution: resolution,
                                                     recipe: recipe, applyRecipe: true, pixelAspectRatio: aspect,
                                                     versionOf: master, sample: sample, context: context,
-                                                    minimumCounter: minimum, xmp: xmp, writesDevice: true)
+                                                    minimumCounter: minimum, xmp: xmp, writesDevice: writesDevice)
             }
         }.value
         isExporting = false
@@ -1330,7 +1457,7 @@ public final class AppModel {
         var entry = JournalEntry(date: date, kind: .export, outcome: .completed)
         entry.master = master?.lastPathComponent
         entry.holder = holderForJournal
-        entry.resolution = session.kind == .scan ? resolution : nil
+        entry.resolution = imageKind == .preview ? nil : resolution
         switch result {
         case .success(let url):
             entry.exports = [url.lastPathComponent]
@@ -1404,13 +1531,13 @@ public final class AppModel {
     /// Input size of the panel: the source pixels under the crop frame, or the whole image.
     public var inputPixelSize: (width: Int, height: Int)? {
         if let cropRect { return (cropRect.width, cropRect.height) }
-        guard let image = session.image else { return nil }
+        guard let image = currentImage else { return nil }
         return (image.width, image.expectedHeight)
     }
 
     /// Size of the file Export writes: turned, straightened, cropped (before the scale).
     public var exportPixelSize: (width: Int, height: Int)? {
-        guard let image = session.image else { return nil }
+        guard let image = currentImage else { return nil }
         return RecipeRenderer.outputSize(width: image.width, height: image.expectedHeight,
                                          pixelAspectRatio: viewport.pixelAspectRatio, recipe: appliedRecipe)
     }
@@ -1420,10 +1547,10 @@ public final class AppModel {
         // As the export will write it: with the roll name validated, a version of the
         // scan's master when a saved scan is shown, a recipe beside it, in the batch sub-folder.
         let settings = exportSettings.validated
-        let master = session.kind == .scan ? scanMaster : nil
+        let master = exportMaster
         let name = ExportService.nextFileName(settings: settings, date: date, versionOf: master, withRecipe: true,
                                               sample: sampleMark,
-                                              context: nameContext(ppi: session.kind == .scan ? ScanScript.resolution : nil),
+                                              context: nameContext(ppi: imageKind == .preview ? nil : imageResolution),
                                               minimumCounter: settings.destination(date: date).map { rememberedCounter(in: $0) },
                                               fileExtension: settings.fileType.fileExtension)
         guard master == nil, let batch = settings.batchFolderName(date: date) else { return name }
@@ -1471,22 +1598,22 @@ public final class AppModel {
     /// the display image and the histogram off the main actor, keeping only
     /// the latest result.
     public func refreshImage() {
-        let revision = session.imageRevision
+        let revision = imageRevision
         guard revision != renderedRevision else { return }
         renderedRevision = revision
-        guard let image = session.image else {
+        guard let image = currentImage else {
             displayImage = nil
             histogram = .empty
             renderTask?.cancel()
             return
         }
         // A complete preview: its holder and owner are frozen for its exports.
-        if session.kind != .scan, previewDeviceInfo == nil, image.isComplete {
+        if imageKind == .preview, previewDeviceInfo == nil, image.isComplete {
             previewDeviceInfo = scanInfo(date: Date())
         }
         // Preview pixels are 3 times taller than wide; a scan's are square
         // (2 000 ppi both ways, docs/protocol.md §10).
-        let aspect = session.kind == .scan ? ScanDecoding.pixelAspectRatio : PreviewGeometry.pixelAspectRatio
+        let aspect = imageKind == .preview ? PreviewGeometry.pixelAspectRatio : ScanDecoding.pixelAspectRatio
         if viewport.imageWidth != image.width || viewport.imageHeight != image.expectedHeight
             || viewport.pixelAspectRatio != aspect {
             viewport.setImage(width: image.width, height: image.expectedHeight, pixelAspectRatio: aspect)
@@ -1513,7 +1640,7 @@ public final class AppModel {
                 (DisplayImage.make(from: image).map(SendableImage.init),
                  Histogram(samples: image.corrected, width: image.width, region: region))
             }.value
-            guard !Task.isCancelled, revision == self.session.imageRevision else { return }
+            guard !Task.isCancelled, revision == self.imageRevision else { return }
             self.displayImage = rendered.0?.image
             if region == self.histogramRegion { self.histogram = rendered.1 }
         }
@@ -1521,8 +1648,8 @@ public final class AppModel {
 
     /// Once a preview is complete: the exposure reading and the zone overlay,
     /// off the main actor. Read-only: nothing is changed in the image.
-    private func measureExposure(_ image: PreviewImage, revision: Int) {
-        guard session.kind == .preview, image.isComplete, revision != measuredRevision else { return }
+    private func measureExposure(_ image: PreviewImage, revision: ImageRevision) {
+        guard imageKind == .preview, image.isComplete, revision != measuredRevision else { return }
         measuredRevision = revision
         exposureTask?.cancel()
         exposureTask = Task {
@@ -1562,7 +1689,7 @@ public final class AppModel {
     private func refreshHistogram() {
         histogramTask?.cancel()
         lastHistogramRegion = histogramRegion
-        guard let image = session.image else {
+        guard let image = currentImage else {
             histogram = .empty
             return
         }

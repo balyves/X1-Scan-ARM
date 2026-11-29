@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import AppKit
+import UniformTypeIdentifiers
 import X1Preview
 import X1ScanCore
 
@@ -174,11 +175,12 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         case #selector(stopPreview(_:)): return toolbar.canStop
         case #selector(exportImage(_:)): return toolbar.canExport
         case #selector(toggleDiscoveryMode(_:)): return !model.isBusy
-        case #selector(zoomIn(_:)): return model.session.image != nil && model.viewport.canZoomIn
-        case #selector(zoomOut(_:)): return model.session.image != nil && model.viewport.canZoomOut
+        case #selector(openImage(_:)): return model.canOpenImage
+        case #selector(zoomIn(_:)): return model.currentImage != nil && model.viewport.canZoomIn
+        case #selector(zoomOut(_:)): return model.currentImage != nil && model.viewport.canZoomOut
         case #selector(zoomToFit(_:)), #selector(zoomToFill(_:)), #selector(zoomToActualSize(_:)),
              #selector(zoomToStep(_:)):
-            return model.session.image != nil
+            return model.currentImage != nil
         default: return true
         }
     }
@@ -282,6 +284,30 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
             if case .failure(let error) = await model.export() {
                 showIssue(UserIssue(IssueClassifier.id(for: error), context: String(localized: "Export failed", comment: "Alert title"),
                                     details: Strings.exportError(error)))
+            }
+        }
+    }
+
+    /// File > Open… (lot 3a): a master DNG or a FlexColor 3F, read only.
+    @objc func openImage(_ sender: Any?) {
+        guard let window, model.canOpenImage else { return }
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = OpenedImage.fileExtensions.compactMap { UTType(filenameExtension: $0) }
+        panel.allowsMultipleSelection = false
+        panel.canChooseDirectories = false
+        panel.message = Strings.openPanelMessage
+        panel.beginSheetModal(for: window) { [weak self] response in
+            guard response == .OK, let url = panel.url else { return }
+            MainActor.assumeIsolated { self?.open(url) }
+        }
+    }
+
+    /// Opens `url` and reports a failure (also used by the debug snapshot's -X1ScanOpen).
+    func open(_ url: URL) {
+        Task {
+            if case .failure(let error) = await model.openImage(at: url) {
+                showIssue(UserIssue(.fileUnreadable, context: Strings.openFailed,
+                                    details: "\(url.lastPathComponent): \(error)"))
             }
         }
     }

@@ -1,0 +1,117 @@
+// SPDX-License-Identifier: MIT
+import Foundation
+import X1Image
+
+/// An image opened from a file (lot 3a, File > Open…): a master DNG written
+/// by X1 Scan, or the pixels of an old FlexColor 3F file. The file is only
+/// read, never written: changes go to the recipe, then to an export.
+public struct OpenedImage: Sendable, Equatable {
+    public enum Format: String, Sendable, Hashable {
+        /// A master DNG written by X1 Scan (lot 2).
+        case masterDNG
+        /// A FlexColor 3F file (.fff, .3f): pixels only, its settings are not
+        /// read (lot 4; docs/decisions.md, "Existing 3F files").
+        case flexColor3F
+    }
+
+    /// Extensions File > Open accepts, lowercase.
+    public static let fileExtensions = ["dng", "fff", "3f"]
+
+    public var url: URL
+    public var format: Format
+    /// The pixels, as the rest of the app handles images: linear RGB 16-bit.
+    /// `raw` shares `corrected`'s storage (a file has no sensor values).
+    public var image: PreviewImage
+    /// Pixels per inch the file states; nil when it does not.
+    public var statedResolution: Int?
+    /// Pixels per inch from the file; 72 when it does not say.
+    public var resolution: Int { statedResolution ?? 72 }
+    /// 1 for a grey 3F, 3 otherwise.
+    public var sourceChannels: Int
+    /// The recipe found next to the file, or a new one.
+    public var recipe: Recipe
+    /// Why the recipe next to the file was not used; nil when it was, or when there is none.
+    public var recipeProblem: String?
+    /// True when a recipe file was found and read.
+    public var recipeFound: Bool
+
+    public static func format(of url: URL) -> Format? {
+        switch url.pathExtension.lowercased() {
+        case "dng": .masterDNG
+        case "fff", "3f": .flexColor3F
+        default: nil
+        }
+    }
+
+    /// Reads `url` (off the main actor: a large file takes a moment).
+    public static func read(_ url: URL) throws(OpenError) -> OpenedImage {
+        guard let format = format(of: url) else { throw .unknownType(url.pathExtension) }
+        let data: Data
+        do {
+            data = try Data(contentsOf: url, options: .mappedIfSafe)
+        } catch {
+            throw .unreadable((error as NSError).localizedDescription)
+        }
+        let decoded: DecodedImage
+        do {
+            decoded = switch format {
+            case .masterDNG: try DNGReader.read(data)
+            case .flexColor3F: try TIFFImageReader.read(data)
+            }
+        } catch {
+            throw .format(error)
+        }
+        let samples = decoded.image.samples
+        let image = PreviewImage(width: decoded.image.width, corrected: samples, raw: samples)
+        var opened = OpenedImage(url: url, format: format, image: image, statedResolution: decoded.resolution,
+                                 sourceChannels: decoded.sourceChannels, recipe: Recipe(), recipeProblem: nil,
+                                 recipeFound: false)
+        let recipeURL = Recipe.fileURL(forImage: url)
+        if let recipeData = try? Data(contentsOf: recipeURL) {
+            do {
+                opened.recipe = try Recipe.decode(from: recipeData)
+                opened.recipeFound = true
+            } catch {
+                opened.recipeProblem = String(describing: error)
+            }
+        }
+        return opened
+    }
+
+    public enum OpenError: Error, Equatable, CustomStringConvertible {
+        case unknownType(String)
+        case unreadable(String)
+        case format(ImageReadError)
+
+        public var description: String {
+            switch self {
+            case .unknownType(let ext): "file type not supported: .\(ext)"
+            case .unreadable(let detail): "the file cannot be read: \(detail)"
+            case .format(let error): String(describing: error)
+            }
+        }
+    }
+}
+
+/// What the image shown is (lot 3a).
+public enum ShownImageKind: Sendable, Hashable {
+    case preview
+    case scan
+    /// A file opened with File > Open….
+    case file
+}
+
+/// Identifies one state of the image shown: the session's revision and the
+/// opened file's. `refreshImage` renders again whenever it changes.
+public struct ImageRevision: Sendable, Hashable {
+    public var session: Int
+    public var opened: Int
+
+    public init(session: Int, opened: Int) {
+        self.session = session
+        self.opened = opened
+    }
+
+    /// Before any image: never equal to a real revision.
+    static let none = ImageRevision(session: -1, opened: -1)
+}

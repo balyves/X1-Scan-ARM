@@ -168,10 +168,16 @@ enum DebugSnapshot {
         }
         guard let path = arguments.string(forKey: "X1ScanSnapshot"), let window else { return }
         Task { @MainActor in
+            // Lot 3a: a file opened first (a master DNG or a 3F), read only.
+            if let file = arguments.string(forKey: "X1ScanOpen") {
+                if case .failure(let error) = await model.openImage(at: URL(filePath: file)) {
+                    FileHandle.standardError.write(Data("X1ScanOpen: \(error)\n".utf8))
+                }
+            }
             try? await Task.sleep(for: .seconds(arguments.bool(forKey: "X1ScanAutoPreview") ? 7 : 2))
             if arguments.bool(forKey: "X1ScanCropDemo") {
                 // In preview pixels, on the final size (not the rows received so far).
-                if let image = model.session.image {
+                if let image = model.currentImage {
                     model.cropRect = PixelRect(x: image.width / 4, y: image.expectedHeight / 4,
                                                width: image.width / 2, height: image.expectedHeight / 2)
                 } else {

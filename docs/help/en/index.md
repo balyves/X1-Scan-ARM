@@ -32,6 +32,7 @@ This help describes the application as it is today.
 
 - [Export](export.md)
 - [Master DNG](master.md)
+- [Open an image](open.md)
 - [Scan journal](journal.md)
 - [Metadata](metadata.md)
 
@@ -75,6 +76,7 @@ This help describes the application as it is today.
 - [Keyboard shortcuts](shortcuts.md)
 - [Master DNG](master.md#master)
 - [Metadata (IPTC templates)](metadata.md)
+- [Open an image (File › Open…)](open.md)
 - [Open with](export.md#export)
 - [Orientation](prepare.md#orientation)
 - [Preview](first-scan.md#preview)

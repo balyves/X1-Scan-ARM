@@ -42,6 +42,8 @@ public enum IssueID: String, Sendable, Hashable, CaseIterable {
     /// Lot 2, step C.
     case diskFull = "disk-full"
     case exportFolderUnwritable = "export-folder-unwritable"
+    /// Lot 3a: File > Open… could not read the file.
+    case fileUnreadable = "file-unreadable"
     /// Reserved: no capture shows how the X1 answers without a holder, so
     /// nothing leads here yet; nothing is guessed (docs/decisions.md, "Lot A: error catalogue").
     case holderMissing = "holder-missing"

@@ -119,6 +119,8 @@ public enum AppShortcut: Sendable, Hashable {
     case scan
     case stop
     case export
+    /// File > Open… (lot 3a).
+    case openImage
     case undo
     // Menu items without a tooltip (lot A): in the table too, so that the
     // menus and the help's Keyboard Shortcuts page share one source.
@@ -154,6 +156,7 @@ public enum AppShortcut: Sendable, Hashable {
         case .scan: KeyShortcut("r", [.shift, .command])
         case .stop: KeyShortcut(".", .command)
         case .export: KeyShortcut("e", [.shift, .command])
+        case .openImage: KeyShortcut("o", .command)
         case .undo: KeyShortcut("z", .command)
         case .zoomToFit: KeyShortcut("0", .command)
         case .zoomToFill: KeyShortcut("0", [.option, .command])
@@ -179,7 +182,7 @@ public enum AppShortcut: Sendable, Hashable {
     /// The menu shortcuts without a tooltip (lot A).
     public static let menuOnly: [AppShortcut] = [
         .zoomToFit, .zoomToFill, .actualSize, .zoomIn, .zoomOut, .toggleSettingsPanel, .redo,
-        .scannerInformation, .settings, .help,
+        .openImage, .scannerInformation, .settings, .help,
     ]
 
     /// Every shortcut of the help's Keyboard Shortcuts page: the tooltips' and the menus'.
@@ -198,7 +201,7 @@ public enum AppShortcut: Sendable, Hashable {
         case .zoomToFit, .zoomToFill, .actualSize, .zoomIn, .zoomOut: .view
         case .panelTab, .toggleSettingsPanel: .panel
         case .preview, .scan, .stop: .scanner
-        case .export, .scannerInformation, .settings, .help: .application
+        case .export, .openImage, .scannerInformation, .settings, .help: .application
         }
     }
 }

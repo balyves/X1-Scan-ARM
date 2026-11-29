@@ -32,6 +32,7 @@ Cette aide décrit l’application telle qu’elle est aujourd’hui.
 
 - [Export](export.md)
 - [Master DNG](master.md)
+- [Ouvrir une image](open.md)
 - [Journal des numérisations](journal.md)
 - [Métadonnées](metadata.md)
 
@@ -77,6 +78,7 @@ Cette aide décrit l’application telle qu’elle est aujourd’hui.
 - [Numériser](scan.md#scan-button)
 - [Orientation](prepare.md#orientation)
 - [Ouvrir avec](export.md#export)
+- [Ouvrir une image (Fichier › Ouvrir…)](open.md)
 - [Porte-film](prepare.md#holder)
 - [Proportions](prepare.md#proportions)
 - [Propriétaire du scanner](master.md#master)

@@ -12,7 +12,7 @@ struct ExposureSection: View {
     static let showsAdvice = false
 
     var body: some View {
-        if let reading = model.exposure {
+        if let reading = model.shownExposure {
             ExposureGauge(reading: reading, thresholds: .provisional)
                 .frame(height: CompactPanelMetrics.gaugeHeight)
                 .help(Strings.exposureHelp)
@@ -40,7 +40,7 @@ struct ExposureSection: View {
         }
         Toggle(Strings.exposureZonesToggle, isOn: $model.showsExposureZones)
             .toggleStyle(.checkbox)
-            .disabled(model.exposure == nil)
+            .disabled(model.shownExposure == nil)
             .help(Strings.exposureZonesHelp)
     }
 }

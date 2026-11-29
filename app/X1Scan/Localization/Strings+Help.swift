@@ -41,6 +41,7 @@ extension Strings {
         case .scan: String(localized: "Scan…", comment: "Menu item (Scanner menu); the panel's button is Scan")
         case .stop: String(localized: "Stop", comment: "Menu item and toolbar button")
         case .export: String(localized: "Export…", comment: "Menu item")
+        case .openImage: openImageMenuItem
         case .undo: String(localized: "Undo", comment: "Menu item")
         case .redo: String(localized: "Redo", comment: "Menu item")
         case .zoomToFit: zoomMode(.fit)
