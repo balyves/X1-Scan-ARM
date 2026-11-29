@@ -4,9 +4,10 @@ The Output tab (⌥⌘4) sets the exported file.
 
 ## Type {#type}
 
-- TIFF: the image shown, turned, straightened and cropped.
-- DNG: the master’s pixels, not turned, with its metadata. The orientation, angle and crop are written as instructions for Lightroom and Camera Raw, which keep them editable.
-- DNG is exported from a saved scan only. On a preview, Export is disabled.
+- TIFF: the image shown, turned, straightened, cropped and converted.
+- DNG: the pixels, not turned, with the metadata. The orientation, angle and crop are written as instructions for Lightroom and Camera Raw, which keep them editable.
+- Content (DNG): with the conversion active ([Develop](develop.md)), “Positive (converted)”, by default, or “As scanned”, a negative staying a negative. Without the conversion, the pixels as scanned.
+- DNG is exported from a saved scan (a version next to its master) or from an opened file (in the export folder). On a preview, Export is disabled.
 - Format and Compression concern TIFF only: with DNG, these rows go away.
 
 ## Format {#format}

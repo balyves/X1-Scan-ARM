@@ -46,7 +46,7 @@ public struct ToolbarState: Sendable, Hashable {
     }
 
     public var canScan: Bool { scanBlock == nil }
-    public let scanBlock: ScanBlock?
+    public var scanBlock: ScanBlock?
     /// Real X1: Scan asks for a confirmation first.
     public let scanNeedsConfirmation: Bool
 

@@ -81,11 +81,21 @@ public enum ExportToken: String, Sendable, Hashable, CaseIterable {
 public enum ExportFileType: String, Sendable, Hashable, Codable, CaseIterable {
     /// The recipe rendered into the pixels (turned, straightened, cropped).
     case tiff
-    /// The master's pixels, not turned, with the recipe as instructions for
-    /// a raw developer; only from a saved scan.
+    /// The pixels not turned, with the recipe as instructions for a raw
+    /// developer; from a saved scan or an opened file. A positive when the
+    /// conversion is active, unless `DNGContent.negative` (lot 3a).
     case dng
 
     public var fileExtension: String { self == .tiff ? "tif" : "dng" }
+}
+
+/// What a DNG export holds when the conversion is active (lot 3a, user's
+/// decision: both, the positive by default).
+public enum DNGContent: String, Sendable, Hashable, Codable, CaseIterable {
+    /// The converted pixels, a linear positive (the master is not changed).
+    case positive
+    /// The pixels as scanned: a negative stays a negative, for a raw developer.
+    case negative
 }
 
 /// The application that opens a file just exported (lot 2, step D).
@@ -148,6 +158,8 @@ public struct ExportSettings: Sendable, Hashable, Codable {
     public var openApplication: URL?
     /// After each saved scan, the export too (as Export would write it). Off by default.
     public var exportsAfterScan = false
+    /// What a DNG holds when the conversion is active; the positive by default.
+    public var dngContent: DNGContent = .positive
 
     public static func defaultCompression(for format: TIFFFormat) -> TIFFCompression {
         format.bitsPerSample == 16 ? .deflate : .lzw
@@ -223,7 +235,7 @@ public struct ExportSettings: Sendable, Hashable, Codable {
     private enum CodingKeys: String, CodingKey {
         case folder, nameTemplate, format, compression, roll, validatedRoll, frame, incrementsFrame, counterStart, counterDigits
         case savesRawTIFF, usesBatchFolder, batchNaming, batchName, scannerOwner
-        case fileType, openAfterExport, openApplication, exportsAfterScan
+        case fileType, openAfterExport, openApplication, exportsAfterScan, dngContent
         case baseName  // step 2: `<baseName>-<date>-<nnn>.tif`
     }
 
@@ -258,6 +270,7 @@ public struct ExportSettings: Sendable, Hashable, Codable {
             .flatMap(OpenAfterExport.init(rawValue:)) ?? .none
         openApplication = try container.decodeIfPresent(URL.self, forKey: .openApplication)
         exportsAfterScan = try container.decodeIfPresent(Bool.self, forKey: .exportsAfterScan) ?? false
+        dngContent = (try container.decodeIfPresent(String.self, forKey: .dngContent)).flatMap(DNGContent.init(rawValue:)) ?? .positive
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -281,6 +294,7 @@ public struct ExportSettings: Sendable, Hashable, Codable {
         try container.encode(openAfterExport.rawValue, forKey: .openAfterExport)
         try container.encodeIfPresent(openApplication, forKey: .openApplication)
         try container.encode(exportsAfterScan, forKey: .exportsAfterScan)
+        try container.encode(dngContent.rawValue, forKey: .dngContent)
     }
 }
 
@@ -634,6 +648,7 @@ public enum ExportService {
     /// master is never touched; nothing is overwritten.
     public static func exportDNG(_ image: RGB16Image, info: MasterInfo, recipe: Recipe, versionOf master: URL,
                                  sample: SampleMark? = nil, template: MetadataTemplate? = nil, timeZone: TimeZone = .current,
+                                 conversion: ConversionParameters = .off,
                                  fileManager: FileManager = .default) throws(ExportError) -> URL {
         let folder = master.deletingLastPathComponent()
         var isDirectory: ObjCBool = false
@@ -642,16 +657,50 @@ public enum ExportService {
         }
         let taken = isTaken(in: folder, withRecipe: true, fileManager: fileManager)
         let url = folder.appending(path: versionFileName(of: master, fileExtension: "dng", exists: taken))
-        let develop = DevelopInstructions(recipe: recipe, width: image.width, height: image.height)
+        try writeDNG(image, to: url, info: info, recipe: recipe, sample: sample, template: template, timeZone: timeZone,
+                     conversion: conversion, fileManager: fileManager)
+        return url
+    }
+
+    /// Writes a DNG in the export folder, named by the name template (lot
+    /// 3a: an opened file is only read, its export goes to the export folder).
+    public static func exportDNG(_ image: RGB16Image, info: MasterInfo, recipe: Recipe, settings: ExportSettings,
+                                 date: Date, context: NameContext = NameContext(), minimumCounter: Int? = nil,
+                                 sample: SampleMark? = nil, template: MetadataTemplate? = nil, timeZone: TimeZone = .current,
+                                 conversion: ConversionParameters = .off,
+                                 fileManager: FileManager = .default) throws(ExportError) -> (url: URL, counter: Int?) {
+        guard let folder = settings.destination(date: date) else { throw .noFolder }
+        try prepare(folder, settings: settings, fileManager: fileManager)
+        let taken = isTaken(in: folder, withRecipe: true, fileManager: fileManager)
+        let choice = fileNameChoice(settings: settings, date: date, context: context, minimumCounter: minimumCounter,
+                                    suffix: sample?.suffix ?? "", fileExtension: "dng", exists: taken)
+        let url = folder.appending(path: choice.name)
+        try writeDNG(image, to: url, info: info, recipe: recipe, sample: sample, template: template, timeZone: timeZone,
+                     conversion: conversion, fileManager: fileManager)
+        return (url, choice.counter)
+    }
+
+    /// The DNG and its recipe. `conversion` off: the pixels as scanned (a
+    /// negative stays a negative, for a raw developer). Otherwise (lot 3a):
+    /// the pixels converted to a linear positive; the geometry stays an
+    /// instruction in both cases.
+    static func writeDNG(_ image: RGB16Image, to url: URL, info: MasterInfo, recipe: Recipe, sample: SampleMark?,
+                         template: MetadataTemplate?, timeZone: TimeZone, conversion: ConversionParameters,
+                         fileManager: FileManager) throws(ExportError) {
+        let pixels = Conversion.render(image, parameters: conversion)
+        let develop = DevelopInstructions(recipe: recipe, width: pixels.width, height: pixels.height)
         var metadata = DNGMetadata(software: info.software, date: info.date, timeZone: timeZone,
                                    resolution: info.resolution, xmp: XMPPacket.master(info, develop: develop, template: template, timeZone: timeZone),
                                    description: sample.map { _ in SampleMark.description }, lensModel: info.lens,
                                    ownerName: info.owner?.trimmingCharacters(in: .whitespacesAndNewlines))
         metadata.orientation = UInt16(develop.orientation)
-        let dng = DNGWriter.data(for: image, metadata: metadata)
+        let dng = DNGWriter.data(for: pixels, metadata: metadata)
         // The recipe first: a file is never left on disk without its recipe.
         var recipe = recipe
         recipe.sample = sample != nil
+        // A positive DNG holds the conversion already: its recipe says a positive,
+        // not converted again, so that opening it shows what was exported.
+        if conversion.mode != .off { recipe.conversion = ConversionSettings(filmType: .positive, enabled: false) }
         let recipeURL = Recipe.fileURL(forImage: url)
         do {
             try recipe.jsonData().write(to: recipeURL, options: .withoutOverwriting)
@@ -665,6 +714,5 @@ public enum ExportService {
             removePartial(url, after: error, fileManager: fileManager)
             throw ExportError(writing: error)
         }
-        return url
     }
 }

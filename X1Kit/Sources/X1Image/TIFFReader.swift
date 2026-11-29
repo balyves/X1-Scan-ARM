@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import Accelerate
 import Foundation
 
 /// What went wrong while reading an image file (lot 3a, File > Open).
@@ -171,6 +172,17 @@ public enum TIFFImageReader {
     }
 
     public static func read(_ file: TIFFFile) throws(ImageReadError) -> DecodedImage {
+        try read(file, step: 1)
+    }
+
+    /// The layout of IFD 0, checked.
+    struct Layout {
+        var width: Int, height: Int, channels: Int, bits: Int, photometric: Int
+        var offsets: [Int], counts: [Int], rowsPerStrip: Int
+        var rowBytes: Int { width * channels * bits / 8 }
+    }
+
+    static func layout(of file: TIFFFile) throws(ImageReadError) -> Layout {
         let width = try file.integer(256), height = try file.integer(257)
         guard width > 0, height > 0, width <= 65_535, height <= 65_535 else { throw .unsupported("size \(width) × \(height)") }
         let compression = try file.integer(259, default: 1)
@@ -189,33 +201,92 @@ public enum TIFFImageReader {
         let offsets = try file.integers(273), counts = try file.integers(279)
         let rowsPerStrip = try file.integer(278, default: height)
         guard offsets.count == counts.count, !offsets.isEmpty, rowsPerStrip > 0 else { throw .unsupported("strip layout") }
+        let layout = Layout(width: width, height: height, channels: channels, bits: bits, photometric: photometric,
+                            offsets: offsets, counts: counts, rowsPerStrip: min(rowsPerStrip, height))
+        // Every row must be inside the file and its strip: checked once here, not per pixel.
+        for y in 0..<height {
+            let strip = y / layout.rowsPerStrip
+            guard strip < offsets.count else { throw .truncated }
+            let start = offsets[strip] + (y % layout.rowsPerStrip) * layout.rowBytes
+            guard start >= 0, start + layout.rowBytes <= file.bytes.count,
+                  (y % layout.rowsPerStrip + 1) * layout.rowBytes <= counts[strip] else { throw .truncated }
+        }
+        return layout
+    }
 
-        let bytesPerSample = bits / 8
-        let rowBytes = width * channels * bytesPerSample
-        let bytes = file.bytes
+    /// RGB 16-bit, the layout of a 3F: each row copied as it is, then the
+    /// bytes swapped at once for a big-endian file (vectorised: fast even in
+    /// a debug build, where a loop per sample took minutes on a large file).
+    static func fastRGB16(_ file: TIFFFile, layout: Layout, rowStep: Int = 1) -> RGB16Image {
+        let rowBytes = layout.rowBytes
+        let height = (layout.height + rowStep - 1) / rowStep
+        var samples = [UInt16](repeating: 0, count: layout.width * height * 3)
+        file.bytes.withUnsafeBytes { bytes in
+            samples.withUnsafeMutableBytes { out in
+                for row in 0..<height {
+                    let y = row * rowStep
+                    let start = layout.offsets[y / layout.rowsPerStrip] + (y % layout.rowsPerStrip) * rowBytes
+                    out.baseAddress!.advanced(by: row * rowBytes).copyMemory(from: bytes.baseAddress!.advanced(by: start),
+                                                                            byteCount: rowBytes)
+                }
+            }
+        }
+        if file.bigEndian {
+            samples.withUnsafeMutableBufferPointer { buffer in
+                var image = vImage_Buffer(data: buffer.baseAddress, height: vImagePixelCount(height),
+                                          width: vImagePixelCount(layout.width * 3), rowBytes: rowBytes)
+                vImageByteSwap_Planar16U(&image, &image, vImage_Flags(kvImageNoFlags))
+            }
+        }
+        return RGB16Image(width: layout.width, height: height, samples: samples)
+    }
+
+    /// Every `rowStep`-th row, whole: the quick copy shown while a large 3F
+    /// is read (lot 3a). Only the rows kept are touched, which matters for a
+    /// file on a network volume.
+    public static func readRows(_ file: TIFFFile, rowStep: Int) throws(ImageReadError) -> DecodedImage {
+        let layout = try layout(of: file)
+        guard layout.bits == 16 && layout.channels == 3 else { return try read(file, step: rowStep) }
+        return DecodedImage(image: fastRGB16(file, layout: layout, rowStep: max(rowStep, 1)), sourceChannels: 3,
+                            sourceBits: 16, resolution: file.pixelsPerInch)
+    }
+
+    /// The image, or every `step`-th pixel of every `step`-th row (a quick
+    /// reduced copy shown while the whole file is read, lot 3a). Rows are
+    /// read in parallel.
+    public static func read(_ file: TIFFFile, step: Int) throws(ImageReadError) -> DecodedImage {
+        let layout = try layout(of: file)
+        let step = max(step, 1)
+        if step == 1 && layout.bits == 16 && layout.channels == 3 {
+            return DecodedImage(image: fastRGB16(file, layout: layout), sourceChannels: 3, sourceBits: 16,
+                                resolution: file.pixelsPerInch)
+        }
+        let width = (layout.width + step - 1) / step, height = (layout.height + step - 1) / step
+        let bytesPerSample = layout.bits / 8
         let big = file.bigEndian
         var samples = [UInt16](repeating: 0, count: width * height * 3)
-        try samples.withUnsafeMutableBufferPointer { (out: inout UnsafeMutableBufferPointer<UInt16>) throws(ImageReadError) in
-            for y in 0..<height {
-                let strip = y / rowsPerStrip
-                guard strip < offsets.count else { throw .truncated }
-                let start = offsets[strip] + (y % rowsPerStrip) * rowBytes
-                guard start >= 0, start + rowBytes <= bytes.count,
-                      (y % rowsPerStrip + 1) * rowBytes <= counts[strip] else { throw .truncated }
-                for x in 0..<width {
-                    for c in 0..<3 {
-                        let source = start + (x * channels + (channels == 3 ? c : 0)) * bytesPerSample
-                        var value: UInt16 = bits == 16
-                            ? (big ? UInt16(bytes[source]) << 8 | UInt16(bytes[source + 1])
-                                   : UInt16(bytes[source + 1]) << 8 | UInt16(bytes[source]))
-                            : UInt16(bytes[source]) * 257
-                        if channels == 1 && photometric == 0 { value = 65_535 - value }  // WhiteIsZero
-                        out[(y * width + x) * 3 + c] = value
+        file.bytes.withUnsafeBufferPointer { bytes in
+            samples.withUnsafeMutableBufferPointer { out in
+                nonisolated(unsafe) let bytes = bytes, out = out
+                DispatchQueue.concurrentPerform(iterations: height) { row in
+                    let y = row * step
+                    let start = layout.offsets[y / layout.rowsPerStrip] + (y % layout.rowsPerStrip) * layout.rowBytes
+                    for column in 0..<width {
+                        let pixel = start + column * step * layout.channels * bytesPerSample
+                        for c in 0..<3 {
+                            let source = pixel + (layout.channels == 3 ? c : 0) * bytesPerSample
+                            var value: UInt16 = bytesPerSample == 2
+                                ? (big ? UInt16(bytes[source]) << 8 | UInt16(bytes[source + 1])
+                                       : UInt16(bytes[source + 1]) << 8 | UInt16(bytes[source]))
+                                : UInt16(bytes[source]) * 257
+                            if layout.channels == 1 && layout.photometric == 0 { value = 65_535 - value }  // WhiteIsZero
+                            out[(row * width + column) * 3 + c] = value
+                        }
                     }
                 }
             }
         }
         return DecodedImage(image: RGB16Image(width: width, height: height, samples: samples),
-                            sourceChannels: channels, sourceBits: bits, resolution: file.pixelsPerInch)
+                            sourceChannels: layout.channels, sourceBits: layout.bits, resolution: file.pixelsPerInch)
     }
 }

@@ -4,9 +4,10 @@ L’onglet Sortie (⌥⌘4) règle le fichier exporté.
 
 ## Type {#type}
 
-- TIFF : l’image affichée, tournée, redressée et recadrée.
-- DNG : les pixels du master, non tournés, avec ses métadonnées. L’orientation, l’angle et le recadrage sont écrits comme instructions pour Lightroom et Camera Raw, qui les gardent modifiables.
-- Le DNG ne s’exporte que depuis une numérisation enregistrée. Sur un aperçu, Exporter est grisé.
+- TIFF : l’image affichée, tournée, redressée, recadrée et convertie.
+- DNG : les pixels, non tournés, avec les métadonnées. L’orientation, l’angle et le recadrage sont écrits comme instructions pour Lightroom et Camera Raw, qui les gardent modifiables.
+- Contenu (DNG) : avec la conversion active ([Développer](develop.md)), « Positif (converti) », par défaut, ou « Tel que numérisé », un négatif restant un négatif. Sans la conversion, les pixels tels que numérisés.
+- Le DNG s’exporte depuis une numérisation enregistrée (une version à côté de son master) ou depuis un fichier ouvert (dans le dossier d’export). Sur un aperçu, Exporter est grisé.
 - Format et Compression ne concernent que le TIFF : avec DNG, ces lignes disparaissent.
 
 ## Format {#format}

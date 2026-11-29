@@ -7,7 +7,9 @@ L’onglet Préparer (⌥⌘1) décrit l’original et le cadrage de l’image.
 ### Film {#film}
 
 - Choisissez le type de film : Positif, Négatif couleur ou Négatif N&B.
-- Le choix est enregistré. Il sera appliqué au scanner lors des numérisations réelles, plus tard.
+- C’est le film de l’image affichée : la même valeur que Développer › Conversion › Film. En choisir un convertit l’image ([Développer](develop.md)).
+- Pour un aperçu ou une numérisation, le choix est aussi enregistré : chaque nouvel aperçu le reprend. Un fichier ouvert garde son propre film, dans sa recette.
+- Rien n’est envoyé au scanner.
 
 ### Porte-film {#holder}
 

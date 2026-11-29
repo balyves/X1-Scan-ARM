@@ -2391,24 +2391,6 @@
         }
       }
     },
-    "Type of film in the holder; saved, applied to the scanner with real scans later.": {
-      "comment": "Tooltip of the Film menu of the settings panel",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Type of film in the holder; saved, applied to the scanner with real scans later."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Type de film dans le porte-film ; enregistré, appliqué au scanner lors des numérisations réelles, plus tard."
-          }
-        }
-      }
-    },
     "Undo": {
       "extractionState": "manual",
       "localizations": {
@@ -8453,18 +8435,6 @@
         }
       }
     },
-    "DNG: from a saved scan only. Scan, or choose TIFF.": {
-      "comment": "Warning and tooltip of the disabled Export: DNG export needs a saved scan (its master)",
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "DNG : seulement depuis une numérisation enregistrée. Numérisez, ou choisissez TIFF."
-          }
-        }
-      }
-    },
     "open.none": {
       "comment": "Settings > Export, Open After Export menu: open nothing",
       "extractionState": "manual",
@@ -8575,18 +8545,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le fichier a été exporté ; il n’a pas été ouvert."
-          }
-        }
-      }
-    },
-    "TIFF: the image turned, straightened and cropped; DNG: the master's pixels with these settings for Lightroom, from a saved scan only.": {
-      "comment": "Tooltip of the export type menu (TIFF or DNG) of the settings panel",
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "TIFF : l’image tournée, redressée et recadrée ; DNG : les pixels du master avec ces réglages pour Lightroom, seulement depuis une numérisation enregistrée."
           }
         }
       }
@@ -9552,13 +9510,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Film of the image shown; choosing one converts the image, never the master."
+            "value": "Film of the image shown, the same as in Prepare; choosing one converts the image, never the master."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Film de l’image affichée ; en choisir un convertit l’image, jamais le master."
+            "value": "Film de l’image affichée, le même que dans Préparer ; en choisir un convertit l’image, jamais le master."
           }
         }
       }
@@ -9757,6 +9715,150 @@
           "stringUnit": {
             "state": "translated",
             "value": "Estimée"
+          }
+        }
+      }
+    },
+    "film.help": {
+      "comment": "Tooltip of the Film menu of Prepare › Original",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Film of the image shown, the same as in Develop; choosing one converts the image."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Film de l’image affichée, le même que dans Développer ; en choisir un convertit l’image."
+          }
+        }
+      }
+    },
+    "export.dngNeedsMaster": {
+      "comment": "Warning and tooltip of the disabled Export: DNG export needs a saved scan or an opened file",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DNG: from a saved scan or an opened file. Scan, or choose TIFF."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DNG : depuis une numérisation enregistrée ou un fichier ouvert. Numérisez, ou choisissez TIFF."
+          }
+        }
+      }
+    },
+    "export.type.help": {
+      "comment": "Tooltip of the export type menu (TIFF or DNG) of the settings panel",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIFF: the image turned, straightened, cropped and converted; DNG: the pixels with these settings for Lightroom and Camera Raw, from a saved scan or an opened file."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIFF : l’image tournée, redressée, recadrée et convertie ; DNG : les pixels avec ces réglages pour Lightroom et Camera Raw, depuis une numérisation enregistrée ou un fichier ouvert."
+          }
+        }
+      }
+    },
+    "dng.content": {
+      "comment": "Panel label (Output, DNG): positive or negative",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Content"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contenu"
+          }
+        }
+      }
+    },
+    "dng.content.help": {
+      "comment": "Tooltip of the Content menu of Output (DNG)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Content of the DNG while the conversion is active: the positive (default) or the pixels as scanned."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contenu du DNG quand la conversion est active : le positif (par défaut) ou les pixels tels que numérisés."
+          }
+        }
+      }
+    },
+    "dng.content.positive": {
+      "comment": "Output, DNG content: the converted image",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Positive (converted)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Positif (converti)"
+          }
+        }
+      }
+    },
+    "dng.content.negative": {
+      "comment": "Output, DNG content: the pixels as scanned (a negative stays a negative)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As scanned"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tel que numérisé"
+          }
+        }
+      }
+    },
+    "status.busy": {
+      "comment": "VoiceOver label of the activity indicator of the status bar (stopping, or a file being read)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Working"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En cours"
           }
         }
       }

@@ -481,8 +481,8 @@ enum Strings {
     // MARK: Tooltips (lot 1b): one sentence for each control of the panel and each tool
 
     static var filmHelp: String {
-        String(localized: "Type of film in the holder; saved, applied to the scanner with real scans later.",
-               comment: "Tooltip of the Film menu of the settings panel")
+        String(localized: "film.help", defaultValue: "Film of the image shown, the same as in Develop; choosing one converts the image.",
+               comment: "Tooltip of the Film menu of Prepare › Original")
     }
     static var holderHelp: String {
         String(localized: "Film holder in the scanner; saved, applied to the scanner with real scans later.",
@@ -698,7 +698,7 @@ enum Strings {
         case .framing:
             return framingSummary(model.appliedRecipe)  // on a scan: without the proportions, not applied
         case .original:
-            let film = filmType(settings.filmType)
+            let film = filmType(model.filmType)
             guard let holder = model.selectedHolder else { return film }
             return "\(film) · \(holderName(holder))"
         case .scan:
@@ -753,14 +753,14 @@ enum Strings {
 
     /// Tooltip and VoiceOver help of the export type menu (lot 2).
     static var exportTypeHelp: String {
-        String(localized: "TIFF: the image turned, straightened and cropped; DNG: the master's pixels with these settings for Lightroom, from a saved scan only.",
+        String(localized: "export.type.help", defaultValue: "TIFF: the image turned, straightened, cropped and converted; DNG: the pixels with these settings for Lightroom and Camera Raw, from a saved scan or an opened file.",
                comment: "Tooltip of the export type menu (TIFF or DNG) of the settings panel")
     }
 
     /// Warning under the type menu, and tooltip of the disabled Export, when DNG is chosen without a saved scan.
     static var exportNeedsSavedScan: String {
-        String(localized: "DNG: from a saved scan only. Scan, or choose TIFF.",
-               comment: "Warning and tooltip of the disabled Export: DNG export needs a saved scan (its master)")
+        String(localized: "export.dngNeedsMaster", defaultValue: "DNG: from a saved scan or an opened file. Scan, or choose TIFF.",
+               comment: "Warning and tooltip of the disabled Export: DNG export needs a saved scan or an opened file")
     }
 
     /// "Photoshop", "Lightroom", "Other Application…".
@@ -1017,7 +1017,7 @@ extension Strings {
         String(localized: "conversion.empty", defaultValue: "Run a preview or open an image (File › Open…).", comment: "Develop panel, Conversion section without an image: what to do")
     }
     static var conversionFilmHelp: String {
-        String(localized: "conversion.film.help", defaultValue: "Film of the image shown; choosing one converts the image, never the master.", comment: "Tooltip of the Film menu of Develop › Conversion")
+        String(localized: "conversion.film.help", defaultValue: "Film of the image shown, the same as in Prepare; choosing one converts the image, never the master.", comment: "Tooltip of the Film menu of Develop › Conversion")
     }
     static var conversionBaseHelp: String {
         String(localized: "conversion.base.help", defaultValue: "The clear film base the conversion removes, estimated from the brightest part of the film (densities R, G, B).", comment: "Tooltip of the Base row of Develop › Conversion")
@@ -1054,5 +1054,18 @@ extension Strings {
         guard applied, let resolved, resolved.count == 3 else { return source }
         let densities = resolved.map { (-log10($0)).formatted(.number.precision(.fractionLength(2)).grouping(.never)) }
         return "\(source) · D \(densities.joined(separator: " "))"
+    }
+}
+
+/// Output › Content of a DNG (lot 3a).
+extension Strings {
+    static var dngContentHelp: String {
+        String(localized: "dng.content.help", defaultValue: "Content of the DNG while the conversion is active: the positive (default) or the pixels as scanned.", comment: "Tooltip of the Content menu of Output (DNG)")
+    }
+    static func dngContent(_ content: DNGContent) -> String {
+        switch content {
+        case .positive: String(localized: "dng.content.positive", defaultValue: "Positive (converted)", comment: "Output, DNG content: the converted image")
+        case .negative: String(localized: "dng.content.negative", defaultValue: "As scanned", comment: "Output, DNG content: the pixels as scanned (a negative stays a negative)")
+        }
     }
 }

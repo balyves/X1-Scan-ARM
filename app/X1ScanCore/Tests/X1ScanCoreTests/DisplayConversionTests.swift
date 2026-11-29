@@ -60,8 +60,9 @@ struct DisplayConversionTests {
         _ = await model.openImage(at: url)
         model.setFilmType(.colorNegative)
         guard case .success(let exported) = await model.export() else { Issue.record("export failed"); return }
-        // A version of the opened master, next to it, with the conversion in its recipe.
-        #expect(exported.deletingLastPathComponent() == url.deletingLastPathComponent())
+        // In the export folder, not next to the opened file, with the conversion in its recipe.
+        #expect(exported.deletingLastPathComponent().resolvingSymlinksInPath() == folder.resolvingSymlinksInPath())
+        #expect(exported.lastPathComponent == "positive.tif", "\(exported.lastPathComponent)")
         let recipe = try Recipe.decode(from: Data(contentsOf: Recipe.fileURL(forImage: exported)))
         #expect(recipe.conversion?.filmType == .colorNegative)
         let decoded = try TIFFImageReader.read(Data(contentsOf: exported))
@@ -69,5 +70,52 @@ struct DisplayConversionTests {
         let row = decoded.image.samples
         let left = Int(row[40 * 3 + 1]), right = Int(row[390 * 3 + 1])
         #expect(left < 3_000 && right > 40_000, "\(left) \(right)")
+    }
+
+    /// DNG of an opened file: in the export folder; the positive by default,
+    /// the negative when Output asks for it (lot 3a, user's decision 3).
+    @Test func dngExportPositiveOrNegative() async throws {
+        let url = try Self.negativeFile(width: 400, height: 40)
+        let model = OpenImageTests.model()
+        let folder = try OpenImageTests.folder()
+        model.exportSettings.folder = folder
+        model.exportSettings.nameTemplate = "dng-{n}"
+        model.exportSettings.fileType = .dng
+        _ = await model.openImage(at: url)
+        model.setFilmType(.colorNegative)
+        guard case .success(let positive) = await model.export() else { Issue.record("export failed"); return }
+        #expect(positive.deletingLastPathComponent().resolvingSymlinksInPath() == folder.resolvingSymlinksInPath())
+        #expect(positive.pathExtension == "dng")
+        let converted = try DNGReader.read(Data(contentsOf: positive)).image.samples
+        #expect(Int(converted[40 * 3 + 1]) < 3_000, "the clear edge is black in the positive")
+        model.exportSettings.dngContent = .negative
+        guard case .success(let negative) = await model.export() else { Issue.record("export failed"); return }
+        let raw = try DNGReader.read(Data(contentsOf: negative)).image.samples
+        #expect(Int(raw[40 * 3 + 1]) > 20_000, "the clear edge stays clear in the negative")
+        #expect(negative != positive)
+        // Opened again, the positive DNG is not converted a second time.
+        _ = await model.openImage(at: positive)
+        #expect(model.activeConversion == nil && model.filmType == .positive)
+    }
+
+    /// One film per image, shown by Prepare and Develop; a new preview takes
+    /// Prepare's film; an opened file keeps its own (user's decision of 2026-11-29).
+    @Test func filmTypeIsOneValueSharedByBothMenus() async throws {
+        let model = OpenImageTests.model()
+        model.startPreview()
+        await model.session.waitUntilIdle()
+        model.setFilmType(.colorNegative)
+        #expect(model.filmType == .colorNegative && model.scanSettings.filmType == .colorNegative)
+        #expect(model.recipe.conversion?.filmType == .colorNegative)
+        // An opened file: its film changes, not Prepare's saved one.
+        _ = await model.openImage(at: try Self.negativeFile(width: 100, height: 20))
+        model.setFilmType(.blackAndWhiteNegative)
+        #expect(model.filmType == .blackAndWhiteNegative && model.scanSettings.filmType == .colorNegative)
+        // Prepare's film changed meanwhile: the next preview takes it.
+        model.closeOpenedImage()
+        model.scanSettings.filmType = .positive
+        model.startPreview()
+        #expect(model.filmType == .positive)
+        await model.session.waitUntilIdle()
     }
 }

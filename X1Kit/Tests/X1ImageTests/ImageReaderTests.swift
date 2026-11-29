@@ -80,6 +80,32 @@ struct TIFFImageReaderTests {
         #expect(decoded.sourceChannels == 3 && decoded.sourceBits == 16)
     }
 
+    /// The quick reduced copy: every step-th pixel of every step-th row.
+    @Test func reducedReadTakesEveryStepthPixel() throws {
+        let width = 7, height = 5
+        let samples = Synthetic3F.ramp(width: width, height: height)
+        let file = try TIFFFile(Synthetic3F.data(width: width, height: height, samples: samples, rowsPerStrip: 2))
+        let reduced = try TIFFImageReader.read(file, step: 3)
+        #expect(reduced.image.width == 3 && reduced.image.height == 2)
+        for (row, y) in [0, 3].enumerated() {
+            for (column, x) in [0, 3, 6].enumerated() {
+                for c in 0..<3 {
+                    #expect(reduced.image.samples[(row * 3 + column) * 3 + c] == samples[(y * width + x) * 3 + c])
+                }
+            }
+        }
+    }
+
+    @Test func readRowsKeepsWholeRows() throws {
+        let width = 4, height = 9
+        let samples = Synthetic3F.ramp(width: width, height: height)
+        let file = try TIFFFile(Synthetic3F.data(width: width, height: height, samples: samples, rowsPerStrip: 2))
+        let rows = try TIFFImageReader.readRows(file, rowStep: 4)
+        #expect(rows.image.width == 4 && rows.image.height == 3)
+        let expected: [UInt16] = [0, 4, 8].flatMap { (y: Int) -> [UInt16] in Array(samples[(y * width * 3)..<((y + 1) * width * 3)]) }
+        #expect(rows.image.samples == expected)
+    }
+
     @Test func readsSeveralStrips() throws {
         let width = 4, height = 9
         let samples = Synthetic3F.ramp(width: width, height: height)

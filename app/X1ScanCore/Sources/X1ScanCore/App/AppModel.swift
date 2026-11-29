@@ -640,6 +640,8 @@ public final class AppModel {
     /// The name of the file being read; nil when none is.
     public private(set) var openingName: String?
     public var isOpening: Bool { openingName != nil }
+    /// A reduced copy of the file being read is shown: nothing else is rendered meanwhile.
+    @ObservationIgnored private var showingPlaceholder = false
     /// The session's recipe while a file is shown, given back when the file closes.
     private var sessionRecipe: Recipe?
 
@@ -670,15 +672,11 @@ public final class AppModel {
         }
     }
 
-    /// The master an export is a version of: the saved scan shown, or the
-    /// master DNG opened; nil for a preview or a 3F.
-    var exportMaster: URL? {
-        switch imageKind {
-        case .scan: scanMaster
-        case .file: openedImage?.format == .masterDNG ? openedImage?.url : nil
-        case .preview: nil
-        }
-    }
+    /// The master an export is a version of, written next to it: the saved
+    /// scan shown; nil for a preview or an opened file, whose exports go to
+    /// the export folder (user's tests of 2026-11-29: only the file opened
+    /// is read only, not its folder's future versions).
+    var exportMaster: URL? { imageKind == .scan ? scanMaster : nil }
 
     /// File > Open is possible: no run in progress, no file being read.
     public var canOpenImage: Bool { !session.isBusy && !isOpening && realStatus != .reading }
@@ -688,11 +686,38 @@ public final class AppModel {
     @discardableResult
     public func openImage(at url: URL) async -> Result<OpenedImage, OpenedImage.OpenError> {
         openingName = url.lastPathComponent
+        // A 3F: a reduced copy first, in a moment, while the whole file is read
+        // (user's tests of 2026-11-29: a large 3F took a while to appear).
+        let savedViewport = viewport
+        let reduced = await Task.detached(priority: .userInitiated) {
+            OpenedImage.readReduced(url).map { ($0.width, $0.height, DisplayImage.make(from: $0.image).map(SendableImage.init),
+                                                Double($0.width) / Double($0.image.width),
+                                                Double($0.height) / Double($0.image.height)) }
+        }.value
+        if let reduced, let image = reduced.2 {
+            showingPlaceholder = true
+            renderTask?.cancel()
+            viewport.setImage(width: reduced.0, height: reduced.1, pixelAspectRatio: ScanDecoding.pixelAspectRatio)
+            if settings.startupZoom == .fit { viewport.fit() } else { viewport.actualSize() }
+            displayImage = image.image
+            displayFactor = (reduced.3, reduced.4)
+        }
         let result = await Task.detached(priority: .userInitiated) {
             Result { () throws(OpenedImage.OpenError) -> OpenedImage in try OpenedImage.read(url) }
         }.value
         openingName = nil
-        guard case .success(let opened) = result else { return result }
+        guard case .success(let opened) = result else {
+            if showingPlaceholder {
+                // Back to the image shown before, as it was.
+                showingPlaceholder = false
+                viewport = savedViewport
+                displayedKey = nil
+                renderedRevision = .none
+                refreshImage()
+            }
+            return result
+        }
+        showingPlaceholder = false
         show(opened)
         return result
     }
@@ -885,6 +910,12 @@ public final class AppModel {
                      imageIsComplete: imageIsComplete)
         if isExporting { state.canExport = false }  // one export at a time
         if exportNeedsSavedScan { state.canExport = false }
+        // A file being read (lot 3a): its reduced copy is shown, the rest is still the previous image's.
+        if isOpening {
+            state.canExport = false
+            state.previewBlock = .busy
+            state.scanBlock = .busy
+        }
         return state
     }
 
@@ -1169,7 +1200,7 @@ public final class AppModel {
 
     /// Export as DNG needs a saved scan: the master's pixels and metadata.
     public var exportNeedsSavedScan: Bool {
-        exportSettings.fileType == .dng && exportMaster == nil
+        exportSettings.fileType == .dng && exportMaster == nil && imageKind != .file
     }
 
     // MARK: Journal (lot 2, step C)
@@ -1331,6 +1362,8 @@ public final class AppModel {
         measuredRevision = .none
         // A run replaces the file shown (lot 3a): its pixels come next.
         closeOpenedImage()
+        // A new preview takes the film of Prepare › Original (user's decision of 2026-11-29).
+        if !forScan, recipe.conversion != nil { recipe.conversion?.filmType = scanSettings.filmType }
         if !forScan {
             // A new preview: no measure of the previous one over its rows.
             exposureTask?.cancel()
@@ -1424,24 +1457,31 @@ public final class AppModel {
         let context = nameContext(ppi: imageKind == .preview ? nil : resolution)
         let destination = master == nil ? settings.destination(date: date) : nil
         let minimum = destination.map { rememberedCounter(in: $0) }
-        // DNG: from a saved scan only (Export is disabled otherwise).
-        if settings.fileType == .dng && master == nil { return .failure(.noImage) }
+        // DNG: from a saved scan or an opened file only (Export is disabled otherwise).
+        if exportNeedsSavedScan { return .failure(.noImage) }
         // The master's own metadata (holder, owner as they were at the scan), or
         // for a preview those frozen when it completed.
         let info = openedImage.map(openedInfo) ?? scanMasterInfo ?? previewDeviceInfo ?? scanInfo(date: scanSavedAt ?? date)
         // A 3F may come from another scanner: its export names no device.
         let writesDevice = openedImage?.format != .flexColor3F
         let conversion = conversionParameters()
+        // A DNG holds the positive when the conversion is active, unless Output asks for the negative (lot 3a).
+        let dngConversion: ConversionParameters = settings.dngContent == .negative ? .off : conversion
         let template = metadataTemplates.defaultTemplate
         let software = info.software  // "X1 Scan <version> by <publisher>", as in the master
         isExporting = true
         let written = await Task.detached(priority: .userInitiated) {
             Result { () throws(ExportError) -> (url: URL, counter: Int?) in
-                if settings.fileType == .dng, let master {
+                if settings.fileType == .dng {
                     guard let image, image.isComplete else { throw .noImage }
-                    let url = try ExportService.exportDNG(image.exportImage, info: info, recipe: recipe, versionOf: master,
-                                                          sample: sample, template: template)
-                    return (url, nil)
+                    if let master {
+                        let url = try ExportService.exportDNG(image.exportImage, info: info, recipe: recipe, versionOf: master,
+                                                              sample: sample, template: template, conversion: dngConversion)
+                        return (url, nil)
+                    }
+                    return try ExportService.exportDNG(image.exportImage, info: info, recipe: recipe, settings: settings,
+                                                       date: date, context: context, minimumCounter: minimum, sample: sample,
+                                                       template: template, conversion: dngConversion)
                 }
                 // The scan's device fields (make, model, holder, owner), as in the master.
                 let xmp = XMPPacket.export(software: software, date: date, template: template, device: info)
@@ -1600,6 +1640,7 @@ public final class AppModel {
     /// the display image and the histogram off the main actor, keeping only
     /// the latest result.
     public func refreshImage() {
+        guard !showingPlaceholder else { return }
         let revision = imageRevision
         guard revision != renderedRevision else {
             refreshDisplay()  // the conversion or the zoom level may have changed
@@ -1685,12 +1726,20 @@ public final class AppModel {
         recipe.conversion ?? ConversionSettings(filmType: scanSettings.filmType, enabled: false)
     }
 
-    /// Develop › Conversion › Film type: applies the conversion with that film.
+    /// The film of the image shown: one value per image, in its recipe,
+    /// shown by both Prepare › Original and Develop › Conversion (user's
+    /// decision of 2026-11-29); before any choice, Prepare's saved film.
+    public var filmType: FilmType { recipe.conversion?.filmType ?? scanSettings.filmType }
+
+    /// Prepare › Original › Film or Develop › Conversion › Film: the image's
+    /// film, converted with it. For a preview or a scan it is also Prepare's
+    /// saved film, which every new preview takes; an opened file keeps its own.
     public func setFilmType(_ type: FilmType) {
         var conversion = conversionSettings
         conversion.filmType = type
         conversion.enabled = true
         recipe.conversion = conversion
+        if imageKind != .file { scanSettings.filmType = type }
     }
 
     /// "Undo conversion" and back: the raw image, the settings kept.
@@ -1736,7 +1785,7 @@ public final class AppModel {
     /// Makes `displayImage` again when the image, its conversion, the
     /// analysis frame or the pyramid level needed by the zoom changed.
     func refreshDisplay() {
-        guard let image = currentImage else { return }
+        guard !showingPlaceholder, let image = currentImage else { return }
         let revision = imageRevision
         let conversion = activeConversion
         let frame = conversion == nil ? nil : analysisFrame

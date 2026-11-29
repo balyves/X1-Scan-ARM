@@ -200,6 +200,11 @@ reproduces its captured sequences.
     scanner profile (lot 2b), without film interpretation; a reference
     and a fallback when a film profile gives a strange result.
   - Help: contextual messages (cross-cutting rules).
+- **Lot 3a+ (small lot right after 3a)** (user's request of 2026-11-29):
+  - the Straightening Rule scrolls the image when its end is dragged near
+    the edge of the view at a high zoom;
+  - a Metadata icon in the tool column, opening the metadata of the image
+    shown (see and edit, with lot 2's templates).
 - **Lot 3b: tones and colour**:
   - Tones: named tone renderings (Linear, Standard, Contrasty, Soft,
     after the inversion, independent of the film profile) with ‹ › arrows
@@ -350,7 +355,7 @@ not captured from FlexColor and approved.
 ### Order
 
 Lot 1b → lot A → lot 2 → lot 2 complement (film metadata) → lot 2b
-(scanner profile) → lots 3a, 3b, 3c → lot 4 → lots 5a, 5b → lots 6a, 6b;
+(scanner profile) → lots 3a, 3a+, 3b, 3c → lot 4 → lots 5a, 5b → lots 6a, 6b;
 the scanner track moves with the capture sessions. Lot 4 can come before
 lots 3a-3c if the user wants to re-read the .fff archive first, but
 rendering FlexColor's settings correctly needs lot 3a's engine.
@@ -2198,7 +2203,9 @@ User's decisions (lot 2 brief, plan, Q3):
 - **Type** (Output tab): TIFF (default), as before (the recipe rendered
   into the pixels), or DNG. Format and Compression concern TIFF only.
 - **DNG export**: only from a saved scan (Export is disabled on a preview
-  or before the master is saved). The file is a version of the master,
+  or before the master is saved). Since lot 3a also from an opened file,
+  and a positive when the conversion is active ("Lot 3a: opening files,
+  film type, DNG content"). The file is a version of the master,
   next to it (`<master>_vN.dng`); TIFF and DNG versions share one
   numbering (they would share a recipe file). Pixels: the scan's, as in
   the master, never turned; metadata: those written in the master
@@ -2300,3 +2307,34 @@ User's decisions (lot 2 brief, plan, Q5, decision 4):
   new "Files" heading of the home page. About gives the DNG patent
   notice; Shortcuts says which new commands have none.
 
+## Lot 3a: opening files, film type, DNG content (2026-11-29)
+
+User's decisions (lot 3a plan, and after the tests of stop 1):
+
+- **File › Open…** reads a master DNG written by X1 Scan and the pixels of
+  FlexColor 3F files (no settings, no private tag, no serial number; lot 4
+  reads the settings). The file is only read. Its exports (TIFF or DNG) go
+  to the export folder, named by the name template, never next to it: only
+  the file opened is read only (stop 1). A version next to its master stays
+  the rule for a scan just saved.
+- **Large 3F**: a reduced copy (one whole row in N) is shown while the
+  whole file is read, with an activity indicator; the read is vectorised
+  (a loop per sample took minutes in a debug build). Preview, Scan and
+  Export wait for the file.
+- **Film type**: one value per image, in its recipe (`conversion.filmType`),
+  shown by Prepare › Original › Film and Develop › Conversion › Film.
+  For a preview or a scan, a choice is also Prepare's saved film, which
+  every new preview takes; an opened file keeps its own.
+- **DNG content** (plan, question 3, answer (c)): with the conversion
+  active, Output › Content gives the positive (converted pixels, linear;
+  default) or the pixels as scanned. The geometry stays an instruction for
+  Lightroom and Camera Raw in both cases. A positive DNG's recipe says a
+  positive, not converted, so that opening it again shows what was
+  exported.
+- **To settle later**: a DNG made from a 3F names X1 Scan and the Flextight
+  X1 as its device, with the provisional colour matrix (DNG requires a
+  Make and a UniqueCameraModel); stated in the help (open.md).
+- **Display**: the converted image is shown as a linear 16-bit image in the
+  existing image layer (not a CAMetalLayer), so that colour management is
+  unchanged; histogram and values under the pointer stay those of the raw
+  image until lot 3c.

@@ -4,7 +4,8 @@ The Develop tab (⌥⌘3) turns the image shown into a positive. Nothing is sent
 
 ## Conversion {#conversion}
 
-- Film: Positive, Colour negative or B&W negative. Choosing a film applies the conversion to the image shown. Before any choice, the menu shows the film of Prepare › Original, and the image is shown as scanned. Once chosen, the film of Develop stays for the next images: it no longer follows Prepare › Original. For a file opened, check the menu: the film of Prepare › Original says nothing about that file.
+- Film: Positive, Colour negative or B&W negative. It is the film of the image shown, the same value as Prepare › Original › Film. Choosing a film, in either place, applies the conversion to the image shown; before any choice the image is shown as scanned. Every new preview takes the film of Prepare › Original; an opened file keeps the film of its recipe. Without a film in its recipe (a 3F, a file without recipe), the menu shows Prepare’s film and the image stays as scanned until a choice.
+- A positive DNG exported by X1 Scan opens as a positive: its recipe says the conversion is already done.
 - A preview is converted once it is complete; while it runs, or if it stopped, it stays as scanned.
 - A negative is converted in densities: the density of each channel, minus that of the film base, then inverted. A B&W negative uses the mean of its three channels.
 - Base: the clear film base removed. For now it is estimated from the brightest part of the film, the clear edge when it is in the image; light passing beside the film, perforations and the holder’s slits are left out when they come close to saturation. The row shows “Estimated” and the base’s densities R, G, B. The base pipette comes next.
@@ -21,4 +22,4 @@ The Develop tab (⌥⌘3) turns the image shown into a positive. Nothing is sent
 
 - The image is converted on the graphics processor, in 32-bit floating point, from the 16-bit pixels. On the screen, a reduced copy that matches the zoom is converted, so that a change stays fluid on a large scan.
 - Export as TIFF writes the positive, turned, straightened and cropped first, then converted with the same values as the screen.
-- Export as DNG stays a negative for now: the conversion is noted in its recipe.
+- Export as DNG holds the positive (the converted pixels, linear), or the pixels as scanned when Output › Content says so; the geometry stays an instruction for Lightroom and Camera Raw. Lightroom adds its own tone curve: the positive looks more contrasted there than on the screen.

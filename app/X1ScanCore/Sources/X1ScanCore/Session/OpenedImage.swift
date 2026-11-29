@@ -78,6 +78,20 @@ public struct OpenedImage: Sendable, Equatable {
         return opened
     }
 
+    /// A reduced copy of a 3F, read in a moment (one whole row in N), shown
+    /// stretched while the whole file is read; nil for a DNG (its tiles must
+    /// all be decoded) or when the file cannot be read. `longSide`: the
+    /// copy's height at most (its width is the file's).
+    public static func readReduced(_ url: URL, longSide: Int = 1_500) -> (image: RGB16Image, width: Int, height: Int)? {
+        guard format(of: url) == .flexColor3F, let data = try? Data(contentsOf: url, options: .alwaysMapped),
+              let file = try? TIFFFile(data), let width = try? file.integer(256), let height = try? file.integer(257),
+              width > 0, height > 0 else { return nil }
+        // Whole rows, one in `step`: fast to read; shown stretched to the image's height.
+        let step = max(1, (height + longSide - 1) / longSide)
+        guard step > 1, let reduced = try? TIFFImageReader.readRows(file, rowStep: step) else { return nil }
+        return (reduced.image, width, height)
+    }
+
     public enum OpenError: Error, Equatable, CustomStringConvertible {
         case unknownType(String)
         case unreadable(String)

@@ -7,7 +7,9 @@ The Prepare tab (⌥⌘1) describes the original and the framing of the image.
 ### Film {#film}
 
 - Choose the type of film: Positive, Colour negative or B&W negative.
-- The choice is saved. It will be applied to the scanner with real scans, later.
+- It is the film of the image shown: the same value as Develop › Conversion › Film. Choosing one converts the image ([Develop](develop.md)).
+- For a preview or a scan, the choice is also saved: every new preview takes it. An opened file keeps its own film, in its recipe.
+- Nothing is sent to the scanner.
 
 ### Holder {#holder}
 

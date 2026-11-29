@@ -11,8 +11,9 @@ Fichier › Ouvrir… (⌘O) affiche une image enregistrée, sans le scanner : l
 ## Lecture seule {#read-only}
 
 - Le fichier ouvert n’est jamais écrit, ni la recette à côté de lui. Les rotations, l’angle et le recadrage faits dessus ne sont gardés que dans la recette de l’export.
+- Pendant la lecture d’un gros 3F, une copie réduite s’affiche d’abord, avec un indicateur de progression dans la barre d’état.
 - La barre d’état affiche le nom du fichier, suivi de « lecture seule ».
-- Exporter écrit un nouveau fichier. Pour un master DNG, une version de ce master, écrite à côté de lui. Pour un 3F, un fichier nommé selon le modèle de nom, dans le dossier d’export ; {holder} reste vide, et {ppi} aussi quand le 3F n’indique pas de résolution.
-- L’export d’un fichier ouvert ne porte ni porte-film ni propriétaire : X1 Scan ne les relit pas dans le fichier.
-- L’export en DNG demande un master : il n’est pas disponible pour un 3F.
+- Exporter écrit un nouveau fichier dans le dossier d’export, nommé selon le modèle de nom, jamais à côté du fichier ouvert. {holder} reste vide, et {ppi} aussi quand le fichier n’indique pas de résolution.
+- L’export d’un fichier ouvert ne porte ni porte-film ni propriétaire : X1 Scan ne les relit pas dans le fichier. Un DNG fait depuis un 3F indique tout de même X1 Scan et le Flextight X1 comme appareil, avec la matrice de couleurs provisoire de X1 Scan.
+- L’export en DNG fonctionne pour les deux : un positif quand la conversion est active, sauf si Sortie › Contenu est « Tel que numérisé » ([Développer](develop.md#export)).
 - Un aperçu ou une numérisation remplace le fichier affiché. Les rotations, l’angle et le cadre de l’aperçu reviennent tels qu’avant l’ouverture du fichier.

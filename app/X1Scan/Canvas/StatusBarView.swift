@@ -10,8 +10,9 @@ struct StatusBarView: View {
     var body: some View {
         let session = model.session
         HStack(spacing: 12) {
-            if session.state == .stopping {
-                ProgressView().controlSize(.small)
+            if session.state == .stopping || model.isOpening {
+                ProgressView().controlSize(.small)  // a file being read (lot 3a): no size known in advance
+                    .accessibilityLabel(Text("status.busy", comment: "VoiceOver label of the activity indicator of the status bar (stopping, or a file being read)"))
             }
             Text(statusText)
                 .lineLimit(1)

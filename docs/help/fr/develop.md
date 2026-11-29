@@ -4,7 +4,8 @@ L’onglet Développer (⌥⌘3) transforme l’image affichée en positif. Rien
 
 ## Conversion {#conversion}
 
-- Film : Positif, Négatif couleur ou Négatif N&B. Choisir un film applique la conversion à l’image affichée. Avant tout choix, le menu montre le film de Préparer › Original, et l’image s’affiche telle que numérisée. Une fois choisi, le film de Développer reste pour les images suivantes : il ne suit plus Préparer › Original. Pour un fichier ouvert, vérifiez le menu : le film de Préparer › Original ne dit rien de ce fichier.
+- Film : Positif, Négatif couleur ou Négatif N&B. C’est le film de l’image affichée, la même valeur que Préparer › Original › Film. Choisir un film, à l’un ou l’autre endroit, applique la conversion à l’image affichée ; avant tout choix, l’image s’affiche telle que numérisée. Chaque nouvel aperçu reprend le film de Préparer › Original ; un fichier ouvert garde le film de sa recette. Sans film dans sa recette (un 3F, un fichier sans recette), le menu montre celui de Préparer et l’image reste telle que numérisée jusqu’à un choix.
+- Un DNG positif exporté par X1 Scan s’ouvre en positif : sa recette indique que la conversion est déjà faite.
 - Un aperçu est converti une fois complet ; pendant qu’il se fait, ou s’il a été arrêté, il reste tel que numérisé.
 - Un négatif est converti en densités : la densité de chaque canal, moins celle de la base du film, puis inversée. Un négatif N&B utilise la moyenne de ses trois canaux.
 - Base : la base vierge du film, retirée. Pour l’instant elle est estimée sur la partie la plus claire du film, le bord vierge quand il est dans l’image ; la lumière qui passe à côté du film, les perforations et les fentes du porte-film sont écartées quand elles approchent la saturation. La ligne affiche « Estimée » et les densités R, V, B de la base. La pipette de base vient ensuite.
@@ -21,4 +22,4 @@ L’onglet Développer (⌥⌘3) transforme l’image affichée en positif. Rien
 
 - L’image est convertie par le processeur graphique, en virgule flottante 32 bits, à partir des pixels 16 bits. À l’écran, une copie réduite adaptée au zoom est convertie, pour qu’un réglage reste fluide sur un grand scan.
 - L’export en TIFF écrit le positif, d’abord tourné, redressé et recadré, puis converti avec les mêmes valeurs qu’à l’écran.
-- L’export en DNG reste un négatif pour l’instant : la conversion est notée dans sa recette.
+- L’export en DNG contient le positif (les pixels convertis, linéaires), ou les pixels tels que numérisés si Sortie › Contenu le demande ; la géométrie reste une instruction pour Lightroom et Camera Raw. Lightroom ajoute sa propre courbe de tons : le positif y paraît plus contrasté qu’à l’écran.

@@ -11,8 +11,9 @@ File › Open… (⌘O) shows an image saved earlier, without the scanner: the X
 ## Read only {#read-only}
 
 - The file opened is never written, nor the recipe next to it. Turns, angle and crop made on it are kept in the recipe of the export only.
+- While a large 3F is read, a reduced copy is shown first, with a progress indicator in the status bar.
 - The status bar shows the file’s name, followed by “read only”.
-- Export writes a new file. For a master DNG, it writes a version of it next to the master. For a 3F, it writes a file named by the name template, in the export folder; {holder} stays empty, and {ppi} too when the 3F states no resolution.
-- The export of an opened file does not carry a holder or an owner: X1 Scan does not read them from the file.
-- Export as DNG needs a master: it is not available for a 3F.
+- Export writes a new file in the export folder, named by the name template, never next to the file opened. {holder} stays empty, and {ppi} too when the file states no resolution.
+- The export of an opened file does not carry a holder or an owner: X1 Scan does not read them from the file. A DNG made from a 3F still names X1 Scan and the Flextight X1 as its device, with X1 Scan’s provisional colour matrix.
+- Export as DNG works for both: a positive when the conversion is active, unless Output › Content is “As scanned” ([Develop](develop.md#export)).
 - A preview or a scan replaces the file shown. The preview’s turns, angle and frame come back as they were before the file was opened.

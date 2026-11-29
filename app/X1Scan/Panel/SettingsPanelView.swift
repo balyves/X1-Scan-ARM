@@ -117,7 +117,7 @@ private struct OriginalSection: View {
         let film = String(localized: "Film", comment: "Panel label: film type")
         let holder = String(localized: "Holder", comment: "Panel label: film holder")
         CompactControlRow(film, help: Strings.filmHelp) {
-            CompactPopUp(film, help: Strings.filmHelp, selection: $model.scanSettings.filmType,
+            CompactPopUp(film, help: Strings.filmHelp, selection: Binding { model.filmType } set: { model.setFilmType($0) },
                          items: FilmType.allCases.map { .init(Strings.filmType($0), $0) })
         }
         CompactControlRow(holder, help: Strings.holderHelp) {
@@ -205,6 +205,14 @@ private struct OutputSection: View {
                     .font(.caption)
                     .foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        if model.exportSettings.fileType == .dng && model.activeConversion != nil && !model.exportNeedsSavedScan {
+            // Lot 3a: the positive (converted) or the negative (as scanned), when the conversion is active.
+            let content = String(localized: "dng.content", defaultValue: "Content", comment: "Panel label (Output, DNG): positive or negative")
+            CompactControlRow(content, help: Strings.dngContentHelp) {
+                CompactPopUp(content, help: Strings.dngContentHelp, selection: $model.exportSettings.dngContent,
+                             items: DNGContent.allCases.map { .init(Strings.dngContent($0), $0) })
             }
         }
         if model.exportSettings.fileType == .tiff {

@@ -54,7 +54,8 @@ struct OpenImageTests {
         // The size was set before the recipe: the frame stays.
         #expect(model.recipe.crop.frame == recipe.crop.frame)
         #expect(model.displayImage != nil && model.frameAppliesToImage)
-        #expect(model.exportMaster == url && !model.exportNeedsSavedScan)
+        // Its exports go to the export folder (only the file opened is read only).
+        #expect(model.exportMaster == nil && !model.exportNeedsSavedScan)
         // Read only: the file is not touched.
         #expect(try Data(contentsOf: url) == before)
     }
@@ -70,9 +71,9 @@ struct OpenImageTests {
         #expect(opened.format == .flexColor3F && !opened.recipeFound && opened.resolution == 3_200)
         #expect(model.recipe == Recipe() && model.exportMaster == nil)
         #expect(model.imageResolution == 3_200 && model.exportPixelSize?.width == 12)
-        // A DNG export needs a master: none for a 3F.
+        // A DNG export of an opened file goes to the export folder too.
         model.exportSettings.fileType = .dng
-        #expect(model.exportNeedsSavedScan)
+        #expect(!model.exportNeedsSavedScan)
     }
 
     @Test func unreadableFilesAreReported() async throws {

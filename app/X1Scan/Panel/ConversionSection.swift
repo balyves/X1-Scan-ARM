@@ -22,10 +22,10 @@ struct ConversionSection: View {
             }
             CompactControlRow(film, help: Strings.conversionFilmHelp) {
                 CompactPopUp(film, help: Strings.conversionFilmHelp,
-                             selection: Binding { settings.filmType } set: { model.setFilmType($0) },
+                             selection: Binding { model.filmType } set: { model.setFilmType($0) },
                              items: FilmType.allCases.map { .init(Strings.filmType($0), $0) })
             }
-            if settings.filmType.isNegative {
+            if model.filmType.isNegative {
                 CompactInfoRow(String(localized: "conversion.base", defaultValue: "Base", comment: "Develop panel label: the clear film base of a negative"),
                                value: Strings.conversionBase(settings.base?.origin, resolved: model.resolvedBase,
                                                              applied: model.activeConversion != nil),
