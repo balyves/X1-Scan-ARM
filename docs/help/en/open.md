@@ -14,6 +14,6 @@ File › Open… (⌘O) shows an image saved earlier, without the scanner: the X
 - While a large 3F is read, a reduced copy is shown first, with a progress indicator in the status bar.
 - The status bar shows the file’s name, followed by “read only”.
 - Export writes a new file in the export folder, named by the name template, never next to the file opened. {holder} stays empty, and {ppi} too when the file states no resolution.
-- The export of an opened file does not carry a holder or an owner: X1 Scan does not read them from the file. A DNG made from a 3F still names X1 Scan and the Flextight X1 as its device, with X1 Scan’s provisional colour matrix.
+- The export of an opened master keeps what the master says about its scan: holder (Lens field) and owner; make X1 Scan, model Flextight X1. The export of a 3F names what is known: make X1 Scan, model Flextight X1, without holder or owner; a DNG made from a 3F also carries X1 Scan’s provisional colour matrix.
 - Export as DNG works for both: a positive when the conversion is active, unless Output › Content is “As scanned” ([Develop](develop.md#export)).
 - A preview or a scan replaces the file shown. The preview’s turns, angle and frame come back as they were before the file was opened.

@@ -1314,4 +1314,13 @@ MMEL2). Registry listings read only, kept outside the repository.
   back every original field (ImageIO's TIFF, Exif, ExifAux; the packet's
   properties; the TIFF tags) for the Metadata tool (TIFF, DNG) and the
   batch edit.
+- Test 6 again: the device fields were in the DNG export but not in the
+  TIFF export. Measured in X1 Scan's own tests: the exports of a master
+  opened with File › Open… (TIFF raw or converted, and DNG) lacked the
+  holder and the owner **[confirmed]**, since lot 3a (the opened file's
+  export metadata did not read the master's); the converted TIFF's linear
+  profile was not the cause. Fixed: they are read from the master's XMP;
+  a 3F's exports name make X1 Scan and model Flextight X1 (user's
+  decision). A test exports raw and converted TIFFs and a DNG and checks
+  make, model, lens and owner.
 

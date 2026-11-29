@@ -112,3 +112,41 @@ struct MetadataKeepTests {
         #expect(ImageMetadata.read(url).copyright == "© 2026")
     }
 }
+
+/// User's tests of 2026-11-29: the TIFF exports of a master opened with
+/// File › Open… had lost the holder and the owner. Every export path, converted or raw.
+@MainActor
+struct ExportDeviceTests {
+    static func check(_ url: URL, _ label: String) {
+        let p = MetadataKeepTests.properties(url)
+        #expect(p["{TIFF}"]?["Make"] == "X1 Scan" && p["{TIFF}"]?["Model"] == "Flextight X1", "\(label): make, model")
+        #expect(p["{ExifAux}"]?["LensModel"]?.hasPrefix("Film holder") == true, "\(label): lens")
+        #expect(p["{ExifAux}"]?["OwnerName"] == "Owner Name", "\(label): owner")
+    }
+
+    @Test func scanAndOpenedMasterExportsKeepTheDevice() async throws {
+        let model = OpenImageTests.model()
+        model.exportSettings.folder = try OpenImageTests.folder()
+        model.exportSettings.nameTemplate = "dev-{n}"
+        model.exportSettings.scannerOwner = "Owner Name"
+        model.scanSettings.holderID = model.holders.ownedHolders.first?.id
+        model.startPreview()
+        await model.session.waitUntilIdle()
+        model.startScan()
+        await model.session.waitUntilIdle()
+        let master = try #require(model.scanMaster)
+        guard case .success(let scanTIFF) = await model.export() else { Issue.record("export"); return }
+        Self.check(scanTIFF, "scan, raw TIFF")
+        // The owner changed in Settings since the scan: an opened master keeps its own.
+        model.exportSettings.scannerOwner = "Someone Else"
+        _ = await model.openImage(at: master)
+        guard case .success(let rawTIFF) = await model.export() else { Issue.record("export"); return }
+        Self.check(rawTIFF, "opened master, raw TIFF")
+        model.setFilmType(.colorNegative)
+        guard case .success(let convertedTIFF) = await model.export() else { Issue.record("export"); return }
+        Self.check(convertedTIFF, "opened master, converted TIFF")
+        model.exportSettings.fileType = .dng
+        guard case .success(let dng) = await model.export() else { Issue.record("export"); return }
+        Self.check(dng, "opened master, positive DNG")
+    }
+}

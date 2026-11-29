@@ -118,8 +118,9 @@ struct OpenImageTests {
         #expect(!opened.recipeFound && opened.recipeProblem != nil && model.recipe == Recipe())
     }
 
-    /// A 3F may come from another scanner: its TIFF export names no device, in IFD 0 nor in its XMP.
-    @Test func exportOf3FNamesNoDevice() async throws {
+    /// A 3F's TIFF export names what is known (user's decision of 2026-11-29):
+    /// make X1 Scan, model Flextight X1; no holder, no owner.
+    @Test func exportOf3FNamesWhatIsKnown() async throws {
         let folder = try Self.folder()
         let url = folder.appending(path: "old 002.fff")
         try TIFFWriter.data(for: Self.image(width: 12, height: 9), format: .rgb16, compression: .none, iccProfile: nil)
@@ -127,10 +128,11 @@ struct OpenImageTests {
         let model = Self.model()
         model.exportSettings.folder = folder
         model.exportSettings.nameTemplate = "export-{n}"
-        model.exportSettings.compression = .none
+        model.exportSettings.scannerOwner = "Owner Name"
         _ = await model.openImage(at: url)
         guard case .success(let exported) = await model.export() else { Issue.record("export failed"); return }
-        let text = String(decoding: try Data(contentsOf: exported), as: UTF8.self)
-        #expect(!text.contains("tiff:Make") && !text.contains("Flextight"))
+        let properties = MetadataKeepTests.properties(exported)
+        #expect(properties["{TIFF}"]?["Make"] == "X1 Scan" && properties["{TIFF}"]?["Model"] == "Flextight X1")
+        #expect(properties["{ExifAux}"]?["LensModel"] == nil && properties["{ExifAux}"]?["OwnerName"] == nil)
     }
 }

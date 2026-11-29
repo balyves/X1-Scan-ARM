@@ -2333,9 +2333,12 @@ User's decisions (lot 3a plan, and after the tests of stop 1):
   Lightroom and Camera Raw in both cases. A positive DNG's recipe says a
   positive, not converted, so that opening it again shows what was
   exported.
-- **To settle later**: a DNG made from a 3F names X1 Scan and the Flextight
-  X1 as its device, with the provisional colour matrix (DNG requires a
-  Make and a UniqueCameraModel); stated in the help (open.md).
+- **Device fields of an opened file's exports** (user's tests of 2026-11-29,
+  test 6 of lot 3a+): a master's exports keep the scan's fields its XMP
+  holds (holder as the lens, owner, source), as after the scan (they had
+  been lost since lot 3a); a 3F's exports (TIFF and DNG) name what is
+  known: make X1 Scan, model Flextight X1 (DNG requires them), no holder,
+  no owner; a DNG from a 3F carries the provisional colour matrix.
 - **Display**: the converted image is shown as a linear 16-bit image in the
   existing image layer (not a CAMetalLayer), so that colour management is
   unchanged; histogram and values under the pointer stay those of the raw

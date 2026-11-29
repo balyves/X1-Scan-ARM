@@ -781,7 +781,8 @@ public final class AppModel {
     }
 
     /// What an export of the opened file says about it: the file's
-    /// resolution and date, the app; no holder, no owner (unknown for a file).
+    /// resolution and date, the app; a master: its scan's fields from its
+    /// XMP (holder, owner, source); a 3F: no holder, no owner.
     private func openedInfo(_ opened: OpenedImage) -> MasterInfo {
         let modified = (try? opened.url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
         var info = MasterInfo(source: .real, resolution: opened.resolution, appVersion: appVersion,
@@ -793,6 +794,11 @@ public final class AppModel {
             info.rights = template.copyright
         }
         info.lines = opened.image.height
+        // A master: its scan's fields (holder, owner, source), as its exports had them after the scan.
+        if opened.format == .masterDNG, let data = try? Data(contentsOf: opened.url, options: .mappedIfSafe),
+           let packet = TIFFXMP.packet(in: data) {
+            info = info.reading(masterPacket: packet)
+        }
         return info
     }
 
@@ -1490,8 +1496,6 @@ public final class AppModel {
         // The master's own metadata (holder, owner as they were at the scan), or
         // for a preview those frozen when it completed.
         let info = openedImage.map(openedInfo) ?? scanMasterInfo ?? previewDeviceInfo ?? scanInfo(date: scanSavedAt ?? date)
-        // A 3F may come from another scanner: its export names no device.
-        let writesDevice = openedImage?.format != .flexColor3F
         let conversion = conversionParameters()
         // A DNG holds the positive when the conversion is active, unless Output asks for the negative (lot 3a).
         let dngConversion: ConversionParameters = settings.dngContent == .negative ? .off : conversion
@@ -1513,11 +1517,11 @@ public final class AppModel {
                 }
                 // The scan's device fields (make, model, holder, owner), as in the master.
                 let xmp = XMPPacket.export(software: software, date: date, template: template,
-                                           device: writesDevice ? info : nil)
+                                           device: info)  // a 3F: X1 Scan and the Flextight X1 only (user's decision of 2026-11-29)
                 return try ExportService.exportFile(image, settings: settings, date: date, resolution: resolution,
                                                     recipe: recipe, applyRecipe: true, pixelAspectRatio: aspect,
                                                     versionOf: master, sample: sample, context: context,
-                                                    minimumCounter: minimum, xmp: xmp, writesDevice: writesDevice,
+                                                    minimumCounter: minimum, xmp: xmp, writesDevice: true,
                                                     conversion: conversion)
             }
         }.value

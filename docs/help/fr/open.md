@@ -14,6 +14,6 @@ Fichier › Ouvrir… (⌘O) affiche une image enregistrée, sans le scanner : l
 - Pendant la lecture d’un gros 3F, une copie réduite s’affiche d’abord, avec un indicateur de progression dans la barre d’état.
 - La barre d’état affiche le nom du fichier, suivi de « lecture seule ».
 - Exporter écrit un nouveau fichier dans le dossier d’export, nommé selon le modèle de nom, jamais à côté du fichier ouvert. {holder} reste vide, et {ppi} aussi quand le fichier n’indique pas de résolution.
-- L’export d’un fichier ouvert ne porte ni porte-film ni propriétaire : X1 Scan ne les relit pas dans le fichier. Un DNG fait depuis un 3F indique tout de même X1 Scan et le Flextight X1 comme appareil, avec la matrice de couleurs provisoire de X1 Scan.
+- L’export d’un master ouvert garde ce que le master dit de sa numérisation : porte-film (champ Objectif) et propriétaire ; marque X1 Scan, modèle Flextight X1. L’export d’un 3F indique ce qui est connu : marque X1 Scan, modèle Flextight X1, sans porte-film ni propriétaire ; un DNG fait depuis un 3F porte aussi la matrice de couleurs provisoire de X1 Scan.
 - L’export en DNG fonctionne pour les deux : un positif quand la conversion est active, sauf si Sortie › Contenu est « Tel que numérisé » ([Développer](develop.md#export)).
 - Un aperçu ou une numérisation remplace le fichier affiché. Les rotations, l’angle et le cadre de l’aperçu reviennent tels qu’avant l’ouverture du fichier.

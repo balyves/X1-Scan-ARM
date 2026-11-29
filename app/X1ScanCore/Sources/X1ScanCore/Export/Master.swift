@@ -96,6 +96,43 @@ public struct MasterInfo: Sendable, Hashable {
     }
 }
 
+extension MasterInfo {
+    /// The scan's fields written in a master's XMP (`XMPPacket.master`), read
+    /// back for the exports of a master opened with File › Open… (user's tests
+    /// of 2026-11-29: they lost the holder and the owner). Fields the packet
+    /// does not have keep their value in `self`.
+    public func reading(masterPacket packet: Data) -> MasterInfo {
+        guard let document = try? XMLDocument(data: packet, options: []) else { return self }
+        func value(_ name: String) -> String? {
+            // X1 Scan's own namespace for its fields; aux for Lens and OwnerName.
+            let uri = name == "Lens" || name == "OwnerName" ? "http://ns.adobe.com/exif/1.0/aux/" : XMPPacket.namespace
+            let nodes = (try? document.nodes(forXPath: "//*[local-name()='\(name)']")) ?? []
+            if let text = nodes.first(where: { ($0 as? XMLElement)?.uri == uri })?.stringValue?
+                .trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty { return text }
+            let descriptions = (try? document.nodes(forXPath: "//*[local-name()='Description']")) ?? []
+            for case let description as XMLElement in descriptions {
+                for attribute in description.attributes ?? [] where attribute.localName == name && attribute.uri == uri {
+                    if let text = attribute.stringValue, !text.isEmpty { return text }
+                }
+            }
+            return nil
+        }
+        var info = self
+        if let source = value("Source").flatMap(Source.init(rawValue:)) { info.source = source }
+        if let resolution = value("Resolution").flatMap(Int.init) { info.resolution = resolution }
+        info.holderFormat = value("HolderFormat") ?? info.holderFormat
+        info.holderReference = value("HolderReference") ?? info.holderReference
+        if let code = value("HolderCode") { info.holderCode = code.split(separator: ",").compactMap { Int($0) } }
+        info.lens = value("Lens") ?? info.lens
+        info.owner = value("OwnerName") ?? info.owner
+        info.windowFirstColumn = value("WindowFirstColumn").flatMap(Int.init) ?? info.windowFirstColumn
+        info.windowWidth = value("WindowWidth").flatMap(Int.init) ?? info.windowWidth
+        info.windowBinning = value("WindowBinning").flatMap(Int.init) ?? info.windowBinning
+        if value("Sample") == "True" { info.sample = true }
+        return info
+    }
+}
+
 /// The XMP packet of a master: XMP basic, Dublin Core (creator and rights
 /// only when given) and X1 Scan's own namespace for the scan.
 public enum XMPPacket {
