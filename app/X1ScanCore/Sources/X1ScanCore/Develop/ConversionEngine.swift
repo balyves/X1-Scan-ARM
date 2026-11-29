@@ -184,6 +184,11 @@ public enum ConversionAnalysis {
     /// edge, then the luminance jumps; everything up to where the inside's
     /// level is reached is left out. Edges without such a band stay.
     public static func filmArea(_ image: RGB16Image, within frame: PixelRect) -> PixelRect {
+        // Inside the image whatever the caller gives.
+        let x0 = max(frame.x, 0), y0 = max(frame.y, 0)
+        let x1 = min(frame.x + frame.width, image.width), y1 = min(frame.y + frame.height, image.height)
+        guard x1 > x0, y1 > y0 else { return frame }
+        let frame = PixelRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0)
         guard frame.width >= 20, frame.height >= 20 else { return frame }
         let columns = lineMeans(image, frame: frame, alongColumns: true)
         let rows = lineMeans(image, frame: frame, alongColumns: false)

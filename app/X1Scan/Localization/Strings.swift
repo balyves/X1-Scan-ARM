@@ -1116,3 +1116,12 @@ extension Strings {
         String(localized: "histogram.empty", defaultValue: "Run a preview or open an image.", comment: "Histogram without an image: what to do")
     }
 }
+
+extension Strings {
+    static var finishPipetteAction: String {
+        String(localized: "pipette.base.finishAction", defaultValue: "Keep the measure and leave the pipette", comment: "VoiceOver action of the image while the base pipette is active (same as Return)")
+    }
+    static var cancelPipetteAction: String {
+        String(localized: "pipette.base.cancelAction", defaultValue: "Cancel the measures and leave the pipette", comment: "VoiceOver action of the image while the base pipette is active (same as Esc)")
+    }
+}

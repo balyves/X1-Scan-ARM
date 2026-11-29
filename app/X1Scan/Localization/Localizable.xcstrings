@@ -5634,7 +5634,7 @@
       }
     },
     "help.shortcut.done": {
-      "comment": "Help, Keyboard Shortcuts page: Return in crop mode",
+      "comment": "Help, Keyboard Shortcuts page: Return in crop mode or with the base pipette",
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -10093,6 +10093,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "Appliquez d’abord la conversion."
+          }
+        }
+      }
+    },
+    "pipette.base.finishAction": {
+      "comment": "VoiceOver action of the image while the base pipette is active (same as Return)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep the measure and leave the pipette"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garder la mesure et quitter la pipette"
+          }
+        }
+      }
+    },
+    "pipette.base.cancelAction": {
+      "comment": "VoiceOver action of the image while the base pipette is active (same as Esc)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel the measures and leave the pipette"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler les mesures et quitter la pipette"
           }
         }
       }

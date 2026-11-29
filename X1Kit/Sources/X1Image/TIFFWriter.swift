@@ -4,11 +4,12 @@ import Foundation
 
 /// Sample layout of an exported TIFF.
 public enum TIFFFormat: String, Sendable, Hashable, CaseIterable, Codable {
-    /// RGB, 16 bits per channel, linear, no profile: the raw scanner values. Default.
+    /// RGB, 16 bits per channel, linear: the raw scanner values, without a profile. Default.
+    /// A converted image (lot 3a) carries a linear sRGB profile, chosen by the caller.
     case rgb16
     /// RGB, 8 bits per channel, sRGB curve, sRGB profile embedded.
     case rgb8
-    /// Grey, 16 bits, linear, no profile.
+    /// Grey, 16 bits, linear; without a profile, or a linear grey one for a converted image (lot 3a).
     case gray16
     /// Grey, 8 bits, sRGB curve, grey profile with the sRGB curve embedded.
     case gray8

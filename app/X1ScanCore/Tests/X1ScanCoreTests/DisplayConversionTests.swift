@@ -94,7 +94,13 @@ struct DisplayConversionTests {
         #expect(Int(raw[40 * 3 + 1]) > 20_000, "the clear edge stays clear in the negative")
         // The positive carries a linear ProfileToneCurve (no curve added by a raw developer); the raw DNG none.
         let positiveFile = try TIFFFile(Data(contentsOf: positive))
-        #expect(positiveFile.entries[50_940]?.type == 11 && positiveFile.entries[50_940]?.count == 4)
+        let curve = try #require(positiveFile.entries[50_940])
+        #expect(curve.type == 11 && curve.count == 4)
+        let floats: [Float] = (0..<4).map { (k: Int) -> Float in
+            let bytes = positiveFile.data.subdata(in: (curve.valueOffset + 4 * k)..<(curve.valueOffset + 4 * k + 4))
+            return Float(bitPattern: bytes.withUnsafeBytes { $0.loadUnaligned(as: UInt32.self) })
+        }
+        #expect(floats == [0, 0, 1, 1])
         #expect(try TIFFFile(Data(contentsOf: negative)).entries[50_940] == nil)
         #expect(negative != positive)
         // The TIFF and the positive DNG hold the same pixels (user's tests of 2026-11-29):
@@ -188,5 +194,23 @@ struct RollBaseTests {
         #expect(model.recipe.conversion?.base == nil)
         model.setAnalysisMargin(0.07)
         #expect(model.conversionSettings.analysisMargin == 0.07)
+    }
+
+    /// Grey 16-bit converted: a linear grey profile; RGB 16-bit not converted: none (lot 2 kept).
+    @Test func profilesOfGreyAndRawExports() async throws {
+        let url = try DisplayConversionTests.negativeFile(width: 200, height: 20)
+        let model = OpenImageTests.model()
+        let folder = try OpenImageTests.folder()
+        model.exportSettings.folder = folder
+        model.exportSettings.nameTemplate = "p-{n}"
+        model.exportSettings.compression = .none
+        _ = await model.openImage(at: url)
+        guard case .success(let raw) = await model.export() else { Issue.record("export failed"); return }
+        #expect(try TIFFFile(Data(contentsOf: raw)).entries[34_675] == nil, "raw values: no profile")
+        model.setFilmType(.colorNegative)
+        model.exportSettings.format = .gray16
+        guard case .success(let grey) = await model.export() else { Issue.record("export failed"); return }
+        let profile = try #require(TIFFFile(Data(contentsOf: grey)).entries[34_675])
+        #expect(profile.count == ExportService.linearGrayProfile?.count)
     }
 }

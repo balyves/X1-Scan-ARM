@@ -20,6 +20,13 @@ struct ShortcutTests {
         #expect(KeyShortcut("e", [.command, .shift]).keyEquivalent == "e" && KeyShortcut(.leftRight).keyEquivalent == nil)
     }
 
+    /// Return finishes the base pipette (lot 3a), and does nothing outside crop mode and the pipette.
+    @Test func returnWithThePipette() {
+        let press = KeyPress(keyCode: 36, characters: "\r", modifiers: [])
+        #expect(AppShortcut.matching(press, among: AppShortcut.canvasKeys(cropping: false, pipette: true)) == .done)
+        #expect(AppShortcut.matching(press, among: AppShortcut.canvasKeys(cropping: false)) == nil)
+    }
+
     @Test func toolsAndTabsComeFromTheirOwnSource() {
         for tool in Tool.allCases {
             let shortcut: KeyShortcut? = AppShortcut.tool(tool).shortcut

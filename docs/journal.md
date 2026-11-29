@@ -1279,10 +1279,13 @@ MMEL2). Registry listings read only, kept outside the repository.
   copies, it changes nothing on seven (the black percentiles sit on the
   base within 0.01 D) and would make the blue brighter on the eighth; not
   applied (docs/decisions.md, open point).
-- TIFF and positive DNG exports hold the same pixels **[confirmed]** (a
-  test reads both back). What differs on opening comes from the
-  applications: the 16-bit TIFF is linear without an ICC profile, so an
-  image editor reads it in its working space (gamma about 2.2: darker,
-  more contrasted); Lightroom renders the DNG with its own tone curve on
-  top of the DNG's linear colour matrix (brighter, more contrasted).
+- TIFF and positive DNG exports hold the same converted values when no
+  geometry is applied **[confirmed]** (a test reads both back; the TIFF
+  has the geometry rendered, the DNG carries it as an instruction). What
+  differs on opening comes from the applications [hypothesis]: the 16-bit
+  TIFF was linear without an ICC profile, so an image editor would read it
+  in its working space (darker, more contrasted); Lightroom would render
+  the DNG with its default profile and tone curve (brighter, more
+  contrasted). Hence a linear profile in the TIFF and a linear tone curve
+  in the positive DNG (docs/decisions.md); opening both settles it.
 

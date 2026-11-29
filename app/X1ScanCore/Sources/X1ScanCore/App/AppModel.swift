@@ -234,7 +234,7 @@ public final class AppModel {
                 guard basePipetteAvailable else { tools.selected = oldValue.selected; return }
                 // Not back into crop mode (it would open Prepare › Framing): the hand instead.
                 pipetteReturnTool = oldValue.showsCropOptions ? .hand : oldValue.selected
-                pipetteEntry = PipetteEntry(conversion: recipe.conversion)
+                pipetteEntry = PipetteEntry(base: recipe.conversion?.base, enabled: recipe.conversion?.enabled ?? false)
             }
             if tools.selected != .basePipette && oldValue.selected == .basePipette {
                 pipetteEntry = nil
@@ -419,8 +419,13 @@ public final class AppModel {
         } else if toolbar.isStopping {
             return
         } else if tools.selected == .basePipette {
-            // The base pipette: cancelled, its measures undone.
-            if let entry = pipetteEntry { recipe.conversion = entry.conversion }
+            // The base pipette: cancelled, its measures undone (the base, and whether the
+            // conversion was applied); other changes made meanwhile in the panel stay.
+            if let entry = pipetteEntry, var conversion = recipe.conversion {
+                conversion.base = entry.base
+                conversion.enabled = entry.enabled
+                recipe.conversion = conversion
+            }
             tools.selected = pipetteReturnTool
         } else if tools.showsCropOptions {
             cancelCrop()
@@ -740,6 +745,7 @@ public final class AppModel {
     func show(_ opened: OpenedImage) {
         renderTask?.cancel()
         lastExport = nil
+        leavePipetteForAnotherImage()
         if openedImage == nil { sessionRecipe = recipe }  // the preview's turns and frame, kept
         openedImage = opened
         openedRevision += 1
@@ -757,6 +763,7 @@ public final class AppModel {
     /// Back to the session's image (a run starts, or the file is closed).
     public func closeOpenedImage() {
         guard openedImage != nil else { return }
+        leavePipetteForAnotherImage()
         openedImage = nil
         openedRevision += 1
         // The image's size first, so that `refreshImage` keeps the session recipe's frame.
@@ -1377,6 +1384,7 @@ public final class AppModel {
         scanSavedAt = nil
         measuredRevision = .none
         // A run replaces the file shown (lot 3a): its pixels come next.
+        leavePipetteForAnotherImage()
         closeOpenedImage()
         // A new preview takes the film of Prepare › Original (user's decision of 2026-11-29),
         // and another frame: not the base measured on the previous one (its roll's, if applied).
@@ -1819,8 +1827,19 @@ public final class AppModel {
 
     /// The tool selected before the base pipette, given back by Return or Esc.
     @ObservationIgnored private var pipetteReturnTool: Tool = .hand
-    /// The conversion before the base pipette was taken, put back by Esc.
-    private struct PipetteEntry { var conversion: ConversionSettings? }
+    /// The base before the base pipette was taken, put back by Esc.
+    private struct PipetteEntry {
+        var base: FilmBase?
+        var enabled: Bool
+    }
+
+    /// Another image is shown: the pipette's measures belong to the previous
+    /// one, Esc must not bring them onto this one; the tool before comes back.
+    private func leavePipetteForAnotherImage() {
+        guard tools.selected == .basePipette else { return }
+        pipetteEntry = nil
+        tools.selected = pipetteReturnTool
+    }
     @ObservationIgnored private var pipetteEntry: PipetteEntry?
 
     /// Return with the base pipette: its last measure is kept, the tool before comes back.

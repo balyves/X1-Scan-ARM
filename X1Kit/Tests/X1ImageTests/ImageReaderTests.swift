@@ -198,4 +198,14 @@ struct DNGReaderTests {
         }
         #expect(throws: ImageReadError.self) { try DNGReader.read(Data(bytes)) }
     }
+
+    /// A master never carries the linear tone curve: only when asked (a positive export).
+    @Test func linearToneCurveOnlyWhenAsked() throws {
+        let master = try TIFFFile(DNGWriter.data(for: DNGWriterTests.image, metadata: DNGWriterTests.metadata))
+        #expect(master.entries[50_940] == nil)
+        var metadata = DNGWriterTests.metadata
+        metadata.linearToneCurve = true
+        let positive = try TIFFFile(DNGWriter.data(for: DNGWriterTests.image, metadata: metadata))
+        #expect(positive.entries[50_940]?.count == 4)
+    }
 }

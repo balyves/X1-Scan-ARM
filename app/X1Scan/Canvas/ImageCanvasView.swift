@@ -387,10 +387,21 @@ final class ImageCanvasView: NSView {
     /// The base pipette's click as a named action (lot 3a): measures under the pointer.
     override func accessibilityCustomActions() -> [NSAccessibilityCustomAction]? {
         guard model.tools.selected == .basePipette else { return super.accessibilityCustomActions() }
-        return [NSAccessibilityCustomAction(name: Strings.measureBaseAction) { [weak self] in
-            guard let self, let pixel = self.model.pointer else { return false }
-            return self.model.measureBase(at: pixel)
-        }]
+        return [
+            NSAccessibilityCustomAction(name: Strings.measureBaseAction) { [weak self] in
+                guard let self, let pixel = self.model.pointer else { return false }
+                return self.model.measureBase(at: pixel)
+            },
+            // Return and Esc reach the canvas only with the focus: the same as actions.
+            NSAccessibilityCustomAction(name: Strings.finishPipetteAction) { [weak self] in
+                self?.model.finishPipette()
+                return true
+            },
+            NSAccessibilityCustomAction(name: Strings.cancelPipetteAction) { [weak self] in
+                self?.model.escape()
+                return true
+            },
+        ]
     }
 
     // MARK: Mouse

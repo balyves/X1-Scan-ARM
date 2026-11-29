@@ -127,4 +127,18 @@ struct BasePipetteToolTests {
         let mirrored = reading.grid(oriented: Orientation(mirrored: true))
         #expect(mirrored[0] == reading.grid[n - 1])
     }
+
+    /// Another image while the pipette is taken: it leaves, Esc cannot bring the previous image's base.
+    @Test func anotherImageLeavesThePipette() async throws {
+        let model = OpenImageTests.model()
+        _ = await model.openImage(at: try DisplayConversionTests.negativeFile(width: 300, height: 40))
+        model.setFilmType(.colorNegative)
+        model.tools.selected = .basePipette
+        #expect(model.measureBase(at: PixelCoordinate(x: 15, y: 20)))
+        _ = await model.openImage(at: try DisplayConversionTests.negativeFile(width: 300, height: 40))
+        #expect(model.tools.selected == .hand)
+        model.setFilmType(.colorNegative)
+        model.escape()
+        #expect(model.recipe.conversion?.base == nil, "nothing of the previous image")
+    }
 }

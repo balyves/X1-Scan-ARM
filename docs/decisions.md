@@ -2419,9 +2419,11 @@ User's decisions (lot 3a plan, questions 1-6, and the brief):
 User's decisions after the tests of stop 2, revising lot 2's "No ICC
 profile, no conversion" (Q3) and the DNG export for converted images only:
 
-- The TIFF and the positive DNG of a converted image hold the same pixels
-  **[confirmed]** (a test reads both back); what differed on opening came
-  from the applications.
+- The TIFF and the positive DNG of a converted image hold the same
+  converted values when no geometry is applied **[confirmed]** (a test
+  reads both back; the TIFF has the geometry rendered, the DNG carries it
+  as an instruction); that what differed on opening came from the
+  applications is a [hypothesis] (docs/hypotheses.md).
 - **TIFF**: a converted image in a 16-bit linear format carries
   ColorSync's linear profile (sRGB linear for RGB, linear grey for grey),
   the colour space the screen shows (`DisplayImage`), so that an image

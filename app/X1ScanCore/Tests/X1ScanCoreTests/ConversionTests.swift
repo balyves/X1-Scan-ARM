@@ -196,7 +196,10 @@ struct FilmAreaTests {
             for x in 0..<400 {
                 let film: [Double] = [0.55, 0.36, 0.27].map { (t: Double) -> Double in t * (0.6 + 0.4 * Double((x * 7 + y * 3) % 50) / 50) }
                 var t: [Double] = film
-                if x < 30 { t = [0.05, 0.05, 0.05].map { textureInBand ? $0 * (1 + Double(y % 30) / 10) : $0 } }
+                if x < 30 {
+                    let texture: Double = textureInBand ? 1 + Double(x % 10) / 3 : 1  // varies across the band
+                    t = [0.05, 0.05, 0.05].map { (v: Double) -> Double in v * texture }
+                }
                 if y < 15 { t = [0.93, 0.93, 0.93] }
                 for c in 0..<3 { samples.append(UInt16((t[c] * 65_535).rounded())) }
             }
@@ -229,5 +232,43 @@ struct FilmAreaTests {
         let parameters = ConversionAnalysis.parameters(for: Self.image(), settings: settings, frame: nil)
         // The film's densest part is at most log10(1 / 0.6) ≈ 0.22 above the base; the band would be above 1.
         #expect(parameters.high.allSatisfy { $0 < 0.3 }, "\(parameters.high)")
+    }
+
+    /// A band that is not uniform (texture) is not taken for the holder: kept.
+    @Test func texturedBandIsKept() {
+        let area = ConversionAnalysis.filmArea(Self.image(textureInBand: true), within: PixelRect(x: 0, y: 0, width: 400, height: 300))
+        #expect(area.x == 0, "\(area)")
+    }
+
+    /// Saturated and opaque pixels: left out of a negative's levels, kept in a slide's.
+    @Test func saturatedAndOpaqueOnlyLeftOutOfANegative() {
+        // A frame of film (0.2-0.6) with a few saturated and opaque pixels scattered (no band).
+        let samples: [UInt16] = (0..<(200 * 100 * 3)).map { (i: Int) -> UInt16 in
+            let pixel: Int = i / 3
+            if pixel % 97 == 0 { return 65_535 }
+            if pixel % 89 == 0 { return 0 }
+            let t: Double = 0.2 + 0.4 * Double(pixel % 200) / 200
+            return UInt16((t * 65_535).rounded())
+        }
+        let image = RGB16Image(width: 200, height: 100, samples: samples)
+        var negative = ConversionSettings(filmType: .colorNegative)
+        negative.base = FilmBase(transmission: [0.7, 0.7, 0.7], origin: .measured)
+        negative.setMargin(0)
+        let n = ConversionAnalysis.parameters(for: image, settings: negative, frame: nil)
+        // Without the opaque pixels, the densest film is log10(0.7 / 0.2) ≈ 0.54 above the base.
+        #expect(n.high.allSatisfy { $0 < 0.6 }, "\(n.high)")
+        var slide = ConversionSettings(filmType: .positive)
+        slide.setMargin(0)
+        let p = ConversionAnalysis.parameters(for: image, settings: slide, frame: nil)
+        #expect(p.high.allSatisfy { $0 > 0.99 } && p.low.allSatisfy { $0 < 0.01 }, "a slide keeps them: \(p.low) \(p.high)")
+    }
+
+    /// Nothing left to measure (all saturated): default levels, no crash.
+    @Test func nothingToMeasure() {
+        let image = RGB16Image(width: 30, height: 30, samples: [UInt16](repeating: 65_535, count: 30 * 30 * 3))
+        var settings = ConversionSettings(filmType: .colorNegative)
+        settings.base = FilmBase(transmission: [0.7, 0.7, 0.7], origin: .measured)
+        let parameters = ConversionAnalysis.parameters(for: image, settings: settings, frame: nil)
+        #expect(parameters.low == [0, 0, 0] && parameters.high == [2, 2, 2])
     }
 }
