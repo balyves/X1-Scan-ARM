@@ -1475,6 +1475,25 @@ public final class AppModel {
     /// An export is being rendered and written (Export is disabled meanwhile).
     public private(set) var isExporting = false
 
+    /// The export in progress, for the status bar (lot 3a+): the file's name and how far it is (0...1).
+    public struct ExportProgress: Sendable, Equatable {
+        public var fileName: String
+        public var fraction: Double
+    }
+    public private(set) var exportProgress: ExportProgress?
+    /// The file just exported, shown for a few seconds ("Export done", Show in Finder); nil afterwards.
+    public private(set) var exportDone: URL?
+    /// How long "Export done" stays in the status bar.
+    public static let exportDoneDuration: Duration = .seconds(6)
+    @ObservationIgnored private var exportDoneTask: Task<Void, Never>?
+
+    /// Called from the export's background task with its progress; it only grows.
+    func reportExportProgress(_ fraction: Double) {
+        guard var progress = exportProgress else { return }
+        progress.fraction = max(progress.fraction, fraction)
+        exportProgress = progress
+    }
+
     /// Renders the recipe into the image shown and writes it, off the main
     /// actor (a scan with a fine angle takes a while to resample).
     @discardableResult
@@ -1502,18 +1521,25 @@ public final class AppModel {
         let template = metadataTemplates.defaultTemplate
         let software = info.software  // "X1 Scan <version> by <publisher>", as in the master
         isExporting = true
+        exportDoneTask?.cancel()
+        exportDone = nil
+        exportProgress = ExportProgress(fileName: (nextExportFileName(date: date) as NSString).lastPathComponent, fraction: 0.05)
+        let progress: @Sendable (Double) -> Void = { [weak self] fraction in
+            Task { @MainActor in self?.reportExportProgress(fraction) }
+        }
         let written = await Task.detached(priority: .userInitiated) {
             Result { () throws(ExportError) -> (url: URL, counter: Int?) in
                 if settings.fileType == .dng {
                     guard let image, image.isComplete else { throw .noImage }
                     if let master {
                         let url = try ExportService.exportDNG(image.exportImage, info: info, recipe: recipe, versionOf: master,
-                                                              sample: sample, template: template, conversion: dngConversion)
+                                                              sample: sample, template: template, conversion: dngConversion,
+                                                              progress: progress)
                         return (url, nil)
                     }
                     return try ExportService.exportDNG(image.exportImage, info: info, recipe: recipe, settings: settings,
                                                        date: date, context: context, minimumCounter: minimum, sample: sample,
-                                                       template: template, conversion: dngConversion)
+                                                       template: template, conversion: dngConversion, progress: progress)
                 }
                 // The scan's device fields (make, model, holder, owner), as in the master.
                 let xmp = XMPPacket.export(software: software, date: date, template: template,
@@ -1522,10 +1548,20 @@ public final class AppModel {
                                                     recipe: recipe, applyRecipe: true, pixelAspectRatio: aspect,
                                                     versionOf: master, sample: sample, context: context,
                                                     minimumCounter: minimum, xmp: xmp, writesDevice: true,
-                                                    conversion: conversion)
+                                                    conversion: conversion, progress: progress)
             }
         }.value
         isExporting = false
+        exportProgress = nil
+        if case .success(let file) = written {
+            // "Export done" for a few seconds, with Show in Finder.
+            exportDone = file.url
+            exportDoneTask = Task { [weak self] in
+                try? await Task.sleep(for: Self.exportDoneDuration)
+                guard !Task.isCancelled, self?.exportDone == file.url else { return }
+                self?.exportDone = nil
+            }
+        }
         if case .success(let file) = written, let destination { remember(file.counter, in: destination) }
         let result = written.map(\.url)
         lastExport = result

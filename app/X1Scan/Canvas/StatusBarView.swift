@@ -36,6 +36,7 @@ struct StatusBarView: View {
                 ProgressView(value: session.progress.fraction)
                     .frame(maxWidth: 160)
             }
+            exportStatus
             Spacer(minLength: 8)
             if let bytes = model.estimatedExportBytes {
                 Text(Strings.estimatedSize(bytes))
@@ -52,6 +53,39 @@ struct StatusBarView: View {
         .padding(.horizontal, 12)
         .frame(height: 26)
         .background(.bar)
+    }
+
+    /// An export in progress (its file and a bar), then "Export done" for a
+    /// few seconds with Show in Finder (lot 3a+).
+    @ViewBuilder private var exportStatus: some View {
+        if let progress = model.exportProgress {
+            HStack(spacing: 6) {
+                Text(Strings.exportingStatus(progress.fileName))
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                    .accessibilityHidden(true)  // the bar carries it, with its value
+                ProgressView(value: progress.fraction)
+                    .frame(width: 120)
+                    .accessibilityLabel(Strings.exportingStatus(progress.fileName))
+            }
+            .layoutPriority(-1)
+        } else if let done = model.exportDone {
+            HStack(spacing: 6) {
+                Label(Strings.exportDoneStatus, systemImage: "checkmark.circle")
+                    .lineLimit(1)
+                Button(Strings.showInFinder) {
+                    NSWorkspace.shared.activateFileViewerSelecting([done])
+                }
+                .buttonStyle(.link)
+                .help(Strings.showInFinderHelp)
+            }
+            .fixedSize()
+            .accessibilityElement(children: .contain)
+            .onAppear {
+                // VoiceOver hears the end of the export: the link goes after a few seconds.
+                AccessibilityNotification.Announcement(Strings.exportDoneAnnouncement(done.lastPathComponent)).post()
+            }
+        }
     }
 
     /// The scanner's state, or the opened file's name while one is shown (lot 3a).

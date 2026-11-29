@@ -5,6 +5,7 @@ Fichier › Exporter… (⇧⌘E) écrit une version de l’image affichée. Le 
 ## Exporter une version {#export}
 
 - Cliquez sur « Exporter » en bas du panneau, à côté de « Numériser », ou choisissez Fichier › Exporter… (⇧⌘E) : l’image affichée est écrite, tournée, redressée et recadrée, puis convertie si Développer › Conversion s’applique ([Développer](develop.md#export)).
+- Pendant l’écriture du fichier, la barre d’état affiche son nom et une barre de progression ; puis « Export terminé » quelques secondes, avec « Afficher dans le Finder », qui sélectionne le fichier dans une fenêtre du Finder.
 - « Exporter » est grisé tant qu’il n’y a rien à exporter : pas d’image, un aperçu incomplet, pas de dossier d’export, ou DNG choisi sur un aperçu.
 - Le fichier a des pixels carrés.
 - Les pixels de l’aperçu sont plus hauts que larges : ils sont rééchantillonnés.

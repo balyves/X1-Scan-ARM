@@ -214,3 +214,32 @@ struct RollBaseTests {
         #expect(profile.count == ExportService.linearGrayProfile?.count)
     }
 }
+
+/// Lot 3a+: the export's progress in the status bar, then "Export done" with its file.
+@MainActor
+struct ExportProgressTests {
+    @Test func doneAfterAnExport() async throws {
+        let model = OpenImageTests.model()
+        model.exportSettings.folder = try OpenImageTests.folder()
+        model.exportSettings.nameTemplate = "progress-{n}"
+        _ = await model.openImage(at: try DisplayConversionTests.negativeFile(width: 64, height: 20))
+        #expect(model.exportProgress == nil && model.exportDone == nil)
+        guard case .success(let url) = await model.export() else { Issue.record("export failed"); return }
+        #expect(model.exportProgress == nil, "the bar goes when the file is written")
+        #expect(model.exportDone == url)
+    }
+
+    /// The progress report does nothing without an export (it once crashed on an
+    /// exclusive access while the export ran); the name shown is the file written.
+    @Test func progressReports() async throws {
+        let model = OpenImageTests.model()
+        model.reportExportProgress(0.5)
+        #expect(model.exportProgress == nil)
+        model.exportSettings.folder = try OpenImageTests.folder()
+        _ = await model.openImage(at: try DisplayConversionTests.negativeFile(width: 64, height: 20))
+        let date = Date()
+        let name = (model.nextExportFileName(date: date) as NSString).lastPathComponent
+        guard case .success(let url) = await model.export(date: date) else { Issue.record("export failed"); return }
+        #expect(url.lastPathComponent == name, "the name shown is the file written")
+    }
+}

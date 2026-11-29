@@ -290,7 +290,7 @@ private struct OutputSection: View {
             CompactDetailRow {
                 HStack(spacing: CompactPanelMetrics.columnSpacing) {
                     Text(url.lastPathComponent).font(.caption).lineLimit(1).truncationMode(.middle)
-                    Button(String(localized: "Show in Finder", comment: "Button")) {
+                    Button(Strings.showInFinder) {
                         NSWorkspace.shared.activateFileViewerSelecting([url])
                     }
                     .buttonStyle(.link)

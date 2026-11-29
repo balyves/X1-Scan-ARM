@@ -1171,3 +1171,19 @@ extension Strings {
         String(localized: "metadata.keptInMaster", defaultValue: "A field emptied here that the master holds stays inside it and shows again.", comment: "Metadata popover note: a field written in the master cannot be removed")
     }
 }
+
+/// Export progress in the status bar (lot 3a+).
+extension Strings {
+    static func exportingStatus(_ name: String) -> String {
+        String(localized: "status.exporting", defaultValue: "Exporting \(name)…", comment: "Status bar while a file is exported: its name")
+    }
+    static func exportDoneAnnouncement(_ name: String) -> String {
+        String(localized: "status.exportDone.announcement", defaultValue: "Export done: \(name)", comment: "VoiceOver announcement after an export: the file's name")
+    }
+    static var exportDoneStatus: String {
+        String(localized: "status.exportDone", defaultValue: "Export done", comment: "Status bar for a few seconds after an export")
+    }
+    static var showInFinder: String {
+        String(localized: "Show in Finder", comment: "Button")  // the same as Output's link
+    }
+}

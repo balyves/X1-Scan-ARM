@@ -588,6 +588,7 @@ public enum ExportService {
                                   pixelAspectRatio: Double = 1, versionOf master: URL? = nil, sample: SampleMark? = nil,
                                   context: NameContext = NameContext(), minimumCounter: Int? = nil, xmp: Data? = nil,
                                   writesDevice: Bool = false, conversion: ConversionParameters = .off,
+                                  progress: (@Sendable (Double) -> Void)? = nil,
                                   fileManager: FileManager = .default) throws(ExportError) -> (url: URL, counter: Int?) {
         guard let folder = master?.deletingLastPathComponent() ?? settings.destination(date: date) else { throw .noFolder }
         // An incomplete image is never exported (user's decision of 2026-11-25; Export is disabled then).
@@ -611,7 +612,9 @@ public enum ExportService {
         } else {
             image.exportImage
         }
+        progress?(0.4)
         let pixels = Conversion.render(geometry, parameters: conversion)
+        progress?(0.6)
         // The recipe first: an image is never left on disk without its recipe.
         // If a file appeared in between, fail rather than replace it (cannot be combined with .atomic).
         let recipeURL = recipe.map { _ in Recipe.fileURL(forImage: url) }
@@ -624,10 +627,11 @@ public enum ExportService {
             throw ExportError(writing: error)
         }
         do {
-            try tiffData(for: pixels, settings: settings, resolution: resolution,
-                         description: sample.map { _ in SampleMark.description }, xmp: xmp, writesDevice: writesDevice,
-                         converted: conversion.mode != .off)
-                .write(to: url, options: .withoutOverwriting)
+            let data = tiffData(for: pixels, settings: settings, resolution: resolution,
+                                description: sample.map { _ in SampleMark.description }, xmp: xmp, writesDevice: writesDevice,
+                                converted: conversion.mode != .off)
+            progress?(0.8)
+            try data.write(to: url, options: .withoutOverwriting)
         } catch {
             if let recipeURL { try? fileManager.removeItem(at: recipeURL) }
             removePartial(url, after: error, fileManager: fileManager)
@@ -660,7 +664,7 @@ public enum ExportService {
     /// master is never touched; nothing is overwritten.
     public static func exportDNG(_ image: RGB16Image, info: MasterInfo, recipe: Recipe, versionOf master: URL,
                                  sample: SampleMark? = nil, template: MetadataTemplate? = nil, timeZone: TimeZone = .current,
-                                 conversion: ConversionParameters = .off,
+                                 conversion: ConversionParameters = .off, progress: (@Sendable (Double) -> Void)? = nil,
                                  fileManager: FileManager = .default) throws(ExportError) -> URL {
         let folder = master.deletingLastPathComponent()
         var isDirectory: ObjCBool = false
@@ -670,7 +674,7 @@ public enum ExportService {
         let taken = isTaken(in: folder, withRecipe: true, fileManager: fileManager)
         let url = folder.appending(path: versionFileName(of: master, fileExtension: "dng", exists: taken))
         try writeDNG(image, to: url, info: info, recipe: recipe, sample: sample, template: template, timeZone: timeZone,
-                     conversion: conversion, fileManager: fileManager)
+                     conversion: conversion, progress: progress, fileManager: fileManager)
         return url
     }
 
@@ -679,7 +683,7 @@ public enum ExportService {
     public static func exportDNG(_ image: RGB16Image, info: MasterInfo, recipe: Recipe, settings: ExportSettings,
                                  date: Date, context: NameContext = NameContext(), minimumCounter: Int? = nil,
                                  sample: SampleMark? = nil, template: MetadataTemplate? = nil, timeZone: TimeZone = .current,
-                                 conversion: ConversionParameters = .off,
+                                 conversion: ConversionParameters = .off, progress: (@Sendable (Double) -> Void)? = nil,
                                  fileManager: FileManager = .default) throws(ExportError) -> (url: URL, counter: Int?) {
         guard let folder = settings.destination(date: date) else { throw .noFolder }
         try prepare(folder, settings: settings, fileManager: fileManager)
@@ -688,7 +692,7 @@ public enum ExportService {
                                     suffix: sample?.suffix ?? "", fileExtension: "dng", exists: taken)
         let url = folder.appending(path: choice.name)
         try writeDNG(image, to: url, info: info, recipe: recipe, sample: sample, template: template, timeZone: timeZone,
-                     conversion: conversion, fileManager: fileManager)
+                     conversion: conversion, progress: progress, fileManager: fileManager)
         return (url, choice.counter)
     }
 
@@ -698,8 +702,9 @@ public enum ExportService {
     /// instruction in both cases.
     static func writeDNG(_ image: RGB16Image, to url: URL, info: MasterInfo, recipe: Recipe, sample: SampleMark?,
                          template: MetadataTemplate?, timeZone: TimeZone, conversion: ConversionParameters,
-                         fileManager: FileManager) throws(ExportError) {
+                         progress: (@Sendable (Double) -> Void)? = nil, fileManager: FileManager) throws(ExportError) {
         let pixels = Conversion.render(image, parameters: conversion)
+        progress?(0.4)
         let develop = DevelopInstructions(recipe: recipe, width: pixels.width, height: pixels.height)
         var metadata = DNGMetadata(software: info.software, date: info.date, timeZone: timeZone,
                                    resolution: info.resolution, xmp: XMPPacket.master(info, develop: develop, template: template, timeZone: timeZone),
@@ -709,6 +714,7 @@ public enum ExportService {
         // A positive rendered by X1 Scan: no tone curve added on top by a raw developer.
         metadata.linearToneCurve = conversion.mode != .off
         let dng = DNGWriter.data(for: pixels, metadata: metadata)
+        progress?(0.8)
         // The recipe first: a file is never left on disk without its recipe.
         var recipe = recipe
         recipe.sample = sample != nil

@@ -2061,7 +2061,8 @@
             "value": "Afficher dans le Finder"
           }
         }
-      }
+      },
+      "comment": "Link and button: select the exported file in the Finder (Output section, status bar)"
     },
     "Show the exported file in the Finder.": {
       "comment": "Tooltip of the Show in Finder link after an export",
@@ -10345,6 +10346,60 @@
           "stringUnit": {
             "state": "translated",
             "value": "Un champ vidé ici que le master contient y reste et réapparaît."
+          }
+        }
+      }
+    },
+    "status.exporting": {
+      "comment": "Status bar while a file is exported: its name",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exporting %@…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export de %@…"
+          }
+        }
+      }
+    },
+    "status.exportDone": {
+      "comment": "Status bar for a few seconds after an export",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export done"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export terminé"
+          }
+        }
+      }
+    },
+    "status.exportDone.announcement": {
+      "comment": "VoiceOver announcement after an export: the file's name",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export done: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export terminé : %@"
           }
         }
       }
