@@ -8,6 +8,8 @@ public enum PanelSection: String, Sendable, Hashable, CaseIterable, Codable {
     /// Framing (lot 1b): orientation, proportions, angle, straightening, grid.
     case framing
     case scan
+    /// Develop › Conversion (lot 3a): film type, base, undo.
+    case conversion
     case histogram
     case exposure
     case output
@@ -20,17 +22,16 @@ public enum PanelSection: String, Sendable, Hashable, CaseIterable, Codable {
 }
 
 /// A tab of the settings panel (lot 1b), in the tab bar's order. Develop
-/// (corrections, lot 3) has its place between Scan and Output but is not
-/// shown yet: only `visible` tabs reach the tab bar, the menu and the
-/// saved layout.
+/// (lot 3a) sits between Scan and Output. Only `visible` tabs reach the tab
+/// bar, the menu and the saved layout.
 public enum PanelTab: String, Sendable, Hashable, CaseIterable, Codable {
     case prepare
     case scan
     case develop
     case output
 
-    /// The tabs shown, in order (lot 1b: no Develop).
-    public static let visible: [PanelTab] = [.prepare, .scan, .output]
+    /// The tabs shown, in order (Develop since lot 3a).
+    public static let visible: [PanelTab] = [.prepare, .scan, .develop, .output]
 
     public var isVisible: Bool { Self.visible.contains(self) }
 
@@ -40,7 +41,7 @@ public enum PanelTab: String, Sendable, Hashable, CaseIterable, Codable {
         switch self {
         case .prepare: [.original, .framing]
         case .scan: [.scan]
-        case .develop: []
+        case .develop: [.conversion]
         case .output: [.output]
         }
     }
@@ -74,7 +75,7 @@ public struct InspectorLayout: Sendable, Hashable, Codable {
         width = min(max(value.isFinite ? value : Self.defaultWidth, Self.minimumWidth), Self.maximumWidth)
     }
 
-    /// A hidden tab (Develop, lot 3) is not selected: the tab stays as it was.
+    /// A hidden tab is not selected: the tab stays as it was (none today).
     public mutating func select(_ tab: PanelTab) {
         if tab.isVisible { self.tab = tab }
     }

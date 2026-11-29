@@ -332,7 +332,7 @@
       }
     },
     "Develop Tab": {
-      "comment": "View menu item (not shown yet)",
+      "comment": "View menu item: show the Develop tab of the settings panel",
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -1550,7 +1550,7 @@
       }
     },
     "panel.tab.develop": {
-      "comment": "Settings panel tab: corrections (a later version; not shown yet)",
+      "comment": "Settings panel tab: conversion of the negative, corrections later",
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -9433,6 +9433,330 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ · lecture seule · sa recette n’a pas pu être lue"
+          }
+        }
+      }
+    },
+    "Film type and conversion of the image": {
+      "comment": "Tooltip of the Develop tab of the settings panel",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Film type and conversion of the image"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type de film et conversion de l’image"
+          }
+        }
+      }
+    },
+    "panel.section.conversion": {
+      "comment": "Panel section (Develop tab): film type, base, undo conversion",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversion"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversion"
+          }
+        }
+      }
+    },
+    "conversion.film": {
+      "comment": "Develop panel label: film type of the conversion",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Film"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Film"
+          }
+        }
+      }
+    },
+    "conversion.base": {
+      "comment": "Develop panel label: the clear film base of a negative",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base"
+          }
+        }
+      }
+    },
+    "conversion.profile": {
+      "comment": "Develop panel label: input profile of the scanner",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profile"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profil"
+          }
+        }
+      }
+    },
+    "conversion.empty": {
+      "comment": "Develop panel, Conversion section without an image: what to do",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run a preview or open an image (File › Open…)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faites un aperçu ou ouvrez une image (Fichier › Ouvrir…)."
+          }
+        }
+      }
+    },
+    "conversion.film.help": {
+      "comment": "Tooltip of the Film menu of Develop › Conversion",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Film of the image shown; choosing one converts the image, never the master."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Film de l’image affichée ; en choisir un convertit l’image, jamais le master."
+          }
+        }
+      }
+    },
+    "conversion.base.help": {
+      "comment": "Tooltip of the Base row of Develop › Conversion",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The clear film base the conversion removes, estimated from the brightest part of the film (densities R, G, B)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La base du film que la conversion retire, estimée sur la partie la plus claire du film (densités R, V, B)."
+          }
+        }
+      }
+    },
+    "conversion.profile.neutral": {
+      "comment": "Develop panel: the input profile used (no scanner profile yet)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neutral (no profile)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neutre (sans profil)"
+          }
+        }
+      }
+    },
+    "conversion.profile.help": {
+      "comment": "Tooltip of the Profile row of Develop › Conversion",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No scanner profile and no film interpretation: the scanner's values are converted as they are."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ni profil du scanner ni interprétation de film : les valeurs du scanner sont converties telles quelles."
+          }
+        }
+      }
+    },
+    "conversion.notApplied": {
+      "comment": "Summary of the folded Conversion section: the image is shown raw",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not converted"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non convertie"
+          }
+        }
+      }
+    },
+    "conversion.undo": {
+      "comment": "Button of Develop › Conversion: show the raw image, settings kept",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo Conversion"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler la conversion"
+          }
+        }
+      }
+    },
+    "conversion.apply": {
+      "comment": "Button of Develop › Conversion: convert the image with the film chosen",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply Conversion"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appliquer la conversion"
+          }
+        }
+      }
+    },
+    "conversion.undo.help": {
+      "comment": "Tooltip of the Undo Conversion button",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show the raw image, as scanned; the film and base stay in the recipe."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher l’image brute, telle que numérisée ; le film et la base restent dans la recette."
+          }
+        }
+      }
+    },
+    "conversion.apply.help": {
+      "comment": "Tooltip of the Apply Conversion button",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Convert the image with the film chosen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Convertir l’image avec le film choisi."
+          }
+        }
+      }
+    },
+    "conversion.base.measured": {
+      "comment": "Develop panel: the base was measured with the pipette",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measured"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesurée"
+          }
+        }
+      }
+    },
+    "conversion.base.roll": {
+      "comment": "Develop panel: the base was taken from the roll",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From the roll"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du rouleau"
+          }
+        }
+      }
+    },
+    "conversion.base.estimated": {
+      "comment": "Develop panel: the base was estimated from the image",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimated"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimée"
           }
         }
       }

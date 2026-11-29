@@ -23,7 +23,9 @@ import X1ScanCore
 ///                                (needs -X1ScanAutoPreview YES)
 ///   -X1ScanTool <tool>           select a tool: hand, zoom, crop, straighten (lot 1)
 ///   -X1ScanAngle <degrees>       fine angle, after the crop demo (lot 1)
-///   -X1ScanTab <tab>             show a panel tab: prepare, scan, output (lot 1b)
+///   -X1ScanTab <tab>             show a panel tab: prepare, scan, develop, output (lot 1b, 3a)
+///   -X1ScanOpen <path>           open a master DNG or a 3F first, read only (lot 3a)
+///   -X1ScanFilm <type>           then convert it: positive, colorNegative, blackAndWhiteNegative (lot 3a)
 ///   -X1ScanPrintTooltips YES     print every tooltip with a shortcut (in the launch's language), quit
 ///   -X1ScanPanelWidth <points>   panel width (bounded to 280-480; saved like a drag)
 ///   -X1ScanAspect <a>            crop proportions: free, original or W:H, e.g. 24:36
@@ -173,6 +175,7 @@ enum DebugSnapshot {
                 if case .failure(let error) = await model.openImage(at: URL(filePath: file)) {
                     FileHandle.standardError.write(Data("X1ScanOpen: \(error)\n".utf8))
                 }
+                if let film = arguments.string(forKey: "X1ScanFilm").flatMap(FilmType.init(rawValue:)) { model.setFilmType(film) }
             }
             try? await Task.sleep(for: .seconds(arguments.bool(forKey: "X1ScanAutoPreview") ? 7 : 2))
             if arguments.bool(forKey: "X1ScanCropDemo") {

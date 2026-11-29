@@ -4,7 +4,7 @@ File › Export… (⇧⌘E) writes a version of the image shown. The type (TIFF
 
 ## Exporting a version {#export}
 
-- Click “Export” at the bottom of the panel, next to “Scan”, or choose File › Export… (⇧⌘E): the image shown is written, turned, straightened and cropped.
+- Click “Export” at the bottom of the panel, next to “Scan”, or choose File › Export… (⇧⌘E): the image shown is written, turned, straightened and cropped, then converted if Develop › Conversion applies ([Develop](develop.md#export)).
 - “Export” is grey while there is nothing to export: no image, an incomplete preview, no export folder, or DNG chosen on a preview.
 - The file has square pixels.
 - A preview’s pixels are taller than wide: they are resampled.

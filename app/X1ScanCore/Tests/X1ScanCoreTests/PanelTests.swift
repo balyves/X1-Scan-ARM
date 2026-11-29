@@ -46,12 +46,13 @@ struct InspectorLayoutTests {
         #expect(!saved.contains("advanced") && !saved.contains("settings") && saved.contains(#""tab":"prepare""#))
     }
 
-    /// Lot 1b: Prepare, Scan, Output; Develop (lot 3) has its place but is not shown.
+    /// Lot 1b: Prepare, Scan, Output; Develop between Scan and Output since lot 3a.
     @Test func tabsAndTheirSections() throws {
-        #expect(PanelTab.visible == [.prepare, .scan, .output])
+        #expect(PanelTab.visible == [.prepare, .scan, .develop, .output])
         #expect(PanelTab.allCases == [.prepare, .scan, .develop, .output], "Develop between Scan and Output")
         #expect(PanelTab.prepare.sections == [.original, .framing])
         #expect(PanelTab.scan.sections == [.scan] && PanelTab.output.sections == [.output])
+        #expect(PanelTab.develop.sections == [.conversion])
         let inTabs = Set(PanelTab.allCases.flatMap(\.sections))
         #expect(!inTabs.contains(.histogram) && !inTabs.contains(.exposure), "common to every tab")
         var layout = InspectorLayout()
@@ -59,11 +60,9 @@ struct InspectorLayoutTests {
         layout.select(.output)
         #expect(layout.tab == .output)
         layout.select(.develop)
-        #expect(layout.tab == .output, "a hidden tab is not selected")
+        #expect(layout.tab == .develop)
         let saved = try JSONDecoder().decode(InspectorLayout.self, from: JSONEncoder().encode(layout))
-        #expect(saved.tab == .output)
-        let hidden = try JSONDecoder().decode(InspectorLayout.self, from: Data(#"{"tab":"develop"}"#.utf8))
-        #expect(hidden.tab == .prepare, "a saved hidden tab gives Prepare")
+        #expect(saved.tab == .develop)
     }
 
     @MainActor

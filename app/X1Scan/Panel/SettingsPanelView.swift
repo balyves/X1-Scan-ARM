@@ -65,6 +65,7 @@ struct SettingsPanelView: View {
         case .original: plain(section) { OriginalSection(model: model) }
         case .framing: FramingPanelSection(model: model)
         case .scan: plain(section) { ScanSection(model: model) }
+        case .conversion: plain(section) { ConversionSection(model: model) }
         case .exposure: plain(section) { ExposureSection(model: model) }
         case .histogram: plain(section) { HistogramView(model: model) }
         case .output: plain(section) { OutputSection(model: model) }

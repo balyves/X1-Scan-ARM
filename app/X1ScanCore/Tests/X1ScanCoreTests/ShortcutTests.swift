@@ -26,8 +26,9 @@ struct ShortcutTests {
             #expect(shortcut == KeyShortcut(tool.key), "the tool key itself (Tool.key)")
         }
         let tabs: [String] = PanelTab.visible.compactMap { AppShortcut.panelTab($0).shortcut?.display() }
-        #expect(tabs == ["⌥⌘1", "⌥⌘2", "⌥⌘3"], "in the tab bar's order")
-        #expect(AppShortcut.panelTab(.develop).shortcut == nil, "no shortcut for a tab not shown")
+        #expect(tabs == ["⌥⌘1", "⌥⌘2", "⌥⌘3", "⌥⌘4"], "in the tab bar's order")
+        #expect(AppShortcut.panelTab(.develop).shortcut?.display() == "⌥⌘3", "Develop between Scan and Output (lot 3a)")
+        #expect(AppShortcut.panelTab(.output).shortcut?.display() == "⌥⌘4")
     }
 
     /// Each shortcut is mentioned in at least one tooltip, and every

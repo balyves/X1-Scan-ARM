@@ -267,7 +267,7 @@ extension AppShortcut {
 public enum ShortcutTooltip: String, Sendable, CaseIterable {
     case handTool, zoomTool, cropTool, ruleTool
     case ruleButton, straightenRow, swapProportions, done, angle
-    case prepareTab, scanTab, outputTab
+    case prepareTab, scanTab, developTab, outputTab
     case rotateCounterclockwise, rotateClockwise, gridButton
     case previewVirtual, previewReal, scanVirtual, scanReal, stopPreview, stopScan, export, reset
     case panelDivider
@@ -285,6 +285,7 @@ public enum ShortcutTooltip: String, Sendable, CaseIterable {
         case .angle: "Fine rotation of the image in degrees; in crop mode the arrows go to the next whole degree, to the next multiple of 5° with Shift"
         case .prepareTab: "Film, holder, orientation and framing"
         case .scanTab: "Resolution, scale and sizes of the scan"
+        case .developTab: "Film type and conversion of the image"
         case .outputTab: "Format, name and folder of the exported file"
         case .rotateCounterclockwise: "Rotate 90° Counterclockwise"
         case .rotateClockwise: "Rotate 90° Clockwise"
@@ -312,6 +313,7 @@ public enum ShortcutTooltip: String, Sendable, CaseIterable {
         case .angle: [.angle, .angleLarge]
         case .prepareTab: [.panelTab(.prepare)]
         case .scanTab: [.panelTab(.scan)]
+        case .developTab: [.panelTab(.develop)]
         case .outputTab: [.panelTab(.output)]
         case .rotateCounterclockwise: [.rotateCounterclockwise]
         case .rotateClockwise: [.rotateClockwise]
@@ -340,7 +342,7 @@ public enum ShortcutTooltip: String, Sendable, CaseIterable {
         switch tab {
         case .prepare: .prepareTab
         case .scan: .scanTab
-        case .develop: nil
+        case .develop: .developTab
         case .output: .outputTab
         }
     }

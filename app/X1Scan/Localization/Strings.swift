@@ -366,6 +366,8 @@ enum Strings {
         case .exposure: String(localized: "Exposure", comment: "Panel section: share of the CCD range the preview uses")
         case .histogram: String(localized: "Histogram", comment: "Palette title")
         case .output: String(localized: "Output", comment: "Panel section: export")
+        case .conversion: String(localized: "panel.section.conversion", defaultValue: "Conversion",
+                                 comment: "Panel section (Develop tab): film type, base, undo conversion")
         }
     }
 
@@ -378,7 +380,7 @@ enum Strings {
         case .scan: String(localized: "panel.tab.scan", defaultValue: "Scan",
                            comment: "Settings panel tab: resolution, scale, sizes")
         case .develop: String(localized: "panel.tab.develop", defaultValue: "Develop",
-                              comment: "Settings panel tab: corrections (a later version; not shown yet)")
+                              comment: "Settings panel tab: conversion of the negative, corrections later")
         case .output: String(localized: "panel.tab.output", defaultValue: "Output",
                              comment: "Settings panel tab: export")
         }
@@ -389,7 +391,7 @@ enum Strings {
         switch tab {
         case .prepare: String(localized: "Prepare Tab", comment: "View menu item: show the Prepare tab of the settings panel")
         case .scan: String(localized: "Scan Tab", comment: "View menu item: show the Scan tab of the settings panel")
-        case .develop: String(localized: "Develop Tab", comment: "View menu item (not shown yet)")
+        case .develop: String(localized: "Develop Tab", comment: "View menu item: show the Develop tab of the settings panel")
         case .output: String(localized: "Output Tab", comment: "View menu item: show the Output tab of the settings panel")
         }
     }
@@ -709,6 +711,8 @@ enum Strings {
             return ""
         case .output:
             return exportFormat(model.exportSettings.format)
+        case .conversion:
+            return model.activeConversion.map { filmType($0.filmType) } ?? conversionNotApplied
         }
     }
 
@@ -1004,5 +1008,51 @@ extension Strings {
     }
     static func openingStatus(_ name: String) -> String {
         String(localized: "status.opening", defaultValue: "Opening \(name)…", comment: "Status line while a file is being read: its name")
+    }
+}
+
+/// Develop › Conversion (lot 3a).
+extension Strings {
+    static var conversionEmpty: String {
+        String(localized: "conversion.empty", defaultValue: "Run a preview or open an image (File › Open…).", comment: "Develop panel, Conversion section without an image: what to do")
+    }
+    static var conversionFilmHelp: String {
+        String(localized: "conversion.film.help", defaultValue: "Film of the image shown; choosing one converts the image, never the master.", comment: "Tooltip of the Film menu of Develop › Conversion")
+    }
+    static var conversionBaseHelp: String {
+        String(localized: "conversion.base.help", defaultValue: "The clear film base the conversion removes, estimated from the brightest part of the film (densities R, G, B).", comment: "Tooltip of the Base row of Develop › Conversion")
+    }
+    static var conversionNeutralProfile: String {
+        String(localized: "conversion.profile.neutral", defaultValue: "Neutral (no profile)", comment: "Develop panel: the input profile used (no scanner profile yet)")
+    }
+    static var conversionProfileHelp: String {
+        String(localized: "conversion.profile.help", defaultValue: "No scanner profile and no film interpretation: the scanner's values are converted as they are.", comment: "Tooltip of the Profile row of Develop › Conversion")
+    }
+    static var conversionNotApplied: String {
+        String(localized: "conversion.notApplied", defaultValue: "Not converted", comment: "Summary of the folded Conversion section: the image is shown raw")
+    }
+    static var undoConversion: String {
+        String(localized: "conversion.undo", defaultValue: "Undo Conversion", comment: "Button of Develop › Conversion: show the raw image, settings kept")
+    }
+    static var applyConversion: String {
+        String(localized: "conversion.apply", defaultValue: "Apply Conversion", comment: "Button of Develop › Conversion: convert the image with the film chosen")
+    }
+    static var undoConversionHelp: String {
+        String(localized: "conversion.undo.help", defaultValue: "Show the raw image, as scanned; the film and base stay in the recipe.", comment: "Tooltip of the Undo Conversion button")
+    }
+    static var applyConversionHelp: String {
+        String(localized: "conversion.apply.help", defaultValue: "Convert the image with the film chosen.", comment: "Tooltip of the Apply Conversion button")
+    }
+
+    /// "Estimated · D 0.10 0.80 1.39": where the base comes from, and its densities R G B.
+    static func conversionBase(_ origin: FilmBase.Origin?, resolved: [Double]?, applied: Bool) -> String {
+        let source: String = switch origin {
+        case .measured?: String(localized: "conversion.base.measured", defaultValue: "Measured", comment: "Develop panel: the base was measured with the pipette")
+        case .roll?: String(localized: "conversion.base.roll", defaultValue: "From the roll", comment: "Develop panel: the base was taken from the roll")
+        case .estimated?, nil: String(localized: "conversion.base.estimated", defaultValue: "Estimated", comment: "Develop panel: the base was estimated from the image")
+        }
+        guard applied, let resolved, resolved.count == 3 else { return source }
+        let densities = resolved.map { (-log10($0)).formatted(.number.precision(.fractionLength(2)).grouping(.never)) }
+        return "\(source) · D \(densities.joined(separator: " "))"
     }
 }
