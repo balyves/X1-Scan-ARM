@@ -137,10 +137,10 @@ byte 5 = 01, never skipped).
 
 ## 2026-11-14: application step 3, settings panel
 
-Palettes replaced by a fixed settings panel on the right, after Epson Scan
-2 (Scanner, Original, Main / Advanced, Output, Preview and Scan buttons),
-with a tool column beside it and no window toolbar; R G B, estimated file
-size and zoom in the bottom bar. Exports in RGB or grey, 16 bits (linear,
+Palettes replaced by a fixed settings panel on the right (Scanner,
+Original, Main / Advanced, Output, Preview and Scan buttons), with a tool
+column beside it and no window toolbar; R G B, estimated file size and
+zoom in the bottom bar. Exports in RGB or grey, 16 bits (linear,
 raw) or 8 bits (sRGB curve and profile, provisional), with no compression,
 LZW or ZIP (with the horizontal predictor), written by our TIFF writer and
 read back by ImageIO. Zoom menu applies only confirmed choices (likely
@@ -1237,3 +1237,7 @@ MMEL2). Registry listings read only, kept outside the repository.
   contradicts protocol.md §2 **[confirmed]**; it is on hold until the
   user decides. The stitched strips idea needs a window never captured:
   in reserve, no trial on the X1 (rule 4).
+- User's answers: the firmware item follows protocol.md §2 (no transfer
+  ever observed); lots 3, 5 and 6 are split into 3a / 3b / 3c, 5a / 5b
+  and 6a / 6b; the step 3 heading no longer names the software that
+  inspired it.

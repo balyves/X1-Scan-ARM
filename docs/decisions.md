@@ -113,11 +113,11 @@ reproduces its captured sequences.
     measurements on hover"; delay;
   - every new control comes with its simple tooltip (English and French,
     all texts in one catalogue); the detailed help and the commented
-    measurements come with lot 5 (or lot 3, once the values are real).
+    measurements come with lot 5a (or lot 3c, once the values are real).
 - **Built-in help** (lot A, done; "Built-in help" below): Help › X1 Scan
   Help, English and French, the standard Help menu search; a short
   content (index, one page per panel section and tool, shortcuts,
-  troubleshooting, first scan). From lot 3, an **image troubleshooting**
+  troubleshooting, first scan). From lot 3b, an **image troubleshooting**
   section by symptom (symptom → probable cause → remedy: orange edges or
   spots, blue or green cast on a colour negative, cast on a black and white
   film, flat image, blocked highlights), completed by every lot that
@@ -153,7 +153,7 @@ reproduces its captured sequences.
   project's own namespace, plus the IPTC/EXIF fields that exist), so that
   raw editors can search and filter by film. Film and roll pre-filled from
   the film preset (lot 4, later) and the scan batch. With the format given by the holder, these fields also
-  feed lot 5's sharpening (format, speed).
+  feed lot 5b's sharpening (format, speed).
 - **Lot 2b: scanner profile** (moved out of lot 2 on 2026-11-29, before
   lot 3). Entirely software; nothing is written to the X1.
   - A "Scanner profile" assistant: lamp warm-up (about 15 minutes, the
@@ -178,7 +178,9 @@ reproduces its captured sequences.
     FlexColor's captured 2 000 ppi scan session); whether the warm-up
     needs a command not yet captured is to be checked (CLAUDE.md, rule 4).
 - **Lot 3: rendering engine and main corrections** (next after lot 2b).
-  A Develop tab, between Scan and Output.
+  A Develop tab, between Scan and Output. Split in three lots (user's
+  decision of 2026-11-29):
+- **Lot 3a: engine and conversion**:
   - Metal pipeline, preview pyramid.
   - Conversion: film type (positive / colour negative / black and white
     negative), film base (pipette, roll), inversion in densities; "Undo
@@ -197,6 +199,8 @@ reproduces its captured sequences.
   - A neutral starting point, "Scanner profile only": inversion with the
     scanner profile (lot 2b), without film interpretation; a reference
     and a fallback when a film profile gives a strange result.
+  - Help: contextual messages (cross-cutting rules).
+- **Lot 3b: tones and colour**:
   - Tones: named tone renderings (Linear, Standard, Contrasty, Soft,
     after the inversion, independent of the film profile) with ‹ › arrows
     to step through them without opening the menu (same for lot 4's film
@@ -209,6 +213,8 @@ reproduces its captured sequences.
   - Colour: C/M/Y balance (printer points), global or by tonal range
     (Global · Highlights · Midtones · Shadows); neutral grey pipette;
     Saturation.
+  - Help: the first image troubleshooting section.
+- **Lot 3c: measuring and viewing**:
   - Information area: histogram with the current tone curve over it; a
     scan information line (holder, ppi, focus correction); a message when
     empty; exposure gauge; values under the pointer in densities and RGB;
@@ -218,7 +224,6 @@ reproduces its captured sequences.
     area's rectangle; before / after in three modes: single, side by side
     ("Before · negative" / "After · rendering", a button to swap), a
     sliding divider in the same image.
-  - Help: the first image troubleshooting section; contextual messages.
 - **Lot 4: FlexColor heritage and presets**: FlexColor's .xml presets
   (colour part only) read in place from the user's FlexColor installation,
   at run time, never copied (rule 1, "Existing 3F files"), in a make → film
@@ -229,7 +234,9 @@ reproduces its captured sequences.
   gamma 2.2 = midtone 1.20, FlexColor 4.5's profiles calibrated for 1.00;
   **[hypothesis]**, source to give, docs/hypotheses.md); the chosen preset
   pre-fills the film metadata field (lot 2, complement).
-- **Lot 5: fine adjustments, judging and comparing**:
+- **Lot 5: fine adjustments, judging and comparing**, in two lots
+  (user's decision of 2026-11-29):
+- **Lot 5a: judging and comparing**:
   - a detailed adjustments window: levels (per channel, midtones), curves,
     balance;
   - a rendering board: films, tone renderings, a ring-around (±CC), and
@@ -237,6 +244,10 @@ reproduces its captured sequences.
     before/after or two images, horizontal / vertical / 2 × 2), with a
     reference image and a candidate image (top/bottom or side by side);
   - a circular loupe on the preview (100-400 %, Esc closes);
+  - keyboard pipettes (h highlights, s shadows, n neutral), also in the
+    detail panes;
+  - detailed help (⌥) and commented measurements (cross-cutting rules).
+- **Lot 5b: detail, sharpening and history**:
   - a Detail section with three blocks: deconvolution deblurring
     (automatic or manual size, strength, noise protection, passes);
     grain-aware sharpening set by format (35 mm, 6 × 4.5, 6 × 6, 6 × 7,
@@ -244,16 +255,15 @@ reproduces its captured sequences.
     metadata), with strength, grain protection and grain softness; colour
     noise reduction keeping fine colour detail;
   - careful grain reduction, colour restoration;
-  - keyboard pipettes (h highlights, s shadows, n neutral), also in the
-    detail panes;
   - history: the list of the recipe's changes, back to any step; named
-    snapshots;
-  - detailed help (⌥) and commented measurements (cross-cutting rules).
-- **Lot 6: roll and production**:
+    snapshots.
+- **Lot 6: roll and production**, in two lots (user's decision of
+  2026-11-29):
+- **Lot 6a: recipes and roll balance**:
   - a recipe action bar at the bottom of the Develop tab: Copy · Paste ·
     Synchronise · Match · Reset; copy and paste by parts (orientation
     only, colour only…); Match aligns a frame's colours and tones on the
-    reference image (lot 5); applied to the roll or the selection;
+    reference image (lot 5a); applied to the roll or the selection;
   - roll balance: besides the base measured once per roll, a colour
     balance computed over the roll's kept frames (atypical frames can be
     left out), applied to all, fine-tuned per frame; for difficult frames
@@ -261,6 +271,9 @@ reproduces its captured sequences.
     changes much from frame to frame;
   - scenes: frames taken under the same light share balance and exposure,
     a change on one is passed to the others (can be turned off per frame);
+  - automatic film type (positive / colour negative; black and white
+    always manual), automatic levels per image.
+- **Lot 6b: filmstrip and rating**:
   - a filmstrip at the bottom of the preview: the roll's thumbnails, its
     name, filters (originals, unrated, rating), sorted by scan date or
     frame number; can be hidden;
@@ -269,9 +282,7 @@ reproduces its captured sequences.
     read it; automatic rating from the exposure indicator (then sharpness,
     framing);
   - automatic crop on the film edges with an overlap (mm, ±): enables lot
-    1's "Auto (edges)" button;
-  - automatic film type (positive / colour negative; black and white
-    always manual), automatic levels per image.
+    1's "Auto (edges)" button.
 
 ### Scanner track (captures and the user's approval required, in parallel)
 
@@ -298,16 +309,16 @@ not captured from FlexColor and approved.
   no service date found;
   a reminder at 25 000 scans or 12 months (the user's plan).
 - Read-only firmware check (added 2026-11-21): the serial number (page
-  0x26) and the revision string (INQUIRY) read from the scanner, shown. The plan
-  assumed that the main firmware is sent by FlexColor at each start; this
-  contradicts protocol.md §2 **[confirmed]**: the X1 boots on firmware in
-  its own flash, and FlexColor sends no firmware, FPGA or microcode
-  (no WRITE BUFFER, no 0xD0) during initialisation and preview. The
-  fingerprint check of a file sent at start, and choosing that file, are
-  on hold until the user decides (a capture showing such a transfer
-  would be needed; sending one is a command never captured, rule 4).
-  Only fingerprints would be in the repository, nothing from Hasselblad
-  (rule 1).
+  0x26) and the revision string (INQUIRY) read from the scanner, shown.
+  The plan assumed that the main firmware is sent by FlexColor at each
+  start; protocol.md §2 **[confirmed]** says otherwise: the X1 boots on
+  firmware in its own flash, and FlexColor sends no firmware, FPGA or
+  microcode (no WRITE BUFFER, no 0xD0) during initialisation and preview.
+  The user never observed such a transfer and follows protocol.md §2
+  (2026-11-29). The fingerprint check of a file sent at start, and
+  choosing that file, stay on hold: only a capture showing such a
+  transfer would reopen them (sending one is a command never captured,
+  rule 4).
 - Calibration session (added 2026-11-21): (a) read-only backup of what
   the read-only commands report (pages 0x20-0x29, log page 0x30, 0xEE
   registers; whether the calibration itself can be read is unknown,
@@ -339,10 +350,10 @@ not captured from FlexColor and approved.
 ### Order
 
 Lot 1b → lot A → lot 2 → lot 2 complement (film metadata) → lot 2b
-(scanner profile) → lot 3 → lot 4 → lot 5 → lot 6; the scanner track
-moves with the capture sessions. Lot 4 can come before lot 3 if the user
-wants to re-read the .fff archive first, but rendering FlexColor's
-settings correctly needs lot 3's engine.
+(scanner profile) → lots 3a, 3b, 3c → lot 4 → lots 5a, 5b → lots 6a, 6b;
+the scanner track moves with the capture sessions. Lot 4 can come before
+lots 3a-3c if the user wants to re-read the .fff archive first, but
+rendering FlexColor's settings correctly needs lot 3a's engine.
 
 ### Left out, or left to post-production
 
@@ -606,7 +617,7 @@ Recorded on 2026-11-14. Nothing here changes what is sent to a scanner.
   per side, and the area's size is also followed through the scroll view's
   frame notifications. The exact sequence was not reproduced.
 
-## Application, step 3 (settings panel, after Epson Scan 2)
+## Application, step 3 (settings panel, fixed on the right)
 
 Recorded on 2026-11-14. Nothing here changes what is sent to a scanner.
 

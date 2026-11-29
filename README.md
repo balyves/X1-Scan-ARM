@@ -89,18 +89,19 @@ and the scanner track: `docs/decisions.md`, "Roadmap of the application"):
   builds the scanner's ICC profile (Little CMS) with a quality report, and
   embeds it in exports; the output profiles (Adobe RGB, ProPhoto, sRGB,
   Display P3) with it.
-- **Lot 3, rendering engine**: a Develop tab; Metal pipeline; negative
-  conversion in densities with a film base pipette and its pixel loupe;
-  tone renderings and tone controls; C/M/Y balance; histogram with the
-  tone curve, values under the pointer in densities and RGB,
-  densitometer; navigator and before / after.
+- **Lots 3a, 3b, 3c, rendering engine** (a Develop tab): 3a, Metal
+  pipeline and negative conversion in densities, with a film base pipette
+  and its pixel loupe; 3b, tone renderings, tone controls and C/M/Y
+  balance; 3c, histogram with the tone curve, values under the pointer in
+  densities and RGB, densitometer, navigator and before / after.
 - **Lot 4, FlexColor heritage**: FlexColor's colour presets read from the
   user's installation, old .fff files re-opened with their settings.
-- **Lot 5, fine adjustments and comparing**: levels and curves, ring-around,
-  detail window, deconvolution and grain-aware sharpening, history.
-- **Lot 6, roll and production**: copy / paste / synchronise recipes, roll
-  balance, scenes, filmstrip, rating in XMP, automatic crop on the film
-  edges.
+- **Lots 5a, 5b, fine adjustments and comparing**: 5a, levels and curves, ring-around,
+  detail window to compare; 5b, deconvolution and grain-aware sharpening,
+  history.
+- **Lots 6a, 6b, roll and production**: 6a, copy / paste / synchronise
+  recipes, roll balance, scenes; 6b, filmstrip, rating in XMP, automatic
+  crop on the film edges.
 
 Discovery mode's sample photograph (`app/X1Scan/Sample/`, not added yet):
 two images of the same film, one for the preview and one for the scan
