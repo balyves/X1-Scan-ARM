@@ -9,7 +9,8 @@ The panel on the right of the main window holds the scan and export
 settings. It is a working tool used for hours: dense, quiet and aligned, with
 every number readable and editable in one place. These rules apply to every
 section of the panel. Since lot 1b the panel is, top to bottom: a tab bar
-(Prepare: Original, Framing; Scan: Scan; Output: Output), the tab's
+(Prepare: Original, Framing; Scan: Scan; Develop: Conversion, since lot
+3a; Output: Output), the tab's
 sections, the Information area common to every tab (Histogram, Exposure),
 and the Preview, Scan and Export buttons (Export since lot 2).
 
@@ -26,9 +27,10 @@ and the Preview, Scan and Export buttons (Export since lot 2).
 - The tab bar (`app/X1Scan/Panel/PanelTabBar.swift`): a native
   `NSSegmentedControl`, regular size (a tab bar, not a row), one segment per
   tab of `PanelTab.visible`, each with its tooltip and the tab's shortcut
-  (⌥⌘1, ⌥⌘2…, from its place, as in the View menu). A tab of a later lot
-  (Develop) is declared in `PanelTab` but stays out of `visible`: no empty
-  tab, no inactive control. The tab shown is saved with the panel layout.
+  (⌥⌘1, ⌥⌘2…, from its place, as in the View menu: Develop ⌥⌘3, Output
+  ⌥⌘4 since lot 3a). A tab of a later lot is declared in `PanelTab` but
+  stays out of `visible` until it has content: no empty tab, no inactive
+  control. The tab shown is saved with the panel layout.
 - `CompactDisclosureStyle(texts:isHeader:)`: the disclosure style of the
   panel (one button for chevron and title, content not indented).
   `CompactSection` uses it with the header trait, and gives its content the
