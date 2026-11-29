@@ -498,7 +498,9 @@ final class ImageCanvasView: NSView {
     /// (`AppShortcut.canvasKeys`, the source of their tooltips too).
     override func keyDown(with event: NSEvent) {
         let cropping = model.tools.showsCropOptions
-        let shortcut: AppShortcut? = AppShortcut.matching(KeyPress(event), among: AppShortcut.canvasKeys(cropping: cropping))
+        let pipette = model.tools.selected == .basePipette
+        let shortcut: AppShortcut? = AppShortcut.matching(KeyPress(event),
+                                                          among: AppShortcut.canvasKeys(cropping: cropping, pipette: pipette))
         switch shortcut {
         case .angle, .angleLarge:
             // ← →: the next whole degree (⇧: the next multiple of 5°).
@@ -506,7 +508,7 @@ final class ImageCanvasView: NSView {
             model.setCropAngle(CropSettings.nudgedAngle(model.recipe.crop.angle,
                                                      by: event.keyCode == KeyShortcut.Key.rightArrowKeyCode ? step : -step))
         case .done:
-            model.finishCrop()
+            if pipette { model.finishPipette() } else { model.finishCrop() }
         case .escape:
             // Stop a preview or scan first; in crop mode, cancel its changes.
             model.escape()

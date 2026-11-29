@@ -249,8 +249,9 @@ extension AppShortcut {
 
     /// Keys the image canvas handles when it has the focus: Esc, and in crop
     /// mode the arrows and Return.
-    public static func canvasKeys(cropping: Bool) -> [AppShortcut] {
-        [.escape] + (cropping ? [.angle, .angleLarge, .done] : [])
+    /// `pipette`: the base pipette is active (lot 3a): Return keeps its measure.
+    public static func canvasKeys(cropping: Bool, pipette: Bool = false) -> [AppShortcut] {
+        [.escape] + (cropping ? [.angle, .angleLarge, .done] : pipette ? [.done] : [])
     }
 
     /// Keys the window handles while the pointer is over the image, wherever

@@ -234,6 +234,10 @@ public final class AppModel {
                 guard basePipetteAvailable else { tools.selected = oldValue.selected; return }
                 // Not back into crop mode (it would open Prepare › Framing): the hand instead.
                 pipetteReturnTool = oldValue.showsCropOptions ? .hand : oldValue.selected
+                pipetteEntry = PipetteEntry(conversion: recipe.conversion)
+            }
+            if tools.selected != .basePipette && oldValue.selected == .basePipette {
+                pipetteEntry = nil
             }
             trackCropMode(from: oldValue)
             // The rule's line goes with its tool; Space's temporary hand keeps it (user's decision of 2026-11-25).
@@ -415,7 +419,9 @@ public final class AppModel {
         } else if toolbar.isStopping {
             return
         } else if tools.selected == .basePipette {
-            tools.selected = pipetteReturnTool  // the base pipette: cancelled, nothing measured
+            // The base pipette: cancelled, its measures undone.
+            if let entry = pipetteEntry { recipe.conversion = entry.conversion }
+            tools.selected = pipetteReturnTool
         } else if tools.showsCropOptions {
             cancelCrop()
         }
@@ -1811,8 +1817,17 @@ public final class AppModel {
 
     // MARK: Base pipette (lot 3a, step D)
 
-    /// The tool selected before the base pipette, given back by Esc or a measure.
+    /// The tool selected before the base pipette, given back by Return or Esc.
     @ObservationIgnored private var pipetteReturnTool: Tool = .hand
+    /// The conversion before the base pipette was taken, put back by Esc.
+    private struct PipetteEntry { var conversion: ConversionSettings? }
+    @ObservationIgnored private var pipetteEntry: PipetteEntry?
+
+    /// Return with the base pipette: its last measure is kept, the tool before comes back.
+    public func finishPipette() {
+        guard tools.selected == .basePipette else { return }
+        tools.selected = pipetteReturnTool
+    }
 
     /// The base pipette can be used: a complete image whose film is a negative.
     public var basePipetteAvailable: Bool { currentImage?.isComplete == true && filmType.isNegative }
@@ -1831,8 +1846,9 @@ public final class AppModel {
     }
 
     /// The click of the base pipette: the 5 × 5 area at `pixel` becomes the
-    /// recipe's measured base, the conversion is applied, and the tool
-    /// before the pipette comes back. False when nothing could be measured.
+    /// recipe's measured base and the conversion is applied. The pipette
+    /// stays: each click replaces the measure, until Return (kept) or Esc
+    /// (undone) (user's decision of 2026-11-29). False when nothing could be measured.
     @discardableResult
     public func measureBase(at pixel: PixelCoordinate) -> Bool {
         guard basePipetteAvailable, let reading = loupeReading(at: pixel) else { return false }
@@ -1841,7 +1857,6 @@ public final class AppModel {
                                    point: CGPoint(x: pixel.x, y: pixel.y), size: LoupeReading.areaSide)
         conversion.enabled = true
         recipe.conversion = conversion
-        tools.selected = pipetteReturnTool
         return true
     }
 

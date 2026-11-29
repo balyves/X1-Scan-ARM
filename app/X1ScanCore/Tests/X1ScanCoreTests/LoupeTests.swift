@@ -71,7 +71,18 @@ struct BasePipetteModelTests {
         let base = try #require(model.recipe.conversion?.base)
         #expect(base.origin == .measured && base.size == 5 && base.point == CGPoint(x: 15, y: 20))
         #expect(abs(base.transmission[0] - 0.8) < 1e-3 && abs(base.transmission[2] - 0.25) < 1e-3)
-        #expect(model.tools.selected == .zoom && model.activeConversion != nil)
+        // The pipette stays (user's decision of 2026-11-29): a second click replaces the measure.
+        #expect(model.tools.selected == .basePipette && model.activeConversion != nil)
+        #expect(model.measureBase(at: PixelCoordinate(x: 20, y: 25)))
+        #expect(model.recipe.conversion?.base?.point == CGPoint(x: 20, y: 25))
+        // Return keeps it, the tool before comes back.
+        model.finishPipette()
+        #expect(model.tools.selected == .zoom && model.recipe.conversion?.base?.point == CGPoint(x: 20, y: 25))
+        // Esc after measures: they are undone.
+        model.tools.selected = .basePipette
+        #expect(model.measureBase(at: PixelCoordinate(x: 10, y: 10)))
+        model.escape()
+        #expect(model.tools.selected == .zoom && model.recipe.conversion?.base?.point == CGPoint(x: 20, y: 25))
         // Out of reach (too near the border): nothing measured.
         model.tools.selected = .basePipette
         #expect(!model.measureBase(at: PixelCoordinate(x: 0, y: 0)))
@@ -91,6 +102,7 @@ struct BasePipetteToolTests {
         model.panel.select(.develop)
         model.tools.selected = .basePipette
         #expect(model.measureBase(at: PixelCoordinate(x: 15, y: 20)))
+        model.finishPipette()
         #expect(model.tools.selected == .hand && model.panel.layout.tab == .develop)
     }
 

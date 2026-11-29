@@ -5640,13 +5640,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Done: leave crop mode and keep the changes"
+            "value": "Done: leave crop mode and keep the changes; with the base pipette, keep its measure"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Terminé : quitter le recadrage en gardant les changements"
+            "value": "Terminé : quitter le recadrage en gardant les changements ; avec la pipette de base, garder sa mesure"
           }
         }
       }
@@ -5658,13 +5658,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stop a preview or a scan; in crop mode, cancel the changes; with the base pipette, cancel it"
+            "value": "Stop a preview or a scan; in crop mode, cancel the changes; with the base pipette, undo its measures"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Arrêter un aperçu ou une numérisation ; en recadrage, annuler les changements ; avec la pipette de base, l’annuler"
+            "value": "Arrêter un aperçu ou une numérisation ; en recadrage, annuler les changements ; avec la pipette de base, annuler ses mesures"
           }
         }
       }
@@ -9882,19 +9882,19 @@
       }
     },
     "pipette.base.banner": {
-      "comment": "Banner at the top of the image while the base pipette is active; %@: the name of the Escape key",
+      "comment": "Banner at the top of the image while the base pipette is active; %1$@: the name of the Return key, %2$@: the name of the Escape key",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Click the clear edge of the film · %@ cancels"
+            "value": "Click the clear edge of the film · %1$@ finishes · %2$@ cancels"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cliquez sur le bord vierge du film · %@ annule"
+            "value": "Cliquez sur le bord vierge du film · %1$@ termine · %2$@ annule"
           }
         }
       }

@@ -1075,8 +1075,8 @@ extension Strings {
 /// The base pipette and its loupe (lot 3a).
 extension Strings {
     static var basePipetteBanner: String {
-        let escape = keyNames.escape
-        return String(localized: "pipette.base.banner", defaultValue: "Click the clear edge of the film · \(escape) cancels", comment: "Banner at the top of the image while the base pipette is active; %@: the name of the Escape key")
+        let done = keyNames.returnKey, escape = keyNames.escape
+        return String(localized: "pipette.base.banner", defaultValue: "Click the clear edge of the film · \(done) finishes · \(escape) cancels", comment: "Banner at the top of the image while the base pipette is active; %1$@: the name of the Return key, %2$@: the name of the Escape key")
     }
     static var loupeNotUniform: String {
         String(localized: "loupe.notUniform", defaultValue: "Area not uniform", comment: "Pixel loupe: the 5 × 5 measured area varies too much (dust, grain, edge of the image)")
