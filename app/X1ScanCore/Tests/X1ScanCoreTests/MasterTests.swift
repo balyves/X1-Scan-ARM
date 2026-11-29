@@ -290,7 +290,10 @@ struct MiniDNG {
             let o = e.valueOffset
             return switch e.type {
             case 3: Int(bytes[o + 2 * i]) | Int(bytes[o + 2 * i + 1]) << 8
-            case 4: (0..<4).reduce(0) { $0 | Int(bytes[o + 4 * i + $1]) << (8 * $1) }
+            case 4: (0..<4).reduce(0) { (sum: Int, k: Int) -> Int in
+                let byte: Int = Int(bytes[o + 4 * i + k])
+                return sum | byte << (8 * k)
+            }
             default: Int(bytes[o + i])
             }
         }

@@ -1747,8 +1747,8 @@ User's decisions of 2026-11-26 (lot 2 brief and plan):
 - **Network volumes** (2026-11-26, user's test on a Synology share): the
   master was refused with "Operation not supported" (ENOTSUP), classed as
   `write-failed`. `rename(2)` documents ENOTSUP for RENAME_EXCL "not
-  supported by the underlying filesystem"; that this was the cause on the
-  share is **[confirmed]** by the user's retest (2026-11-26: the master
+  supported by the underlying filesystem"; that `renamex_np(RENAME_EXCL)`
+  answered ENOTSUP on the share is **[confirmed]** by the user's retest (2026-11-26: the master
   is written on the share since the fallback). Since then, when
   the rename answers ENOTSUP, EOPNOTSUPP, EINVAL or ENOSYS, the master is
   created under its final name with `open(O_CREAT | O_EXCL)`, written,
@@ -1771,10 +1771,11 @@ User's decisions of 2026-11-26 (lot 2 brief and plan):
   WhiteLevel 65 535, XMP. Never a serial number (no CameraSerialNumber; the
   EXIF IFD holds LensModel and CameraOwnerName only).
 - **Why not Deflate** **[confirmed]** (2026-11-26, macOS 26, throwaway
-  files outside the repository): ImageIO, hence Preview, gives no image for
-  a DNG whose tiles are Deflate (compression 8), with or without the
-  predictor, while it decodes the same file uncompressed or in lossless
-  JPEG. Lossless JPEG was the fallback agreed in the plan.
+  files outside the repository): ImageIO, hence Preview, gave no image for
+  our DNGs whose tiles are Deflate (compression 8), with or without the
+  predictor, while it decoded the same files uncompressed or in lossless
+  JPEG. Whether ImageIO refuses every Deflate DNG, or ours were malformed,
+  was not checked (no validator). Lossless JPEG was the fallback agreed in the plan.
 - **Small images** **[confirmed]** for these sizes (same day): ImageIO
   decoded none of our DNGs of 40 × 30, 100 × 100, 128 × 128, 150 × 150,
   40 × 300 and 257 × 30, and decoded 160 × 160, 199 × 199, 255 × 255,
