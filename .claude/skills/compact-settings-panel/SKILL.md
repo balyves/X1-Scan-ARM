@@ -11,7 +11,7 @@ every number readable and editable in one place. These rules apply to every
 section of the panel. Since lot 1b the panel is, top to bottom: a tab bar
 (Prepare: Original, Framing; Scan: Scan; Output: Output), the tab's
 sections, the Information area common to every tab (Histogram, Exposure),
-and the Preview and Scan buttons.
+and the Preview, Scan and Export buttons (Export since lot 2).
 
 ## Components (X1ScanCore, `Sources/X1ScanCore/UI/CompactPanel.swift`)
 
@@ -245,18 +245,27 @@ passes every string, already translated (see Text and languages).
   minimum width and not spread out at the maximum. No label/control row
   reflows onto two lines when the panel narrows; notes wrap.
 - Content that does not fit vertically scrolls in the panel's
-  `ScrollView`; the Preview and Scan buttons stay fixed below it.
+  `ScrollView`; the Preview, Scan and Export buttons stay fixed below it.
 
 ## Checking a change
 
 - `swift test` in `app/X1ScanCore`.
+- Preferred (CLAUDE.md, rule 2): build the app and take a debug snapshot
+  (`-X1ScanSnapshot`, see `DebugSnapshot.swift`) with
+  `-StartupSource virtual`, in light/English and dark/French
+  (`-Appearance dark -AppleLanguages "(fr)"`). Save your preferences first
+  (`defaults export org.x1scanarm.X1Scan`) and import them back after;
+  write the images outside the repository.
 - On screen, light and dark: `tools/run-virtual.sh --light` /
-  `--dark` (add `--fr`), then a screenshot of the window (⇧⌘4, Space).
-- Build the app and take a debug snapshot (`-X1ScanSnapshot`, see
-  `DebugSnapshot.swift`) with `-StartupSource virtual`, in light/English and
-  dark/French (`-Appearance dark -AppleLanguages "(fr)"`). Save your
-  preferences first (`defaults export org.x1scanarm.X1Scan`) and import them
-  back after; write the images outside the repository.
+  `--dark` (add `--fr`), then a capture of that window only, without any
+  keystroke or click (CLAUDE.md, rule 2). If another X1 Scan is already
+  running, capture nothing: the script would not start a new instance,
+  and quitting the other one is left to the user. Otherwise read the
+  window id with `CGWindowListCopyWindowInfo`, keeping only the windows
+  whose `kCGWindowOwnerPID` is the process the agent launched and whose
+  `kCGWindowLayer` is 0, then `screencapture -o -l <window id> <file>`,
+  written outside the repository (`~/X1-captures/ui/<date>/`). The capture
+  must not show an unmasked serial, a client's film or a private path.
 - The offscreen snapshot does not draw native controls correctly in dark
   mode (they come out as white blocks): judge dark mode on screen.
 - Run the `x1-ui` subagent on the change before committing, as well as
