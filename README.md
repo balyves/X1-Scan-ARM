@@ -72,15 +72,35 @@ without a scanner (File > Try Without a Scanner).
    X1 and with FlexColor's captured 2 000 ppi scan): each scan is saved
    once as a linear DNG master (still a negative, lossless, locked, its
    SHA-256 in the recipe beside it); exports as TIFF (recipe rendered) or
-   DNG (master's pixels, the recipe as instructions for Lightroom); file
+   DNG (master's pixels, the recipe as instructions for raw editors); file
    name tokens, batch sub-folders, a scan journal (X1Scan-journal.csv),
    IPTC metadata templates and the editing of files already saved. No
-   .fff/.3f is ever written.
-8. Colour: input ICC profile built from an IT8.7/1 target, film rendering.
+   .fff/.3f is ever written. Pushed on 2026-11-29.
+8. Colour: the scanner's own ICC profile built from an IT8.7/1 target
+   (lot 2b), then film rendering (lot 3).
 
-Planned for lot 3 of the application (`docs/decisions.md`, "Lot 1b"): RGB
-values under the pointer in the settings panel's Information area, with
-the pipettes and the densitometer (log10 densities next to RGB values).
+Next lots of the application (the full plan, with the cross-cutting rules
+and the scanner track: `docs/decisions.md`, "Roadmap of the application"):
+
+- **Lot 2, complement**: film metadata fields in the templates (film,
+  speed, development, camera, lens, roll and frame numbers, date taken),
+  written in XMP so that raw editors can search by film.
+- **Lot 2b, scanner profile**: an assistant that scans the IT8.7/1 target,
+  builds the scanner's ICC profile (Little CMS) with a quality report, and
+  embeds it in exports; the output profiles (Adobe RGB, ProPhoto, sRGB,
+  Display P3) with it.
+- **Lot 3, rendering engine**: a Develop tab; Metal pipeline; negative
+  conversion in densities with a film base pipette and its pixel loupe;
+  tone renderings and tone controls; C/M/Y balance; histogram with the
+  tone curve, values under the pointer in densities and RGB,
+  densitometer; navigator and before / after.
+- **Lot 4, FlexColor heritage**: FlexColor's colour presets read from the
+  user's installation, old .fff files re-opened with their settings.
+- **Lot 5, fine adjustments and comparing**: levels and curves, ring-around,
+  detail window, deconvolution and grain-aware sharpening, history.
+- **Lot 6, roll and production**: copy / paste / synchronise recipes, roll
+  balance, scenes, filmstrip, rating in XMP, automatic crop on the film
+  edges.
 
 Discovery mode's sample photograph (`app/X1Scan/Sample/`, not added yet):
 two images of the same film, one for the preview and one for the scan
@@ -97,7 +117,7 @@ flattened in the scan.
 
 Future ideas, not scheduled, in no particular order. Those that drive the
 scanner (holder detection, HDR, averaging, all openings, guided calibration,
-Image Capture and Photoshop integration, strip thumbnails and batch
+Image Capture and image editor integration, strip thumbnails and batch
 scanning) depend on sequences captured from FlexColor:
 
 - Holder detection.
@@ -105,11 +125,7 @@ scanning) depend on sequences captured from FlexColor:
 - Multi-pass averaging.
 - Scan all openings of a holder.
 - Guided calibration.
-- Image Capture and Photoshop integration.
-- ICC profile embedded at export (Adobe RGB, ProPhoto, sRGB, Display P3).
-- Re-open existing 3F files with their FlexColor settings and export them to
-  DNG/TIFF; settings that need a Hasselblad film profile are reported, not
-  emulated (see `docs/decisions.md`).
+- Image Capture and image editor integration.
 - Thumbnails and batch scanning of all frames of a strip.
 - Move the crop frame with the keyboard: arrow keys move it by one step
   (one preview pixel), Shift + arrow keys by ten, with VoiceOver announcing

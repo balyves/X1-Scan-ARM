@@ -54,7 +54,7 @@ again before any use**: the project is MIT (CLAUDE.md, rule 3).
   with lcms2 or taken from ColorSync at run time; **never committed** as
   `.icc` files.
 
-## Existing 3F files (future idea)
+## Existing 3F files (lot 4 of the roadmap)
 
 Recorded on 2026-11-14.
 
@@ -83,6 +83,276 @@ Recorded on 2026-11-14.
 - The architecture is ready for **non-destructive processing modules**
   working on linear data, added in this order: basic adjustments, then full
   FlexColor-style corrections.
+
+## Roadmap of the application (user's plan, updated 2026-11-29)
+
+The user's plan of the functions, lot by lot. It is a plan, not a
+commitment: each lot gets its own plan, and its decisions are recorded in
+its own section below when it starts. No commercial software and no
+private source of inspiration is named here (user's decision of
+2026-11-29); FlexColor is named only where the project reads its files or
+reproduces its captured sequences.
+
+### Cross-cutting rules
+
+- **Hover help** (user's choice of 2026-11-19):
+  - by default, a simple native tooltip, one sentence, after about one
+    second;
+  - a function with a keyboard shortcut ends its tooltip with it, in
+    parentheses, in Mac symbols ("Crop (C)", "Scan tab (⌥⌘2)"), taken
+    from the same table as the shortcuts themselves (done in lot 1b);
+  - holding ⌥ while hovering shows detailed help: a popover with a title,
+    two or three sentences, a small illustration if useful, and "Learn
+    More…", which opens the built-in help page;
+  - for measurements (exposure gauge, then histogram and densitometer): a
+    popover that reads the values, interprets them and, later, advises an
+    action;
+  - not chosen for now: a fixed help area, a display that follows the
+    pointer;
+  - Settings › Help: Off / Simple tooltips / Detailed; "Comment
+    measurements on hover"; delay;
+  - every new control comes with its simple tooltip (English and French,
+    all texts in one catalogue); the detailed help and the commented
+    measurements come with lot 5 (or lot 3, once the values are real).
+- **Built-in help** (lot A, done; "Built-in help" below): Help › X1 Scan
+  Help, English and French, the standard Help menu search; a short
+  content (index, one page per panel section and tool, shortcuts,
+  troubleshooting, first scan). From lot 3, an **image troubleshooting**
+  section by symptom (symptom → probable cause → remedy: orange edges or
+  spots, blue or green cast on a colour negative, cast on a black and white
+  film, flat image, blocked highlights), completed by every lot that
+  touches the rendering (added 2026-11-28). Every lot that adds or changes
+  a function updates its help page (CLAUDE.md, "Built-in help").
+- **Contextual messages during a tool** (added 2026-11-28): while a tool
+  waits for an action on the image (film base pipette, neutral grey,
+  ruler…), a discreet banner at the top of the preview says what to do and
+  how to cancel ("Click the clear edge of the film · Esc cancels"); it
+  goes away when the action ends. An empty panel says how to fill it
+  ("Make a preview to see the histogram").
+
+### Application track (no new command to the scanner)
+
+- **Lot 1, lot 1b: interface and geometry** (done): foldable sections with
+  summaries; Prepare / Scan / Output tabs; Information area; orientation;
+  grid; exposure indicator (read-only); crop, ratios, angle, ruler; recipe
+  v1 (JSON); tooltips with shortcuts.
+- **Lot A: help and welcome** (done): built-in help, error messages that
+  say what to do, discovery mode. Open: the licence of the sample
+  photograph.
+- **Lot 2: files and output** (done, pushed on 2026-11-29): locked linear
+  DNG master (SHA-256 in the recipe); DNG export (the master's pixels;
+  orientation, angle and crop as instructions to raw editors) and 16-bit
+  TIFF; "Open after
+  export with…"; export after each scan (master and rendering); batch
+  sub-folder, name and numbering; scan journal; IPTC/XMP metadata
+  templates applied at export, editing of saved files.
+- **Lot 2, complement: film metadata fields** (added 2026-11-28, planned
+  after the push of lot 2): in the metadata templates, film (make, name),
+  nominal and exposure speed, development (chemistry, push/pull), camera,
+  lens, roll number, frame number, date taken. Written in XMP (the
+  project's own namespace, plus the IPTC/EXIF fields that exist), so that
+  raw editors can search and filter by film. Film and roll pre-filled from
+  the film preset (lot 4, later) and the scan batch. With the format given by the holder, these fields also
+  feed lot 5's sharpening (format, speed).
+- **Lot 2b: scanner profile** (moved out of lot 2 on 2026-11-29, before
+  lot 3). Entirely software; nothing is written to the X1.
+  - A "Scanner profile" assistant: lamp warm-up (about 15 minutes, the
+    user's plan); scan
+    of the user's IT8.7/1 target, linear, without curve; automatic
+    location of the patches; comparison with the reference file of the
+    target's batch; matrix plus per-channel curves (Little CMS, MIT;
+    ArgyllCMS only as an external tool, "Candidate building blocks").
+  - A quality report (mean and maximum ΔE, weakest patches); the profile
+    file named with the serial number and the date, on the user's machine
+    only; embedded in exports with a description without serial number
+    ("X1 Scan scanner profile <date>"; lot 2: never a serial number in an
+    exported file); history kept (compare after a lamp change or a
+    recalibration).
+  - Limit: a target on slide film characterises scanner plus slide film;
+    for negatives the profile describes the sensor's response, the final
+    colour stays an interpretation (the user's view).
+  - The output profiles (Adobe RGB, ProPhoto, sRGB, Display P3), deferred
+    by lot 2's Q3 ("No ICC profile, no conversion"), go with it (same
+    colour management).
+  - Depends on the scanner: a real scan of the target (today only
+    FlexColor's captured 2 000 ppi scan session); whether the warm-up
+    needs a command not yet captured is to be checked (CLAUDE.md, rule 4).
+- **Lot 3: rendering engine and main corrections** (next after lot 2b).
+  A Develop tab, between Scan and Output.
+  - Metal pipeline, preview pyramid.
+  - Conversion: film type (positive / colour negative / black and white
+    negative), film base (pipette, roll), inversion in densities; "Undo
+    conversion" (back to the raw image, recipe kept).
+  - Film base pipette with a pixel loupe: a contextual banner; a floating
+    loupe showing the enlarged pixel grid around the pointer, the measured
+    area framed (for example 5 × 5 pixels), the R, G, B densities of the
+    area and their spread (a non-uniform area is flagged); the same loupe
+    for the neutral grey pipette.
+  - Analysis margin: Auto and the measurements (levels, automatic
+    balance, analysis histogram) use only the inside of the frame, with an
+    adjustable margin (0-10 %, about 3 % by default) that leaves out the
+    film edge and the non-image columns (columns 0-4, a [hypothesis] to
+    confirm in part J); the clear edge is used for the base only. Frame
+    and edges are known from the scan: no manual preparation.
+  - A neutral starting point, "Scanner profile only": inversion with the
+    scanner profile (lot 2b), without film interpretation; a reference
+    and a fallback when a film profile gives a strange result.
+  - Tones: named tone renderings (Linear, Standard, Contrasty, Soft,
+    after the inversion, independent of the film profile) with ‹ › arrows
+    to step through them without opening the menu (same for lot 4's film
+    presets); Auto (black and white points); Exposure (±2 EV, before the
+    curves); Density; Contrast; Highlights, Shadows, Whites, Blacks; a
+    density range slider with two handles (the printed range of
+    densities, "1.8 D"), black and white clipping shown in figures (% of
+    pixels); soft shadows / soft highlights boxes (gentler toe and
+    shoulder); Midtones (strict gamma curve).
+  - Colour: C/M/Y balance (printer points), global or by tonal range
+    (Global · Highlights · Midtones · Shadows); neutral grey pipette;
+    Saturation.
+  - Information area: histogram with the current tone curve over it; a
+    scan information line (holder, ppi, focus correction); a message when
+    empty; exposure gauge; values under the pointer in densities and RGB;
+    densitometer in the status bar.
+  - Preview: a navigator (thumbnail at the top of the preview) showing the
+    original negative while the positive is adjusted, with the zoomed
+    area's rectangle; before / after in three modes: single, side by side
+    ("Before · negative" / "After · rendering", a button to swap), a
+    sliding divider in the same image.
+  - Help: the first image troubleshooting section; contextual messages.
+- **Lot 4: FlexColor heritage and presets**: FlexColor's .xml presets
+  (colour part only) read in place from the user's FlexColor installation,
+  at run time, never copied (rule 1, "Existing 3F files"), in a make → film
+  → black point × white point menu with ‹ › arrows; re-opening old .fff
+  files with their settings (tag 50457) and export to DNG/TIFF; a setting
+  that needs a Hasselblad film profile is reported, never emulated
+  ("Existing 3F files"); gamma to midtones conversion (the user's note:
+  gamma 2.2 = midtone 1.20, FlexColor 4.5's profiles calibrated for 1.00;
+  **[hypothesis]**, source to give, docs/hypotheses.md); the chosen preset
+  pre-fills the film metadata field (lot 2, complement).
+- **Lot 5: fine adjustments, judging and comparing**:
+  - a detailed adjustments window: levels (per channel, midtones), curves,
+    balance;
+  - a rendering board: films, tone renderings, a ring-around (±CC), and
+    Compare, a detail window (up to four panes, 100/200/400 %, lockable for
+    before/after or two images, horizontal / vertical / 2 × 2), with a
+    reference image and a candidate image (top/bottom or side by side);
+  - a circular loupe on the preview (100-400 %, Esc closes);
+  - a Detail section with three blocks: deconvolution deblurring
+    (automatic or manual size, strength, noise protection, passes);
+    grain-aware sharpening set by format (35 mm, 6 × 4.5, 6 × 6, 6 × 7,
+    4 × 5) and film speed (pre-filled from the preset and the film
+    metadata), with strength, grain protection and grain softness; colour
+    noise reduction keeping fine colour detail;
+  - careful grain reduction, colour restoration;
+  - keyboard pipettes (h highlights, s shadows, n neutral), also in the
+    detail panes;
+  - history: the list of the recipe's changes, back to any step; named
+    snapshots;
+  - detailed help (⌥) and commented measurements (cross-cutting rules).
+- **Lot 6: roll and production**:
+  - a recipe action bar at the bottom of the Develop tab: Copy · Paste ·
+    Synchronise · Match · Reset; copy and paste by parts (orientation
+    only, colour only…); Match aligns a frame's colours and tones on the
+    reference image (lot 5); applied to the roll or the selection;
+  - roll balance: besides the base measured once per roll, a colour
+    balance computed over the roll's kept frames (atypical frames can be
+    left out), applied to all, fine-tuned per frame; for difficult frames
+    (snow, a single dominant colour, night); to avoid when the light
+    changes much from frame to frame;
+  - scenes: frames taken under the same light share balance and exposure,
+    a change on one is passed to the others (can be turned off per frame);
+  - a filmstrip at the bottom of the preview: the roll's thumbnails, its
+    name, filters (originals, unrated, rating), sorted by scan date or
+    frame number; can be hidden;
+  - rating: keys 1/2/3 for green / yellow / red, plus stars and reject,
+    written in standard XMP (xmp:Rating, xmp:Label) so that raw editors
+    read it; automatic rating from the exposure indicator (then sharpness,
+    framing);
+  - automatic crop on the film edges with an overlap (mm, ±): enables lot
+    1's "Auto (edges)" button;
+  - automatic film type (positive / colour negative; black and white
+    always manual), automatic levels per image.
+
+### Scanner track (captures and the user's approval required, in parallel)
+
+Every item follows CLAUDE.md, rule 4: nothing is sent to the X1 that was
+not captured from FlexColor and approved.
+
+- Window calculator (simulator, 2026-11-19) → a closed Resolution menu
+  (1 000, 1 500, 2 000, 3 000, 3 200 ppi, 6 × 7) and focus correction;
+  to check again after the recalibration (a shifted focus also changes the
+  image size). Simulator only: nothing computed is sent to the real X1
+  before the rule 4 decision expected after part J ("Window calculator
+  v1").
+- Output size (dimensions and ppi) → one of the menu's resolutions; a
+  larger scanned area for a rotated frame. Same condition: computed
+  windows reach the real X1 only after that decision.
+- Quality menu (multi-pass, HDR, sub-pixel steps) and adaptive light; the
+  exposure indicator's advice turned on then.
+- The scanner's Start/Stop button (start a scan with the saved settings,
+  stop a scan); depends on reading the button, today only a lead (0xD3,
+  "possibly the scan button", **[hypothesis]**, protocol.md).
+- Read-only maintenance: last service date, number of scans (previews
+  included): log page 0x30 has a probable scan count (counter 3) and
+  probable minute counters (1 and 6), **[hypothesis]**, protocol.md §6;
+  no service date found;
+  a reminder at 25 000 scans or 12 months (the user's plan).
+- Read-only firmware check (added 2026-11-21): the serial number (page
+  0x26) and the revision string (INQUIRY) read from the scanner, shown. The plan
+  assumed that the main firmware is sent by FlexColor at each start; this
+  contradicts protocol.md §2 **[confirmed]**: the X1 boots on firmware in
+  its own flash, and FlexColor sends no firmware, FPGA or microcode
+  (no WRITE BUFFER, no 0xD0) during initialisation and preview. The
+  fingerprint check of a file sent at start, and choosing that file, are
+  on hold until the user decides (a capture showing such a transfer
+  would be needed; sending one is a command never captured, rule 4).
+  Only fingerprints would be in the repository, nothing from Hasselblad
+  (rule 1).
+- Calibration session (added 2026-11-21): (a) read-only backup of what
+  the read-only commands report (pages 0x20-0x29, log page 0x30, 0xEE
+  registers; whether the calibration itself can be read is unknown,
+  README roadmap, item 4), (b) focus calibration only by replaying a
+  captured and checked sequence, (c) target scan and scanner profile
+  (lot 2b).
+- Experimental, in reserve: higher resolution by strips, stitched (added
+  2026-11-21). The true resolution depends on the width covered by the CCD
+  (6 300 ppi in 35 mm, 3 200 in 6 × 7, **[hypothesis]**,
+  docs/hypotheses.md): two left/right strips with 10-15 % overlap, a
+  tighter zoom (about 5 000-6 000 ppi), sub-pixel registration on the
+  common area (OpenCV, Apache-2.0), no physical mark. FlexColor never
+  scans the 6 × 7 holder at that zoom, so there is no sequence to capture
+  or replay: trying it on the X1 would send a window never captured,
+  which rule 4 forbids as it stands. It needs an explicit decision of the
+  user changing that rule; until then, no trial on the X1. Then: the real
+  gain measured on a resolution target. Files of about 1.3 GB in 16 bits
+  for a 6 × 7.
+
+### Other ideas (2026-11-20, in reserve)
+
+- A first-launch assistant: check ASFireWire and the connection, detect
+  the X1, recall how to place the film in the holder, then a first
+  preview (its detection part is done: "Installation check").
+- A "What's New" window at the first launch of a new version, from the
+  change log.
+- A discreet "?" button in each section's header, opening its help page.
+
+### Order
+
+Lot 1b → lot A → lot 2 → lot 2 complement (film metadata) → lot 2b
+(scanner profile) → lot 3 → lot 4 → lot 5 → lot 6; the scanner track
+moves with the capture sessions. Lot 4 can come before lot 3 if the user
+wants to re-read the .fff archive first, but rendering FlexColor's
+settings correctly needs lot 3's engine.
+
+### Left out, or left to post-production
+
+Dust removal, local masks, retouching, vignetting, effects, black and
+white toning, CMYK output (photo editing software does these); a
+reproduction mode (cameras only); a full catalogue or library (raw
+editors already do it); icon-only tabs (named tabs stay); firmware update
+in flash memory (boot area, FPGA, calibration: it could make the X1
+unusable; the user's assessment: no manufacturer support any more and no
+public firmware database).
 
 ## X1Kit (step 1, no user interface)
 
@@ -1789,7 +2059,8 @@ User's decisions of 2026-11-26 (lot 2 brief and plan):
   provisional (linear sRGB primaries)": the scanner's values are read as
   linear sRGB with no white balance; a colour negative should keep its
   orange mask, with the raw developer's default tone curve. Replaced by the
-  input profile in lot 3. No ICC profile, no conversion before lot 3 (Q3).
+  input profile in lot 3 (lot 2b since 2026-11-29, "Roadmap of the
+  application"). No ICC profile, no conversion before then (Q3).
 - **Metadata** in the DNG's XMP: `xmp:CreatorTool`, `xmp:CreateDate`,
   and X1 Scan's namespace `http://ns.x1scanarm.org/x1scan/1.0/` (a name,
   not a web page): Source (Flextight X1 / virtual X1), Resolution,
@@ -1934,7 +2205,8 @@ User's decisions (lot 2 brief, plan, Q3):
   (positive clockwise on screen), reversed by a mirror. To be checked in
   Lightroom and Camera Raw (docs/hypotheses.md).
 - **No ICC profile, no conversion** (Q3): the menu comes with the input
-  profile in lot 3.
+  profile in lot 3 (lot 2b since 2026-11-29, "Roadmap of the
+  application").
 - **Open with** (Settings › Export, remembered): none (default),
   Photoshop (`com.adobe.Photoshop`), Lightroom (Lightroom Classic, else
   Lightroom), or another application chosen by the user. A missing

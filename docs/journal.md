@@ -1225,3 +1225,15 @@ MMEL2). Registry listings read only, kept outside the repository.
   master keeps `<name>.xmp` (user's decision of 2026-11-28, option a).
 - Export of a preview: holder and owner frozen when the preview
   completes (user's decision of 2026-11-29).
+
+## 2026-11-29: roadmap of the application updated
+
+- The user's plan of the functions is transcribed in docs/decisions.md,
+  "Roadmap of the application", without naming commercial software. The
+  scanner's ICC profile leaves lot 2 for a lot 2b "Scanner profile",
+  before lot 3, with the output profiles; the film metadata fields are a
+  complement of lot 2, planned after its push.
+- The plan's firmware item (firmware sent by FlexColor at each start)
+  contradicts protocol.md §2 **[confirmed]**; it is on hold until the
+  user decides. The stitched strips idea needs a window never captured:
+  in reserve, no trial on the X1 (rule 4).

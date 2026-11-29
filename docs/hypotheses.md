@@ -231,3 +231,9 @@ older ones in `docs/protocol.md` §1-§11 are still to be added.
   Missing: two Macs scanning or exporting into the same NAS folder at the
   same time. Settle: such a session, then count the lines.
 
+## Roadmap (decisions.md, "Roadmap of the application")
+
+- FlexColor's gamma 2.2 corresponds to midtone 1.20, and FlexColor 4.5's
+  film profiles are calibrated for midtone 1.00 (the user's note). Missing:
+  the source, or a measurement. Settle: the same .fff rendered by
+  FlexColor at gamma 2.2 and at midtone 1.20, compared.
