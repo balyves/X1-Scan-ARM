@@ -187,7 +187,7 @@ public enum ConversionAnalysis {
         // Inside the image whatever the caller gives.
         let x0 = max(frame.x, 0), y0 = max(frame.y, 0)
         let x1 = min(frame.x + frame.width, image.width), y1 = min(frame.y + frame.height, image.height)
-        guard x1 > x0, y1 > y0 else { return frame }
+        guard x1 > x0, y1 > y0 else { return PixelRect(x: min(max(frame.x, 0), image.width), y: min(max(frame.y, 0), image.height), width: 0, height: 0) }
         let frame = PixelRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0)
         guard frame.width >= 20, frame.height >= 20 else { return frame }
         let columns = lineMeans(image, frame: frame, alongColumns: true)

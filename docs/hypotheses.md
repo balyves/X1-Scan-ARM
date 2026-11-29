@@ -242,9 +242,14 @@ older ones in `docs/protocol.md` §1-§11 are still to be added.
 - 3F files written by FlexColor for other Flextight models share the X1's
   layout (big-endian, IFD 0 RGB 16-bit, uncompressed). Missing: such a
   file. Settle: one 3F of another model from the user's archive.
-- A positive DNG's linear ProfileToneCurve (tag 50940) makes Lightroom
-  and Camera Raw show it without their default tone curve. Missing: the
-  file opened in both. Settle: the user's tests after lot 3a's stop 2.
+- What differed between the TIFF and the positive DNG on opening came
+  from the applications: an image editor read the 16-bit linear TIFF
+  without a profile in its working space (darker), and Lightroom rendered
+  the DNG with its default profile and tone curve. A positive DNG's linear
+  ProfileToneCurve (tag 50940) makes Lightroom and Camera Raw show it
+  without that curve. Missing: the new files opened. Settle: the TIFF
+  with its linear profile in Photoshop and the positive DNG in Lightroom
+  and Camera Raw, compared with the screen (user's tests after lot 3a).
 - The provisional starting levels (0.1 / 99.9 % per channel, the density
   read as an sRGB-encoded value) give a readable positive on real
   negatives. Missing: real colour and B&W negatives. Settle: the user's

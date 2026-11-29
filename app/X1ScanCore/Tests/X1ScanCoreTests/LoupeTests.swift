@@ -133,12 +133,16 @@ struct BasePipetteToolTests {
         let model = OpenImageTests.model()
         _ = await model.openImage(at: try DisplayConversionTests.negativeFile(width: 300, height: 40))
         model.setFilmType(.colorNegative)
+        // A first measure kept (Return), then the pipette taken again: its entry holds that base.
         model.tools.selected = .basePipette
         #expect(model.measureBase(at: PixelCoordinate(x: 15, y: 20)))
+        model.finishPipette()
+        model.tools.selected = .basePipette
+        #expect(model.measureBase(at: PixelCoordinate(x: 20, y: 25)))
         _ = await model.openImage(at: try DisplayConversionTests.negativeFile(width: 300, height: 40))
         #expect(model.tools.selected == .hand)
         model.setFilmType(.colorNegative)
         model.escape()
-        #expect(model.recipe.conversion?.base == nil, "nothing of the previous image")
+        #expect(model.recipe.conversion?.base == nil, "nothing of the previous image (neither measure)")
     }
 }
