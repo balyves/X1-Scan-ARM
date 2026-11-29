@@ -37,15 +37,21 @@ public struct TIFFFile: Sendable {
         public var valueOffset: Int
     }
 
-    public let bytes: [UInt8]
+    /// The file as read (mapped when it comes from `Data(contentsOf:options:)`
+    /// with mapping): never copied whole, so that a reduced read touches only
+    /// the rows it keeps.
+    public let data: Data
+    /// Its length in bytes.
+    public var count: Int { data.count }
     public let bigEndian: Bool
     /// The first IFD (IFD 0).
     public let entries: [UInt16: Entry]
 
     public init(_ data: Data) throws(ImageReadError) {
-        self.bytes = [UInt8](data)
+        self.data = data
+        let bytes = data
         guard bytes.count >= 8 else { throw .notTIFF }
-        switch (bytes[0], bytes[1]) {
+        switch (Self.byte(bytes, 0), Self.byte(bytes, 1)) {
         case (0x49, 0x49): bigEndian = false
         case (0x4D, 0x4D): bigEndian = true
         default: throw .notTIFF
@@ -79,9 +85,9 @@ public struct TIFFFile: Sendable {
         out.reserveCapacity(entry.count)
         for index in 0..<entry.count {
             switch entry.type {
-            case 3: out.append(Int(Self.u16(bytes, entry.valueOffset + 2 * index, bigEndian)))
-            case 4: out.append(Int(Self.u32(bytes, entry.valueOffset + 4 * index, bigEndian)))
-            case 1, 7: out.append(Int(bytes[entry.valueOffset + index]))
+            case 3: out.append(Int(Self.u16(data, entry.valueOffset + 2 * index, bigEndian)))
+            case 4: out.append(Int(Self.u32(data, entry.valueOffset + 4 * index, bigEndian)))
+            case 1, 7: out.append(Int(Self.byte(data, entry.valueOffset + index)))
             default: throw .unsupported("type \(entry.type) for tag \(tag)")
             }
         }
@@ -98,8 +104,8 @@ public struct TIFFFile: Sendable {
     /// The first RATIONAL value of `tag`; nil when absent, of another type or with a zero denominator.
     public func rational(_ tag: UInt16) -> Double? {
         guard let entry = entries[tag], entry.type == 5, entry.count >= 1 else { return nil }
-        let numerator = Self.u32(bytes, entry.valueOffset, bigEndian)
-        let denominator = Self.u32(bytes, entry.valueOffset + 4, bigEndian)
+        let numerator = Self.u32(data, entry.valueOffset, bigEndian)
+        let denominator = Self.u32(data, entry.valueOffset + 4, bigEndian)
         return denominator == 0 ? nil : Double(numerator) / Double(denominator)
     }
 
@@ -118,7 +124,7 @@ public struct TIFFFile: Sendable {
     /// ASCII value of `tag`, up to its first NUL; nil when absent.
     public func ascii(_ tag: UInt16) -> String? {
         guard let entry = entries[tag], entry.type == 2 else { return nil }
-        let slice = bytes[entry.valueOffset..<(entry.valueOffset + entry.count)]
+        let slice = data[(data.startIndex + entry.valueOffset)..<(data.startIndex + entry.valueOffset + entry.count)]
         return String(decoding: slice.prefix { $0 != 0 }, as: UTF8.self)
     }
 
@@ -132,13 +138,16 @@ public struct TIFFFile: Sendable {
         }
     }
 
-    static func u16(_ b: [UInt8], _ o: Int, _ big: Bool) -> UInt16 {
-        big ? UInt16(b[o]) << 8 | UInt16(b[o + 1]) : UInt16(b[o + 1]) << 8 | UInt16(b[o])
+    static func byte(_ d: Data, _ o: Int) -> UInt8 { d[d.startIndex + o] }
+
+    static func u16(_ d: Data, _ o: Int, _ big: Bool) -> UInt16 {
+        let a = UInt16(byte(d, o)), b = UInt16(byte(d, o + 1))
+        return big ? a << 8 | b : b << 8 | a
     }
 
-    static func u32(_ b: [UInt8], _ o: Int, _ big: Bool) -> UInt32 {
-        big ? UInt32(b[o]) << 24 | UInt32(b[o + 1]) << 16 | UInt32(b[o + 2]) << 8 | UInt32(b[o + 3])
-            : UInt32(b[o + 3]) << 24 | UInt32(b[o + 2]) << 16 | UInt32(b[o + 1]) << 8 | UInt32(b[o])
+    static func u32(_ d: Data, _ o: Int, _ big: Bool) -> UInt32 {
+        let a = UInt32(byte(d, o)), b = UInt32(byte(d, o + 1)), c = UInt32(byte(d, o + 2)), e = UInt32(byte(d, o + 3))
+        return big ? a << 24 | b << 16 | c << 8 | e : e << 24 | c << 16 | b << 8 | a
     }
 }
 
@@ -208,7 +217,7 @@ public enum TIFFImageReader {
             let strip = y / layout.rowsPerStrip
             guard strip < offsets.count else { throw .truncated }
             let start = offsets[strip] + (y % layout.rowsPerStrip) * layout.rowBytes
-            guard start >= 0, start + layout.rowBytes <= file.bytes.count,
+            guard start >= 0, start + layout.rowBytes <= file.count,
                   (y % layout.rowsPerStrip + 1) * layout.rowBytes <= counts[strip] else { throw .truncated }
         }
         return layout
@@ -221,7 +230,7 @@ public enum TIFFImageReader {
         let rowBytes = layout.rowBytes
         let height = (layout.height + rowStep - 1) / rowStep
         var samples = [UInt16](repeating: 0, count: layout.width * height * 3)
-        file.bytes.withUnsafeBytes { bytes in
+        file.data.withUnsafeBytes { bytes in
             samples.withUnsafeMutableBytes { out in
                 for row in 0..<height {
                     let y = row * rowStep
@@ -265,8 +274,9 @@ public enum TIFFImageReader {
         let bytesPerSample = layout.bits / 8
         let big = file.bigEndian
         var samples = [UInt16](repeating: 0, count: width * height * 3)
-        file.bytes.withUnsafeBufferPointer { bytes in
+        file.data.withUnsafeBytes { bytes in
             samples.withUnsafeMutableBufferPointer { out in
+                // Read only, and each row writes its own part of `out`.
                 nonisolated(unsafe) let bytes = bytes, out = out
                 DispatchQueue.concurrentPerform(iterations: height) { row in
                     let y = row * step

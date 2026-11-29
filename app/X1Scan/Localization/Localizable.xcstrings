@@ -9696,7 +9696,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Du rouleau"
+            "value": "De la pellicule"
           }
         }
       }
@@ -9967,6 +9967,132 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mesurer la base sous le pointeur"
+          }
+        }
+      }
+    },
+    "conversion.roll.apply": {
+      "comment": "Button of Develop › Conversion: the next images of the same roll take this base (the roll: Settings › Export › Roll)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply to the Roll"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appliquer à la pellicule"
+          }
+        }
+      }
+    },
+    "conversion.roll.help": {
+      "comment": "Tooltip of Apply to the Roll; %@: the roll name",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The next images of the roll “%@” without a base of their own take this one."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les images suivantes de la pellicule « %@ » sans base propre reprennent celle-ci."
+          }
+        }
+      }
+    },
+    "conversion.roll.noRoll": {
+      "comment": "Tooltip of the disabled Apply to the Roll: no roll name",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name the roll first, in Settings › Export › Roll."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nommez d’abord la pellicule, dans Réglages › Exporter › Pellicule."
+          }
+        }
+      }
+    },
+    "conversion.margin": {
+      "comment": "Develop panel label: analysis margin of the automatic measures",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Margin"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marge"
+          }
+        }
+      }
+    },
+    "conversion.margin.help": {
+      "comment": "Tooltip of the Margin row of Develop › Conversion",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share of the frame left out on each side by the automatic measures, so that the film edge does not count."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Part du cadre écartée de chaque côté par les mesures automatiques, pour que le bord du film ne compte pas."
+          }
+        }
+      }
+    },
+    "histogram.empty": {
+      "comment": "Histogram without an image: what to do",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run a preview or open an image."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faites un aperçu ou ouvrez une image."
+          }
+        }
+      }
+    },
+    "conversion.roll.noConversion": {
+      "comment": "Tooltip of the disabled Apply to the Roll: the image is not converted",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply the conversion first."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appliquez d’abord la conversion."
           }
         }
       }

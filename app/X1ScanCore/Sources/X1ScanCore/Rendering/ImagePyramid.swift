@@ -41,6 +41,7 @@ public struct ImagePyramid: Sendable {
         let stride = image.width * 3
         out.withUnsafeMutableBufferPointer { o in
             image.samples.withUnsafeBufferPointer { s in
+                // `s` is only read, and each row writes its own part of `o`.
                 nonisolated(unsafe) let o = o, s = s
                 DispatchQueue.concurrentPerform(iterations: height) { y in
                     let row0 = 2 * y * stride, row1 = row0 + stride

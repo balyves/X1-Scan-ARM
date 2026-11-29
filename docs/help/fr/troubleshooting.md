@@ -123,6 +123,20 @@ Après un arrêt par un garde-fou, éteignez puis rallumez le X1 avant de recomm
 - Le scanner n’a pas confirmé qu’il était prêt après la commande d’arrêt.
 - Ne lancez rien d’autre avant de l’avoir éteint puis rallumé.
 
+## L’image, par symptôme {#image}
+
+Symptôme, cause probable, remède. Ces entrées concernent la conversion d’un négatif ([Développer](develop.md)).
+
+### Bords orangés ou image délavée {#orange}
+
+- Cause : le bord du film, ou la lumière qui passe à côté du film, est dans la zone mesurée : les niveaux de départ s’étirent sur lui.
+- Remède : augmentez la [marge](develop.md#margin), ou tracez un cadre à l’intérieur de l’image (Recadrage). Sur une numérisation, le cadre ne s’applique pas : augmentez la marge.
+
+### Dominante sur un négatif couleur {#colour-cast}
+
+- Cause : pour l’instant chaque canal est étiré seul entre ses valeurs les plus sombres et les plus claires ; une scène dominée par une couleur (ciel, feuillage) est tirée vers le gris, et le bord du film dans la zone mesurée décale les couleurs.
+- Remède : augmentez la marge pour que le bord sorte de la zone mesurée. L’équilibre des couleurs viendra avec les tons et la couleur d’une version ultérieure ; mesurer de nouveau la base ne la change pas pour l’instant ([Développer](develop.md#levels)).
+
 ## Image et fichiers {#files}
 
 ### L’image n’a pas pu être décodée {#decoding-failed}

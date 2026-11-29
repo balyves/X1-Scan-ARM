@@ -802,6 +802,8 @@ public final class AppModel {
         static let realPreviewInterrupted = "RealPreviewInterrupted"
         /// Hidden setting, no interface: `defaults write org.x1scanarm.X1Scan EnableRealScan -bool YES`.
         static let enableRealScan = "EnableRealScan"
+        /// Bases applied to a roll (lot 3a): roll name → transmissions R G B.
+        static let rollBases = "RollBases"
     }
 
     /// A real preview completed (scanner side) since launch, with no real run
@@ -1370,8 +1372,12 @@ public final class AppModel {
         measuredRevision = .none
         // A run replaces the file shown (lot 3a): its pixels come next.
         closeOpenedImage()
-        // A new preview takes the film of Prepare › Original (user's decision of 2026-11-29).
-        if !forScan, recipe.conversion != nil { recipe.conversion?.filmType = scanSettings.filmType }
+        // A new preview takes the film of Prepare › Original (user's decision of 2026-11-29),
+        // and another frame: not the base measured on the previous one (its roll's, if applied).
+        if !forScan, recipe.conversion != nil {
+            recipe.conversion?.filmType = scanSettings.filmType
+            recipe.conversion?.base = nil
+        }
         if !forScan {
             // A new preview: no measure of the previous one over its rows.
             exposureTask?.cancel()
@@ -1492,7 +1498,8 @@ public final class AppModel {
                                                        template: template, conversion: dngConversion)
                 }
                 // The scan's device fields (make, model, holder, owner), as in the master.
-                let xmp = XMPPacket.export(software: software, date: date, template: template, device: info)
+                let xmp = XMPPacket.export(software: software, date: date, template: template,
+                                           device: writesDevice ? info : nil)
                 return try ExportService.exportFile(image, settings: settings, date: date, resolution: resolution,
                                                     recipe: recipe, applyRecipe: true, pixelAspectRatio: aspect,
                                                     versionOf: master, sample: sample, context: context,
@@ -1687,6 +1694,7 @@ public final class AppModel {
             startupZoomPending = false
             if settings.startupZoom == .fit { viewport.fit() } else { viewport.actualSize() }
         }
+        adoptRollBase()
         measureExposure(image, revision: revision)
         histogramTask?.cancel()
         let region = histogramRegion
@@ -1749,7 +1757,42 @@ public final class AppModel {
         conversion.enabled = true
         recipe.conversion = conversion
         if imageKind != .file { scanSettings.filmType = type }
+        adoptRollBase()
         leavePipetteIfUnavailable()
+    }
+
+    // MARK: Roll base (lot 3a; the roll's finer management comes with lot 6)
+
+    /// The roll named in the export settings ({roll}), trimmed; empty: none.
+    public var currentRoll: String { exportSettings.roll.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    /// Bases applied to a roll, kept between launches: roll name → transmissions R G B.
+    public var rollBases: [String: [Double]] {
+        (defaults.dictionary(forKey: Keys.rollBases) as? [String: [Double]]) ?? [:]
+    }
+
+    /// "Apply to the Roll" can be used: a roll is named and a negative is converted with a base.
+    public var canApplyBaseToRoll: Bool { !currentRoll.isEmpty && resolvedBase != nil && activeConversion != nil }
+
+    /// The base of the image shown becomes its roll's: the next images of
+    /// the roll without a base of their own take it.
+    public func applyBaseToRoll() {
+        guard canApplyBaseToRoll, let base = resolvedBase else { return }
+        var bases = rollBases
+        bases[currentRoll] = base
+        defaults.set(bases, forKey: Keys.rollBases)
+        var conversion = conversionSettings
+        if conversion.base == nil { conversion.base = FilmBase(transmission: base, origin: .estimated) }
+        conversion.base?.roll = currentRoll
+        recipe.conversion = conversion
+    }
+
+    /// A negative without a base of its own takes its roll's, if one was applied.
+    func adoptRollBase() {
+        guard imageKind != .file, var conversion = recipe.conversion, conversion.filmType.isNegative, conversion.base == nil,
+              !currentRoll.isEmpty, let base = rollBases[currentRoll], base.count == 3 else { return }
+        conversion.base = FilmBase(transmission: base, origin: .roll, roll: currentRoll)
+        recipe.conversion = conversion
     }
 
     /// "Undo conversion" and back: the raw image, the settings kept.

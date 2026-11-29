@@ -33,7 +33,17 @@ struct HistogramView: View {
                 context.stroke(outlines.shared, with: .color(.primary.opacity(0.7)), style: style)
             }
             .frame(height: 90)
+            .overlay {
+                // An empty panel says what to do (lot 3a, contextual messages).
+                if model.histogram.pixelCount == 0 {
+                    Text(Strings.histogramEmpty)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                }
+            }
             .accessibilityLabel(Text("RGB histogram", comment: "Accessibility"))
+            .accessibilityValue(model.histogram.pixelCount == 0 ? Strings.histogramEmpty : "")
             .help(Strings.histogramHelp)
 
             HStack {

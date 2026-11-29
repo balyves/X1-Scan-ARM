@@ -1241,3 +1241,26 @@ MMEL2). Registry listings read only, kept outside the repository.
   ever observed); lots 3, 5 and 6 are split into 3a / 3b / 3c, 5a / 5b
   and 6a / 6b; the step 3 heading no longer names the software that
   inspired it.
+
+## 2026-11-29: lot 3a (rendering engine and conversion)
+
+- File › Open… reads X1 Scan's master DNGs and the pixels of FlexColor
+  3F files, read only; no settings, no private tag, no serial number read
+  (docs/decisions.md, "Lot 3a: opening files, film type, DNG content").
+  Only synthetic 3F files were read so far: that a 3F's IFD 0 holds linear
+  values from before FlexColor's gradation is a [hypothesis]
+  (docs/hypotheses.md); the user's archive copies will settle it.
+- Conversion in densities on the GPU (one Metal compute kernel, 32-bit
+  floats; its CPU reference within 2 steps of 16 bits), a preview pyramid
+  (the screen within 1 % of the export on a smooth image), a Develop tab
+  with a Conversion section, a base pipette with a pixel loupe, an
+  analysis margin (0-10 %, 3 % by default), a base applied to the roll,
+  a positive or raw DNG export.
+- User's tests of stop 1: opening, conversion and undo work. Fixed: an
+  opened file's export went next to it (now the export folder); a large
+  3F took long to open in a debug build (a loop per sample, about 105 s
+  for 35 Mpx; now 0.1 s, a reduced copy shown first). Film type: one
+  value per image, shared by Prepare and Develop (user's decision).
+- Lot 3a+ added to the roadmap: the rule scrolling the image near the
+  edge, a Metadata tool in the tool column.
+

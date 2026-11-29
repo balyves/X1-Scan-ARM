@@ -76,8 +76,9 @@ without a scanner (File > Try Without a Scanner).
    name tokens, batch sub-folders, a scan journal (X1Scan-journal.csv),
    IPTC metadata templates and the editing of files already saved. No
    .fff/.3f is ever written. Pushed on 2026-11-29.
-8. Colour: the scanner's own ICC profile built from an IT8.7/1 target
-   (lot 2b), then film rendering (lot 3).
+8. Colour: negative conversion in densities, without a profile (lot 3a,
+   2026-11-29); the scanner's own ICC profile built from an IT8.7/1 target
+   (lot 2b), then tones and colour (lots 3b, 3c).
 
 Next lots of the application (the full plan, with the cross-cutting rules
 and the scanner track: `docs/decisions.md`, "Roadmap of the application"):
@@ -89,10 +90,16 @@ and the scanner track: `docs/decisions.md`, "Roadmap of the application"):
   builds the scanner's ICC profile (Little CMS) with a quality report, and
   embeds it in exports; the output profiles (Adobe RGB, ProPhoto, sRGB,
   Display P3) with it.
-- **Lots 3a, 3b, 3c, rendering engine** (a Develop tab): 3a, Metal
-  pipeline and negative conversion in densities, with a film base pipette
-  and its pixel loupe; 3b, tone renderings, tone controls and C/M/Y
-  balance; 3c, histogram with the tone curve, values under the pointer in
+- **Lot 3a, rendering engine and conversion** (done on 2026-11-29, not
+  pushed yet): File › Open… for master DNGs and the pixels of old 3F
+  files (read only), a Metal conversion engine with a preview pyramid, a
+  Develop tab (film type, conversion in densities, film base pipette with
+  a pixel loupe, analysis margin, base applied to the roll), TIFF and DNG
+  exports of the positive. Provisional starting levels until lot 3b.
+- **Lot 3a+**: the rule scrolling the image near the edge at a high zoom,
+  a Metadata tool in the tool column.
+- **Lots 3b, 3c**: 3b, tone renderings, tone controls and C/M/Y balance;
+  3c, histogram with the tone curve, values under the pointer in
   densities and RGB, densitometer, navigator and before / after.
 - **Lot 4, FlexColor heritage**: FlexColor's colour presets read from the
   user's installation, old .fff files re-opened with their settings.

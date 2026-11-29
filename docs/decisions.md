@@ -2317,8 +2317,9 @@ User's decisions (lot 3a plan, and after the tests of stop 1):
   to the export folder, named by the name template, never next to it: only
   the file opened is read only (stop 1). A version next to its master stays
   the rule for a scan just saved.
-- **Large 3F**: a reduced copy (one whole row in N) is shown while the
-  whole file is read, with an activity indicator; the read is vectorised
+- **Large 3F**: a reduced copy (one whole row in N, from the mapped file:
+  only those rows are touched) is shown while the whole file is read, with
+  an activity indicator; the read is vectorised
   (a loop per sample took minutes in a debug build). Preview, Scan and
   Export wait for the file.
 - **Film type**: one value per image, in its recipe (`conversion.filmType`),
@@ -2338,3 +2339,63 @@ User's decisions (lot 3a plan, and after the tests of stop 1):
   existing image layer (not a CAMetalLayer), so that colour management is
   unchanged; histogram and values under the pointer stay those of the raw
   image until lot 3c.
+
+## Lot 3a: rendering engine and conversion (2026-11-29)
+
+User's decisions (lot 3a plan, questions 1-6, and the brief):
+
+- **Order of operations** (decision of 2026-11-13): geometry (orientation,
+  angle, crop) → conversion (lot 3a) → tones and colour (lot 3b) →
+  output. Export renders the geometry first (`RecipeRenderer`), then
+  converts. On the screen the conversion, a per-pixel operation, is
+  applied to the source pixels before the layer transforms: nearly the
+  same result, not exactly (a non-linear conversion does not commute with
+  resampling: within 1 % on a smooth image, edges may differ). The analysis area is the frame taken back to source
+  pixels (the whole image on a scan, whose frame is not applied).
+- **Engine**: Metal, one compute kernel compiled from source at run time
+  (no Metal build step in the Swift package), 32-bit floats, RGB 16-bit in
+  and out. `ConversionParameters.apply` is its CPU reference and the
+  fallback without a Metal device; tests: GPU within 2 steps of 16 bits,
+  screen (a reduced level) within 1 % of the export on a smooth image.
+  The parameters are resolved once on the full image and shared by the
+  screen and the export.
+- **Preview pyramid**: 2 × 2 box halves down to a long side of 1 024; the
+  screen converts the smallest level that keeps the zoom's resolution.
+- **Conversion**: colour negative: per channel, log10(base / transmission)
+  (density above the base); black and white negative: the mean of the
+  three transmissions, then the same (question 5); positive: the
+  transmissions. "Neutral (no profile)": no scanner profile, no film
+  interpretation; the place of lot 2b's profile is `InputProfile`, with no
+  inactive control.
+- **Provisional starting levels** (question 4): 0.1 % and 99.9 % per
+  channel in the analysis area; for a negative the stretched density is
+  read as an sRGB-encoded value; fixed in lot 3a, kept in the recipe for
+  lot 3b. A [hypothesis] that they read well on real negatives
+  (docs/hypotheses.md).
+- **Estimated base**: the mean of the brightest 0.1 % of the whole image,
+  pixels at or above about 95 % of full scale in any channel left out
+  (light beside the film, perforations, slits; user's decision); shown
+  "Estimated", until the pipette.
+- **Base pipette** (question 6: key I): a 5 × 5 area, a 15 × 15 loupe in
+  the image's orientation, the densities R G B, "not uniform" above a
+  standard deviation of 0.03 D; Esc cancels; a VoiceOver action measures
+  under the pointer. The loupe (`LoupeReading`) serves the neutral
+  pipette of lot 3b.
+- **Analysis margin**: 0-10 % of the frame on each side, 3 % by default,
+  in the recipe, in Develop › Conversion.
+- **Roll base** ("Apply to the Roll"): kept per roll name (Settings ›
+  Export › Roll) in the app's preferences; a preview or scan of that roll
+  without a base takes it, never an opened file; a new preview forgets the
+  previous frame's base. The roll's finer management is lot 6.
+- **Open point, for the user** (x1-ui review of step 7): with levels
+  stretched per channel, the base is a constant per channel that the
+  stretch removes, so the measured, estimated or roll base does not
+  change the positive in lot 3a (the help says so). Settling it: anchor each channel's black on the base
+  (density 0 above the base = black) with the white per channel, or leave
+  it to lot 3b's tones and colour.
+- **Recipe version 3**: an optional `conversion` (film type, enabled,
+  base with its origin and place, margin, profile, percentiles); versions
+  1 and 2 still read.
+- **Contextual messages**: an empty panel says what to do (Conversion,
+  histogram: "Run a preview or open an image").
+

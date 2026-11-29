@@ -15,8 +15,20 @@ L’onglet Développer (⌥⌘3) transforme l’image affichée en positif. Rien
 ## Niveaux de départ {#levels}
 
 - Pour que le positif soit lisible avant les réglages de tons d’une version ultérieure, chaque canal est étiré entre ses valeurs les plus sombres et les plus claires : 0,1 % des pixels sous le noir, 0,1 % au-dessus du blanc.
-- Ces niveaux sont mesurés à l’intérieur du cadre (toute l’image sur un scan, ou sans cadre), moins une marge de 3 % de chaque côté, pour que le bord du film ne compte pas. Ils sont provisoires : l’Auto et les curseurs de tons les remplaceront dans une version ultérieure.
+- Ces niveaux sont mesurés à l’intérieur du cadre (toute l’image sur un scan, ou sans cadre), moins la marge d’analyse de chaque côté, pour que le bord du film ne compte pas. Ils sont provisoires : l’Auto et les curseurs de tons les remplaceront dans une version ultérieure.
 - Une diapositive est étirée de la même façon, sur ses propres valeurs.
+- Comme chaque canal est étiré séparément, la base ne change pas le positif pour l’instant : ses densités sont une constante par canal, que l’étirement retire. La base est gardée dans la recette pour les tons et la couleur d’une version ultérieure.
+
+## Marge {#margin}
+
+- Marge (Développer › Conversion) : la part du cadre écartée de chaque côté par les mesures automatiques, de 0 à 10 %, 3 % par défaut. Elle est enregistrée dans la recette.
+- Le bord vierge sert à la base, jamais aux niveaux : quand le bord du film est dans le cadre, augmentez la marge jusqu’à ce qu’il sorte de la zone mesurée.
+
+## Pellicule {#roll}
+
+- « Appliquer à la pellicule » garde la base de l’image affichée pour la pellicule nommée dans Réglages › Exporter › Pellicule. Les aperçus et numérisations suivants de cette pellicule sans base propre la reprennent : la ligne Base affiche alors « De la pellicule ». Un fichier ouvert ne la reprend jamais.
+- Un nouvel aperçu oublie la base mesurée sur la vue précédente, et reprend celle de sa pellicule si elle a été appliquée. Une numérisation garde la base mesurée ou appliquée de son aperçu.
+- Le bouton est grisé sans nom de pellicule, ou tant que la conversion n’est pas appliquée. Une base reste liée au nom de la pellicule, même un autre jour : changez de nom pour un autre film. La gestion fine de la pellicule viendra dans une version ultérieure.
 
 ## À l’écran et dans le fichier {#export}
 

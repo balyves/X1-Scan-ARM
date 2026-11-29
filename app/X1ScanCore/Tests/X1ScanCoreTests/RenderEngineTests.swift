@@ -67,7 +67,9 @@ struct RenderEngineTests {
             let x: Int = (i / 3) % width
             let y: Int = (i / 3) / width
             let density: Double = 0.1 + 1.6 * Double(x) / Double(width) + 0.3 * Double(y) / Double(height)
-            return UInt16((base[i % 3] * pow(10, -density) * 65_535).rounded())
+            let transmission: Double = base[i % 3] * pow(10.0, -density)
+            let value: Double = (transmission * 65_535).rounded()
+            return UInt16(value)
         }
         let image = RGB16Image(width: width, height: height, samples: samples)
         var settings = ConversionSettings(filmType: .colorNegative)

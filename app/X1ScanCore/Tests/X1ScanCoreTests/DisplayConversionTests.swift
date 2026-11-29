@@ -119,3 +119,60 @@ struct DisplayConversionTests {
         await model.session.waitUntilIdle()
     }
 }
+
+@MainActor
+struct RollBaseTests {
+    /// A base applied to the roll goes to the next image of the roll without a base (lot 3a, step C).
+    @Test func baseAppliedToTheRollIsTakenByTheNextImage() async throws {
+        let model = OpenImageTests.model()
+        model.exportSettings.roll = "Lot-A"
+        model.startPreview()
+        await model.session.waitUntilIdle()
+        model.refreshImage()
+        model.setFilmType(.colorNegative)
+        model.refreshImage()
+        await model.waitForRendering()
+        #expect(model.canApplyBaseToRoll)
+        model.applyBaseToRoll()
+        let applied = try #require(model.rollBases["Lot-A"])
+        #expect(model.recipe.conversion?.base?.roll == "Lot-A")
+        // The next preview: its own base forgotten, the roll's taken.
+        model.startPreview()
+        await model.session.waitUntilIdle()
+        model.refreshImage()
+        let base = try #require(model.recipe.conversion?.base)
+        #expect(base.origin == .roll && base.roll == "Lot-A" && base.transmission == applied)
+        // Another roll: no base taken.
+        model.exportSettings.roll = "Lot-B"
+        model.startPreview()
+        await model.session.waitUntilIdle()
+        model.refreshImage()
+        #expect(model.recipe.conversion?.base == nil)
+    }
+
+    @Test func noRollNoButton() async throws {
+        let model = OpenImageTests.model()
+        // A base applied to "Lot-A" from a preview first.
+        model.exportSettings.roll = "Lot-A"
+        model.startPreview()
+        await model.session.waitUntilIdle()
+        model.refreshImage()
+        model.setFilmType(.colorNegative)
+        model.refreshImage()
+        await model.waitForRendering()
+        model.applyBaseToRoll()
+        #expect(model.rollBases["Lot-A"] != nil)
+        model.exportSettings.roll = ""
+        _ = await model.openImage(at: try DisplayConversionTests.negativeFile(width: 200, height: 30))
+        model.setFilmType(.colorNegative)
+        model.refreshImage()
+        await model.waitForRendering()
+        #expect(model.currentRoll.isEmpty && !model.canApplyBaseToRoll)
+        // A file opened never takes a roll's base.
+        model.exportSettings.roll = "Lot-A"
+        model.adoptRollBase()
+        #expect(model.recipe.conversion?.base == nil)
+        model.setAnalysisMargin(0.07)
+        #expect(model.conversionSettings.analysisMargin == 0.07)
+    }
+}

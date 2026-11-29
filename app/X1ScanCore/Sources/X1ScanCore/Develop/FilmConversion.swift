@@ -50,6 +50,26 @@ public struct FilmBase: Sendable, Hashable, Codable {
 
     /// Densities of the base, R, G, B (log10 of 1 / transmission).
     public var densities: [Double] { transmission.map(FilmMath.density) }
+
+    private enum CodingKeys: String, CodingKey { case transmission, origin, point, size, roll }
+
+    /// A recipe file can be edited by hand or written by a newer version:
+    /// three finite transmissions above 0 are required, then bounded, so that
+    /// a damaged base is refused (the recipe is reported unreadable) instead
+    /// of reaching the conversion.
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let values = try c.decode([Double].self, forKey: .transmission)
+        guard values.count == 3, values.allSatisfy({ $0.isFinite && $0 > 0 }) else {
+            throw DecodingError.dataCorruptedError(forKey: .transmission, in: c,
+                                                   debugDescription: "a base needs three transmissions above 0")
+        }
+        transmission = values.map(FilmMath.clampTransmission)
+        origin = try c.decode(Origin.self, forKey: .origin)
+        point = try c.decodeIfPresent(CGPoint.self, forKey: .point)
+        size = try c.decodeIfPresent(Int.self, forKey: .size)
+        roll = try c.decodeIfPresent(String.self, forKey: .roll)
+    }
 }
 
 /// The conversion of a recipe (lot 3a): film type, base, analysis margin.
@@ -84,8 +104,8 @@ public struct ConversionSettings: Sendable, Hashable, Codable {
     }
 
     public mutating func setMargin(_ value: Double) {
-        analysisMargin = min(max(value.isFinite ? value : Self.defaultMargin, Self.marginRange.lowerBound),
-                             Self.marginRange.upperBound)
+        let clamped = min(max(value.isFinite ? value : Self.defaultMargin, Self.marginRange.lowerBound), Self.marginRange.upperBound)
+        analysisMargin = (clamped * 10_000).rounded() / 10_000  // 0.035, not 0.035000000000000003
     }
 
     private enum CodingKeys: String, CodingKey {

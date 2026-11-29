@@ -123,6 +123,20 @@ After a stop by a safety check, switch the X1 off and on again before starting a
 - The scanner did not confirm it was ready after the stop command.
 - Start nothing else before switching it off and on again.
 
+## The image, by symptom {#image}
+
+Symptom, probable cause, remedy. These entries concern the conversion of a negative ([Develop](develop.md)).
+
+### Orange edges or a washed-out image {#orange}
+
+- Cause: the film edge, or light passing beside the film, is inside the measured area: the starting levels are stretched on it.
+- Remedy: raise the [margin](develop.md#margin), or draw a frame inside the image (Crop). On a scan the frame does not apply: raise the margin.
+
+### Colour cast on a colour negative {#colour-cast}
+
+- Cause: for now each channel is stretched on its own between its darkest and brightest values; a scene dominated by one colour (sky, foliage) is pulled towards grey, and the film edge in the measured area shifts the colours.
+- Remedy: raise the margin so that the edge leaves the measured area. The colour balance comes with the tones and colour of a later version; measuring the base again does not change it for now ([Develop](develop.md#levels)).
+
 ## Image and files {#files}
 
 ### The image could not be decoded {#decoding-failed}

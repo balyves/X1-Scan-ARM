@@ -15,8 +15,20 @@ The Develop tab (⌥⌘3) turns the image shown into a positive. Nothing is sent
 ## Starting levels {#levels}
 
 - So that the positive can be read before the tone settings of a later version, each channel is stretched between its darkest and its brightest values: 0.1 % of the pixels below black, 0.1 % above white.
-- These levels are measured inside the frame (the whole image on a scan, or without a frame), minus a margin of 3 % on each side, so that the film edge does not count. They are provisional: Auto and the tone sliders replace them in a later version.
+- These levels are measured inside the frame (the whole image on a scan, or without a frame), minus the analysis margin on each side, so that the film edge does not count. They are provisional: Auto and the tone sliders replace them in a later version.
 - A slide is stretched the same way, on its own values.
+- Because each channel is stretched on its own, the base does not change the positive for now: its densities are a constant per channel, which the stretch takes away. The base is kept in the recipe for the tones and colour of a later version.
+
+## Margin {#margin}
+
+- Margin (Develop › Conversion): the share of the frame left out on each side by the automatic measures, 0 to 10 %, 3 % by default. It is saved in the recipe.
+- The clear edge serves the base, never the levels: when the film edge is inside the frame, raise the margin until it leaves the measured area.
+
+## Roll {#roll}
+
+- “Apply to the Roll” keeps the base of the image shown for the roll named in Settings › Export › Roll. The next previews and scans of that roll without a base of their own take it: the Base row then shows “From the roll”. A file opened never takes it.
+- A new preview forgets the base measured on the previous frame, and takes its roll’s if one was applied. A scan keeps the measured or applied base of its preview.
+- The button is disabled without a roll name, or while the conversion is not applied. A base stays with its roll name, also on another day: rename the roll for another film. The finer management of a roll comes in a later version.
 
 ## On the screen and in the file {#export}
 

@@ -168,6 +168,14 @@ struct RecipeV3Tests {
         #expect(recipe.version == 3 && recipe.conversion == nil && recipe.master?.file == "X1-001.dng")
     }
 
+    /// A base edited by hand (two values, or 0): the recipe is refused, never reaches the conversion.
+    @Test func damagedBaseIsRefused() {
+        let two = #"{"version":3,"conversion":{"base":{"transmission":[0.5,0.5],"origin":"measured"}}}"#
+        let zero = #"{"version":3,"conversion":{"base":{"transmission":[0.5,0,0.2],"origin":"measured"}}}"#
+        #expect(throws: (any Error).self) { try Recipe.decode(from: Data(two.utf8)) }
+        #expect(throws: (any Error).self) { try Recipe.decode(from: Data(zero.utf8)) }
+    }
+
     @Test func missingFieldsTakeTheirDefaults() throws {
         let json = #"{"version":3,"conversion":{"filmType":"blackAndWhiteNegative","analysisMargin":0.4}}"#
         let recipe = try Recipe.decode(from: Data(json.utf8))

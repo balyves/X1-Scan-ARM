@@ -231,6 +231,22 @@ older ones in `docs/protocol.md` §1-§11 are still to be added.
   Missing: two Macs scanning or exporting into the same NAS folder at the
   same time. Settle: such a session, then count the lines.
 
+## Opening files and conversion (lot 3a)
+
+- The pixels of a FlexColor 3F (IFD 0) are linear transmissions from
+  before FlexColor's gradation, so that the conversion in densities applies
+  to them as to a master. Missing: a real 3F read by File › Open…. Settle:
+  the user's copies (colour negative, B&W negative, slide) in
+  `~/X1-captures/archive-test/`, opened and compared with FlexColor's
+  rendering of the same files.
+- 3F files written by FlexColor for other Flextight models share the X1's
+  layout (big-endian, IFD 0 RGB 16-bit, uncompressed). Missing: such a
+  file. Settle: one 3F of another model from the user's archive.
+- The provisional starting levels (0.1 / 99.9 % per channel, the density
+  read as an sRGB-encoded value) give a readable positive on real
+  negatives. Missing: real colour and B&W negatives. Settle: the user's
+  tests of lot 3a.
+
 ## Roadmap (decisions.md, "Roadmap of the application")
 
 - FlexColor's gamma 2.2 corresponds to midtone 1.20, and FlexColor 4.5's

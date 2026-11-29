@@ -8,6 +8,18 @@ import X1ScanCore
 struct ConversionSection: View {
     @Bindable var model: AppModel
 
+    /// The analysis margin, in percent of the frame (lot 3a, step E).
+    private static let marginFormat = CompactValueFormat(
+        range: ConversionSettings.marginRange.lowerBound * 100...ConversionSettings.marginRange.upperBound * 100,
+        defaultValue: ConversionSettings.defaultMargin * 100, step: 0.5, fractionDigits: 1)
+
+    /// The roll button's tooltip: what it does, or why it is disabled.
+    private var rollHelp: String {
+        if model.currentRoll.isEmpty { return Strings.applyBaseToRollNoRollHelp }
+        if model.activeConversion == nil || model.resolvedBase == nil { return Strings.applyBaseToRollNoConversionHelp }
+        return Strings.applyBaseToRollHelp(model.currentRoll)
+    }
+
     var body: some View {
         let settings = model.conversionSettings
         let film = String(localized: "conversion.film", defaultValue: "Film", comment: "Develop panel label: film type of the conversion")
@@ -30,7 +42,18 @@ struct ConversionSection: View {
                                value: Strings.conversionBase(settings.base?.origin, resolved: model.resolvedBase,
                                                              applied: model.activeConversion != nil),
                                help: Strings.conversionBaseHelp)
+                CompactDetailRow {
+                    Button(Strings.applyBaseToRoll) { model.applyBaseToRoll() }
+                        .disabled(!model.canApplyBaseToRoll)
+                        .help(rollHelp)  // also on a disabled button: why it is disabled
+                }
             }
+            CompactSliderRow(
+                value: Binding { settings.analysisMargin * 100 } set: { model.setAnalysisMargin($0 / 100) },
+                format: Self.marginFormat,
+                texts: Strings.sliderRow(label: String(localized: "conversion.margin", defaultValue: "Margin",
+                                                       comment: "Develop panel label: analysis margin of the automatic measures"),
+                                         unit: "%", format: Self.marginFormat, help: Strings.conversionMarginHelp))
             CompactInfoRow(String(localized: "conversion.profile", defaultValue: "Profile", comment: "Develop panel label: input profile of the scanner"),
                            value: Strings.conversionNeutralProfile, help: Strings.conversionProfileHelp)
             CompactDetailRow {

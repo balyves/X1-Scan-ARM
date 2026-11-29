@@ -52,6 +52,7 @@ public final class RenderEngine: @unchecked Sendable {
     /// run it (the caller then uses the CPU reference).
     public func convert(_ samples: [UInt16], parameters: ConversionParameters) -> [UInt16]? {
         guard parameters.mode != .off else { return samples }
+        guard parameters.base.count == 3, parameters.low.count == 3, parameters.high.count == 3 else { return nil }
         let pixels = samples.count / 3
         guard pixels > 0, samples.count * 2 <= device.maxBufferLength else { return nil }
         lock.lock()

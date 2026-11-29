@@ -1094,3 +1094,25 @@ extension Strings {
         String(localized: "pipette.base.action", defaultValue: "Measure the base under the pointer", comment: "VoiceOver action of the image while the base pipette is active")
     }
 }
+
+/// Roll base, analysis margin, empty histogram (lot 3a, step 7: brief's parts C, E and F).
+extension Strings {
+    static var applyBaseToRoll: String {
+        String(localized: "conversion.roll.apply", defaultValue: "Apply to the Roll", comment: "Button of Develop › Conversion: the next images of the same roll take this base (the roll: Settings › Export › Roll)")
+    }
+    static func applyBaseToRollHelp(_ roll: String) -> String {
+        String(localized: "conversion.roll.help", defaultValue: "The next images of the roll “\(roll)” without a base of their own take this one.", comment: "Tooltip of Apply to the Roll; %@: the roll name")
+    }
+    static var applyBaseToRollNoRollHelp: String {
+        String(localized: "conversion.roll.noRoll", defaultValue: "Name the roll first, in Settings › Export › Roll.", comment: "Tooltip of the disabled Apply to the Roll: no roll name")
+    }
+    static var applyBaseToRollNoConversionHelp: String {
+        String(localized: "conversion.roll.noConversion", defaultValue: "Apply the conversion first.", comment: "Tooltip of the disabled Apply to the Roll: the image is not converted")
+    }
+    static var conversionMarginHelp: String {
+        String(localized: "conversion.margin.help", defaultValue: "Share of the frame left out on each side by the automatic measures, so that the film edge does not count.", comment: "Tooltip of the Margin row of Develop › Conversion")
+    }
+    static var histogramEmpty: String {
+        String(localized: "histogram.empty", defaultValue: "Run a preview or open an image.", comment: "Histogram without an image: what to do")
+    }
+}

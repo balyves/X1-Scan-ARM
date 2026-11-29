@@ -6,9 +6,9 @@
 import Foundation
 
 /// Reads the pixels of the linear DNGs X1 Scan writes (`DNGWriter`): IFD 0,
-/// LinearRaw, RGB, 16 bits, tiles in lossless JPEG (compression 7) or
-/// uncompressed. Not a general DNG reader: mosaic (CFA) files, sub-IFD
-/// images and other compressions are refused with a clear error. File > Open
+/// LinearRaw, RGB, 16 bits, tiles in lossless JPEG (compression 7). Not a
+/// general DNG reader: mosaic (CFA) files, sub-IFD images, a linearisation
+/// table and other compressions are refused with a clear error. File > Open
 /// (lot 3a) reads a master read-only.
 public enum DNGReader {
     public static func read(_ data: Data) throws(ImageReadError) -> DecodedImage {
@@ -22,15 +22,9 @@ public enum DNGReader {
         let compression = try file.integer(259)
         let width = try file.integer(256), height = try file.integer(257)
         guard width > 0, height > 0 else { throw .unsupported("size \(width) × \(height)") }
-        var image: RGB16Image
-        switch compression {
-        case 1 where file.entries[322] == nil:
-            image = try TIFFImageReader.read(file).image
-        case 7:
-            image = try tiles(of: file, width: width, height: height)
-        default:
-            throw .unsupported("DNG compression \(compression)")
-        }
+        guard compression == 7 else { throw .unsupported("DNG compression \(compression)") }
+        guard file.entries[50_712] == nil else { throw .unsupported("DNG linearization table") }
+        var image = try tiles(of: file, width: width, height: height)
         try scaleToWhiteLevel(&image, file: file)
         return DecodedImage(image: image, sourceChannels: 3, sourceBits: 16, resolution: file.pixelsPerInch)
     }
@@ -42,17 +36,19 @@ public enum DNGReader {
         guard tileWidth > 0, tileLength > 0 else { throw .unsupported("tile size") }
         let across = (width + tileWidth - 1) / tileWidth, down = (height + tileLength - 1) / tileLength
         guard offsets.count == across * down, counts.count == offsets.count else { throw .unsupported("tile layout") }
-        let bytes = file.bytes
         var samples = [UInt16](repeating: 0, count: width * height * 3)
         let failure = FirstError()
+        file.data.withUnsafeBytes { bytes in
         samples.withUnsafeMutableBufferPointer { out in
-            nonisolated(unsafe) let out = out
+            // Read only, and each tile writes its own part of `out`.
+            nonisolated(unsafe) let out = out, bytes = bytes
             DispatchQueue.concurrentPerform(iterations: offsets.count) { index in
                 let start = offsets[index], end = start + counts[index]
-                guard start >= 0, end <= bytes.count else { failure.set(.truncated); return }
+                guard start >= 0, end <= bytes.count, start < end else { failure.set(.truncated); return }
                 let tile: LosslessJPEG.Decoded
                 do throws(ImageReadError) {
-                    tile = try LosslessJPEG.decode(bytes[start..<end])
+                    tile = try LosslessJPEG.decode(Array(bytes[start..<end])[...], expectedWidth: tileWidth,
+                                                   expectedHeight: tileLength)
                 } catch {
                     failure.set(error)
                     return
@@ -68,6 +64,7 @@ public enum DNGReader {
                     for i in 0..<(columns * 3) { out[target + i] = tile.samples[source + i] }
                 }
             }
+        }
         }
         if let error = failure.value { throw error }
         return RGB16Image(width: width, height: height, samples: samples)
@@ -117,7 +114,8 @@ extension LosslessJPEG {
     /// Decodes a lossless JPEG (SOF3) with predictor 1, as `encode` writes it
     /// and as cameras write DNG compression 7: Huffman tables by id, one scan,
     /// interleaved components, no restart intervals.
-    static func decode(_ input: ArraySlice<UInt8>) throws(ImageReadError) -> Decoded {
+    static func decode(_ input: ArraySlice<UInt8>, expectedWidth: Int? = nil,
+                       expectedHeight: Int? = nil) throws(ImageReadError) -> Decoded {
         let bytes = Array(input)
         guard bytes.count >= 4, bytes[0] == 0xFF, bytes[1] == 0xD8 else { throw .corrupt("no JPEG start") }
         var at = 2
@@ -154,6 +152,11 @@ extension LosslessJPEG {
                     throw .corrupt("SOF3 header")
                 }
                 componentIDs = (0..<components).map { Int(b[6 + 3 * $0]) }
+                // Before anything is allocated: a damaged header must not ask for gigabytes.
+                if let expectedWidth, let expectedHeight, width != expectedWidth || height != expectedHeight {
+                    throw .corrupt("JPEG size \(width) × \(height), tile \(expectedWidth) × \(expectedHeight)")
+                }
+                guard width > 0, height > 0 else { throw .corrupt("JPEG size") }
             case 0xDA:  // SOS
                 let b = Array(body)
                 guard components > 0, b.count >= 1 + 2 * components + 3, Int(b[0]) == components else {
@@ -221,14 +224,20 @@ struct HuffmanDecoder: Sendable {
     private var maxCode = [Int](repeating: -1, count: 18)
     private var valueOffset = [Int](repeating: 0, count: 17)
     private let symbols: [UInt8]
+    /// False when the table is not a valid canonical code (a damaged file):
+    /// every decode then throws instead of reading outside the tables.
+    private var valid = true
 
     init(counts: [Int], symbols: [UInt8]) {
         self.symbols = symbols
+        // A lossless JPEG difference category is 0...16.
+        if symbols.contains(where: { $0 > 16 }) { valid = false; return }
         var code = 0, k = 0
         for length in 1...16 {
             let n = counts[length - 1]
             valueOffset[length] = k - code
             if n > 0 {
+                guard code + n <= 1 << length else { valid = false; return }  // more codes than the length allows
                 for _ in 0..<n {
                     if length <= Self.lookupBits {
                         let shift = Self.lookupBits - length
@@ -247,6 +256,7 @@ struct HuffmanDecoder: Sendable {
     }
 
     func decode(_ reader: inout BitReader) throws(ImageReadError) -> Int {
+        guard valid else { throw .corrupt("Huffman table") }
         let peek = reader.peek(Self.lookupBits)
         let entry = lookup[peek]
         if entry != 0 {

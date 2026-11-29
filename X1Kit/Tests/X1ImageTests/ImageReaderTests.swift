@@ -174,6 +174,20 @@ struct DNGReaderTests {
         }
     }
 
+    /// A Huffman table with more codes than its lengths allow: an error, not a crash.
+    @Test func invalidHuffmanTableIsAnError() throws {
+        var bytes = [UInt8](DNGWriter.data(for: DNGWriterTests.image, metadata: DNGWriterTests.metadata))
+        let file = try TIFFFile(Data(bytes))
+        let offsets = try file.integers(324)
+        let dht = try #require((offsets[0]..<(offsets[0] + 200)).first { bytes[$0] == 0xFF && bytes[$0 + 1] == 0xC4 })
+        bytes[dht + 5] = 3  // three codes of one bit
+        #expect(throws: ImageReadError.self) { try DNGReader.read(Data(bytes)) }
+        // A difference category above 16.
+        var symbols = [UInt8](DNGWriter.data(for: DNGWriterTests.image, metadata: DNGWriterTests.metadata))
+        symbols[dht + 21] = 200
+        #expect(throws: ImageReadError.self) { try DNGReader.read(Data(symbols)) }
+    }
+
     @Test func damagedTileIsAnError() throws {
         var bytes = [UInt8](DNGWriter.data(for: DNGWriterTests.image, metadata: DNGWriterTests.metadata))
         let file = try TIFFFile(Data(bytes))
