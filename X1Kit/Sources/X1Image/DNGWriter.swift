@@ -62,7 +62,7 @@ public enum DNGWriter {
     /// DNG ColorMatrix1: XYZ (D65) to linear sRGB (IEC 61966-2-1), so that the
     /// scanner's values are read as linear sRGB, with no white balance
     /// (AsShotNeutral 1 1 1). [hypothesis] Provisional: the X1's primaries are
-    /// unknown; the input profile replaces it in lot 3 (docs/decisions.md).
+    /// unknown; the input profile replaces it in lot 2b (docs/decisions.md).
     public static let colorMatrix1: [Double] = [
         3.240_454_2, -1.537_138_5, -0.498_531_4,
         -0.969_266_0, 1.876_010_8, 0.041_556_0,

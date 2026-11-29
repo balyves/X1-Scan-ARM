@@ -1,0 +1,198 @@
+// SPDX-License-Identifier: MIT
+import Foundation
+
+/// What went wrong while reading an image file (lot 3a, File > Open).
+public enum ImageReadError: Error, Equatable, CustomStringConvertible {
+    /// Not a TIFF (nor a DNG or 3F, which are TIFF containers).
+    case notTIFF
+    /// The file ends before a structure it announces.
+    case truncated
+    /// A tag the image needs is missing.
+    case missingTag(UInt16)
+    /// A layout this reader does not handle (compression, bit depth…).
+    case unsupported(String)
+    /// The compressed data is damaged.
+    case corrupt(String)
+
+    public var description: String {
+        switch self {
+        case .notTIFF: "not a TIFF file"
+        case .truncated: "the file is truncated"
+        case .missingTag(let tag): "tag \(tag) is missing"
+        case .unsupported(let what): "not supported: \(what)"
+        case .corrupt(let what): "damaged data: \(what)"
+        }
+    }
+}
+
+/// A minimal TIFF container reader (TIFF 6.0, classic, little- or
+/// big-endian): the first IFD's entries and their values. It reads only what
+/// File > Open needs (lot 3a); private tags are listed but never decoded here.
+public struct TIFFFile: Sendable {
+    public struct Entry: Sendable, Hashable {
+        public var type: UInt16
+        public var count: Int
+        /// Offset of the value in the file (inside the entry when it fits in 4 bytes).
+        public var valueOffset: Int
+    }
+
+    public let bytes: [UInt8]
+    public let bigEndian: Bool
+    /// The first IFD (IFD 0).
+    public let entries: [UInt16: Entry]
+
+    public init(_ data: Data) throws(ImageReadError) {
+        self.bytes = [UInt8](data)
+        guard bytes.count >= 8 else { throw .notTIFF }
+        switch (bytes[0], bytes[1]) {
+        case (0x49, 0x49): bigEndian = false
+        case (0x4D, 0x4D): bigEndian = true
+        default: throw .notTIFF
+        }
+        let magic = Self.u16(bytes, 2, bigEndian)
+        guard magic == 42 else { throw magic == 43 ? .unsupported("BigTIFF") : .notTIFF }
+        let ifd = Int(Self.u32(bytes, 4, bigEndian))
+        guard ifd >= 8, ifd + 2 <= bytes.count else { throw .truncated }
+        let count = Int(Self.u16(bytes, ifd, bigEndian))
+        guard ifd + 2 + 12 * count <= bytes.count else { throw .truncated }
+        var entries: [UInt16: Entry] = [:]
+        for index in 0..<count {
+            let at = ifd + 2 + 12 * index
+            let type = Self.u16(bytes, at + 2, bigEndian)
+            let n = Int(Self.u32(bytes, at + 4, bigEndian))
+            let size = Self.typeSize(type)
+            let total = size * n
+            let offset = total <= 4 ? at + 8 : Int(Self.u32(bytes, at + 8, bigEndian))
+            // An entry pointing outside the file is skipped (a damaged private tag
+            // must not stop the image); a needed tag then reads as missing.
+            guard offset >= 0, offset + total <= bytes.count else { continue }
+            entries[Self.u16(bytes, at, bigEndian)] = Entry(type: type, count: n, valueOffset: offset)
+        }
+        self.entries = entries
+    }
+
+    /// Unsigned integer values (BYTE, SHORT, LONG) of `tag`.
+    public func integers(_ tag: UInt16) throws(ImageReadError) -> [Int] {
+        guard let entry = entries[tag] else { throw .missingTag(tag) }
+        var out: [Int] = []
+        out.reserveCapacity(entry.count)
+        for index in 0..<entry.count {
+            switch entry.type {
+            case 3: out.append(Int(Self.u16(bytes, entry.valueOffset + 2 * index, bigEndian)))
+            case 4: out.append(Int(Self.u32(bytes, entry.valueOffset + 4 * index, bigEndian)))
+            case 1, 7: out.append(Int(bytes[entry.valueOffset + index]))
+            default: throw .unsupported("type \(entry.type) for tag \(tag)")
+            }
+        }
+        return out
+    }
+
+    /// The first value of `tag`, or `defaultValue` when the tag is absent.
+    public func integer(_ tag: UInt16, default defaultValue: Int? = nil) throws(ImageReadError) -> Int {
+        if entries[tag] == nil, let defaultValue { return defaultValue }
+        guard let first = try integers(tag).first else { throw .missingTag(tag) }
+        return first
+    }
+
+    /// ASCII value of `tag`, up to its first NUL; nil when absent.
+    public func ascii(_ tag: UInt16) -> String? {
+        guard let entry = entries[tag], entry.type == 2 else { return nil }
+        let slice = bytes[entry.valueOffset..<(entry.valueOffset + entry.count)]
+        return String(decoding: slice.prefix { $0 != 0 }, as: UTF8.self)
+    }
+
+    static func typeSize(_ type: UInt16) -> Int {
+        switch type {
+        case 1, 2, 6, 7: 1
+        case 3, 8: 2
+        case 4, 9, 11: 4
+        case 5, 10, 12: 8
+        default: 1
+        }
+    }
+
+    static func u16(_ b: [UInt8], _ o: Int, _ big: Bool) -> UInt16 {
+        big ? UInt16(b[o]) << 8 | UInt16(b[o + 1]) : UInt16(b[o + 1]) << 8 | UInt16(b[o])
+    }
+
+    static func u32(_ b: [UInt8], _ o: Int, _ big: Bool) -> UInt32 {
+        big ? UInt32(b[o]) << 24 | UInt32(b[o + 1]) << 16 | UInt32(b[o + 2]) << 8 | UInt32(b[o + 3])
+            : UInt32(b[o + 3]) << 24 | UInt32(b[o + 2]) << 16 | UInt32(b[o + 1]) << 8 | UInt32(b[o])
+    }
+}
+
+/// An image read from a file, as RGB 16-bit samples, with what the file said
+/// about its own samples.
+public struct DecodedImage: Sendable, Equatable {
+    public var image: RGB16Image
+    /// 1 for a grey file (its channel copied to R, G and B), 3 for RGB.
+    public var sourceChannels: Int
+    /// Bits per sample in the file (8 or 16); 8-bit values are scaled to 16 bits.
+    public var sourceBits: Int
+
+    public init(image: RGB16Image, sourceChannels: Int, sourceBits: Int) {
+        self.image = image
+        self.sourceChannels = sourceChannels
+        self.sourceBits = sourceBits
+    }
+}
+
+/// Reads the pixels of IFD 0 of an uncompressed TIFF: strips, 8 or 16 bits,
+/// 1 (grey) or 3 (RGB) samples, interleaved. This covers the 3F files of
+/// FlexColor as `docs/format-3f.md` describes them (big-endian, RGB 16-bit,
+/// one strip). Nothing else is read: no settings, no private tags, no serial
+/// number (docs/decisions.md, "Existing 3F files").
+public enum TIFFImageReader {
+    public static func read(_ data: Data) throws(ImageReadError) -> DecodedImage {
+        try read(TIFFFile(data))
+    }
+
+    public static func read(_ file: TIFFFile) throws(ImageReadError) -> DecodedImage {
+        let width = try file.integer(256), height = try file.integer(257)
+        guard width > 0, height > 0, width <= 65_535, height <= 65_535 else { throw .unsupported("size \(width) × \(height)") }
+        let compression = try file.integer(259, default: 1)
+        guard compression == 1 else { throw .unsupported("compression \(compression)") }
+        let channels = try file.integer(277, default: 1)
+        guard channels == 1 || channels == 3 else { throw .unsupported("\(channels) samples per pixel") }
+        let bitsList = try file.integers(258)
+        let bits = bitsList.first ?? 1
+        guard bits == 8 || bits == 16, bitsList.allSatisfy({ $0 == bits }) else { throw .unsupported("\(bits) bits per sample") }
+        let planar = try file.integer(284, default: 1)
+        guard planar == 1 || channels == 1 else { throw .unsupported("planar configuration \(planar)") }
+        let photometric = try file.integer(262, default: channels == 3 ? 2 : 1)
+        guard (channels == 3 && photometric == 2) || (channels == 1 && (photometric == 0 || photometric == 1)) else {
+            throw .unsupported("photometric interpretation \(photometric)")
+        }
+        let offsets = try file.integers(273), counts = try file.integers(279)
+        let rowsPerStrip = try file.integer(278, default: height)
+        guard offsets.count == counts.count, !offsets.isEmpty, rowsPerStrip > 0 else { throw .unsupported("strip layout") }
+
+        let bytesPerSample = bits / 8
+        let rowBytes = width * channels * bytesPerSample
+        let bytes = file.bytes
+        let big = file.bigEndian
+        var samples = [UInt16](repeating: 0, count: width * height * 3)
+        try samples.withUnsafeMutableBufferPointer { (out: inout UnsafeMutableBufferPointer<UInt16>) throws(ImageReadError) in
+            for y in 0..<height {
+                let strip = y / rowsPerStrip
+                guard strip < offsets.count else { throw .truncated }
+                let start = offsets[strip] + (y % rowsPerStrip) * rowBytes
+                guard start >= 0, start + rowBytes <= bytes.count,
+                      (y % rowsPerStrip + 1) * rowBytes <= counts[strip] else { throw .truncated }
+                for x in 0..<width {
+                    for c in 0..<3 {
+                        let source = start + (x * channels + (channels == 3 ? c : 0)) * bytesPerSample
+                        var value: UInt16 = bits == 16
+                            ? (big ? UInt16(bytes[source]) << 8 | UInt16(bytes[source + 1])
+                                   : UInt16(bytes[source + 1]) << 8 | UInt16(bytes[source]))
+                            : UInt16(bytes[source]) * 257
+                        if channels == 1 && photometric == 0 { value = 65_535 - value }  // WhiteIsZero
+                        out[(y * width + x) * 3 + c] = value
+                    }
+                }
+            }
+        }
+        return DecodedImage(image: RGB16Image(width: width, height: height, samples: samples),
+                            sourceChannels: channels, sourceBits: bits)
+    }
+}
