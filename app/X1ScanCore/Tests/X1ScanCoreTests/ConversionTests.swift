@@ -184,3 +184,50 @@ struct RecipeV3Tests {
         #expect(recipe.conversion?.profile == .neutral && recipe.conversion?.base == nil)
     }
 }
+
+/// User's tests of 2026-11-29: a band outside the film along an edge set the levels.
+struct FilmAreaTests {
+    /// 400 × 300: a dark neutral band (the holder, 5 %) in columns 0-29, a
+    /// light band (light beside the film) in rows 0-14, film elsewhere.
+    static func image(textureInBand: Bool = false) -> RGB16Image {
+        var samples: [UInt16] = []
+        samples.reserveCapacity(400 * 300 * 3)
+        for y in 0..<300 {
+            for x in 0..<400 {
+                let film: [Double] = [0.55, 0.36, 0.27].map { (t: Double) -> Double in t * (0.6 + 0.4 * Double((x * 7 + y * 3) % 50) / 50) }
+                var t: [Double] = film
+                if x < 30 { t = [0.05, 0.05, 0.05].map { textureInBand ? $0 * (1 + Double(y % 30) / 10) : $0 } }
+                if y < 15 { t = [0.93, 0.93, 0.93] }
+                for c in 0..<3 { samples.append(UInt16((t[c] * 65_535).rounded())) }
+            }
+        }
+        return RGB16Image(width: 400, height: 300, samples: samples)
+    }
+
+    @Test func bandsOutsideTheFilmAreLeftOut() {
+        let area = ConversionAnalysis.filmArea(Self.image(), within: PixelRect(x: 0, y: 0, width: 400, height: 300))
+        #expect(area.x >= 30 && area.x <= 34 && area.y >= 15 && area.y <= 19, "\(area)")
+        #expect(area.x + area.width == 400 && area.y + area.height == 300)
+    }
+
+    @Test func noBandNoChange() {
+        let samples: [UInt16] = (0..<(400 * 100 * 3)).map { (i: Int) -> UInt16 in
+            let x: Int = (i / 3) % 400
+            let t: Double = 0.4 * pow(10, -0.8 * Double(x) / 400)
+            return UInt16((t * 65_535).rounded())
+        }
+        let image = RGB16Image(width: 400, height: 100, samples: samples)
+        let frame = PixelRect(x: 0, y: 0, width: 400, height: 100)
+        #expect(ConversionAnalysis.filmArea(image, within: frame) == frame)
+    }
+
+    /// At margin 0 the band no longer sets the white: the levels are the film's.
+    @Test func marginZeroIsEnough() {
+        var settings = ConversionSettings(filmType: .colorNegative)
+        settings.base = FilmBase(transmission: [0.55, 0.36, 0.27], origin: .measured)
+        settings.setMargin(0)
+        let parameters = ConversionAnalysis.parameters(for: Self.image(), settings: settings, frame: nil)
+        // The film's densest part is at most log10(1 / 0.6) ≈ 0.22 above the base; the band would be above 1.
+        #expect(parameters.high.allSatisfy { $0 < 0.3 }, "\(parameters.high)")
+    }
+}

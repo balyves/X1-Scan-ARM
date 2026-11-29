@@ -75,9 +75,14 @@ public struct ConversionParameters: Sendable, Hashable {
 /// the estimated base, the provisional levels.
 public enum ConversionAnalysis {
     /// Samples at or above this value in any channel are left out of the
-    /// estimated base: light passing beside the film, perforations, slits of
-    /// the holder (user's decision of 2026-11-29). About 95 % of full scale.
+    /// estimated base and of a negative's levels: light passing beside the
+    /// film, perforations, slits of the holder (user's decisions of
+    /// 2026-11-29). About 95 % of full scale.
     public static let saturationLimit: UInt16 = 62_258
+    /// Samples at or below this value in every channel are left out of the
+    /// levels: opaque parts outside the film (the holder's mask), which
+    /// would become white in a positive. About 0.2 % of full scale.
+    public static let blackLimit: UInt16 = 131
     /// Fraction of the brightest pixels averaged into the estimated base.
     public static let baseFraction = 0.001
     /// At most this many pixels are read by a measure (a regular grid).
@@ -154,13 +159,91 @@ public enum ConversionAnalysis {
         if settings.filmType.isNegative {
             parameters.base = settings.base?.transmission ?? estimateBase(image) ?? [1, 1, 1]
         }
-        let region = analysisRegion(width: image.width, height: image.height, frame: frame,
+        // Bands outside the film along the edges (the holder's mask, light beside the
+        // film) are found and left out first, so that a small margin is enough.
+        let film = filmArea(image, within: frame ?? PixelRect(x: 0, y: 0, width: image.width, height: image.height))
+        let region = analysisRegion(width: image.width, height: image.height, frame: film,
                                     margin: settings.analysisMargin)
         let levels = self.levels(image, parameters: parameters, region: region,
                                  black: settings.blackPercentile, white: settings.whitePercentile)
         parameters.low = levels.low
         parameters.high = levels.high
         return parameters
+    }
+
+    /// Outer share of each side searched for a band outside the film.
+    static let bandSearch = 0.15
+    /// A band is uniform (its lines' mean log luminance varies less than this) …
+    static let bandUniformity = 0.2
+    /// … and ends with a jump larger than this (log10 of the luminance: a factor of 2).
+    static let bandJump = 0.3
+
+    /// `frame` without the bands outside the film along its edges (lot 3a,
+    /// user's tests of 2026-11-29: the holder's edge, about 5 % transmission,
+    /// neutral, set the white of the levels). A band is uniform from the
+    /// edge, then the luminance jumps; everything up to where the inside's
+    /// level is reached is left out. Edges without such a band stay.
+    public static func filmArea(_ image: RGB16Image, within frame: PixelRect) -> PixelRect {
+        guard frame.width >= 20, frame.height >= 20 else { return frame }
+        let columns = lineMeans(image, frame: frame, alongColumns: true)
+        let rows = lineMeans(image, frame: frame, alongColumns: false)
+        let left = band(columns), right = band(columns.reversed())
+        let top = band(rows), bottom = band(rows.reversed())
+        let width = frame.width - left - right, height = frame.height - top - bottom
+        guard width >= frame.width / 2, height >= frame.height / 2 else { return frame }  // not a film edge
+        return PixelRect(x: frame.x + left, y: frame.y + top, width: width, height: height)
+    }
+
+    /// Mean log10 luminance of each column (or row) of `frame`, on a regular grid.
+    static func lineMeans(_ image: RGB16Image, frame: PixelRect, alongColumns: Bool) -> [Double] {
+        let lines = alongColumns ? frame.width : frame.height
+        let across = alongColumns ? frame.height : frame.width
+        let step = max(1, across / 200)
+        var means = [Double](repeating: 0, count: lines)
+        image.samples.withUnsafeBufferPointer { s in
+            for line in 0..<lines {
+                var sum = 0.0, count = 0
+                var k = 0
+                while k < across {
+                    let x = alongColumns ? frame.x + line : frame.x + k
+                    let y = alongColumns ? frame.y + k : frame.y + line
+                    let i = (y * image.width + x) * 3
+                    sum += Double(Int(s[i]) + Int(s[i + 1]) + Int(s[i + 2]))
+                    count += 1
+                    k += step
+                }
+                means[line] = log10(max(sum / Double(max(count, 1)), 1))
+            }
+        }
+        return means
+    }
+
+    /// Lines to leave out from the start of `means`: 0 without a band.
+    static func band<C: Collection>(_ means: C) -> Int where C.Element == Double, C.Index == Int {
+        let values = Array(means)
+        let search = max(2, Int(Double(values.count) * bandSearch))
+        guard values.count > 2 * search else { return 0 }
+        // The steepest jump in the outer strip.
+        var jump = 0, size = 0.0
+        for i in 0..<(search - 1) where abs(values[i + 1] - values[i]) > size {
+            size = abs(values[i + 1] - values[i])
+            jump = i
+        }
+        // Spread over a few lines (a soft edge): measure the jump across 1 % of the side.
+        let span = max(1, values.count / 100)
+        let before = values[max(jump - span, 0)], after = values[min(jump + 1 + span, values.count - 1)]
+        guard abs(after - before) >= bandJump else { return 0 }
+        let outer = values[0...max(jump - span, 0)]
+        let mean = outer.reduce(0, +) / Double(outer.count)
+        guard outer.allSatisfy({ abs($0 - mean) <= bandUniformity }) else { return 0 }
+        // Inward through the soft edge, until the inside's level (the median of the
+        // next strip), at most 3 % of the side past the jump: a scene that changes
+        // near the edge is not eaten.
+        let inside = values[search..<(2 * search)].sorted()[search / 2]
+        let limit = min(jump + 1 + 3 * span, 2 * search)
+        var end = jump + 1
+        while end < limit, abs(values[end] - inside) > 0.05 { end += 1 }
+        return end
     }
 
     /// Histogram bins of the levels, over the range of the working value.
@@ -184,7 +267,14 @@ public enum ConversionAnalysis {
                 var x = region.x
                 while x < region.x + region.width {
                     let i = (y * image.width + x) * 3
-                    let t = (Double(s[i]) / 65_535, Double(s[i + 1]) / 65_535, Double(s[i + 2]) / 65_535)
+                    let r = s[i], g = s[i + 1], b = s[i + 2]
+                    // Light beside the film and opaque parts outside it are not the image
+                    // (user's tests of 2026-11-29): left out, so that a small margin is enough.
+                    // On a negative only: a slide's deep shadows and bright highlights are the image.
+                    let saturated = r >= saturationLimit || g >= saturationLimit || b >= saturationLimit
+                    let opaque = r <= blackLimit && g <= blackLimit && b <= blackLimit
+                    if parameters.mode != .positive && (saturated || opaque) { x += step; continue }
+                    let t = (Double(r) / 65_535, Double(g) / 65_535, Double(b) / 65_535)
                     for c in 0..<3 {
                         let w = parameters.working(t, channel: c)
                         let bin = Int(((w - range.lowerBound) / width * Double(bins)).rounded(.down))
@@ -197,6 +287,7 @@ public enum ConversionAnalysis {
             }
         }
         var low = [0.0, 0.0, 0.0], high = [1.0, 1.0, 1.0]
+        guard count > 0 else { return (low, parameters.mode == .positive ? high : [2, 2, 2]) }
         for c in 0..<3 {
             low[c] = percentile(histograms[c], total: count, fraction: black, range: range)
             high[c] = percentile(histograms[c], total: count, fraction: white, range: range)

@@ -93,6 +93,13 @@ struct DisplayConversionTests {
         let raw = try DNGReader.read(Data(contentsOf: negative)).image.samples
         #expect(Int(raw[40 * 3 + 1]) > 20_000, "the clear edge stays clear in the negative")
         #expect(negative != positive)
+        // The TIFF and the positive DNG hold the same pixels (user's tests of 2026-11-29):
+        // what differs when they are opened comes from the applications, not from X1 Scan.
+        model.exportSettings.fileType = .tiff
+        model.exportSettings.compression = .none
+        guard case .success(let tiff) = await model.export() else { Issue.record("export failed"); return }
+        let tiffSamples = try TIFFImageReader.read(Data(contentsOf: tiff)).image.samples
+        #expect(tiffSamples == converted)
         // Opened again, the positive DNG is not converted a second time.
         _ = await model.openImage(at: positive)
         #expect(model.activeConversion == nil && model.filmType == .positive)

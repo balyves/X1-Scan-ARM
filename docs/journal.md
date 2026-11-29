@@ -1264,3 +1264,25 @@ MMEL2). Registry listings read only, kept outside the repository.
 - Lot 3a+ added to the roadmap: the rule scrolling the image near the
   edge, a Metadata tool in the tool column.
 
+## 2026-11-29: lot 3a, user's tests of stop 2
+
+- Opening, exports, margin and roll work. The base pipette's cursor is
+  now an eyedropper.
+- A margin of 0 gave a dark, blue-green positive on an archive copy: the
+  holder's edge along one side (about 5 % transmission, neutral, not
+  saturated) set the white of the levels **[confirmed]** (measured on the
+  file: 80 columns, density 1.1 above the base against 0.24-0.35 for the
+  image). The levels now leave out such bands on their own, and pixels
+  near saturation or opaque; on the eight archive copies a margin of 0
+  gives a readable, nearly neutral positive.
+- Black anchored on the base (the user's option 1): measured on the eight
+  copies, it changes nothing on seven (the black percentiles sit on the
+  base within 0.01 D) and would make the blue brighter on the eighth; not
+  applied (docs/decisions.md, open point).
+- TIFF and positive DNG exports hold the same pixels **[confirmed]** (a
+  test reads both back). What differs on opening comes from the
+  applications: the 16-bit TIFF is linear without an ICC profile, so an
+  image editor reads it in its working space (gamma about 2.2: darker,
+  more contrasted); Lightroom renders the DNG with its own tone curve on
+  top of the DNG's linear colour matrix (brighter, more contrasted).
+

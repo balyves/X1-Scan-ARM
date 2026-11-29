@@ -15,14 +15,15 @@ L’onglet Développer (⌥⌘3) transforme l’image affichée en positif. Rien
 ## Niveaux de départ {#levels}
 
 - Pour que le positif soit lisible avant les réglages de tons d’une version ultérieure, chaque canal est étiré entre ses valeurs les plus sombres et les plus claires : 0,1 % des pixels sous le noir, 0,1 % au-dessus du blanc.
-- Ces niveaux sont mesurés à l’intérieur du cadre (toute l’image sur un scan, ou sans cadre), moins la marge d’analyse de chaque côté, pour que le bord du film ne compte pas. Ils sont provisoires : l’Auto et les curseurs de tons les remplaceront dans une version ultérieure.
+- Ces niveaux sont mesurés à l’intérieur du cadre (toute l’image sur un scan, ou sans cadre), moins les bandes hors film et la marge d’analyse de chaque côté ([Marge](#margin)), pour que le bord du film ne compte pas. Ils sont provisoires : l’Auto et les curseurs de tons les remplaceront dans une version ultérieure.
 - Une diapositive est étirée de la même façon, sur ses propres valeurs.
 - Comme chaque canal est étiré séparément, la base ne change pas le positif pour l’instant : ses densités sont une constante par canal, que l’étirement retire. La base est gardée dans la recette pour les tons et la couleur d’une version ultérieure.
 
 ## Marge {#margin}
 
 - Marge (Développer › Conversion) : la part du cadre écartée de chaque côté par les mesures automatiques, de 0 à 10 %, 3 % par défaut. Elle est enregistrée dans la recette.
-- Le bord vierge sert à la base, jamais aux niveaux : quand le bord du film est dans le cadre, augmentez la marge jusqu’à ce qu’il sorte de la zone mesurée.
+- Avant la marge, X1 Scan écarte de lui-même les bandes hors film le long des bords (le masque du porte-film, la lumière qui passe à côté du film) : une bande uniforme depuis le bord, puis un saut net. Sur un négatif, les pixels proches de la saturation et les pixels opaques sont aussi écartés. Une petite marge suffit alors. La recherche se fait aussi dans un cadre que vous tracez : un ciel sombre uniforme au-dessus d’un horizon clair peut être écarté des niveaux.
+- Le bord vierge sert à la base, jamais aux niveaux : si un bord du film reste dans la zone mesurée, augmentez la marge jusqu’à ce qu’il en sorte.
 
 ## Pellicule {#roll}
 

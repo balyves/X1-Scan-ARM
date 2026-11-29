@@ -311,9 +311,39 @@ final class ImageCanvasView: NSView {
         switch actingTool {
         case .hand: dragStart == nil ? .openHand : .closedHand
         case .zoom: NSEvent.modifierFlags.contains(.option) ? .zoomOut : .zoomIn
-        case .crop, .straighten, .basePipette: .crosshair
+        case .crop, .straighten: .crosshair
+        case .basePipette: Self.pipetteCursor  // user's tests of 2026-11-29: a pipette
         }
     }
+
+    /// The base pipette's cursor: the eyedropper symbol, black with a white
+    /// outline so that it shows on any image; its tip (bottom left) is the hot spot.
+    static let pipetteCursor: NSCursor = {
+        let side: CGFloat = 20
+        let configuration = NSImage.SymbolConfiguration(pointSize: 15, weight: .regular)
+        guard let name = AppIcon.basePipette.symbolName,
+              let symbol = NSImage(systemSymbolName: name, accessibilityDescription: nil)?
+            .withSymbolConfiguration(configuration) else { return .crosshair }
+        func tinted(_ color: NSColor) -> NSImage {
+            NSImage(size: symbol.size, flipped: false) { rect in
+                symbol.draw(in: rect)
+                color.set()
+                rect.fill(using: .sourceAtop)
+                return true
+            }
+        }
+        let white = tinted(.white), black = tinted(.black)
+        let image = NSImage(size: NSSize(width: side, height: side), flipped: false) { _ in
+            let origin = NSPoint(x: 2, y: 2)
+            for dx in [-1.0, 0, 1] { for dy in [-1.0, 0, 1] where dx != 0 || dy != 0 {
+                white.draw(at: NSPoint(x: origin.x + dx, y: origin.y + dy), from: .zero, operation: .sourceOver, fraction: 1)
+            } }
+            black.draw(at: origin, from: .zero, operation: .sourceOver, fraction: 1)
+            return true
+        }
+        // The tip of the symbol is at its bottom left; the hot spot counts from the top left.
+        return NSCursor(image: image, hotSpot: NSPoint(x: 3, y: side - 3))
+    }()
 
     override func resetCursorRects() {
         addCursorRect(visibleRect, cursor: toolCursor)
@@ -331,6 +361,7 @@ final class ImageCanvasView: NSView {
     override func mouseMoved(with event: NSEvent) {
         model.pointer = pixel(for: event)
         updatePointerLocation(event)
+        if dragStart == nil { toolCursor.set() }  // whatever views lie over the image
     }
 
     override func mouseExited(with event: NSEvent) {

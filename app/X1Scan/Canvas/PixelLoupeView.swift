@@ -108,7 +108,15 @@ struct PipetteOverlay: View {
     }
 }
 
-/// A hosting view that never takes a click: the overlay is only drawn.
+/// A hosting view that never takes a click nor sets the cursor: the overlay
+/// is only drawn, the canvas under it keeps its tool's cursor (user's tests of
+/// 2026-11-29: the arrow showed instead of the tool's cursor).
 final class PassThroughHostingView<Content: View>: NSHostingView<Content> {
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
+    override func resetCursorRects() {}
+    override func cursorUpdate(with event: NSEvent) {}
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        for area in trackingAreas { removeTrackingArea(area) }
+    }
 }

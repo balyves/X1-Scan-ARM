@@ -15,14 +15,15 @@ The Develop tab (⌥⌘3) turns the image shown into a positive. Nothing is sent
 ## Starting levels {#levels}
 
 - So that the positive can be read before the tone settings of a later version, each channel is stretched between its darkest and its brightest values: 0.1 % of the pixels below black, 0.1 % above white.
-- These levels are measured inside the frame (the whole image on a scan, or without a frame), minus the analysis margin on each side, so that the film edge does not count. They are provisional: Auto and the tone sliders replace them in a later version.
+- These levels are measured inside the frame (the whole image on a scan, or without a frame), minus the bands outside the film and the analysis margin on each side ([Margin](#margin)), so that the film edge does not count. They are provisional: Auto and the tone sliders replace them in a later version.
 - A slide is stretched the same way, on its own values.
 - Because each channel is stretched on its own, the base does not change the positive for now: its densities are a constant per channel, which the stretch takes away. The base is kept in the recipe for the tones and colour of a later version.
 
 ## Margin {#margin}
 
 - Margin (Develop › Conversion): the share of the frame left out on each side by the automatic measures, 0 to 10 %, 3 % by default. It is saved in the recipe.
-- The clear edge serves the base, never the levels: when the film edge is inside the frame, raise the margin until it leaves the measured area.
+- Before the margin, X1 Scan leaves out on its own the bands outside the film along the edges (the holder’s mask, light passing beside the film): a band uniform from the edge, then a clear jump. On a negative, pixels near saturation and opaque pixels are left out too. A small margin is then enough. The search also runs inside a frame you draw: a uniform dark sky above a bright horizon may be left out of the levels.
+- The clear edge serves the base, never the levels: if a film edge still shows in the measured area, raise the margin until it leaves it.
 
 ## Roll {#roll}
 

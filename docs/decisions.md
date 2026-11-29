@@ -2383,6 +2383,18 @@ User's decisions (lot 3a plan, questions 1-6, and the brief):
   pipette of lot 3b.
 - **Analysis margin**: 0-10 % of the frame on each side, 3 % by default,
   in the recipe, in Develop › Conversion.
+- **Bands outside the film** (user's tests of stop 2): before the margin,
+  the levels leave out on their own a band along an edge that is uniform
+  (its lines within 0.2 D) in the outer 15 % of the side and ends with a
+  jump of at least 0.3 D (log10 luminance), then up to 3 % of the side
+  further while the inside's level is not reached; and, on a negative,
+  the pixels near saturation or opaque (at most 0.2 % in every channel).
+  The search runs inside the frame too: a uniform dark band at the edge of
+  a drawn frame (a dark sky above a bright horizon) is left out of the
+  levels, a known limit. On the user's
+  eight archive copies a margin of 0 then gives a readable positive (the
+  holder's edge, about 5 % transmission, neutral, had set the white and
+  given a dark, blue-green image).
 - **Roll base** ("Apply to the Roll"): kept per roll name (Settings ›
   Export › Roll) in the app's preferences; a preview or scan of that roll
   without a base takes it, never an opened file; a new preview forgets the
@@ -2390,9 +2402,11 @@ User's decisions (lot 3a plan, questions 1-6, and the brief):
 - **Open point, for the user** (x1-ui review of step 7): with levels
   stretched per channel, the base is a constant per channel that the
   stretch removes, so the measured, estimated or roll base does not
-  change the positive in lot 3a (the help says so). Settling it: anchor each channel's black on the base
-  (density 0 above the base = black) with the white per channel, or leave
-  it to lot 3b's tones and colour.
+  change the positive in lot 3a (the help says so). Measured on the
+  user's archive copies (stop 2): the black percentiles already sit on
+  the base (within 0.01 D) on seven files; on the eighth the black is
+  above the base (blue 0.09 D) and anchoring it on the base would make
+  the blue brighter, not neutral. Not applied; to settle with lot 3b.
 - **Recipe version 3**: an optional `conversion` (film type, enabled,
   base with its origin and place, margin, profile, percentiles); versions
   1 and 2 still read.
