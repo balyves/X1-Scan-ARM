@@ -46,6 +46,7 @@ Cette aide décrit l’application telle qu’elle est aujourd’hui.
 - {icon:base-pipette} [Pipette de base](tool-base-pipette.md)
 - {icon:grid} [Grille](tool-grid.md)
 - {icon:exposure-zones} [Zones d’exposition](tool-exposure-zones.md)
+- {icon:metadata} [Métadonnées](tool-metadata.md)
 
 ## Index {#functions}
 
@@ -76,6 +77,7 @@ Cette aide décrit l’application telle qu’elle est aujourd’hui.
 - [Master DNG](master.md#master)
 - [Matériel et connexion](hardware.md)
 - [Métadonnées (modèles IPTC)](metadata.md)
+- [Métadonnées de l’image affichée](tool-metadata.md)
 - [Mode découverte](discovery.md)
 - [Modifier les métadonnées de fichiers…](metadata.md#files)
 - [Nom de fichier](output.md#name)

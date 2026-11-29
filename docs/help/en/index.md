@@ -46,6 +46,7 @@ This help describes the application as it is today.
 - {icon:base-pipette} [Base Pipette](tool-base-pipette.md)
 - {icon:grid} [Grid](tool-grid.md)
 - {icon:exposure-zones} [Exposure Zones](tool-exposure-zones.md)
+- {icon:metadata} [Metadata](tool-metadata.md)
 
 ## Index {#functions}
 
@@ -81,6 +82,7 @@ This help describes the application as it is today.
 - [Margin (analysis)](develop.md#margin)
 - [Master DNG](master.md#master)
 - [Metadata (IPTC templates)](metadata.md)
+- [Metadata of the image shown](tool-metadata.md)
 - [Open an image (File › Open…)](open.md)
 - [Open with](export.md#export)
 - [Orientation](prepare.md#orientation)

@@ -10132,6 +10132,222 @@
           }
         }
       }
+    },
+    "metadata.tool": {
+      "comment": "Tool column button and popover title: the IPTC metadata of the image shown",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metadata"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Métadonnées"
+          }
+        }
+      }
+    },
+    "metadata.tool.help": {
+      "comment": "Tooltip of the Metadata button of the tool column",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See and edit the metadata of the image shown; a master is never rewritten."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voir et modifier les métadonnées de l’image affichée ; un master n’est jamais réécrit."
+          }
+        }
+      }
+    },
+    "metadata.tool.noFile": {
+      "comment": "Tooltip of the disabled Metadata button (a preview is shown)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A preview has no file yet: scan, or open an image."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un aperçu n’a pas encore de fichier : numérisez, ou ouvrez une image."
+          }
+        }
+      }
+    },
+    "metadata.writes.sidecar": {
+      "comment": "Metadata popover: where the fields are written (a master, a 3F, a locked file or one without XMP)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Written in a sidecar .xmp next to the file; the file is not rewritten."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écrites dans un fichier .xmp à côté du fichier ; le fichier n’est pas réécrit."
+          }
+        }
+      }
+    },
+    "metadata.writes.inside": {
+      "comment": "Metadata popover: where the fields are written (an export with XMP)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Written in the file's XMP metadata; its pixels are not rewritten."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écrites dans les métadonnées XMP du fichier ; ses pixels ne sont pas réécrits."
+          }
+        }
+      }
+    },
+    "metadata.fill": {
+      "comment": "Metadata popover: menu of the templates of Settings › Metadata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fill from Template"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remplir avec un modèle"
+          }
+        }
+      }
+    },
+    "metadata.fill.help": {
+      "comment": "Tooltip of Fill from Template",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The template's filled fields replace those shown; nothing is written before Save."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les champs remplis du modèle remplacent ceux affichés ; rien n’est écrit avant Enregistrer."
+          }
+        }
+      }
+    },
+    "metadata.save": {
+      "comment": "Metadata popover: write the fields",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer"
+          }
+        }
+      }
+    },
+    "metadata.notWritten": {
+      "comment": "Metadata popover: the file type is not handled",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This file's metadata cannot be written."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les métadonnées de ce fichier ne peuvent pas être écrites."
+          }
+        }
+      }
+    },
+    "metadata.unreadable": {
+      "comment": "Metadata popover: its XMP could not be parsed",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file's XMP metadata cannot be read."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les métadonnées XMP du fichier ne peuvent pas être lues."
+          }
+        }
+      }
+    },
+    "metadata.tool.noMaster": {
+      "comment": "Tooltip of the disabled Metadata button (a scan without its master)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The scan's master is not saved yet."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le master de la numérisation n’est pas encore enregistré."
+          }
+        }
+      }
+    },
+    "metadata.keptInMaster": {
+      "comment": "Metadata popover note: a field written in the master cannot be removed",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An author or copyright emptied here stays inside the master and shows again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un auteur ou un copyright vidé ici reste dans le master et réapparaît."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

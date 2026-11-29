@@ -25,6 +25,9 @@ struct ToolColumnView: View {
             separator
             gridButton
             zonesButton
+            separator
+            // File (lot 3a+): the metadata of the image shown.
+            MetadataToolButton(model: model)
             Spacer(minLength: 0)
         }
         .padding(.vertical, 10)
@@ -115,7 +118,7 @@ struct ToolColumnView: View {
 
 /// A button of the column: its symbol, tinted with a light background when
 /// the tool is selected or the display it shows is on; dimmed when disabled.
-private struct ToolIcon: View {
+struct ToolIcon: View {
     let icon: AppIcon
     let highlighted: Bool
     @Environment(\.isEnabled) private var isEnabled

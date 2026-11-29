@@ -58,19 +58,22 @@ public enum MetadataEditor {
     }
 
     /// Applies `template` to `url`.
+    /// `clearing` (lot 3a+, the Metadata tool): properties removed as well,
+    /// fields emptied by the user.
     public static func apply(_ template: MetadataTemplate, to url: URL, date: Date = Date(),
+                             clearing: [(prefix: String, name: String)] = [],
                              fileManager: FileManager = .default) -> Outcome {
         let ext = url.pathExtension.lowercased()
         guard handledExtensions.contains(ext) else { return .skipped }
         if readOnlyExtensions.contains(ext) || isProtected(url, fileManager: fileManager) {
-            return writeSidecar(template, for: url, date: date, fileManager: fileManager)
+            return writeSidecar(template, for: url, date: date, clearing: clearing, fileManager: fileManager)
         }
         do {
             let data = try Data(contentsOf: url)
             guard let packet = TIFFXMP.packet(in: data), !isMasterPacket(packet) else {
-                return writeSidecar(template, for: url, date: date, fileManager: fileManager)
+                return writeSidecar(template, for: url, date: date, clearing: clearing, fileManager: fileManager)
             }
-            let merged = try XMPMerge.apply(template, to: packet, date: date)
+            let merged = try XMPMerge.apply(template, to: packet, date: date, clearing: clearing)
             let patched = try TIFFXMP.replacingPacket(in: data, with: merged)
             // A copy beside it, then swapped in: the file is never left half written.
             let temporary = url.deletingLastPathComponent().appending(path: ".x1scan-\(UUID().uuidString).tmp")
@@ -128,11 +131,11 @@ public enum MetadataEditor {
     }
 
     static func writeSidecar(_ template: MetadataTemplate, for url: URL, date: Date,
-                             fileManager: FileManager) -> Outcome {
+                             clearing: [(prefix: String, name: String)] = [], fileManager: FileManager) -> Outcome {
         let sidecar = sidecarURL(for: url, fileManager: fileManager)
         do {
             let existing = fileManager.fileExists(atPath: sidecar.path) ? try Data(contentsOf: sidecar) : nil
-            let merged = try XMPMerge.apply(template, to: existing, date: date)
+            let merged = try XMPMerge.apply(template, to: existing, date: date, clearing: clearing)
             try merged.write(to: sidecar, options: .atomic)
             return .sidecar(sidecar)
         } catch {
@@ -147,7 +150,8 @@ public enum XMPMerge {
     public enum MergeError: Error { case noDescription }
 
     /// `packet` nil: a new packet with the template only.
-    public static func apply(_ template: MetadataTemplate, to packet: Data?, date: Date) throws -> Data {
+    public static func apply(_ template: MetadataTemplate, to packet: Data?, date: Date,
+                             clearing: [(prefix: String, name: String)] = []) throws -> Data {
         let source = packet ?? Data(XMPPacket.empty(date: date).utf8)
         let document = try XMLDocument(data: source, options: [.nodePreserveWhitespace])
         let rdf = "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
@@ -158,7 +162,7 @@ public enum XMPMerge {
         }
         let uris = Dictionary(uniqueKeysWithValues: XMPNamespaces.all.map { ($0.prefix, $0.uri) })
         // Remove what the template replaces, as element or attribute.
-        for (prefix, name) in template.writtenProperties {
+        for (prefix, name) in template.writtenProperties + clearing {
             guard let uri = uris[prefix] else { continue }
             for child in description.children ?? [] {
                 if let element = child as? XMLElement, element.localName == name, element.uri == uri { element.detach() }

@@ -1775,6 +1775,18 @@ public final class AppModel {
         leavePipetteIfUnavailable()
     }
 
+    // MARK: Metadata of the image shown (lot 3a+)
+
+    /// The file whose metadata the Metadata tool shows: the opened file, or
+    /// the saved scan's master; nil for a preview (no file yet).
+    public var metadataFileURL: URL? {
+        switch imageKind {
+        case .file: openedImage?.url
+        case .scan: scanMaster
+        case .preview: nil
+        }
+    }
+
     // MARK: Roll base (lot 3a; the roll's finer management comes with lot 6)
 
     /// The roll named in the export settings ({roll}), trimmed; empty: none.

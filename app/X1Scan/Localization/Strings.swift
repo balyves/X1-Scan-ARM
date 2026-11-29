@@ -1125,3 +1125,49 @@ extension Strings {
         String(localized: "pipette.base.cancelAction", defaultValue: "Cancel the measures and leave the pipette", comment: "VoiceOver action of the image while the base pipette is active (same as Esc)")
     }
 }
+
+/// The Metadata tool (lot 3a+).
+extension Strings {
+    static var metadataTool: String {
+        String(localized: "metadata.tool", defaultValue: "Metadata", comment: "Tool column button and popover title: the IPTC metadata of the image shown")
+    }
+    static var metadataToolHelp: String {
+        String(localized: "metadata.tool.help", defaultValue: "See and edit the metadata of the image shown; a master is never rewritten.", comment: "Tooltip of the Metadata button of the tool column")
+    }
+    static var metadataToolNoFile: String {
+        String(localized: "metadata.tool.noFile", defaultValue: "A preview has no file yet: scan, or open an image.", comment: "Tooltip of the disabled Metadata button (a preview is shown)")
+    }
+    static var metadataWritesSidecar: String {
+        String(localized: "metadata.writes.sidecar", defaultValue: "Written in a sidecar .xmp next to the file; the file is not rewritten.", comment: "Metadata popover: where the fields are written (a master, a 3F, a locked file or one without XMP)")
+    }
+    static var metadataWritesInside: String {
+        String(localized: "metadata.writes.inside", defaultValue: "Written in the file's XMP metadata; its pixels are not rewritten.", comment: "Metadata popover: where the fields are written (an export with XMP)")
+    }
+    static var metadataFillFromTemplate: String {
+        String(localized: "metadata.fill", defaultValue: "Fill from Template", comment: "Metadata popover: menu of the templates of Settings › Metadata")
+    }
+    static var metadataFillHelp: String {
+        String(localized: "metadata.fill.help", defaultValue: "The template's filled fields replace those shown; nothing is written before Save.", comment: "Tooltip of Fill from Template")
+    }
+    static var metadataSave: String {
+        String(localized: "metadata.save", defaultValue: "Save", comment: "Metadata popover: write the fields")
+    }
+    static var metadataUntitled: String {
+        String(localized: "Untitled", comment: "Settings > Metadata: placeholder of an empty template name")
+    }
+    static var metadataNotWritten: String {
+        String(localized: "metadata.notWritten", defaultValue: "This file's metadata cannot be written.", comment: "Metadata popover: the file type is not handled")
+    }
+    static var metadataUnreadable: String {
+        String(localized: "metadata.unreadable", defaultValue: "The file's XMP metadata cannot be read.", comment: "Metadata popover: its XMP could not be parsed")
+    }
+}
+
+extension Strings {
+    static var metadataToolNoMaster: String {
+        String(localized: "metadata.tool.noMaster", defaultValue: "The scan's master is not saved yet.", comment: "Tooltip of the disabled Metadata button (a scan without its master)")
+    }
+    static var metadataKeptInMaster: String {
+        String(localized: "metadata.keptInMaster", defaultValue: "An author or copyright emptied here stays inside the master and shows again.", comment: "Metadata popover note: a field written in the master cannot be removed")
+    }
+}
