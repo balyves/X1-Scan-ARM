@@ -14,6 +14,7 @@ The Output tab (⌥⌘4) sets the exported file.
 
 - RGB 16-bit linear, RGB 8-bit sRGB, Grey 16-bit linear or Grey 8-bit sRGB.
 - 8-bit uses a provisional sRGB curve and profile. It has fewer levels than 16-bit linear.
+- 16-bit linear: a converted image ([Develop](develop.md)) carries a linear sRGB (or linear grey) profile, so that Photoshop shows it as X1 Scan does; the scanner’s raw values, not converted, carry no profile.
 
 ## Compression {#compression}
 

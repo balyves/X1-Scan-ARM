@@ -14,6 +14,7 @@ L’onglet Sortie (⌥⌘4) règle le fichier exporté.
 
 - RVB 16 bits linéaire, RVB 8 bits sRVB, Gris 16 bits linéaire ou Gris 8 bits sRVB.
 - Le 8 bits utilise une courbe et un profil sRVB provisoires. Il a moins de niveaux que le 16 bits linéaire.
+- 16 bits linéaire : une image convertie ([Développer](develop.md)) porte un profil sRVB linéaire (ou gris linéaire), pour que Photoshop l’affiche comme X1 Scan ; les valeurs brutes du scanner, non converties, ne portent pas de profil.
 
 ## Compression {#compression}
 

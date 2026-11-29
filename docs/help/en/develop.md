@@ -35,4 +35,5 @@ The Develop tab (⌥⌘3) turns the image shown into a positive. Nothing is sent
 
 - The image is converted on the graphics processor, in 32-bit floating point, from the 16-bit pixels. On the screen, a reduced copy that matches the zoom is converted, so that a change stays fluid on a large scan.
 - Export as TIFF writes the positive, turned, straightened and cropped first, then converted with the same values as the screen.
-- Export as DNG holds the positive (the converted pixels, linear), or the pixels as scanned when Output › Content says so; the geometry stays an instruction for Lightroom and Camera Raw. Lightroom adds its own tone curve: the positive looks more contrasted there than on the screen.
+- Export as DNG holds the positive (the converted pixels, linear), or the pixels as scanned when Output › Content says so; the geometry stays an instruction for Lightroom and Camera Raw. The positive carries a linear tone curve, so that Lightroom does not add its own curve on top; a DNG “As scanned” is a negative to develop, without it.
+- The TIFF and the positive DNG hold the same pixels. The TIFF carries a linear sRGB profile: an image editor shows it as the screen does.

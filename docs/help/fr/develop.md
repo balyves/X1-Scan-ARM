@@ -35,4 +35,5 @@ L’onglet Développer (⌥⌘3) transforme l’image affichée en positif. Rien
 
 - L’image est convertie par le processeur graphique, en virgule flottante 32 bits, à partir des pixels 16 bits. À l’écran, une copie réduite adaptée au zoom est convertie, pour qu’un réglage reste fluide sur un grand scan.
 - L’export en TIFF écrit le positif, d’abord tourné, redressé et recadré, puis converti avec les mêmes valeurs qu’à l’écran.
-- L’export en DNG contient le positif (les pixels convertis, linéaires), ou les pixels tels que numérisés si Sortie › Contenu le demande ; la géométrie reste une instruction pour Lightroom et Camera Raw. Lightroom ajoute sa propre courbe de tons : le positif y paraît plus contrasté qu’à l’écran.
+- L’export en DNG contient le positif (les pixels convertis, linéaires), ou les pixels tels que numérisés si Sortie › Contenu le demande ; la géométrie reste une instruction pour Lightroom et Camera Raw. Le positif porte une courbe de tons linéaire, pour que Lightroom n’ajoute pas sa propre courbe ; un DNG « Tel que numérisé » est un négatif à développer, sans elle.
+- Le TIFF et le DNG positif contiennent les mêmes pixels. Le TIFF porte un profil sRVB linéaire : un logiciel d’image l’affiche comme l’écran.

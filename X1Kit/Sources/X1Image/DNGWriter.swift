@@ -37,6 +37,10 @@ public struct DNGMetadata: Sendable, Hashable {
     public var ownerName: String?
     /// TIFF Orientation, 1...8 (an export's instruction; the master's is 1).
     public var orientation: UInt16 = 1
+    /// A linear ProfileToneCurve (lot 3a, user's decision of 2026-11-29): for a
+    /// positive already rendered by X1 Scan, so that a raw developer does not
+    /// add its default tone curve. Off for a master (a negative to develop).
+    public var linearToneCurve = false
 
     public init(software: String, date: Date, timeZone: TimeZone = .current, resolution: Int, xmp: Data? = nil,
                 description: String? = nil, lensModel: String? = nil, ownerName: String? = nil) {
@@ -117,6 +121,7 @@ public enum DNGWriter {
         ifd.srationals(50_730, [(0, 1)])                             // BaselineExposure
         ifd.short(50_778, 21)                                        // CalibrationIlluminant1: D65
         ifd.ascii(50_936, DNGMetadata.profileName)                   // ProfileName
+        if metadata.linearToneCurve { ifd.floats(50_940, [0, 0, 1, 1]) }  // ProfileToneCurve: identity
         return IFDBuilder.file(ifd: ifd, exif: exif, tiles: tiles)
     }
 
@@ -190,6 +195,11 @@ struct IFDBuilder {
     mutating func srationals(_ tag: UInt16, _ values: [(Int32, Int32)]) {
         let data = values.reduce(into: Data()) { $0 += le32(UInt32(bitPattern: $1.0)) + le32(UInt32(bitPattern: $1.1)) }
         entries.append(Entry(tag: tag, type: 10, count: UInt32(values.count), data: data))
+    }
+    /// FLOAT (IEEE 754 single precision).
+    mutating func floats(_ tag: UInt16, _ values: [Float]) {
+        let data = values.reduce(into: Data()) { $0 += le32($1.bitPattern) }
+        entries.append(Entry(tag: tag, type: 11, count: UInt32(values.count), data: data))
     }
     /// ASCII, NUL-terminated; characters outside ASCII become "?".
     mutating func ascii(_ tag: UInt16, _ text: String) {

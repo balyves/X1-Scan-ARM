@@ -497,17 +497,28 @@ public enum ExportService {
 
     /// The TIFF bytes for any RGB image (the preview or scan with its recipe applied).
     /// `writesDevice`: TIFF Make and Model as in the master (`DNGMetadata`).
+    /// `converted` (lot 3a, user's decision of 2026-11-29): a converted image's
+    /// 16-bit linear formats carry ColorSync's linear profile (sRGB linear,
+    /// linear grey), so that an image editor shows them as X1 Scan does; the
+    /// scanner's raw values (not converted) stay without a profile (lot 2).
     public static func tiffData(for image: RGB16Image, settings: ExportSettings, resolution: Int = 72,
-                                description: String? = nil, xmp: Data? = nil, writesDevice: Bool = false) -> Data {
+                                description: String? = nil, xmp: Data? = nil, writesDevice: Bool = false,
+                                converted: Bool = false) -> Data {
         let profile: Data? = switch settings.format {
         case .rgb8: ExportService.srgbProfile
         case .gray8: ICCProfiles.graySRGB
-        case .rgb16, .gray16: nil
+        case .rgb16: converted ? ExportService.linearSRGBProfile : nil
+        case .gray16: converted ? ExportService.linearGrayProfile : nil
         }
         return TIFFWriter.data(for: image, format: settings.format, compression: settings.compression,
                                iccProfile: profile, resolution: resolution, description: description, xmp: xmp,
                                make: writesDevice ? DNGMetadata.make : nil, model: writesDevice ? DNGMetadata.model : nil)
     }
+
+    /// ColorSync's linear sRGB profile (the screen's colour space, `DisplayImage`).
+    static let linearSRGBProfile: Data? = CGColorSpace(name: CGColorSpace.linearSRGB)?.copyICCData() as Data?
+    /// ColorSync's linear grey profile.
+    static let linearGrayProfile: Data? = CGColorSpace(name: CGColorSpace.linearGray)?.copyICCData() as Data?
 
     /// ColorSync's sRGB profile. 8 bits is never written without it: if it were
     /// missing, that would be a broken system, not a choice.
@@ -614,7 +625,8 @@ public enum ExportService {
         }
         do {
             try tiffData(for: pixels, settings: settings, resolution: resolution,
-                         description: sample.map { _ in SampleMark.description }, xmp: xmp, writesDevice: writesDevice)
+                         description: sample.map { _ in SampleMark.description }, xmp: xmp, writesDevice: writesDevice,
+                         converted: conversion.mode != .off)
                 .write(to: url, options: .withoutOverwriting)
         } catch {
             if let recipeURL { try? fileManager.removeItem(at: recipeURL) }
@@ -694,6 +706,8 @@ public enum ExportService {
                                    description: sample.map { _ in SampleMark.description }, lensModel: info.lens,
                                    ownerName: info.owner?.trimmingCharacters(in: .whitespacesAndNewlines))
         metadata.orientation = UInt16(develop.orientation)
+        // A positive rendered by X1 Scan: no tone curve added on top by a raw developer.
+        metadata.linearToneCurve = conversion.mode != .off
         let dng = DNGWriter.data(for: pixels, metadata: metadata)
         // The recipe first: a file is never left on disk without its recipe.
         var recipe = recipe

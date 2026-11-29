@@ -2224,7 +2224,8 @@ User's decisions (lot 2 brief, plan, Q3):
   Lightroom and Camera Raw (docs/hypotheses.md).
 - **No ICC profile, no conversion** (Q3): the menu comes with the input
   profile in lot 3 (lot 2b since 2026-11-29, "Roadmap of the
-  application").
+  application"). Revised on 2026-11-29 for converted images ("Lot 3a:
+  exports of a converted image").
 - **Open with** (Settings › Export, remembered): none (default),
   Photoshop (`com.adobe.Photoshop`), Lightroom (Lightroom Classic, else
   Lightroom), or another application chosen by the user. A missing
@@ -2412,4 +2413,25 @@ User's decisions (lot 3a plan, questions 1-6, and the brief):
   1 and 2 still read.
 - **Contextual messages**: an empty panel says what to do (Conversion,
   histogram: "Run a preview or open an image").
+
+## Lot 3a: exports of a converted image (2026-11-29)
+
+User's decisions after the tests of stop 2, revising lot 2's "No ICC
+profile, no conversion" (Q3) and the DNG export for converted images only:
+
+- The TIFF and the positive DNG of a converted image hold the same pixels
+  **[confirmed]** (a test reads both back); what differed on opening came
+  from the applications.
+- **TIFF**: a converted image in a 16-bit linear format carries
+  ColorSync's linear profile (sRGB linear for RGB, linear grey for grey),
+  the colour space the screen shows (`DisplayImage`), so that an image
+  editor shows it as X1 Scan does. The scanner's raw values (not
+  converted) stay without a profile, as decided in lot 2; 8-bit formats
+  keep their sRGB profiles.
+- **DNG positive**: a linear ProfileToneCurve (tag 50940, 0 0 1 1) with
+  the embedded profile, so that a raw developer does not add its default
+  tone curve to a positive already rendered by X1 Scan. Not in a master,
+  nor in a DNG "As scanned" (a negative to develop). Whether Lightroom and
+  Camera Raw apply it as expected is a [hypothesis] (docs/hypotheses.md).
+- **Black anchored on the base**: postponed to lot 3b (user's decision).
 

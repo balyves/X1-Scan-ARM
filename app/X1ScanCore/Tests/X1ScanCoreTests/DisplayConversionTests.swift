@@ -92,6 +92,10 @@ struct DisplayConversionTests {
         guard case .success(let negative) = await model.export() else { Issue.record("export failed"); return }
         let raw = try DNGReader.read(Data(contentsOf: negative)).image.samples
         #expect(Int(raw[40 * 3 + 1]) > 20_000, "the clear edge stays clear in the negative")
+        // The positive carries a linear ProfileToneCurve (no curve added by a raw developer); the raw DNG none.
+        let positiveFile = try TIFFFile(Data(contentsOf: positive))
+        #expect(positiveFile.entries[50_940]?.type == 11 && positiveFile.entries[50_940]?.count == 4)
+        #expect(try TIFFFile(Data(contentsOf: negative)).entries[50_940] == nil)
         #expect(negative != positive)
         // The TIFF and the positive DNG hold the same pixels (user's tests of 2026-11-29):
         // what differs when they are opened comes from the applications, not from X1 Scan.
@@ -100,6 +104,9 @@ struct DisplayConversionTests {
         guard case .success(let tiff) = await model.export() else { Issue.record("export failed"); return }
         let tiffSamples = try TIFFImageReader.read(Data(contentsOf: tiff)).image.samples
         #expect(tiffSamples == converted)
+        // A converted 16-bit TIFF carries ColorSync's linear sRGB profile (user's decision of 2026-11-29).
+        let profile = try #require(TIFFFile(Data(contentsOf: tiff)).entries[34_675])
+        #expect(profile.count == ExportService.linearSRGBProfile?.count)
         // Opened again, the positive DNG is not converted a second time.
         _ = await model.openImage(at: positive)
         #expect(model.activeConversion == nil && model.filmType == .positive)
