@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import Foundation
+import Synchronization
 @testable import X1ScanCore
 import X1Preview
 import X1Transport
@@ -31,8 +32,11 @@ enum TestFixtures {
 }
 
 /// Waits on the main actor until `condition` holds, or fails after `timeout`.
+/// The timeout only bounds a real failure: it is long because the CI runs
+/// the suites in parallel on a slow runner (2026-11-29: three waits of 20 s
+/// ran out there while the suite took 680 s).
 @MainActor
-func waitUntil(timeout: Duration = .seconds(20), _ condition: () -> Bool) async throws {
+func waitUntil(timeout: Duration = .seconds(120), _ condition: () -> Bool) async throws {
     let deadline = ContinuousClock.now + timeout
     while !condition() {
         guard ContinuousClock.now < deadline else { throw TimeoutError() }
@@ -85,6 +89,9 @@ actor FakeConnection: ScannerConnection {
 
 /// Holds the virtual X1 before a chosen command until the test releases it.
 actor PreviewGate {
+    /// Read without awaiting, so that `waitUntil` can bound the wait for the
+    /// pause (`hasPaused`).
+    private nonisolated let pausedFlag = Mutex(false)
     private var paused = false
     private var released = false
     private var pauseContinuation: CheckedContinuation<Void, Never>?
@@ -93,11 +100,15 @@ actor PreviewGate {
     /// Called by the transport before the command to pause at.
     func pause() async {
         paused = true
+        pausedFlag.withLock { $0 = true }
         for waiter in waiters { waiter.resume() }
         waiters = []
         guard !released else { return }
         await withCheckedContinuation { pauseContinuation = $0 }
     }
+
+    /// True once the virtual X1 has paused.
+    nonisolated var hasPaused: Bool { pausedFlag.withLock { $0 } }
 
     /// Returns once the virtual X1 is paused.
     func waitUntilPaused() async {

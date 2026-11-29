@@ -4,6 +4,7 @@ import Foundation
 import ImageIO
 import Testing
 @testable import X1ScanCore
+import X1Preview
 import X1Transport
 
 /// Lot 2, step D: the recipe as instructions for a raw developer, and the DNG export.
@@ -85,12 +86,12 @@ final class ExportDNGTests {
         for folder in folders { MasterTests.remove(folder) }
     }
 
-    private func model() throws -> (AppModel, URL) {
+    private func model(scanner given: VirtualScanner? = nil) throws -> (AppModel, URL) {
         let folder = try temporaryDirectory()
         folders.append(folder)
         let suite = "X1ScanCoreTests-\(UUID().uuidString)"
         suites.append(suite)
-        let scanner = try TestFixtures.scanner()
+        let scanner: VirtualScanner = try given ?? TestFixtures.scanner()
         let model = AppModel(virtualScanner: { scanner }, inspector: ScannerInspector {
             FakeConnection(responses: [:], openError: TransportError.deviceBusy)
         }, defaults: UserDefaults(suiteName: suite)!)
@@ -228,16 +229,32 @@ final class ExportDNGTests {
     /// A preview's export carries the holder and owner set when the preview
     /// completed, not those changed afterwards (user's decision of 2026-11-29).
     @Test func previewExportKeepsItsHolderAndOwner() async throws {
-        let (model, _) = try model()
+        // The virtual X1 paused halfway through the image reads: the preview
+        // is seen incomplete whatever the runner's speed.
+        let script: [PreviewStep] = PreviewScript.flexColor4813
+        let nonPoll: [PreviewStep] = script.filter { (step: PreviewStep) -> Bool in
+            !SimulatedX1.pollingOpcodes.contains(step.command.opcode)
+        }
+        let imageReads: [Int] = nonPoll.indices.filter { (index: Int) -> Bool in nonPoll[index].kind == .read(.image) }
+        let first: Int = try #require(imageReads.first)
+        let last: Int = try #require(imageReads.last)
+        let halfway: Int = first + (last - first) / 2
+        #expect(halfway > first, "paused after some image reads")
+        let gate = PreviewGate()
+        let (model, _) = try model(scanner: TestFixtures.scanner(pausedAt: halfway, gate: gate))
         model.holders.setOwned("50200401", true)
         model.holders.setOwned("50200403", true)
         model.scanSettings.holderID = "50200401"
-        model.exportSettings.scannerOwner = "Atelier Exemple"
+        model.exportSettings.scannerOwner = "Atelier Premier"
         model.startPreview()
+        defer { Task { await gate.release() } }  // never leaves the runner paused, even if a wait throws
+        try await waitUntil { gate.hasPaused }
         // Rendered while incomplete: nothing frozen yet, the panel can still change.
         try await waitUntil { model.session.image.map { !$0.isComplete } ?? false }
         model.refreshImage()
         model.scanSettings.holderID = "50200403"
+        model.exportSettings.scannerOwner = "Atelier Exemple"
+        await gate.release()
         await model.session.waitUntilIdle()
         model.refreshImage()  // complete: frozen here
         model.scanSettings.holderID = "50200401"
