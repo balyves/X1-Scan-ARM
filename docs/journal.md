@@ -1289,3 +1289,14 @@ MMEL2). Registry listings read only, kept outside the repository.
   contrasted). Hence a linear profile in the TIFF and a linear tone curve
   in the positive DNG (docs/decisions.md); opening both settles it.
 
+## 2026-11-29: lot 3a pushed; lot 3a+
+
+- User's decisions after stop 2: a linear sRGB profile in a converted
+  TIFF and a linear tone curve in a positive DNG (lot 2's Q3 revised for
+  converted images); black anchored on the base postponed to lot 3b; the
+  base pipette stays active until Return or Esc. Reviewed (x1-ui,
+  x1-reviewer), pushed with the user's approval.
+- Lot 3a+ (not pushed): the Straightening Rule scrolls the image near the
+  edge of the image area; a Metadata tool shows and edits the IPTC
+  fields of the image shown (sidecar .xmp for a master, never rewritten).
+

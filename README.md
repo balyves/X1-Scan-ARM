@@ -90,14 +90,13 @@ and the scanner track: `docs/decisions.md`, "Roadmap of the application"):
   builds the scanner's ICC profile (Little CMS) with a quality report, and
   embeds it in exports; the output profiles (Adobe RGB, ProPhoto, sRGB,
   Display P3) with it.
-- **Lot 3a, rendering engine and conversion** (done on 2026-11-29, not
-  pushed yet): File › Open… for master DNGs and the pixels of old 3F
+- **Lot 3a, rendering engine and conversion** (pushed on 2026-11-29): File › Open… for master DNGs and the pixels of old 3F
   files (read only), a Metal conversion engine with a preview pyramid, a
   Develop tab (film type, conversion in densities, film base pipette with
   a pixel loupe, analysis margin, base applied to the roll), TIFF and DNG
   exports of the positive. Provisional starting levels until lot 3b.
-- **Lot 3a+**: the rule scrolling the image near the edge at a high zoom,
-  a Metadata tool in the tool column.
+- **Lot 3a+** (done on 2026-11-29, not pushed yet): the rule scrolling the
+  image near the edge, a Metadata tool in the tool column.
 - **Lots 3b, 3c**: 3b, tone renderings, tone controls and C/M/Y balance;
   3c, histogram with the tone curve, values under the pointer in
   densities and RGB, densitometer, navigator and before / after.
