@@ -1306,7 +1306,7 @@ MMEL2). Registry listings read only, kept outside the repository.
   the device fields (make, model, lens, owner) were gone in the user's
   application. In X1 Scan's own tests every field was still there, read by
   ImageIO **[confirmed]**; but the rewritten packet started with an XML
-  declaration before its `<?xpacket begin?>` wrapper, which XMP excludes.
+  declaration before its `<?xpacket begin?>` wrapper, not the packet's usual form.
   That a strict reader then dropped the whole packet is the [hypothesis]
   (docs/hypotheses.md); lot 2's Edit Metadata of Files… shared the code.
 - Fixed: the merged packet is written as a standard XMP packet (wrapper

@@ -51,14 +51,18 @@ public enum ImageMetadata {
         return MetadataEditor.apply(changed, to: url, date: date, clearing: cleared, fileManager: fileManager)
     }
 
-    /// Fields emptied in `fields` that the file itself still holds (a master's
-    /// author or copyright): removed from the sidecar only, they show again.
+    /// Fields emptied in `fields` that the file itself still holds (a
+    /// master's fields, written at the scan from the default template):
+    /// removed from the sidecar only, they show again.
     public static func keptInFile(_ fields: MetadataTemplate, file url: URL) -> Bool {
         guard writesSidecar(url), let data = try? Data(contentsOf: url, options: .mappedIfSafe),
               let packet = TIFFXMP.packet(in: data) else { return false }
         let inside = XMPFields.read(packet)
-        return (fields.creator.trimmed.isEmpty && !inside.creator.trimmed.isEmpty)
-            || (fields.copyright.trimmed.isEmpty && !inside.copyright.trimmed.isEmpty)
+        let pairs: [(String, String)] = [(fields.creator, inside.creator), (fields.copyright, inside.copyright),
+                                         (fields.contact, inside.contact), (fields.caption, inside.caption),
+                                         (fields.credit, inside.credit)]
+        return pairs.contains { $0.0.trimmed.isEmpty && !$0.1.trimmed.isEmpty }
+            || (fields.cleanKeywords.isEmpty && !inside.cleanKeywords.isEmpty)
     }
 
     /// `base` with the filled fields of `other` over it.

@@ -10338,13 +10338,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "An author or copyright emptied here stays inside the master and shows again."
+            "value": "A field emptied here that the master holds stays inside it and shows again."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un auteur ou un copyright vidé ici reste dans le master et réapparaît."
+            "value": "Un champ vidé ici que le master contient y reste et réapparaît."
           }
         }
       }

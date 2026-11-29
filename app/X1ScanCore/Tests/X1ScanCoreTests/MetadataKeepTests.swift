@@ -70,7 +70,13 @@ struct MetadataKeepTests {
         let data = try Data(contentsOf: url)
         #expect(try TIFFFile(data).entries.keys.sorted() == tags, "the TIFF tags are the same")
         let packet = String(decoding: try #require(TIFFXMP.packet(in: data)), as: UTF8.self)
-        #expect(packet.hasPrefix("<?xpacket begin=") && !packet.contains("<?xml"), "a standard XMP packet")
+        #expect(packet.hasPrefix("<?xpacket begin=\"\u{FEFF}\"") && !packet.contains("<?xml"), "the usual packet form")
+        #expect(packet.hasSuffix(#"<?xpacket end="w"?>"#))
+        // ImageIO parses the packet itself (not only the TIFF tags): the owner comes from the XMP.
+        let source = try #require(CGImageSourceCreateWithURL(url as CFURL, nil))
+        let metadata = try #require(CGImageSourceCopyMetadataAtIndex(source, 0, nil))
+        let owner = CGImageMetadataCopyStringValueWithPath(metadata, nil, "aux:OwnerName" as CFString) as String?
+        #expect(owner == "Owner Name", "the XMP read by ImageIO")
     }
 
     @Test func metadataToolKeepsEverythingElse() async throws {

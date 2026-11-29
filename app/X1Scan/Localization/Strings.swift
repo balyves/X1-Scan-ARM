@@ -1168,6 +1168,6 @@ extension Strings {
         String(localized: "metadata.tool.noMaster", defaultValue: "The scan's master is not saved yet.", comment: "Tooltip of the disabled Metadata button (a scan without its master)")
     }
     static var metadataKeptInMaster: String {
-        String(localized: "metadata.keptInMaster", defaultValue: "An author or copyright emptied here stays inside the master and shows again.", comment: "Metadata popover note: a field written in the master cannot be removed")
+        String(localized: "metadata.keptInMaster", defaultValue: "A field emptied here that the master holds stays inside it and shows again.", comment: "Metadata popover note: a field written in the master cannot be removed")
     }
 }
