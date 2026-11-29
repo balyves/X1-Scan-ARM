@@ -125,13 +125,13 @@ struct RecipeTests {
         let data = try recipe.jsonData()
         #expect(try Recipe.decode(from: data) == recipe)
         let text = String(decoding: data, as: UTF8.self)
-        #expect(text.contains(#""version" : 2"#))
-        #expect(!text.contains("master"))  // only when set
+        #expect(text.contains(#""version" : 3"#))
+        #expect(!text.contains("master") && !text.contains("conversion"))  // only when set
     }
 
     @Test func refusesAnotherVersion() {
-        let json = #"{"version":3,"orientation":{"quarterTurns":0,"mirrored":false}}"#
-        #expect(throws: Recipe.DecodingError.unsupportedVersion(3)) { try Recipe.decode(from: Data(json.utf8)) }
+        let json = #"{"version":4,"orientation":{"quarterTurns":0,"mirrored":false}}"#
+        #expect(throws: Recipe.DecodingError.unsupportedVersion(4)) { try Recipe.decode(from: Data(json.utf8)) }
     }
 
     /// A lot 1 recipe is still read, and written again in the current format.
@@ -139,8 +139,8 @@ struct RecipeTests {
         let json = #"{"version":1,"orientation":{"quarterTurns":1,"mirrored":false}}"#
         let recipe = try Recipe.decode(from: Data(json.utf8))
         #expect(recipe.orientation == Orientation(quarterTurns: 1, mirrored: false))
-        #expect(recipe.master == nil)
-        #expect(recipe.version == 2)
+        #expect(recipe.master == nil && recipe.conversion == nil)
+        #expect(recipe.version == 3)
     }
 
     @Test func masterRoundTrip() throws {
