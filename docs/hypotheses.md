@@ -255,6 +255,14 @@ older ones in `docs/protocol.md` §1-§11 are still to be added.
   negatives. Missing: real colour and B&W negatives. Settle: the user's
   tests of lot 3a.
 
+## Metadata (lot 3a+)
+
+- The device fields of a TIFF export disappeared in the user's
+  application after a metadata Save because the rewritten XMP packet began
+  with an XML declaration, so that the application ignored the packet.
+  Missing: the application named and the same file re-saved with the fix.
+  Settle: the user's retest of lot 3a+ test 6.
+
 ## Roadmap (decisions.md, "Roadmap of the application")
 
 - FlexColor's gamma 2.2 corresponds to midtone 1.20, and FlexColor 4.5's

@@ -185,7 +185,15 @@ public enum XMPMerge {
             description.addAttribute(XMLNode.attribute(withName: "xmp:MetadataDate", uri: uris["xmp"]!,
                                                        stringValue: XMPPacket.isoDate(date, .current)) as! XMLNode)
         }
-        return document.xmlData(options: [.nodePreserveWhitespace])
+        // A standard XMP packet: the xpacket wrapper first, no XML declaration (XMP
+        // Part 1). `XMLDocument.xmlData` put `<?xml version="1.0"?>` before the
+        // wrapper, and a strict reader then dropped the whole packet: the
+        // device fields (make, model, lens, owner) went with it (user's tests of
+        // 2026-11-29, lot 3a+). Everything else of the packet is kept as it was.
+        guard let root = document.rootElement() else { throw MergeError.noDescription }
+        let body = root.xmlString(options: [.nodePreserveWhitespace])
+        let packet = #"<?xpacket begin="\#u{FEFF}" id="W5M0MpCehiHzreSzNTczkc9d"?>"# + "\n" + body + "\n" + #"<?xpacket end="w"?>"#
+        return Data(packet.utf8)
     }
 }
 
