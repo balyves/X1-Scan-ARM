@@ -147,10 +147,13 @@ final class ImageCanvasView: NSView {
         pendingLayer.isHidden = image == nil && model.currentImage == nil
         imageLayer.contents = image
         if let image {
-            // Only the rows received so far, stretched by the aspect ratio.
-            imageLayer.frame = CGRect(x: 0, y: 0, width: CGFloat(image.width),
-                                      height: CGFloat(image.height) * pixelAspect)
+            // Only the rows received so far, stretched by the aspect ratio; a
+            // reduced level of the pyramid (lot 3a) covers the same source pixels.
+            let factor = model.displayFactor
+            imageLayer.frame = CGRect(x: 0, y: 0, width: CGFloat(Double(image.width) * factor.x),
+                                      height: CGFloat(Double(image.height) * factor.y) * pixelAspect)
         }
+        model.displayScale = Double(window?.backingScaleFactor ?? 2)
         updateZones(viewport)
         updateGrid(viewport)
         updateCrop(viewport)

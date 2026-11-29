@@ -1,0 +1,145 @@
+// SPDX-License-Identifier: MIT
+import Foundation
+import Metal
+import X1Image
+
+/// The conversion on the GPU (lot 3a): one compute kernel, in 32-bit
+/// floats, reading and writing RGB 16-bit samples, so that the screen and
+/// the export run the same code (the export at full resolution, the screen
+/// on a level of `ImagePyramid`). `ConversionParameters.apply` is its CPU
+/// reference: the tests compare both (2 steps of 16 bits at most).
+///
+/// The shader source is compiled when the engine is created
+/// (`makeLibrary(source:)`), so that the Swift package needs no Metal build
+/// step. Without a Metal device (some CI runners), `Conversion.render`
+/// falls back on `ConversionCPU`.
+public final class RenderEngine: @unchecked Sendable {
+    /// The engine of the system's default device; nil without Metal, or if
+    /// the kernel does not compile.
+    public static let shared: RenderEngine? = RenderEngine()
+
+    private let device: any MTLDevice
+    private let queue: any MTLCommandQueue
+    private let pipeline: any MTLComputePipelineState
+    /// One conversion at a time: the queue is shared by the screen and the export.
+    private let lock = NSLock()
+
+    public init?(device: (any MTLDevice)? = MTLCreateSystemDefaultDevice()) {
+        guard let device, let queue = device.makeCommandQueue() else { return nil }
+        do {
+            let library = try device.makeLibrary(source: Self.source, options: nil)
+            guard let function = library.makeFunction(name: "x1_convert") else { return nil }
+            pipeline = try device.makeComputePipelineState(function: function)
+        } catch {
+            return nil
+        }
+        self.device = device
+        self.queue = queue
+    }
+
+    /// The layout of the parameters as the kernel reads them (`X1ConvertParams`).
+    struct Uniforms {
+        var mode: Int32
+        var pixelCount: UInt32
+        var pad0: UInt32 = 0
+        var pad1: UInt32 = 0
+        var base: SIMD4<Float>
+        var low: SIMD4<Float>
+        var high: SIMD4<Float>
+    }
+
+    /// `samples` (RGB 16-bit, interleaved) converted; nil if the GPU could not
+    /// run it (the caller then uses the CPU reference).
+    public func convert(_ samples: [UInt16], parameters: ConversionParameters) -> [UInt16]? {
+        guard parameters.mode != .off else { return samples }
+        let pixels = samples.count / 3
+        guard pixels > 0, samples.count * 2 <= device.maxBufferLength else { return nil }
+        lock.lock()
+        defer { lock.unlock() }
+        let length = samples.count * MemoryLayout<UInt16>.stride
+        guard let input = samples.withUnsafeBytes({ device.makeBuffer(bytes: $0.baseAddress!, length: length,
+                                                                       options: .storageModeShared) }),
+              let output = device.makeBuffer(length: length, options: .storageModeShared),
+              let commands = queue.makeCommandBuffer(),
+              let encoder = commands.makeComputeCommandEncoder() else { return nil }
+        func vector(_ values: [Double]) -> SIMD4<Float> {
+            SIMD4(Float(values[0]), Float(values[1]), Float(values[2]), 0)
+        }
+        var uniforms = Uniforms(mode: parameters.mode.rawValue, pixelCount: UInt32(pixels),
+                                base: vector(parameters.base), low: vector(parameters.low), high: vector(parameters.high))
+        encoder.setComputePipelineState(pipeline)
+        encoder.setBuffer(input, offset: 0, index: 0)
+        encoder.setBuffer(output, offset: 0, index: 1)
+        encoder.setBytes(&uniforms, length: MemoryLayout<Uniforms>.stride, index: 2)
+        let width = pipeline.threadExecutionWidth
+        encoder.dispatchThreads(MTLSize(width: pixels, height: 1, depth: 1),
+                                threadsPerThreadgroup: MTLSize(width: width, height: 1, depth: 1))
+        encoder.endEncoding()
+        commands.commit()
+        commands.waitUntilCompleted()
+        guard commands.status == .completed else { return nil }
+        let pointer = output.contents().bindMemory(to: UInt16.self, capacity: samples.count)
+        return Array(UnsafeBufferPointer(start: pointer, count: samples.count))
+    }
+
+    /// The kernel: the same steps as `ConversionParameters.apply`.
+    static let source = """
+    #include <metal_stdlib>
+    using namespace metal;
+
+    struct X1ConvertParams {
+        int mode;          // 1 positive, 2 colour negative, 3 black and white negative
+        uint pixelCount;
+        uint pad0;
+        uint pad1;
+        float4 base;       // base transmissions, R G B
+        float4 low;        // working value mapped to black, per channel
+        float4 high;       // working value mapped to white, per channel
+    };
+
+    constant float minimumTransmission = 1.0f / 65535.0f;
+
+    static float srgbDecode(float v) {
+        float x = clamp(v, 0.0f, 1.0f);
+        return x <= 0.04045f ? x / 12.92f : pow((x + 0.055f) / 1.055f, 2.4f);
+    }
+
+    kernel void x1_convert(device const ushort *input [[buffer(0)]],
+                           device ushort *output [[buffer(1)]],
+                           constant X1ConvertParams &p [[buffer(2)]],
+                           uint index [[thread_position_in_grid]]) {
+        if (index >= p.pixelCount) { return; }
+        uint i = index * 3;
+        float3 t = float3(input[i], input[i + 1], input[i + 2]) / 65535.0f;
+        float3 w;
+        if (p.mode == 1) {
+            w = t;
+        } else if (p.mode == 2) {
+            w = log10(p.base.rgb / max(t, minimumTransmission));
+        } else {
+            float mean = (t.r + t.g + t.b) / 3.0f;
+            float baseMean = (p.base.r + p.base.g + p.base.b) / 3.0f;
+            w = float3(log10(baseMean / max(mean, minimumTransmission)));
+        }
+        float3 span = max(p.high.rgb - p.low.rgb, 1e-6f);
+        float3 n = clamp((w - p.low.rgb) / span, 0.0f, 1.0f);
+        float3 v = p.mode == 1 ? n : float3(srgbDecode(n.r), srgbDecode(n.g), srgbDecode(n.b));
+        output[i] = ushort(rint(v.r * 65535.0f));
+        output[i + 1] = ushort(rint(v.g * 65535.0f));
+        output[i + 2] = ushort(rint(v.b * 65535.0f));
+    }
+    """
+}
+
+/// The conversion of an image: on the GPU when there is one, otherwise the
+/// CPU reference. The same function for the screen and the export.
+public enum Conversion {
+    public static func render(_ image: RGB16Image, parameters: ConversionParameters,
+                              engine: RenderEngine? = RenderEngine.shared) -> RGB16Image {
+        guard parameters.mode != .off else { return image }
+        if let engine, let samples = engine.convert(image.samples, parameters: parameters) {
+            return RGB16Image(width: image.width, height: image.height, samples: samples)
+        }
+        return ConversionCPU.render(image, parameters: parameters)
+    }
+}

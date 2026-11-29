@@ -556,12 +556,13 @@ public enum ExportService {
     /// the file is then `<master>_v1.tif`, `_v2`… next to it, and never
     /// replaces the master or another version. `writesDevice`: TIFF Make and
     /// Model as in the master (an export from the app's scanner, user's tests
-    /// of 2026-11-28).
+    /// of 2026-11-28). `conversion` (lot 3a): applied after the geometry, as
+    /// the screen shows it (docs/decisions.md, "Order of operations").
     public static func exportFile(_ image: PreviewImage?, settings: ExportSettings, date: Date = Date(),
                                   resolution: Int = 72, recipe: Recipe? = nil, applyRecipe: Bool = false,
                                   pixelAspectRatio: Double = 1, versionOf master: URL? = nil, sample: SampleMark? = nil,
                                   context: NameContext = NameContext(), minimumCounter: Int? = nil, xmp: Data? = nil,
-                                  writesDevice: Bool = false,
+                                  writesDevice: Bool = false, conversion: ConversionParameters = .off,
                                   fileManager: FileManager = .default) throws(ExportError) -> (url: URL, counter: Int?) {
         guard let folder = master?.deletingLastPathComponent() ?? settings.destination(date: date) else { throw .noFolder }
         // An incomplete image is never exported (user's decision of 2026-11-25; Export is disabled then).
@@ -580,11 +581,12 @@ public enum ExportService {
             ?? fileNameChoice(settings: settings, date: date, context: context, minimumCounter: minimumCounter,
                               suffix: sample?.suffix ?? "", exists: taken)
         let url = folder.appending(path: choice.name)
-        let pixels = if let recipe, applyRecipe {
+        let geometry = if let recipe, applyRecipe {
             RecipeRenderer.render(image.exportImage, pixelAspectRatio: pixelAspectRatio, recipe: recipe)
         } else {
             image.exportImage
         }
+        let pixels = Conversion.render(geometry, parameters: conversion)
         // The recipe first: an image is never left on disk without its recipe.
         // If a file appeared in between, fail rather than replace it (cannot be combined with .atomic).
         let recipeURL = recipe.map { _ in Recipe.fileURL(forImage: url) }

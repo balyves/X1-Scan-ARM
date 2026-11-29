@@ -1,0 +1,73 @@
+// SPDX-License-Identifier: MIT
+import CoreGraphics
+import Foundation
+import ImageIO
+import Testing
+@testable import X1ScanCore
+import X1Image
+
+/// Lot 3a, step 4: the conversion on the screen and in the TIFF export.
+@MainActor
+struct DisplayConversionTests {
+    /// A master DNG of a synthetic colour negative (base 0.8 0.45 0.25, clear edge on the left).
+    static func negativeFile(width: Int = 1_500, height: Int = 300) throws -> URL {
+        let image = ConversionTests.negative(width: width, height: height, edge: 30)
+        let url = try OpenImageTests.folder().appending(path: "X1-neg.dng")
+        try DNGWriter.data(for: image, metadata: OpenImageTests.metadata).write(to: url)
+        return url
+    }
+
+    @Test func negativeIsShownInvertedAndExported() async throws {
+        let url = try Self.negativeFile()
+        let model = OpenImageTests.model()
+        model.viewSizeChanged(CGSize(width: 800, height: 600))
+        _ = await model.openImage(at: url)
+        model.refreshImage()
+        await model.waitForRendering()
+        #expect(model.activeConversion == nil, "shown raw before a choice")
+        #expect(model.displayFactor == (1, 1))
+
+        model.setFilmType(.colorNegative)
+        model.refreshImage()
+        await model.waitForRendering()
+        #expect(model.activeConversion?.filmType == .colorNegative)
+        let base = try #require(model.resolvedBase)
+        #expect(abs(base[0] - 0.8) < 1e-3 && abs(base[2] - 0.25) < 1e-3, "the clear edge, estimated")
+        // Fitted in 800 points at 2 pixels per point: the full 1 500 pixels are kept (scale ≥ 1).
+        #expect(model.displayImage?.width == 1_500)
+
+        // Zoomed out, a reduced level is converted.
+        model.zoom(to: 0.2)
+        model.refreshImage()
+        await model.waitForRendering()
+        #expect(model.displayImage?.width == 750 && model.displayFactor.x == 2)
+
+        // Undo conversion: raw again, the settings kept.
+        model.setConversionEnabled(false)
+        model.refreshImage()
+        await model.waitForRendering()
+        #expect(model.activeConversion == nil && model.conversionSettings.filmType == .colorNegative)
+        #expect(model.displayImage?.width == 1_500)
+    }
+
+    @Test func tiffExportIsThePositive() async throws {
+        let url = try Self.negativeFile(width: 400, height: 40)
+        let model = OpenImageTests.model()
+        let folder = try OpenImageTests.folder()
+        model.exportSettings.folder = folder
+        model.exportSettings.nameTemplate = "positive"
+        model.exportSettings.compression = .none  // read back by TIFFImageReader
+        _ = await model.openImage(at: url)
+        model.setFilmType(.colorNegative)
+        guard case .success(let exported) = await model.export() else { Issue.record("export failed"); return }
+        // A version of the opened master, next to it, with the conversion in its recipe.
+        #expect(exported.deletingLastPathComponent() == url.deletingLastPathComponent())
+        let recipe = try Recipe.decode(from: Data(contentsOf: Recipe.fileURL(forImage: exported)))
+        #expect(recipe.conversion?.filmType == .colorNegative)
+        let decoded = try TIFFImageReader.read(Data(contentsOf: exported))
+        // Left: the clear edge, now black; right: the densest part, now light.
+        let row = decoded.image.samples
+        let left = Int(row[40 * 3 + 1]), right = Int(row[390 * 3 + 1])
+        #expect(left < 3_000 && right > 40_000, "\(left) \(right)")
+    }
+}

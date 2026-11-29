@@ -1431,6 +1431,7 @@ public final class AppModel {
         let info = openedImage.map(openedInfo) ?? scanMasterInfo ?? previewDeviceInfo ?? scanInfo(date: scanSavedAt ?? date)
         // A 3F may come from another scanner: its export names no device.
         let writesDevice = openedImage?.format != .flexColor3F
+        let conversion = conversionParameters()
         let template = metadataTemplates.defaultTemplate
         let software = info.software  // "X1 Scan <version> by <publisher>", as in the master
         isExporting = true
@@ -1447,7 +1448,8 @@ public final class AppModel {
                 return try ExportService.exportFile(image, settings: settings, date: date, resolution: resolution,
                                                     recipe: recipe, applyRecipe: true, pixelAspectRatio: aspect,
                                                     versionOf: master, sample: sample, context: context,
-                                                    minimumCounter: minimum, xmp: xmp, writesDevice: writesDevice)
+                                                    minimumCounter: minimum, xmp: xmp, writesDevice: writesDevice,
+                                                    conversion: conversion)
             }
         }.value
         isExporting = false
@@ -1599,10 +1601,15 @@ public final class AppModel {
     /// the latest result.
     public func refreshImage() {
         let revision = imageRevision
-        guard revision != renderedRevision else { return }
+        guard revision != renderedRevision else {
+            refreshDisplay()  // the conversion or the zoom level may have changed
+            return
+        }
         renderedRevision = revision
         guard let image = currentImage else {
             displayImage = nil
+            displayFactor = (1, 1)
+            displayedKey = nil
             histogram = .empty
             renderTask?.cancel()
             return
@@ -1631,18 +1638,148 @@ public final class AppModel {
             if settings.startupZoom == .fit { viewport.fit() } else { viewport.actualSize() }
         }
         measureExposure(image, revision: revision)
-        renderTask?.cancel()
         histogramTask?.cancel()
         let region = histogramRegion
         lastHistogramRegion = region
+        histogramTask = Task {
+            let histogram = await Task.detached(priority: .userInitiated) {
+                Histogram(samples: image.corrected, width: image.width, region: region)
+            }.value
+            guard !Task.isCancelled, revision == self.imageRevision, region == self.histogramRegion else { return }
+            self.histogram = histogram
+        }
+        displayedKey = nil
+        refreshDisplay()
+    }
+
+    // MARK: Display and conversion (lot 3a)
+
+    /// Width and height of a source pixel over a pixel of `displayImage`:
+    /// 1 at full resolution, 2 for the first reduced level… (`ImagePyramid`).
+    public private(set) var displayFactor: (x: Double, y: Double) = (1, 1)
+    /// Screen pixels per point, set by the canvas (2 on a Retina screen).
+    @ObservationIgnored public var displayScale: Double = 2
+    /// What `displayImage` was made from; nil: nothing, or to be made again.
+    @ObservationIgnored private var displayedKey: DisplayKey?
+    private struct DisplayKey: Hashable {
+        var revision: ImageRevision
+        var conversion: ConversionSettings?
+        var frame: PixelRect?
+        /// The pyramid level; -1 before the pyramid exists.
+        var level: Int
+    }
+    /// The pyramid of the image shown, made once per image.
+    @ObservationIgnored private var pyramidCache: (revision: ImageRevision, pyramid: ImagePyramid)?
+    /// The parameters last resolved, for the display and the export.
+    @ObservationIgnored private var parametersCache: (key: ParametersKey, parameters: ConversionParameters)?
+    private struct ParametersKey: Hashable {
+        var revision: ImageRevision
+        var conversion: ConversionSettings
+        var frame: PixelRect?
+    }
+
+    /// The conversion settings of the image shown, as Develop › Conversion
+    /// shows them: the recipe's, or before any choice the film type of
+    /// Prepare › Original, not applied.
+    public var conversionSettings: ConversionSettings {
+        recipe.conversion ?? ConversionSettings(filmType: scanSettings.filmType, enabled: false)
+    }
+
+    /// Develop › Conversion › Film type: applies the conversion with that film.
+    public func setFilmType(_ type: FilmType) {
+        var conversion = conversionSettings
+        conversion.filmType = type
+        conversion.enabled = true
+        recipe.conversion = conversion
+    }
+
+    /// "Undo conversion" and back: the raw image, the settings kept.
+    public func setConversionEnabled(_ enabled: Bool) {
+        var conversion = conversionSettings
+        conversion.enabled = enabled
+        recipe.conversion = conversion
+    }
+
+    /// The analysis margin, 0...0.10 of the frame (lot 3a, step E).
+    public func setAnalysisMargin(_ margin: Double) {
+        var conversion = conversionSettings
+        conversion.setMargin(margin)
+        recipe.conversion = conversion
+    }
+
+    /// The base used by the conversion shown (measured, from the roll or
+    /// estimated), R G B transmissions; nil for a positive or without conversion.
+    public private(set) var resolvedBase: [Double]?
+
+    /// The conversion shown and exported: the recipe's, when enabled, on a
+    /// complete image; nil: the image as the scanner gave it.
+    public var activeConversion: ConversionSettings? {
+        guard let conversion = recipe.conversion, conversion.enabled, currentImage?.isComplete == true else { return nil }
+        return conversion
+    }
+
+    /// The frame the automatic measures use, in source pixels (lot 3a): the
+    /// crop applied to the image, or nil for the whole image.
+    var analysisFrame: PixelRect? { frameAppliesToImage ? histogramRegion : nil }
+
+    /// The parameters of the active conversion for the image shown (resolved
+    /// on the full image, shared by the screen and the export).
+    func conversionParameters() -> ConversionParameters {
+        guard let conversion = activeConversion, let image = currentImage else { return .off }
+        let key = ParametersKey(revision: imageRevision, conversion: conversion, frame: analysisFrame)
+        if let cache = parametersCache, cache.key == key { return cache.parameters }
+        let parameters = ConversionAnalysis.parameters(for: image.exportImage, settings: conversion, frame: key.frame)
+        parametersCache = (key, parameters)
+        return parameters
+    }
+
+    /// Makes `displayImage` again when the image, its conversion, the
+    /// analysis frame or the pyramid level needed by the zoom changed.
+    func refreshDisplay() {
+        guard let image = currentImage else { return }
+        let revision = imageRevision
+        let conversion = activeConversion
+        let frame = conversion == nil ? nil : analysisFrame
+        let scale = viewport.magnification * displayScale
+        let pyramid = pyramidCache?.revision == revision ? pyramidCache?.pyramid : nil
+        let level = conversion == nil ? 0 : (pyramid?.levelIndex(forScale: scale) ?? -1)
+        let key = DisplayKey(revision: revision, conversion: conversion, frame: frame, level: level)
+        guard key != displayedKey else { return }
+        displayedKey = key
+        renderTask?.cancel()
+        let cached: ConversionParameters? = conversion.flatMap { conversion in
+            parametersCache.flatMap { cache in
+                cache.key == ParametersKey(revision: revision, conversion: conversion, frame: frame) ? cache.parameters : nil
+            }
+        }
         renderTask = Task {
-            let rendered = await Task.detached(priority: .userInitiated) {
-                (DisplayImage.make(from: image).map(SendableImage.init),
-                 Histogram(samples: image.corrected, width: image.width, region: region))
+            // Moves of a frame or of the zoom come in bursts: only where they rest is rendered.
+            if conversion != nil, cached == nil || pyramid == nil { try? await Task.sleep(for: .milliseconds(30)) }
+            guard !Task.isCancelled else { return }
+            let rendered = await Task.detached(priority: .userInitiated) { () -> DisplayRender in
+                guard let conversion else {
+                    return DisplayRender(image: DisplayImage.make(from: image).map(SendableImage.init),
+                                         factor: (1, 1), pyramid: nil, parameters: nil, level: 0)
+                }
+                let full = image.exportImage
+                let parameters = cached ?? ConversionAnalysis.parameters(for: full, settings: conversion, frame: frame)
+                let levels = pyramid ?? ImagePyramid(full)
+                let index = levels.levelIndex(forScale: scale)
+                let level = levels.levels[index]
+                let converted = Conversion.render(level, parameters: parameters)
+                let factor = (Double(full.width) / Double(level.width), Double(full.height) / Double(level.height))
+                return DisplayRender(image: DisplayImage.make(from: converted).map(SendableImage.init), factor: factor,
+                                     pyramid: levels, parameters: parameters, level: index)
             }.value
             guard !Task.isCancelled, revision == self.imageRevision else { return }
-            self.displayImage = rendered.0?.image
-            if region == self.histogramRegion { self.histogram = rendered.1 }
+            if let levels = rendered.pyramid { self.pyramidCache = (revision, levels) }
+            if let conversion, let parameters = rendered.parameters {
+                self.parametersCache = (ParametersKey(revision: revision, conversion: conversion, frame: frame), parameters)
+            }
+            self.displayedKey?.level = rendered.level
+            self.resolvedBase = conversion?.filmType.isNegative == true ? rendered.parameters?.base : nil
+            self.displayImage = rendered.image?.image
+            self.displayFactor = rendered.factor
         }
     }
 
@@ -1724,4 +1861,13 @@ public final class AppModel {
 /// CGImage is immutable and thread-safe; it is not marked Sendable.
 private struct SendableImage: @unchecked Sendable {
     let image: CGImage
+}
+
+/// What a display render brings back to the main actor.
+private struct DisplayRender: Sendable {
+    var image: SendableImage?
+    var factor: (x: Double, y: Double)
+    var pyramid: ImagePyramid?
+    var parameters: ConversionParameters?
+    var level: Int
 }
