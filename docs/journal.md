@@ -1326,13 +1326,17 @@ MMEL2). Registry listings read only, kept outside the repository.
 
 ## 2026-11-30: slow scan test on the CI
 
-- `exportAfterEachScan` (X1ScanCore) failed once on the CI (run
-  46324924806): its virtual scan took about 500 s on the CI's busy
-  runner, against 3.3 s locally (0.9 s for the export after it), and the
-  export waited longer than the test's 120 s. The slowness comes from the
-  CI's machines **[confirmed]** (same test, same commit, green on a rerun
-  and locally). The wait is now 300 s (83afb1e); the test is kept as it
-  is (user's decision).
+- `exportAfterEachScan` (X1ScanCore) failed once on the CI: in run
+  46324924806 the export after its virtual scan waited longer than the
+  test's 120 s (green on a rerun); in run 46329157277 (green) the test
+  took 504 s, against 3.3 s locally for the scan and 0.9 s for the export.
+  The slowness is specific to the CI's environment **[confirmed]** (same
+  test and commit, green on a rerun and fast locally); its cause (the
+  runner's load, or the CI's older toolchain, Xcode 26.5) is a
+  [hypothesis] about the CI, not the protocol, so it stays out of
+  docs/hypotheses.md; running the test locally with Xcode 26.5 would
+  settle it. The wait is now 300 s (83afb1e); the test is kept as it is
+  (user's decision).
 - The scan's time is the simulator's synthesis of the captured script's
   full-width calibration lines (8 016 px) and their decoding; a simpler
   film changes nothing (3.2 s against 3.3 s). In reserve, if the CI
@@ -1340,5 +1344,5 @@ MMEL2). Registry listings read only, kept outside the repository.
   column in `SimulatedX1` (no change of behaviour; a transport file, so
   the user's approval before push, rule 6).
 - Measured on a 35 Mpx image: the export progress of d3ccb3f costs about
-  1.5 % (8.7 s → 8.8 s), the usual spread between two exports.
+  1 % (8.7 s → 8.8 s), the usual spread between two exports.
 
