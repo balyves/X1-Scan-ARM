@@ -1324,3 +1324,21 @@ MMEL2). Registry listings read only, kept outside the repository.
   decision). A test exports raw and converted TIFFs and a DNG and checks
   make, model, lens and owner.
 
+## 2026-11-30: slow scan test on the CI
+
+- `exportAfterEachScan` (X1ScanCore) failed once on the CI (run
+  46324924806): its virtual scan took about 500 s on the CI's busy
+  runner, against 3.3 s locally (0.9 s for the export after it), and the
+  export waited longer than the test's 120 s. The slowness comes from the
+  CI's machines **[confirmed]** (same test, same commit, green on a rerun
+  and locally). The wait is now 300 s (83afb1e); the test is kept as it
+  is (user's decision).
+- The scan's time is the simulator's synthesis of the captured script's
+  full-width calibration lines (8 016 px) and their decoding; a simpler
+  film changes nothing (3.2 s against 3.3 s). In reserve, if the CI
+  becomes a nuisance: compute once per read what depends only on the
+  column in `SimulatedX1` (no change of behaviour; a transport file, so
+  the user's approval before push, rule 6).
+- Measured on a 35 Mpx image: the export progress of d3ccb3f costs about
+  1.5 % (8.7 s → 8.8 s), the usual spread between two exports.
+
