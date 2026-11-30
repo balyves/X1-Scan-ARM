@@ -16,13 +16,14 @@ public struct MasterReference: Sendable, Hashable, Codable {
 /// The non-destructive recipe of an image (lot 1): what to do with the
 /// scanner's pixels, kept apart from them. Written as JSON next to every file
 /// the app saves (`<name>.x1recipe.json`). Lot 3a adds the conversion (film
-/// type, base, analysis margin); later lots add the corrections.
+/// type, base, analysis margin), lot 3b the tones and the colour.
 public struct Recipe: Sendable, Hashable, Codable {
     /// Format version of the JSON file. 2 (lot 2): `master`. 3 (lot 3a):
-    /// `conversion`. Versions 1 and 2 are still read.
-    public static let currentVersion = 3
+    /// `conversion`. 4 (lot 3b): `tones` and `color`. Versions 1 to 3 are
+    /// still read; without these blocks they render as lot 3a did.
+    public static let currentVersion = 4
     /// Versions this application reads.
-    public static let readableVersions = 1...3
+    public static let readableVersions = 1...4
     /// Extension of the recipe file, after the image's name without its own extension.
     public static let fileExtension = "x1recipe.json"
 
@@ -40,13 +41,22 @@ public struct Recipe: Sendable, Hashable, Codable {
     /// Film type, base, analysis margin (lot 3a); nil: never set (the image
     /// is shown as scanned). In the file only when set.
     public var conversion: ConversionSettings?
+    /// Tones after the conversion (lot 3b); nil: neutral. In the file only when set.
+    public var tones: ToneSettings?
+    /// Colour after the tones (lot 3b); nil: neutral. In the file only when set.
+    public var color: ColorSettings?
+
+    /// The tones applied: the recipe's, or neutral.
+    public var appliedTones: ToneSettings { tones ?? .neutral }
+    /// The colour applied: the recipe's, or neutral.
+    public var appliedColor: ColorSettings { color ?? .neutral }
 
     public init(orientation: Orientation = .identity, crop: CropSettings = CropSettings()) {
         self.orientation = orientation
         self.crop = crop
     }
 
-    private enum CodingKeys: String, CodingKey { case version, orientation, crop, sample, master, conversion }
+    private enum CodingKeys: String, CodingKey { case version, orientation, crop, sample, master, conversion, tones, color }
 
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -56,6 +66,8 @@ public struct Recipe: Sendable, Hashable, Codable {
         sample = try container.decodeIfPresent(Bool.self, forKey: .sample) ?? false
         master = try container.decodeIfPresent(MasterReference.self, forKey: .master)
         conversion = try container.decodeIfPresent(ConversionSettings.self, forKey: .conversion)
+        tones = try container.decodeIfPresent(ToneSettings.self, forKey: .tones)
+        color = try container.decodeIfPresent(ColorSettings.self, forKey: .color)
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -66,6 +78,8 @@ public struct Recipe: Sendable, Hashable, Codable {
         if sample { try container.encode(true, forKey: .sample) }
         try container.encodeIfPresent(master, forKey: .master)
         try container.encodeIfPresent(conversion, forKey: .conversion)
+        try container.encodeIfPresent(tones, forKey: .tones)
+        try container.encodeIfPresent(color, forKey: .color)
     }
 
     /// The recipe as written to disk: pretty, keys sorted, stable.
@@ -84,7 +98,7 @@ public struct Recipe: Sendable, Hashable, Codable {
         let recipe = try JSONDecoder().decode(Recipe.self, from: data)
         guard readableVersions.contains(recipe.version) else { throw DecodingError.unsupportedVersion(recipe.version) }
         // Written again, a recipe takes the current format (a version 1 file has no
-        // master, a version 2 file no conversion).
+        // master, a version 2 file no conversion, a version 3 file no tones nor colour).
         var current = recipe
         current.version = currentVersion
         return current

@@ -1346,3 +1346,31 @@ MMEL2). Registry listings read only, kept outside the repository.
 - Measured on a 35 Mpx image: the export progress of d3ccb3f costs about
   1 % (8.7 s → 8.8 s), the usual spread between two exports.
 
+
+## 2026-11-30: lot 3b plan, step A (tones and colour: recipe, Undo)
+
+- Lot 3b's plan validated by the user (docs/decisions.md, "Lot 3b: tones
+  and colour"): order of operations, recipe version 4, the named
+  renderings (Linear, lot 3a's, by default), the bounds of the tone
+  settings (contrast, highlights, shadows ±100), C/M/J points of 0.025 D,
+  the density window, key N for the neutral pipette, the layout. Black
+  anchored on the base abandoned after measures on the user's eight
+  colour negatives (worse neutrality on seven).
+- Step A: `ToneSettings` and `ColorSettings` in recipe version 4 (in the
+  file only when not neutral; versions 1-3 still read), and Undo of every
+  tone and colour change, one step per change or per slider drag. Nothing
+  renders them yet: the image is lot 3a's.
+- 3F linearity: the user's new copies (a slide, a B&W negative, a strip
+  of slides with the TIFF FlexColor saved from it, and screenshots of
+  FlexColor's settings) point to 3F pixels encoded with a power of about
+  2, not linear: a "Gamma" setting of 2 in every 3F's settings block, the
+  TIFF (Adobe RGB, gamma 2.2) equal to the 3F after levels and a further
+  power of about 1/1.1-1/1.3, and densities read on 3F files about half
+  the usual ones (docs/hypotheses.md, measures). A [hypothesis]; no
+  correction in lot 3b (user's decision).
+- FlexColor settings of the strip (screenshots): film type Positive,
+  settings "RGB standard", Auto levels on (histogram 12 / 1.00 / 255),
+  curves straight, contrast, brightness, shadow detail, colour correction,
+  saturation, sharpening and FlexTouch at 0; no gamma shown in them. The
+  TIFF is 8 bits per channel (not 16), a part of the strip resampled by
+  about 1/1.027 along the strip.

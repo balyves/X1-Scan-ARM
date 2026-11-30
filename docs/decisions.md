@@ -2410,7 +2410,8 @@ User's decisions (lot 3a plan, questions 1-6, and the brief):
   user's archive copies (stop 2): the black percentiles already sit on
   the base (within 0.01 D) on seven files; on the eighth the black is
   above the base (blue 0.09 D) and anchoring it on the base would make
-  the blue brighter, not neutral. Not applied; to settle with lot 3b.
+  the blue brighter, not neutral. Not applied; abandoned in lot 3b
+  (below, "Lot 3b: tones and colour").
 - **Recipe version 3**: an optional `conversion` (film type, enabled,
   base with its origin and place, margin, profile, percentiles); versions
   1 and 2 still read.
@@ -2438,5 +2439,86 @@ profile, no conversion" (Q3) and the DNG export for converted images only:
   tone curve to a positive already rendered by X1 Scan. Not in a master,
   nor in a DNG "As scanned" (a negative to develop). Whether Lightroom and
   Camera Raw apply it as expected is a [hypothesis] (docs/hypotheses.md).
-- **Black anchored on the base**: postponed to lot 3b (user's decision).
+- **Black anchored on the base**: postponed to lot 3b (user's decision),
+  then abandoned (below, "Lot 3b: tones and colour").
 
+## Lot 3b: tones and colour (2026-11-30)
+
+User's decisions (lot 3b plan, questions 1-6, 2026-11-30). Nothing is
+sent to the scanner and no file that talks to it is touched; the master
+is never written again.
+
+- **Order of operations**: geometry → conversion (lot 3a) → exposure →
+  tone rendering and tone settings → colour → saturation → output. One
+  Metal kernel runs the conversion, the tones and the colour in 32-bit
+  floats and rounds to 16 bits once, for the screen and the exports
+  alike; every formula has a CPU reference, and the GPU stays within 2
+  steps of 16 bits of it (tests).
+- **Recipe version 4**: an optional `tones` block (exposure, rendering,
+  density, contrast, highlights, shadows, whites, blacks, midtones,
+  density window, soft shadows and highlights) and an optional `color`
+  block (C/M/J points global, highlights, midtones, shadows; saturation),
+  each in the file only when not neutral. Versions 1 to 3 are still
+  read; without these blocks a recipe renders as lot 3a did, and every
+  default renders as lot 3a did. Numbers edited by hand are brought
+  inside their ranges; an unknown rendering makes the recipe unreadable.
+  The percentiles of Auto stay in `conversion` (lot 3a's fields).
+- **Undo**: every tone and colour change is undone by ⌘Z and redone by
+  ⇧⌘Z, one step per change (a field, a double-click, a menu, Auto) or
+  per slider drag; Undo puts back the tones and the colour only. Lot 1b's
+  rule stays for the rest: any other change of the recipe (framing,
+  conversion) or another image removes every step, so that ⌘Z never
+  brings back a state the user has left in between.
+- **Kept from image to image**: the tones and the colour stay from one
+  preview to the next and to the scan, as the conversion does; an opened
+  file has its own recipe.
+- **Domain of the tones**: after Auto, a negative's stretched density is
+  read as an sRGB-encoded value (lot 3a); a positive's stretched
+  transmission is encoded the same way. The curves work on that encoded
+  value v (0 black, 1 white), so that a straight curve renders exactly as
+  lot 3a did.
+- **Named renderings** (question 1), the same for every film type:
+  monotone cubic splines (Fritsch-Carlson) through
+  - Linear: (0, 0) (1, 1), lot 3a's rendering, the default (user's
+    decision);
+  - Standard: (0.25, 0.21) (0.5, 0.5) (0.75, 0.80);
+  - Contrasted: (0.25, 0.16) (0.5, 0.5) (0.75, 0.86);
+  - Soft: (0.25, 0.29) (0.5, 0.5) (0.75, 0.72);
+
+  each with (0, 0) and (1, 1). A menu and ‹ › arrows go to the next or
+  previous rendering without opening the menu.
+- **Tone settings and their bounds**: exposure ±2 stops (a gain in
+  linear light, before the curves); density ±0.50 D (moves the density
+  window); contrast, highlights, shadows, whites, blacks ±100 (user's
+  decision: as in Lightroom); midtones ±100, a strict gamma
+  L' = L^(1/γ) on linear light, γ = 2^(midtones / 100), 0.50 to 2.00,
+  no linear part, so that it stays a pure power for colour management.
+- **C/M/J balance** (question 2): 1 point = 0.025 D (about 1/12 of a
+  stop): +1 cyan multiplies red by 10^(−0.025) ≈ 0.944, magenta green,
+  yellow blue. ±20 points, a slider step of 1, kept to the tenth (the
+  neutral pipette). Global, then three ranges on v whose weights add up
+  to 1: shadows cos²(πv) on 0-0.5, midtones sin²(πv) (peak at 0.5),
+  highlights cos²(πv) on 0.5-1. On the user's eight colour negatives the
+  midtone cast after Auto reaches 0.09 D, about 4 points.
+- **Density window** (question 3): two handles, the window's neutral
+  bounds in D above the base (a positive: densities of the film); by
+  default Auto's, its per-channel offsets kept (neutrality). Density
+  moves both handles; Whites and Blacks act after, on the output: no
+  conflict. Auto puts the window, Whites and Blacks back. The clipped
+  shares (% of the analysis area's pixels) come from Auto's histogram.
+- **Neutral grey pipette** (question 4): key N (neutral, the same letter
+  in French and English).
+- **Layout** (question 5): Develop holds Conversion, Tones (the density
+  window at its foot) and Colour, each foldable with a summary; one row
+  per slider at the panel's minimum width (280 pt); the clipped shares
+  on their own row under the two-handle slider; the rendering on one row
+  (menu and arrows).
+- **Black anchored on the base: abandoned** (question 6, user's
+  decision). Measured on the user's eight colour negatives (archive
+  copies, 3F read as linear): over the darkest 5 % of the pixels, the
+  spread between R, G and B (max − min, out of 255, sRGB-encoded),
+  Auto's black → black anchored on the base: 28 → 33, 18 → 33, 10 → 16,
+  4 → 8, 2 → 23 (the black rising from 42 to about 90), 3 → 7, 3 → 8,
+  2 → 1. Worse on seven, better by one level on one, and lighter blacks
+  on nearly all; the density window's low handle set by hand to
+  0.00 D gives the same result when wanted.

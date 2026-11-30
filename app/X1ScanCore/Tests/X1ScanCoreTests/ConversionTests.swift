@@ -165,7 +165,7 @@ struct RecipeV3Tests {
     @Test func version2IsStillRead() throws {
         let json = #"{"version":2,"orientation":{"quarterTurns":2,"mirrored":false},"master":{"file":"X1-001.dng","sha256":"00"}}"#
         let recipe = try Recipe.decode(from: Data(json.utf8))
-        #expect(recipe.version == 3 && recipe.conversion == nil && recipe.master?.file == "X1-001.dng")
+        #expect(recipe.version == 4 && recipe.conversion == nil && recipe.master?.file == "X1-001.dng")
     }
 
     /// A base edited by hand (two values, or 0): the recipe is refused, never reaches the conversion.

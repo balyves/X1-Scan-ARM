@@ -260,10 +260,14 @@ public final class AppModel {
     /// scan covers another area).
     public private(set) var recipe = Recipe() {
         didSet {
-            // Undo covers Reset only, right after it: any other change of the recipe
-            // (a turn, a frame, Esc in crop mode…) removes it, so that ⌘Z never brings
-            // back a state the user has left in between.
-            if !applyingUndoableChange, recipe != oldValue { undoManager?.removeAllActions(withTarget: self) }
+            // Undo covers Reset and the tone and colour changes (lot 3b): any other
+            // change of the recipe (a turn, a frame, Esc in crop mode, the conversion…)
+            // removes every step, so that ⌘Z never brings back a state the user has
+            // left in between.
+            if !applyingUndoableChange, recipe != oldValue {
+                undoManager?.removeAllActions(withTarget: self)
+                developGestureStart = nil  // a drag under way registers nothing
+            }
             viewport.orientation = recipe.orientation
             viewport.angle = recipe.crop.angle
             // The rule's line measured the image as it was: a turn or another angle removes it.
@@ -279,7 +283,7 @@ public final class AppModel {
     private var lastHistogramRegion: PixelRect?
     /// The main window's undo manager (Edit > Undo, ⌘Z), set by the window.
     @ObservationIgnored public weak var undoManager: UndoManager?
-    /// Set while Reset, or its Undo or Redo, changes the recipe.
+    /// Set while Reset, a tone or colour change, or their Undo or Redo, changes the recipe.
     @ObservationIgnored private var applyingUndoableChange = false
     /// The grid drawn inside the crop frame while cropping (thirds by default); nil: none. Saved.
     public var cropGridKind: GridKind? {
@@ -1873,6 +1877,84 @@ public final class AppModel {
         var conversion = conversionSettings
         conversion.setMargin(margin)
         recipe.conversion = conversion
+    }
+
+    // MARK: Tones and colour (lot 3b)
+
+    /// The tones of the image shown, as Develop › Tones shows them.
+    public var toneSettings: ToneSettings { recipe.appliedTones }
+    /// The colour of the image shown, as Develop › Colour shows it.
+    public var colorSettings: ColorSettings { recipe.appliedColor }
+
+    /// The part of the recipe a tone or colour change touches, and its Undo puts back.
+    struct DevelopState: Equatable {
+        var tones: ToneSettings?
+        var color: ColorSettings?
+    }
+
+    var developState: DevelopState { DevelopState(tones: recipe.tones, color: recipe.color) }
+
+    /// The tones and colour when a slider drag began; nil outside a drag.
+    @ObservationIgnored private var developGestureStart: DevelopState?
+
+    /// Develop › Tones: every change is undone by ⌘Z (lot 3b), one step per
+    /// call (a field, a double-click, a menu, Auto) or per drag
+    /// (`beginDevelopGesture` … `endDevelopGesture`). Only the tones and
+    /// the colour are put back, never the framing or the conversion.
+    public func setTones(_ tones: ToneSettings, actionName: String? = nil) {
+        var state = developState
+        state.tones = tones.isNeutral ? nil : tones
+        changeDevelop(to: state, actionName: actionName)
+    }
+
+    /// Develop › Colour, undone as `setTones` is.
+    public func setColor(_ color: ColorSettings, actionName: String? = nil) {
+        var state = developState
+        state.color = color.isNeutral ? nil : color
+        changeDevelop(to: state, actionName: actionName)
+    }
+
+    /// A slider drag begins: its changes make one Undo step, registered when it ends.
+    public func beginDevelopGesture() {
+        if developGestureStart == nil { developGestureStart = developState }
+    }
+
+    /// A slider drag ends: one Undo step back to where it began, if anything changed.
+    public func endDevelopGesture(actionName: String? = nil) {
+        guard let start = developGestureStart else { return }
+        developGestureStart = nil
+        if start != developState { registerDevelopUndo(back: start, actionName: actionName) }
+    }
+
+    /// Sets the tones and colour without removing the Undo steps (a develop
+    /// change is undoable itself), and registers its own unless a drag is under way.
+    private func changeDevelop(to state: DevelopState, actionName: String?) {
+        let old = developState
+        guard state != old else { return }
+        setDevelopState(state)
+        if developGestureStart == nil { registerDevelopUndo(back: old, actionName: actionName) }
+    }
+
+    private func setDevelopState(_ state: DevelopState) {
+        var updated = recipe
+        updated.tones = state.tones
+        updated.color = state.color
+        applyingUndoableChange = true
+        recipe = updated
+        applyingUndoableChange = false
+    }
+
+    /// Undo puts `state` back and registers the way forward again (Redo).
+    private func registerDevelopUndo(back state: DevelopState, actionName: String?) {
+        guard let undoManager else { return }
+        undoManager.registerUndo(withTarget: self) { model in
+            MainActor.assumeIsolated {
+                let current = model.developState
+                model.setDevelopState(state)
+                model.registerDevelopUndo(back: current, actionName: actionName)
+            }
+        }
+        if let actionName { undoManager.setActionName(actionName) }
     }
 
     // MARK: Base pipette (lot 3a, step D)
