@@ -1401,3 +1401,22 @@ MMEL2). Registry listings read only, kept outside the repository.
   threshold had been set on encoded 3F pixels); now 0.4. After the
   correction: colour negative bases about 0.27-0.36 / 0.62-0.77 /
   0.90-1.04 D, B&W base 0.23 D and range 1.12 D, slides 2.1-2.5 D.
+
+## 2026-11-30: lot 3b, after step B3 (user's answers)
+
+- Band threshold 0.4 validated by the user; it serves masters as well
+  (one code path), checked on a simulated master with the holder's edge.
+- 16-bit TIFF of the strip written by FlexColor without Auto levels:
+  compatible with a pure power of 2 in the 3F (ratio about 1.15 against
+  1.10), not a proof (docs/hypotheses.md). The gamma of 1.8 in
+  FlexColor's preferences is its grey output profile's, not the 3F's. The
+  next session with the X1 scans the same frame with X1 Scan and with
+  FlexColor to settle it.
+- For later lots (user's notes of 2026-11-30, to place in the roadmap):
+  - a "Neutralise" option for blacks and whites, tied to Auto;
+  - numbered target values for black and white;
+  - a selective colour correction;
+  - a lot for sharpness, noise and dust;
+  - the choice of the output profile, and a grey TIFF for B&W;
+  - an approval level as an XMP label;
+  - the 24×36 resolutions (up to 6 300 ppi).

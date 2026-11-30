@@ -2587,4 +2587,9 @@ User's decisions of 2026-11-30, after the measures of step A
   within a few pixels on ten (the encoded file with the old thresholds
   against the linear one with the new); on four a wider band is left out
   of the measures (a strip along the top of three colour negatives, the
-  side of the slide). The B&W negative's range becomes 1.12 D.
+  side of the slide). The B&W negative's range becomes 1.12 D. One code
+  path for 3F files and masters: masters are linear from the start, so the
+  0.4 serves them too; a simulated master with the holder's edge at about
+  2.4 D, its columns spread as on the B&W 3F, has the band left out at 0.4
+  and kept at 0.2 (test `holderEdgeOnALinearMasterIsLeftOut`; user's
+  question of 2026-11-30).

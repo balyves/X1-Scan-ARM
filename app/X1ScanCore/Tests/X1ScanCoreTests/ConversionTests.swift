@@ -234,6 +234,45 @@ struct FilmAreaTests {
         #expect(parameters.high.allSatisfy { $0 < 0.3 }, "\(parameters.high)")
     }
 
+    /// Lot 3b, step B3 (user's question of 2026-11-30): the threshold of 0.4
+    /// also serves masters, linear from the start. A simulated master, its
+    /// pixels linear: the holder's edge along the right side at about 2.4 D,
+    /// its columns spread as measured on the user's B&W 3F once linearised
+    /// (up to ±0.15 in log, and a few columns 0.25 above: dust, a scratch).
+    /// With lot 3a's 0.2 these columns made the band "not uniform" and it set
+    /// the white; it is left out now, and so is the white it would have set.
+    @Test func holderEdgeOnALinearMasterIsLeftOut() {
+        let width = 600, height = 200, band = 60
+        var samples: [UInt16] = []
+        samples.reserveCapacity(width * height * 3)
+        for y in 0..<height {
+            for x in 0..<width {
+                let t: Double
+                if x >= width - band {
+                    let column = x - (width - band)
+                    // 2.4 D, column spread in log: ±0.15, and +0.25 every 13 columns.
+                    let spread: Double = column % 13 == 0 ? 0.25 : 0.15 * sin(Double(column) * 0.7)
+                    t = pow(10, -2.4 + spread)
+                } else {
+                    // The film: densities 0.2 to 1.3 above a neutral clear base of 0.8.
+                    let density: Double = 0.2 + 1.1 * Double((x * 7 + y * 3) % 97) / 97
+                    t = 0.8 * pow(10, -density)
+                }
+                let value = UInt16((t * 65_535).rounded())
+                samples.append(value); samples.append(value); samples.append(value)
+            }
+        }
+        let image = RGB16Image(width: width, height: height, samples: samples)
+        let area = ConversionAnalysis.filmArea(image, within: PixelRect(x: 0, y: 0, width: width, height: height))
+        #expect(area.x == 0 && area.x + area.width <= width - band && area.x + area.width >= width - band - 9, "\(area)")
+        var settings = ConversionSettings(filmType: .blackAndWhiteNegative)
+        settings.base = FilmBase(transmission: [0.8, 0.8, 0.8], origin: .measured)
+        settings.setMargin(0)
+        let parameters = ConversionAnalysis.parameters(for: image, settings: settings, frame: nil)
+        // The film's densest part is 1.3 above the base; the band would be about 2.3.
+        #expect(parameters.high.allSatisfy { $0 < 1.4 }, "\(parameters.high)")
+    }
+
     /// A band that is not uniform (texture) is not taken for the holder: kept.
     @Test func texturedBandIsKept() {
         let area = ConversionAnalysis.filmArea(Self.image(textureInBand: true), within: PixelRect(x: 0, y: 0, width: 400, height: 300))

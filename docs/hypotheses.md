@@ -267,12 +267,27 @@ older ones in `docs/protocol.md` §1-§11 are still to be added.
   0.38 / 0.56 / 0.71 D), ranges 0.48-0.99 D; B&W base 0.23 D, range
   1.12 D; slides 2.1-2.5 D (Dmin 0.13-0.22 D).
 
+  - a 16-bit TIFF FlexColor wrote from the strip's 3F (Auto levels off,
+    every setting at 0, converted to Adobe RGB (1998), gamma 2.2, profile
+    embedded; the whole strip reduced about 4.37 times), compared by
+    quantiles over the whole image: FlexColor still maps 3F values up to
+    about 0.05 (3 100 to 3 600 / 65 535) to black and about 0.92 to white;
+    between them the TIFF is the 3F to a power of 1/1.135 (R), 1/1.239 (G),
+    1/1.062 (B), about 1/1.15 on average (within 0.012 / 1), against the
+    1/1.10 (2.2 / 2.0) of a pure power of 2. Compatible with a pure power
+    within about ±0.1 on the ratio, not a proof: the conversion to Adobe RGB
+    mixes the channels, and the black point at 0.05 may be FlexColor's
+    default levels or the sensor's floor in the 3F (the strip's darkest
+    values, 0.0455 in every channel, 2.68 D once linearised).
+  - the gamma of 1.8 shown in FlexColor's preferences belongs to the grey
+    output profile ("Gamma 1.8", user's check of 2026-11-30), not to the
+    3F: the 3F files declare 2 (and 2.27 in one).
+
   Missing: whether the encoding is a pure power (or a curve with a linear
-  part near black), and whether the TIFF FlexColor writes from a 3F
-  changes with the setting. Settle: a step wedge of known densities
-  scanned to 3F; or the same frame as an X1 Scan master (linear) and as
-  a 3F, compared pixel by pixel; or the same frame scanned to 3F with
-  another Gamma setting.
+  part or a pedestal near black). Settle: at the next session with the X1,
+  the same frame scanned with X1 Scan (a master, linear) and with
+  FlexColor (a 3F), compared pixel by pixel (user's plan of 2026-11-30);
+  or a step wedge of known densities scanned to 3F.
 - 3F files written by FlexColor for other Flextight models share the X1's
   layout (big-endian, IFD 0 RGB 16-bit, uncompressed). Missing: such a
   file. Settle: one 3F of another model from the user's archive.
