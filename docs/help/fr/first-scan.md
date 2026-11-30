@@ -46,7 +46,7 @@ Cette page suit le chemin complet, du branchement au fichier enregistré.
 - Cliquez sur « Aperçu » en bas du panneau, ou choisissez Scanner › Aperçu… (⌘R).
 - L’image se construit ligne par ligne.
 - « Arrêter » (⌘. ou Échap) interrompt l’aperçu à tout moment.
-- Après l’aperçu, l’[exposition](information.md#exposure) est mesurée.
+- Après l’aperçu, l’[exposition au scan](information.md#exposure) est mesurée.
 
 ## 6. Cadrer {#framing}
 

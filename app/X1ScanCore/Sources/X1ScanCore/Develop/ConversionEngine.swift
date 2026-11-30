@@ -227,7 +227,10 @@ public enum ConversionAnalysis {
     /// Outer share of each side searched for a band outside the film.
     static let bandSearch = 0.15
     /// A band is uniform (its lines' mean log luminance varies less than this) …
-    static let bandUniformity = 0.2
+    /// 0.2 in lot 3a, set on 3F files read without undoing their gamma of about 2,
+    /// where log luminances spread half as much: 0.4 on linear pixels (lot 3b,
+    /// step B3: the holder's edge on a B&W 3F set the white at 2.4 D otherwise).
+    static let bandUniformity = 0.4
     /// … and ends with a jump larger than this (log10 of the luminance: a factor of 2).
     static let bandJump = 0.3
 

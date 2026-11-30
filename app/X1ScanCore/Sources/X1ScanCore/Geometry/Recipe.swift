@@ -19,7 +19,7 @@ public struct MasterReference: Sendable, Hashable, Codable {
 /// type, base, analysis margin), lot 3b the tones and the colour.
 public struct Recipe: Sendable, Hashable, Codable {
     /// Format version of the JSON file. 2 (lot 2): `master`. 3 (lot 3a):
-    /// `conversion`. 4 (lot 3b): `tones` and `color`. Versions 1 to 3 are
+    /// `conversion`. 4 (lot 3b): `tones`, `color` and `sourceGamma`. Versions 1 to 3 are
     /// still read; without these blocks they render as lot 3a did.
     public static let currentVersion = 4
     /// Versions this application reads.
@@ -45,6 +45,11 @@ public struct Recipe: Sendable, Hashable, Codable {
     public var tones: ToneSettings?
     /// Colour after the tones (lot 3b); nil: neutral. In the file only when set.
     public var color: ColorSettings?
+    /// The gamma a FlexColor 3F declared and X1 Scan undid when it opened it
+    /// (lot 3b, step B3): a record of where the pixels come from, never
+    /// applied from the recipe (the 3F's own setting decides; the files X1
+    /// Scan writes are linear). Nil for a scan or a master. In the file only when set.
+    public var sourceGamma: Double?
 
     /// The tones applied: the recipe's, or neutral.
     public var appliedTones: ToneSettings { tones ?? .neutral }
@@ -56,7 +61,7 @@ public struct Recipe: Sendable, Hashable, Codable {
         self.crop = crop
     }
 
-    private enum CodingKeys: String, CodingKey { case version, orientation, crop, sample, master, conversion, tones, color }
+    private enum CodingKeys: String, CodingKey { case version, orientation, crop, sample, master, conversion, tones, color, sourceGamma }
 
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -68,6 +73,8 @@ public struct Recipe: Sendable, Hashable, Codable {
         conversion = try container.decodeIfPresent(ConversionSettings.self, forKey: .conversion)
         tones = try container.decodeIfPresent(ToneSettings.self, forKey: .tones)
         color = try container.decodeIfPresent(ColorSettings.self, forKey: .color)
+        sourceGamma = try container.decodeIfPresent(Double.self, forKey: .sourceGamma)
+            .flatMap { $0.isFinite && FlexColorGamma.accepted.contains($0) ? $0 : nil }
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -80,6 +87,7 @@ public struct Recipe: Sendable, Hashable, Codable {
         try container.encodeIfPresent(conversion, forKey: .conversion)
         try container.encodeIfPresent(tones, forKey: .tones)
         try container.encodeIfPresent(color, forKey: .color)
+        try container.encodeIfPresent(sourceGamma, forKey: .sourceGamma)
     }
 
     /// The recipe as written to disk: pretty, keys sorted, stable.

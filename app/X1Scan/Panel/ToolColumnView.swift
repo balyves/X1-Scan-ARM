@@ -57,7 +57,7 @@ struct ToolColumnView: View {
     }
 
     /// Exposure zones over the preview: the same setting as the checkbox of
-    /// the Exposure section; available once a preview has been measured.
+    /// the Scan exposure section; available once a preview has been measured.
     private var zonesButton: some View {
         // What is drawn, not only the saved setting: no measured preview, no zones.
         let shown = model.showsExposureZones && model.exposure != nil

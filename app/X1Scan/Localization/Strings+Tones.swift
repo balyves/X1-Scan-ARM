@@ -162,3 +162,20 @@ extension Strings {
         String(localized: "settings.develop.auto.range", defaultValue: "From \(low) to \(high).", comment: "Tooltip of a percentile field in Settings › Develop; the bounds with their unit, e.g. “0 %”")
     }
 }
+
+/// The gamma of an opened 3F (lot 3b, step B3), in Information › Scan exposure.
+extension Strings {
+    static var sourceGammaLabel: String {
+        String(localized: "information.sourceGamma", defaultValue: "3F gamma", comment: "Information › Scan exposure label: the gamma a FlexColor 3F declares")
+    }
+    static func sourceGammaValue(_ gamma: Double?) -> String {
+        guard let gamma else {
+            return String(localized: "information.sourceGamma.none", defaultValue: "None (linear)", comment: "Information › Scan exposure: the opened 3F declares no gamma")
+        }
+        let text = gamma.formatted(.number.precision(.fractionLength(2)))
+        return String(localized: "information.sourceGamma.value", defaultValue: "\(text), undone", comment: "Information › Scan exposure: the gamma a 3F declares, undone at opening; %@: e.g. 2.00")
+    }
+    static var sourceGammaHelp: String {
+        String(localized: "information.sourceGamma.help", defaultValue: "FlexColor stores a 3F's pixels with this gamma; X1 Scan undoes it when opening the file, so that the conversion works on linear values.", comment: "Tooltip of the 3F gamma row in Information › Scan exposure")
+    }
+}

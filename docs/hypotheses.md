@@ -233,15 +233,14 @@ older ones in `docs/protocol.md` §1-§11 are still to be added.
 
 ## Opening files and conversion (lot 3a)
 
-- The pixels of a FlexColor 3F (IFD 0) are not linear transmissions but
-  encoded with a power of about 2 (transmission ≈ value²), the "Gamma"
-  setting of FlexColor, so that X1 Scan reads densities about half the
-  real ones on a 3F (lot 3a's hypothesis of linear pixels is not
-  supported). Measured on 2026-11-30 (read only, outside the repository,
-  on the user's copies: eight colour negatives, one B&W negative, one
-  slide, one strip of slides):
-  - each 3F's settings block (a private tag) holds a setting "Gamma"
-    of 2;
+- The pixels of a FlexColor 3F (IFD 0) are encoded with the 3F's
+  `Gamma` setting as a pure power: a value v holds a transmission of
+  v^Gamma, without a linear part (that the setting exists, and its values,
+  are **[confirmed]**: docs/format-3f.md). X1 Scan undoes it so at opening
+  (lot 3b, step B3). Measured on 2026-11-30 (read only, outside the
+  repository, on the user's copies: eight colour negatives, one B&W
+  negative, one slide, one strip of slides), before the correction:
+  - each 3F's settings block holds `Gamma`: 2, and 2.27 in one file;
   - a 3F shown as it is looks normally exposed, not dark;
   - the strip's 3F and the 8-bit TIFF FlexColor saved from it (Adobe RGB
     (1998) profile, gamma 2.2; neutral settings, Auto levels on), matched
@@ -263,12 +262,17 @@ older ones in `docs/protocol.md` §1-§11 are still to be added.
     99.9 % reaches 2.4 D, probably the analysis's fixed raw thresholds,
     not checked).
 
-  Missing: what the Gamma setting is exactly (a pure power or a curve
-  with a linear part; fixed, or chosen in FlexColor's preferences).
-  Settle: the same frame scanned to 3F with another Gamma setting, or a
-  step wedge of known densities scanned to 3F; or the same frame as an X1
-  Scan master (linear) and as a 3F. Not corrected in lot 3b (user's
-  decision of 2026-11-30): a small separate lot may follow.
+  After the correction (the real opening, 2026-11-30): colour negative
+  bases 0.27-0.36 / 0.62-0.77 / 0.90-1.04 D (the eighth, another stock,
+  0.38 / 0.56 / 0.71 D), ranges 0.48-0.99 D; B&W base 0.23 D, range
+  1.12 D; slides 2.1-2.5 D (Dmin 0.13-0.22 D).
+
+  Missing: whether the encoding is a pure power (or a curve with a linear
+  part near black), and whether the TIFF FlexColor writes from a 3F
+  changes with the setting. Settle: a step wedge of known densities
+  scanned to 3F; or the same frame as an X1 Scan master (linear) and as
+  a 3F, compared pixel by pixel; or the same frame scanned to 3F with
+  another Gamma setting.
 - 3F files written by FlexColor for other Flextight models share the X1's
   layout (big-endian, IFD 0 RGB 16-bit, uncompressed). Missing: such a
   file. Settle: one 3F of another model from the user's archive.

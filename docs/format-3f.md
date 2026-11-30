@@ -10,7 +10,19 @@
   - 34377 Photoshop image resources
   - 46277 binary block (film profile name, curves/tables), not yet decoded
   - 46279 software version and scanner serial number
-  - 50457 Apple XML plist (4-byte BE length + XML) with all image settings
+  - 50457 Apple XML plist (4-byte BE length + XML) with all image settings;
+    among them a key `Gamma` (a `<real>`): 2 in thirteen of the user's
+    files, 2.27 in one **[confirmed]** (2026-11-30). X1 Scan reads this key
+    only (lot 3b, step B3).
   - 50458 preview (header: channels, width, height as shorts, then RGB)
 
 Readable with `tifffile` (Python).
+
+- **IFD 0's pixels are encoded with the `Gamma` setting**: a value v holds
+  a transmission of about v^Gamma **[hypothesis]** (docs/hypotheses.md).
+  X1 Scan undoes it at opening (v ↦ v^Gamma); without the key, the pixels
+  are taken as linear. The data the X1 sends is linear: FlexColor sends it
+  no table or curve (only 0xF0, SET WINDOW and 0xE4 carry data in every
+  capture, protocol.md §4) **[confirmed]**, and its TIFF against our
+  flat-fielded data follows a slope of about 0.5 in log (protocol.md §10):
+  the gamma is FlexColor's, applied when it writes the 3F.

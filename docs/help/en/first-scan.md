@@ -46,7 +46,7 @@ X1: **on**, holder in place. FlexColor: **closed**.
 - Click “Preview” at the bottom of the panel, or choose Scanner › Preview… (⌘R).
 - The image builds up line by line.
 - “Stop” (⌘. or Esc) stops the preview at any time.
-- After the preview, the [exposure](information.md#exposure) is measured.
+- After the preview, the [scan exposure](information.md#exposure) is measured.
 
 ## 6. Frame the image {#framing}
 

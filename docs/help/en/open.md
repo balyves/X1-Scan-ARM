@@ -5,7 +5,7 @@ File › Open… (⌘O) shows an image saved earlier, without the scanner: the X
 ## What can be opened {#types}
 
 - A master DNG written by X1 Scan. Its recipe (orientation, angle, crop), saved next to it, is taken up. Without a recipe, the image opens as scanned. If the recipe cannot be read (written by a newer version, or damaged), the status bar says so and the image opens as scanned.
-- An old FlexColor 3F file (.fff, .3f): only its pixels are read. Its FlexColor settings are not read; a later version will read them.
+- An old FlexColor 3F file (.fff, .3f): its pixels, and one of its settings, the gamma. FlexColor stores a 3F’s pixels with this gamma (usually 2); X1 Scan undoes it when opening the file, so that the conversion works on linear values, as on a master. Without that setting, the file is taken as it is (linear). The gamma read is shown in Information › [Scan exposure](information.md#exposure) and goes into the export’s recipe. The other FlexColor settings are not read; a later version will read them.
 - The Open panel offers .dng, .fff and .3f files only. A DNG X1 Scan does not read (from a camera, for example) or a compressed 3F is refused with a message.
 
 ## Read only {#read-only}

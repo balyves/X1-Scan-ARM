@@ -15,7 +15,7 @@ The Tones section of the Develop tab (⌥⌘3) sets the light and contrast of th
 
 ## The settings {#settings}
 
-- Exposure: −2 to +2 EV, a gain on light, before the rendering curve. +1 EV doubles the light; what goes past white is clipped. Not to be confused with Information › [Exposure](information.md#exposure), which measures the part of the sensor’s range the preview uses.
+- Exposure: −2 to +2 EV, a gain on light, before the rendering curve. +1 EV doubles the light; what goes past white is clipped. Not to be confused with Information › [Scan exposure](information.md#exposure), which measures the part of the sensor’s range the preview uses.
 - Rendering: the tone curve applied after the inversion, the same for every film. Linear (the default) keeps the conversion as it is; Standard adds a gentle S; Contrasted a stronger S; Soft flattens the curve. The ‹ › arrows next to the menu go to the previous or next rendering without opening the menu.
 - Density: −0.50 to +0.50 D. Moves the range of densities printed, as a print exposed more or less: higher, the image is denser (darker).
 - Contrast: −100 to +100. Steepens or flattens the middle of the curve; black, middle grey and white do not move.

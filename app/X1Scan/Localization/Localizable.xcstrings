@@ -4680,26 +4680,8 @@
         }
       }
     },
-    "Exposure": {
-      "comment": "Panel section: share of the CCD range the preview uses",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Exposure"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Exposition"
-          }
-        }
-      }
-    },
     "%@ · %@ clipped": {
-      "comment": "Folded Exposure section: CCD range used, then share of clipped pixels",
+      "comment": "Folded Scan exposure section: CCD range used, then share of clipped pixels",
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -4717,7 +4699,7 @@
       }
     },
     "CCD range used %@ · %@ clipped": {
-      "comment": "Exposure section, under the gauge",
+      "comment": "Scan exposure section, under the gauge",
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -4753,7 +4735,7 @@
       }
     },
     "Measured after each preview.": {
-      "comment": "Exposure section before the first preview",
+      "comment": "Scan exposure section before the first preview",
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -4789,7 +4771,7 @@
       }
     },
     "Show clipped and noise zones": {
-      "comment": "Exposure section checkbox",
+      "comment": "Scan exposure section checkbox",
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -5419,7 +5401,7 @@
       }
     },
     "On the preview: clipped pixels in red, pixels near the noise floor in violet. Display only.": {
-      "comment": "Tooltip of the exposure zones checkbox of the Exposure section and of the tool column's button",
+      "comment": "Tooltip of the exposure zones checkbox of the Scan exposure section and of the tool column's button",
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -11174,6 +11156,96 @@
           "stringUnit": {
             "state": "translated",
             "value": "De %1$@ à %2$@."
+          }
+        }
+      }
+    },
+    "panel.section.scanExposure": {
+      "comment": "Information area section: share of the CCD range the preview uses (user's decision of 2026-11-30)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan exposure"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exposition au scan"
+          }
+        }
+      }
+    },
+    "information.sourceGamma": {
+      "comment": "Information › Scan exposure label: the gamma a FlexColor 3F declares",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3F gamma"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gamma 3F"
+          }
+        }
+      }
+    },
+    "information.sourceGamma.none": {
+      "comment": "Information › Scan exposure: the opened 3F declares no gamma",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None (linear)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun (linéaire)"
+          }
+        }
+      }
+    },
+    "information.sourceGamma.value": {
+      "comment": "Information › Scan exposure: the gamma a 3F declares, undone at opening; %@: e.g. 2.00",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, undone"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, retiré"
+          }
+        }
+      }
+    },
+    "information.sourceGamma.help": {
+      "comment": "Tooltip of the 3F gamma row in Information › Scan exposure",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FlexColor stores a 3F’s pixels with this gamma; X1 Scan undoes it when opening the file, so that the conversion works on linear values."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FlexColor enregistre les pixels d’un 3F avec ce gamma ; X1 Scan le retire à l’ouverture du fichier, pour que la conversion travaille sur des valeurs linéaires."
           }
         }
       }

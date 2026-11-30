@@ -9,8 +9,9 @@ public struct OpenedImage: Sendable, Equatable {
     public enum Format: String, Sendable, Hashable {
         /// A master DNG written by X1 Scan (lot 2).
         case masterDNG
-        /// A FlexColor 3F file (.fff, .3f): pixels only, its settings are not
-        /// read (lot 4; docs/decisions.md, "Existing 3F files").
+        /// A FlexColor 3F file (.fff, .3f): its pixels, and of its settings
+        /// only the gamma, undone at opening (lot 3b; docs/decisions.md,
+        /// "Existing 3F files"); the others are not read (lot 4).
         case flexColor3F
     }
 
@@ -34,6 +35,9 @@ public struct OpenedImage: Sendable, Equatable {
     public var recipeProblem: String?
     /// True when a recipe file was found and read.
     public var recipeFound: Bool
+    /// The gamma a 3F declares, undone when it was read (`FlexColorGamma`);
+    /// nil for a DNG, or a 3F without it (taken as linear).
+    public var sourceGamma: Double? = nil
 
     public static func format(of url: URL) -> Format? {
         switch url.pathExtension.lowercased() {
@@ -53,15 +57,21 @@ public struct OpenedImage: Sendable, Equatable {
             throw .unreadable((error as NSError).localizedDescription)
         }
         let decoded: DecodedImage
+        var gamma: Double?
         do {
-            decoded = switch format {
-            case .masterDNG: try DNGReader.read(data)
-            case .flexColor3F: try TIFFImageReader.read(data)
+            switch format {
+            case .masterDNG:
+                decoded = try DNGReader.read(data)
+            case .flexColor3F:
+                let file = try TIFFFile(data)
+                decoded = try TIFFImageReader.read(file)
+                gamma = FlexColorGamma.gamma(in: file)
             }
         } catch {
             throw .format(error)
         }
-        let samples = decoded.image.samples
+        // A 3F's pixels are encoded with its gamma: linear transmissions again, as a master's.
+        let samples = gamma.map { FlexColorGamma.linearized(decoded.image.samples, gamma: $0) } ?? decoded.image.samples
         let image = PreviewImage(width: decoded.image.width, corrected: samples, raw: samples)
         var opened = OpenedImage(url: url, format: format, image: image, statedResolution: decoded.resolution,
                                  sourceChannels: decoded.sourceChannels, recipe: Recipe(), recipeProblem: nil,
@@ -75,6 +85,9 @@ public struct OpenedImage: Sendable, Equatable {
                 opened.recipeProblem = String(describing: error)
             }
         }
+        // The file decides what was undone; the recipe records it (user's decision of 2026-11-30).
+        opened.sourceGamma = gamma
+        if format == .flexColor3F { opened.recipe.sourceGamma = gamma }
         return opened
     }
 
@@ -89,7 +102,10 @@ public struct OpenedImage: Sendable, Equatable {
         // Whole rows, one in `step`: fast to read; shown stretched to the image's height.
         let step = max(1, (height + longSide - 1) / longSide)
         guard step > 1, let reduced = try? TIFFImageReader.readRows(file, rowStep: step) else { return nil }
-        return (reduced.image, width, height)
+        guard let gamma = FlexColorGamma.gamma(in: file) else { return (reduced.image, width, height) }
+        let image = RGB16Image(width: reduced.image.width, height: reduced.image.height,
+                               samples: FlexColorGamma.linearized(reduced.image.samples, gamma: gamma))
+        return (image, width, height)
     }
 
     public enum OpenError: Error, Equatable, CustomStringConvertible {

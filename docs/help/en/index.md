@@ -20,7 +20,7 @@ This help describes the application as it is today.
 - [Develop: Conversion](develop.md)
 - [Develop: Tones](tones.md)
 - [Output](output.md)
-- [Information: Histogram and Exposure](information.md)
+- [Information: Histogram and Scan exposure](information.md)
 
 ### Hiding the panel {#hide-panel}
 
@@ -51,6 +51,7 @@ This help describes the application as it is today.
 
 ## Index {#functions}
 
+- [3F gamma](open.md#types)
 - [About and licences](about.md)
 - [Adapters and cable](hardware.md#chain)
 - [Angle](prepare.md#angle)
@@ -68,7 +69,6 @@ This help describes the application as it is today.
 - [Export](export.md#export)
 - [Export folder](output.md#folder)
 - [Export type (TIFF or DNG)](output.md#type)
-- [Exposure](information.md#exposure)
 - [Exposure (tones)](tones.md#settings)
 - [Exposure Zones](tool-exposure-zones.md)
 - [File name](output.md#name)
@@ -99,6 +99,7 @@ This help describes the application as it is today.
 - [Roll base](develop.md#roll)
 - [Scale](scan.md#scale)
 - [Scan](scan.md#scan-button)
+- [Scan exposure](information.md#exposure)
 - [Scan journal](journal.md#journal)
 - [Scanner owner](master.md#master)
 - [Straighten](tool-rule.md)

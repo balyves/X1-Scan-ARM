@@ -6,7 +6,7 @@ import X1ScanCore
 
 /// The settings panel on the right (lot 1b), top to bottom: the tab bar
 /// (Prepare, Scan, Output), the tab's sections (scrolling), the
-/// Information area (Histogram, Exposure; fixed, common to every tab), and
+/// Information area (Histogram, Scan exposure; fixed, common to every tab), and
 /// the Preview and Scan buttons, fixed. Small controls everywhere. All
 /// sections follow the compact panel conventions
 /// (.claude/skills/compact-settings-panel/SKILL.md); a folded section shows

@@ -1387,3 +1387,17 @@ MMEL2). Registry listings read only, kept outside the repository.
   setting, the rendering menu with ‹ ›), Settings › Develop for Auto's
   percentiles, the Tones help page in French and English; Auto is one
   Undo step (test). Stop for the user's tests.
+
+## 2026-11-30: lot 3b, step B3 (gamma of 3F files)
+
+- FlexColor sends the X1 no gamma table or LUT (only 0xF0, SET WINDOW and
+  0xE4 carry data in the 18 captures) **[confirmed]**: the masters'
+  LinearRaw is right, nothing changed in their writing.
+- Opening a 3F now reads its `Gamma` setting (2 in thirteen of the user's
+  files, 2.27 in one) and linearises the pixels; the recipe records it,
+  Information › Scan exposure (renamed from Exposure) shows it.
+- The B&W negative's jump to 2.4 D: the holder's edge along its right side
+  was no longer left out once the pixels were linear (lot 3a's uniformity
+  threshold had been set on encoded 3F pixels); now 0.4. After the
+  correction: colour negative bases about 0.27-0.36 / 0.62-0.77 /
+  0.90-1.04 D, B&W base 0.23 D and range 1.12 D, slides 2.1-2.5 D.

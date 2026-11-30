@@ -66,6 +66,9 @@ Recorded on 2026-11-14.
   copied into the repository, the app bundle or the app's own data, and
   never used as test fixtures. Without them, a setting that needs a
   Hasselblad profile is **reported, never emulated**.
+- Lot 3b, step B3 (user's decision of 2026-11-30): one setting is read
+  from tag 50457 before lot 4, the `Gamma`, to undo the encoding of the
+  pixels at opening ("Lot 3b, step B3: gamma of 3F files").
 - Precautions (the first two follow CLAUDE.md, rules 1 and 2):
   - the serial number stored in a 3F is masked at export (tag 46279 and any
     metadata copied from it);
@@ -2389,7 +2392,7 @@ User's decisions (lot 3a plan, questions 1-6, and the brief):
   in the recipe, in Develop › Conversion.
 - **Bands outside the film** (user's tests of stop 2): before the margin,
   the levels leave out on their own a band along an edge that is uniform
-  (its lines within 0.2 D) in the outer 15 % of the side and ends with a
+  (its lines within 0.2 D; 0.4 since lot 3b's step B3, below) in the outer 15 % of the side and ends with a
   jump of at least 0.3 D (log10 luminance), then up to 3 % of the side
   further while the inside's level is not reached; and, on a negative,
   the pixels near saturation or opaque (at most 0.2 % in every channel).
@@ -2550,3 +2553,38 @@ is never written again.
   2 → 1. Worse on seven, better by one level on one, and lighter blacks
   on nearly all; the density window's low handle set by hand to
   0.00 D gives the same result when wanted.
+
+## Lot 3b, step B3: gamma of 3F files (2026-11-30)
+
+User's decisions of 2026-11-30, after the measures of step A
+(docs/hypotheses.md):
+
+- **Masters are not touched**: FlexColor sends the X1 no gamma table or
+  LUT (in the 18 captured sequences, only 0xF0, SET WINDOW and 0xE4 carry
+  data; no 0x2A, 0x55, 0x3B or 0xD0) **[confirmed]**, and its TIFF follows
+  a slope of about 0.5 in log against our flat-fielded data (protocol.md
+  §10): the X1's data is linear and the masters' LinearRaw is right; the
+  gamma is FlexColor's, applied when it writes a 3F.
+- **Opening a 3F**: the key `Gamma` of the settings plist (tag 50457) is
+  read, the first one in the document, a `<real>` or an `<integer>`
+  within 1…3; the pixels are linearised (v ↦ v^Gamma, a table of 65 536
+  values) before anything else, the reduced copy shown first included.
+  Without the key, or out of range: the file is linear. The other
+  settings stay unread (lot 4). Tests use synthetic files with a property
+  list of our own (rule 1).
+- **Recipe**: `sourceGamma`, the gamma undone, a record of where the
+  pixels come from; never applied from a recipe (the 3F's own setting
+  decides; the files X1 Scan writes are linear).
+- **Information**: the section "Exposure" becomes "Scan exposure" /
+  "Exposition au scan"; for an opened 3F it shows the gamma read ("3F
+  gamma: 2.00, undone", or "None (linear)").
+- **Bands outside the film**: the B&W negative's 99.9 % at 2.4 D came from
+  the holder's edge along one side (about 420 columns, 2.4 D), no longer
+  found once the pixels are linear: lot 3a's uniformity threshold (0.2)
+  had been set on 3F pixels read encoded, where log luminances spread
+  half as much. Now 0.4; the jump stays 0.3 (a factor of 2, as on
+  masters). On the user's fourteen 3F files the film area is lot 3a's
+  within a few pixels on ten (the encoded file with the old thresholds
+  against the linear one with the new); on four a wider band is left out
+  of the measures (a strip along the top of three colour negatives, the
+  side of the slide). The B&W negative's range becomes 1.12 D.

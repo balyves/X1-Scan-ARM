@@ -15,7 +15,7 @@ La section Tons de l’onglet Développer (⌥⌘3) règle la lumière et le con
 
 ## Les réglages {#settings}
 
-- Exposition : de −2 à +2 IL, un gain sur la lumière, avant la courbe de rendu. +1 IL double la lumière ; ce qui dépasse le blanc est écrêté. À ne pas confondre avec Informations › [Exposition](information.md#exposure), qui mesure la plage du capteur utilisée par l’aperçu.
+- Exposition : de −2 à +2 IL, un gain sur la lumière, avant la courbe de rendu. +1 IL double la lumière ; ce qui dépasse le blanc est écrêté. À ne pas confondre avec Informations › [Exposition au scan](information.md#exposure), qui mesure la plage du capteur utilisée par l’aperçu.
 - Rendu : la courbe de tons appliquée après l’inversion, la même pour tous les films. Linéaire (par défaut) garde la conversion telle quelle ; Standard ajoute un léger S ; Contrasté un S plus marqué ; Doux aplatit la courbe. Les flèches ‹ › à côté du menu passent au rendu précédent ou suivant sans ouvrir le menu.
 - Densité : de −0,50 à +0,50 D. Déplace la plage de densités imprimée, comme un tirage plus ou moins exposé : plus haut, l’image est plus dense (plus sombre).
 - Contraste : de −100 à +100. Accentue ou adoucit le milieu de la courbe ; le noir, le gris moyen et le blanc ne bougent pas.

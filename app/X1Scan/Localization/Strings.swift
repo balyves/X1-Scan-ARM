@@ -365,7 +365,8 @@ enum Strings {
                               comment: "Panel section: orientation, proportions, angle, straightening, grid")
         case .scan: String(localized: "panel.section.scan", defaultValue: "Scan",
                            comment: "Panel section: resolution, scale, sizes")
-        case .exposure: String(localized: "Exposure", comment: "Panel section: share of the CCD range the preview uses")
+        case .exposure: String(localized: "panel.section.scanExposure", defaultValue: "Scan exposure",
+                               comment: "Information area section: share of the CCD range the preview uses (user's decision of 2026-11-30)")
         case .histogram: String(localized: "Histogram", comment: "Palette title")
         case .output: String(localized: "Output", comment: "Panel section: export")
         case .conversion: String(localized: "panel.section.conversion", defaultValue: "Conversion",
@@ -399,7 +400,7 @@ enum Strings {
         }
     }
 
-    /// Small title above Histogram and Exposure, shown in capitals.
+    /// Small title above Histogram and Scan exposure, shown in capitals.
     static var informationTitle: String {
         String(localized: "panel.information", defaultValue: "Information",
                comment: "Settings panel: small title of the area common to every tab (histogram, exposure); shown in capitals")
@@ -439,14 +440,14 @@ enum Strings {
     static func exposureSummary(_ reading: ExposureReading) -> String {
         let clipped = clippedText(reading.clippedFraction)
         return String(localized: "\(percent(reading.usedRange, digits: 0)) · \(clipped) clipped",
-                      comment: "Folded Exposure section: CCD range used, then share of clipped pixels")
+                      comment: "Folded Scan exposure section: CCD range used, then share of clipped pixels")
     }
 
     /// "CCD range used 83 % · 0.4 % clipped", under the gauge.
     static func exposureLine(_ reading: ExposureReading) -> String {
         let clipped = clippedText(reading.clippedFraction)
         return String(localized: "CCD range used \(percent(reading.usedRange, digits: 0)) · \(clipped) clipped",
-                      comment: "Exposure section, under the gauge")
+                      comment: "Scan exposure section, under the gauge")
     }
 
     static var exposureGaugeLabel: String {
@@ -454,7 +455,7 @@ enum Strings {
     }
 
     static var exposureEmpty: String {
-        String(localized: "Measured after each preview.", comment: "Exposure section before the first preview")
+        String(localized: "Measured after each preview.", comment: "Scan exposure section before the first preview")
     }
 
     static var exposureHelp: String {
@@ -463,7 +464,7 @@ enum Strings {
     }
 
     static var exposureZonesToggle: String {
-        String(localized: "Show clipped and noise zones", comment: "Exposure section checkbox")
+        String(localized: "Show clipped and noise zones", comment: "Scan exposure section checkbox")
     }
 
     /// The tool column's button for the exposure zones (VoiceOver label).
@@ -475,7 +476,7 @@ enum Strings {
 
     static var exposureZonesHelp: String {
         String(localized: "On the preview: clipped pixels in red, pixels near the noise floor in violet. Display only.",
-               comment: "Tooltip of the exposure zones checkbox of the Exposure section and of the tool column's button")
+               comment: "Tooltip of the exposure zones checkbox of the Scan exposure section and of the tool column's button")
     }
 
     /// Advice under the gauge; hidden in lot 1 (it will point to quality modes).

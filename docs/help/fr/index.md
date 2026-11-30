@@ -20,7 +20,7 @@ Cette aide décrit l’application telle qu’elle est aujourd’hui.
 - [Développer : Conversion](develop.md)
 - [Développer : Tons](tones.md)
 - [Sortie](output.md)
-- [Informations : Histogramme et Exposition](information.md)
+- [Informations : Histogramme et Exposition au scan](information.md)
 
 ### Masquer le panneau {#hide-panel}
 
@@ -67,10 +67,11 @@ Cette aide décrit l’application telle qu’elle est aujourd’hui.
 - [Dossier d’export](output.md#folder)
 - [Échelle](scan.md#scale)
 - [Exporter](export.md#export)
-- [Exposition](information.md#exposure)
 - [Exposition (tons)](tones.md#settings)
+- [Exposition au scan](information.md#exposure)
 - [Film](prepare.md#film)
 - [Format](output.md#format)
+- [Gamma 3F](open.md#types)
 - [Grille](tool-grid.md)
 - [Histogramme](information.md#histogram)
 - [Journal des numérisations](journal.md#journal)

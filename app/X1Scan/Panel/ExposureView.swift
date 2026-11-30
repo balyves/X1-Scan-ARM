@@ -2,7 +2,7 @@
 import SwiftUI
 import X1ScanCore
 
-/// Exposure section (lot 1): how much of the CCD's range the last preview
+/// Scan exposure section (lot 1; "Exposure" until lot 3b): how much of the CCD's range the last preview
 /// uses, measured read-only on its raw samples. The thresholds are
 /// provisional (`ExposureThresholds.provisional`).
 struct ExposureSection: View {
@@ -12,6 +12,12 @@ struct ExposureSection: View {
     static let showsAdvice = false
 
     var body: some View {
+        // An opened 3F (lot 3b, step B3): the gamma it declares, undone at opening; first,
+        // apart from the note about the preview's measure.
+        if let opened = model.openedImage, opened.format == .flexColor3F {
+            CompactInfoRow(Strings.sourceGammaLabel, value: Strings.sourceGammaValue(opened.sourceGamma),
+                           help: Strings.sourceGammaHelp)
+        }
         if let reading = model.shownExposure {
             ExposureGauge(reading: reading, thresholds: .provisional)
                 .frame(height: CompactPanelMetrics.gaugeHeight)

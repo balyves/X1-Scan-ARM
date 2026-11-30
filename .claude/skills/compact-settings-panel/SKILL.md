@@ -11,7 +11,7 @@ every number readable and editable in one place. These rules apply to every
 section of the panel. Since lot 1b the panel is, top to bottom: a tab bar
 (Prepare: Original, Framing; Scan: Scan; Develop: Conversion, since lot
 3a; Output: Output), the tab's
-sections, the Information area common to every tab (Histogram, Exposure),
+sections, the Information area common to every tab (Histogram, Scan exposure),
 and the Preview, Scan and Export buttons (Export since lot 2).
 
 ## Components (X1ScanCore, `Sources/X1ScanCore/UI/CompactPanel.swift`)
@@ -80,7 +80,7 @@ passes every string, already translated (see Text and languages).
   insets from `CompactPanelMetrics.sectionInsets`. No blank lines made of
   spacers or extra padding.
 - The title of an area grouping sections (INFORMATION, above Histogram and
-  Exposure) is small: `.caption`, secondary colour, capitals by
+  Scan exposure) is small: `.caption`, secondary colour, capitals by
   `.textCase(.uppercase)` (VoiceOver reads the word), header trait, inset
   `sectionInsets.leading`, `groupSpacing` above.
 - Numbers use `.monospacedDigit()` so that they do not jump while they
