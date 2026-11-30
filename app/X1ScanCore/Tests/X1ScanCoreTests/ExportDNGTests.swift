@@ -274,7 +274,8 @@ final class ExportDNGTests {
         model.openExported = { opened.append($0) }
         model.startScan()
         await model.session.waitUntilIdle()
-        try await waitUntil { model.lastExport != nil }
+        // The export follows the scan on its own; on the CI's busy runner it took more than 120 s (2026-11-30).
+        try await waitUntil(timeout: .seconds(300)) { model.lastExport != nil }
         let version = try #require(try model.lastExport?.get())
         #expect(version.lastPathComponent == "D-001_v1.tif")
         #expect(opened == [version])
