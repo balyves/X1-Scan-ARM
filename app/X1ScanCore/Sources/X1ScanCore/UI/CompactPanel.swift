@@ -288,18 +288,22 @@ public struct CompactSliderRow: View {
     /// `.onSubmit` around the row cannot move the keyboard away: the field's
     /// focus state takes it back (session of 2026-11-25).
     let afterSubmit: (@MainActor () -> Void)?
+    /// Called with true when a drag of the slider begins and false when it
+    /// ends (lot 3b: one Undo step per drag); nil: nothing to tell.
+    let onEditingChanged: (@MainActor (Bool) -> Void)?
 
     @State private var field = CompactFieldState()
     @FocusState private var isEditing: Bool
     @Environment(\.locale) private var locale
 
     public init(value: Binding<Double>, format: CompactValueFormat, texts: Texts, typingResetToken: Int = 0,
-                afterSubmit: (@MainActor () -> Void)? = nil) {
+                afterSubmit: (@MainActor () -> Void)? = nil, onEditingChanged: (@MainActor (Bool) -> Void)? = nil) {
         _value = value
         self.format = format
         self.texts = texts
         self.typingResetToken = typingResetToken
         self.afterSubmit = afterSubmit
+        self.onEditingChanged = onEditingChanged
     }
 
     public var body: some View {
@@ -321,6 +325,8 @@ public struct CompactSliderRow: View {
                                       value = format.value(forSliderPosition: position)
                                   }), in: 0...1) {
                 Text(texts.label)
+            } onEditingChanged: { editing in
+                onEditingChanged?(editing)
             }
             .labelsHidden()
             .accessibilityValue(spokenValue)

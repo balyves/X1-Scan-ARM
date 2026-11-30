@@ -14,4 +14,4 @@ The Information area is at the bottom of the panel, in every tab.
 - “CCD range used”: the part of the sensor’s range the image takes.
 - “clipped”: the part of the pixels too bright for the sensor.
 - The “Show clipped and noise zones” box shows these pixels on the image: see [Exposure Zones](tool-exposure-zones.md).
-- Measuring changes nothing in the image.
+- Measuring changes nothing in the image. To brighten or darken the converted image, see Exposure in [Tones](tones.md#settings).

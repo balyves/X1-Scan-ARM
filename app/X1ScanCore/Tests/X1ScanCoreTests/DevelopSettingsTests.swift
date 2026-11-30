@@ -153,6 +153,67 @@ struct DevelopUndoTests {
         #expect(undo.canUndo == before && undo.undoActionName == "Shadows")
     }
 
+    /// Auto (user's request of 2026-11-30): one click, one Undo step that
+    /// puts back Whites, Blacks, the density window and Auto's percentiles.
+    @Test func autoIsOneStep() async throws {
+        let (model, defaults, suite) = try model()
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let undo = undoManager(model)
+        model.startPreview()
+        await model.session.waitUntilIdle()
+        model.refreshImage()
+        model.setFilmType(.colorNegative)
+        #expect(model.activeConversion != nil)
+        var tones = model.toneSettings
+        tones.whites = 30
+        tones.blacks = -20
+        tones.contrast = 15
+        tones.window = DensityWindow(low: 0.1, high: 1.2)
+        step(undo) { model.setTones(tones, actionName: "Whites") }
+        model.settings.autoBlackPercentile = 0.005
+        model.settings.autoWhitePercentile = 0.995
+        let before = model.recipe
+        step(undo) { model.autoTones(actionName: "Auto Tones") }
+        #expect(model.toneSettings.whites == 0 && model.toneSettings.blacks == 0 && model.toneSettings.window == nil)
+        #expect(model.toneSettings.contrast == 15, "Auto leaves the other settings")
+        #expect(model.recipe.conversion?.blackPercentile == 0.005 && model.recipe.conversion?.whitePercentile == 0.995)
+        #expect(undo.undoActionName == "Auto Tones")
+        undo.undo()
+        #expect(model.recipe == before, "one step back: whites, blacks, window and percentiles")
+        undo.redo()
+        #expect(model.toneSettings.whites == 0 && model.recipe.conversion?.blackPercentile == 0.005)
+    }
+
+    /// Without a converted image, Auto does nothing (its button is disabled).
+    @Test func autoNeedsAConversion() throws {
+        let (model, defaults, suite) = try model()
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let undo = undoManager(model)
+        var tones = model.toneSettings
+        tones.whites = 30
+        step(undo) { model.setTones(tones) }
+        let before = model.recipe
+        step(undo) { model.autoTones() }
+        #expect(model.recipe == before && undo.canUndo)
+    }
+
+    /// A first conversion takes Auto's percentiles from Settings › Develop.
+    @Test func firstConversionTakesTheSettingsPercentiles() throws {
+        let (model, defaults, suite) = try model()
+        defer { defaults.removePersistentDomain(forName: suite) }
+        model.settings.autoBlackPercentile = 0.002
+        model.settings.autoWhitePercentile = 0.997
+        model.setFilmType(.positive)
+        #expect(model.recipe.conversion?.blackPercentile == 0.002 && model.recipe.conversion?.whitePercentile == 0.997)
+        // Kept, clamped and remembered between launches.
+        model.settings.autoWhitePercentile = 0.5
+        #expect(model.settings.autoWhitePercentile == 0.98)
+        model.settings.autoBlackPercentile = .nan
+        #expect(model.settings.autoBlackPercentile == ConversionSettings.defaultBlackPercentile)
+        let again = AppSettings(defaults: defaults)
+        #expect(again.autoWhitePercentile == 0.98 && again.autoBlackPercentile == ConversionSettings.defaultBlackPercentile)
+    }
+
     /// Undo puts back only the tones and the colour; a change of the framing
     /// or of the conversion removes the steps (the rule of lot 1b).
     @Test func otherChangesRemoveTheSteps() throws {

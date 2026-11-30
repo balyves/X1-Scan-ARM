@@ -280,10 +280,11 @@ older ones in `docs/protocol.md` §1-§11 are still to be added.
   without that curve. Missing: the new files opened. Settle: the TIFF
   with its linear profile in Photoshop and the positive DNG in Lightroom
   and Camera Raw, compared with the screen (user's tests after lot 3a).
-- The provisional starting levels (0.1 / 99.9 % per channel, the density
-  read as an sRGB-encoded value) give a readable positive on real
-  negatives. Missing: real colour and B&W negatives. Settle: the user's
-  tests of lot 3a.
+- Auto's default percentiles (0.1 / 99.9 % per channel, the density read
+  as an sRGB-encoded value, lot 3b's Linear rendering) give a readable
+  positive on real negatives. Missing: real colour and B&W negatives with
+  the tones of lot 3b. Settle: the user's tests of lot 3b (stop after
+  step B2).
 
 ## Metadata (lot 3a+)
 

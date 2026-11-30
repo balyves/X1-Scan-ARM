@@ -1,0 +1,164 @@
+// SPDX-License-Identifier: MIT
+import Foundation
+import X1ScanCore
+
+/// Texts of Develop › Tones (lot 3b), in the String Catalog with their French translation.
+extension Strings {
+    static var panelSectionTones: String {
+        String(localized: "panel.section.tones", defaultValue: "Tones", comment: "Panel section (Develop tab): exposure, rendering, contrast, highlights, shadows, whites, blacks, midtones")
+    }
+    static var tonesNeedConversion: String {
+        String(localized: "tones.needConversion", defaultValue: "Convert the image in Conversion to adjust the tones.", comment: "Develop panel, Tones section without a converted image: what to do")
+    }
+    static var toneExposure: String {
+        String(localized: "tones.exposure", defaultValue: "Exposure", comment: "Develop › Tones label: exposure in stops")
+    }
+    static var stopsUnit: String {
+        String(localized: "tones.unit.stops", defaultValue: "EV", comment: "Unit of exposure: stops (EV in English, IL in French)")
+    }
+    static var toneExposureHelp: String {
+        String(localized: "tones.exposure.help", defaultValue: "Brightens or darkens the whole image, in stops, before the rendering curve.", comment: "Tooltip of Develop › Tones › Exposure")
+    }
+    static var toneRendering: String {
+        String(localized: "tones.rendering", defaultValue: "Rendering", comment: "Develop › Tones label: the named tone curve")
+    }
+    static var toneRenderingHelp: String {
+        String(localized: "tones.rendering.help", defaultValue: "Tone curve applied after the inversion, the same for every film: Linear keeps the conversion as it is.", comment: "Tooltip of the Rendering menu of Develop › Tones")
+    }
+    static var toneRenderingLinear: String {
+        String(localized: "tones.rendering.linear", defaultValue: "Linear", comment: "Tone rendering name: no curve")
+    }
+    static var toneRenderingStandard: String {
+        String(localized: "tones.rendering.standard", defaultValue: "Standard", comment: "Tone rendering name: a gentle S curve")
+    }
+    static var toneRenderingContrasted: String {
+        String(localized: "tones.rendering.contrasted", defaultValue: "Contrasted", comment: "Tone rendering name: a strong S curve")
+    }
+    static var toneRenderingSoft: String {
+        String(localized: "tones.rendering.soft", defaultValue: "Soft", comment: "Tone rendering name: a flatter curve")
+    }
+    static var toneRenderingPrevious: String {
+        String(localized: "tones.rendering.previous", defaultValue: "Previous Rendering", comment: "VoiceOver label of the ‹ button of Develop › Tones › Rendering")
+    }
+    static var toneRenderingNext: String {
+        String(localized: "tones.rendering.next", defaultValue: "Next Rendering", comment: "VoiceOver label of the › button of Develop › Tones › Rendering")
+    }
+    static var toneRenderingPreviousHelp: String {
+        String(localized: "tones.rendering.previous.help", defaultValue: "The previous rendering of the menu, without opening it.", comment: "Tooltip of the ‹ button of Develop › Tones › Rendering")
+    }
+    static var toneRenderingNextHelp: String {
+        String(localized: "tones.rendering.next.help", defaultValue: "The next rendering of the menu, without opening it.", comment: "Tooltip of the › button of Develop › Tones › Rendering")
+    }
+    static var toneDensity: String {
+        String(localized: "tones.density", defaultValue: "Density", comment: "Develop › Tones label: density shift of the print")
+    }
+    static var toneDensityHelp: String {
+        String(localized: "tones.density.help", defaultValue: "Moves the range of densities printed, in D: higher prints denser (darker), as a longer exposure of a print.", comment: "Tooltip of Develop › Tones › Density")
+    }
+    static var toneContrast: String {
+        String(localized: "tones.contrast", defaultValue: "Contrast", comment: "Develop › Tones label")
+    }
+    static var toneContrastHelp: String {
+        String(localized: "tones.contrast.help", defaultValue: "Steepens or flattens the middle of the curve; black, middle grey and white stay.", comment: "Tooltip of Develop › Tones › Contrast")
+    }
+    static var toneHighlights: String {
+        String(localized: "tones.highlights", defaultValue: "Highlights", comment: "Develop › Tones label")
+    }
+    static var toneHighlightsHelp: String {
+        String(localized: "tones.highlights.help", defaultValue: "Brightens or darkens the light tones, most around three quarters, without moving white.", comment: "Tooltip of Develop › Tones › Highlights")
+    }
+    static var toneShadows: String {
+        String(localized: "tones.shadows", defaultValue: "Shadows", comment: "Develop › Tones label")
+    }
+    static var toneShadowsHelp: String {
+        String(localized: "tones.shadows.help", defaultValue: "Brightens or darkens the dark tones, most around one quarter, without moving black.", comment: "Tooltip of Develop › Tones › Shadows")
+    }
+    static var toneWhites: String {
+        String(localized: "tones.whites", defaultValue: "Whites", comment: "Develop › Tones label")
+    }
+    static var toneWhitesHelp: String {
+        String(localized: "tones.whites.help", defaultValue: "Positive: the lightest tones become white (clipped). Negative: white becomes a light grey.", comment: "Tooltip of Develop › Tones › Whites")
+    }
+    static var toneBlacks: String {
+        String(localized: "tones.blacks", defaultValue: "Blacks", comment: "Develop › Tones label")
+    }
+    static var toneBlacksHelp: String {
+        String(localized: "tones.blacks.help", defaultValue: "Positive: black becomes a dark grey. Negative: the darkest tones become black (clipped).", comment: "Tooltip of Develop › Tones › Blacks")
+    }
+    static var toneMidtones: String {
+        String(localized: "tones.midtones", defaultValue: "Midtones", comment: "Develop › Tones label: strict gamma")
+    }
+    static func toneMidtonesHelp(gamma: Double) -> String {
+        let text = gamma.formatted(.number.precision(.fractionLength(2)))
+        return String(localized: "tones.midtones.help", defaultValue: "A strict gamma on the midtones, black and white kept: now γ \(text).", comment: "Tooltip of Develop › Tones › Midtones; %@: the gamma, e.g. 1.00")
+    }
+    static var toneAuto: String {
+        String(localized: "tones.auto", defaultValue: "Auto", comment: "Button in the title row of Develop › Tones")
+    }
+    static var toneAutoHelp: String {
+        String(localized: "tones.auto.help", defaultValue: "Black and white points per channel measured on the analysis area (Settings › Develop); Whites and Blacks back to 0.", comment: "Tooltip of the Auto button of Develop › Tones")
+    }
+    static var toneAutoAction: String {
+        String(localized: "tones.auto.action", defaultValue: "Auto Tones", comment: "Edit menu: Undo Auto Tones")
+    }
+    static var toneReset: String {
+        String(localized: "tones.reset", defaultValue: "Reset Tones", comment: "VoiceOver label of the Reset button of Develop › Tones")
+    }
+    static var toneResetHelp: String {
+        String(localized: "tones.reset.help", defaultValue: "Every tone setting back to its default: the conversion as it is.", comment: "Tooltip of the Reset button of Develop › Tones")
+    }
+    static var toneResetAction: String {
+        String(localized: "tones.reset.action", defaultValue: "Reset Tones", comment: "Edit menu: Undo Reset Tones")
+    }
+    static func toneChangeAction(_ label: String) -> String {
+        String(localized: "tones.change.action", defaultValue: "\(label) Change", comment: "Edit menu: Undo <setting> Change; %@: the slider's name")
+    }
+
+    static func toneRenderingName(_ rendering: ToneRendering) -> String {
+        switch rendering {
+        case .linear: toneRenderingLinear
+        case .standard: toneRenderingStandard
+        case .contrasted: toneRenderingContrasted
+        case .soft: toneRenderingSoft
+        }
+    }
+}
+
+extension Strings {
+    /// Tones folded: the rendering, then the exposure when it is not 0 ("Standard · +0.30 EV").
+    static func toneSummary(_ tones: ToneSettings) -> String {
+        var parts = [toneRenderingName(tones.rendering)]
+        if tones.exposure != 0 {
+            let value = tones.exposure.formatted(.number.precision(.fractionLength(2)).sign(strategy: .always()))
+            parts.append("\(value)\u{00A0}\(stopsUnit)")
+        }
+        return parts.joined(separator: " · ")
+    }
+}
+
+/// Texts of Settings › Develop (lot 3b).
+extension Strings {
+    static var settingsDevelopTab: String {
+        String(localized: "settings.develop.tab", defaultValue: "Develop", comment: "Settings tab: Auto of Develop › Tones")
+    }
+    static var settingsAutoSection: String {
+        String(localized: "settings.develop.auto", defaultValue: "Auto (advanced)", comment: "Settings › Develop: section title, the percentiles of Auto")
+    }
+    static var settingsAutoBlack: String {
+        String(localized: "settings.develop.auto.black", defaultValue: "Pixels under black", comment: "Settings › Develop: share of the pixels Auto puts under black, per channel")
+    }
+    static var settingsAutoWhite: String {
+        String(localized: "settings.develop.auto.white", defaultValue: "Pixels under white", comment: "Settings › Develop: share of the pixels Auto keeps under white, per channel")
+    }
+    static var settingsAutoDefaults: String {
+        String(localized: "settings.develop.auto.defaults", defaultValue: "Default Values", comment: "Settings › Develop: button putting back 0.1 % and 99.9 %")
+    }
+    static var settingsAutoNote: String {
+        let black = "\((ConversionSettings.defaultBlackPercentile * 100).formatted(.number.grouping(.never)))\u{00A0}%"
+        let white = "\((ConversionSettings.defaultWhitePercentile * 100).formatted(.number.grouping(.never)))\u{00A0}%"
+        return String(localized: "settings.develop.auto.note", defaultValue: "Auto in Develop › Tones and every first conversion use these shares, measured per channel on the analysis area; \(black) and \(white) by default. An image keeps the values it was rendered with until Auto.", comment: "Settings › Develop: note under the Auto section")
+    }
+    static func settingsPercentRange(_ low: String, _ high: String) -> String {
+        String(localized: "settings.develop.auto.range", defaultValue: "From \(low) to \(high).", comment: "Tooltip of a percentile field in Settings › Develop; the bounds with their unit, e.g. “0 %”")
+    }
+}

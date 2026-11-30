@@ -370,6 +370,7 @@ enum Strings {
         case .output: String(localized: "Output", comment: "Panel section: export")
         case .conversion: String(localized: "panel.section.conversion", defaultValue: "Conversion",
                                  comment: "Panel section (Develop tab): film type, base, undo conversion")
+        case .tones: panelSectionTones
         }
     }
 
@@ -715,6 +716,8 @@ enum Strings {
             return exportFormat(model.exportSettings.format)
         case .conversion:
             return model.activeConversion.map { filmType($0.filmType) } ?? conversionNotApplied
+        case .tones:
+            return toneSummary(model.toneSettings)
         }
     }
 

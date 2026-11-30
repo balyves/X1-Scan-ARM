@@ -52,7 +52,7 @@ struct InspectorLayoutTests {
         #expect(PanelTab.allCases == [.prepare, .scan, .develop, .output], "Develop between Scan and Output")
         #expect(PanelTab.prepare.sections == [.original, .framing])
         #expect(PanelTab.scan.sections == [.scan] && PanelTab.output.sections == [.output])
-        #expect(PanelTab.develop.sections == [.conversion])
+        #expect(PanelTab.develop.sections == [.conversion, .tones])
         let inTabs = Set(PanelTab.allCases.flatMap(\.sections))
         #expect(!inTabs.contains(.histogram) && !inTabs.contains(.exposure), "common to every tab")
         var layout = InspectorLayout()

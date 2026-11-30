@@ -25,7 +25,9 @@ import X1ScanCore
 ///   -X1ScanAngle <degrees>       fine angle, after the crop demo (lot 1)
 ///   -X1ScanTab <tab>             show a panel tab: prepare, scan, develop, output (lot 1b, 3a)
 ///   -X1ScanOpen <path>           open a master DNG or a 3F first, read only (lot 3a)
-///   -X1ScanFilm <type>           then convert it: positive, colorNegative, blackAndWhiteNegative (lot 3a)
+///   -X1ScanFilm <type>           then convert it: positive, colorNegative, blackAndWhiteNegative (lot 3a);
+///                                without -X1ScanOpen, the preview once received
+///   -X1ScanTones <plist>         then these tones, e.g. '{rendering=standard;exposure=0.3;}' (lot 3b)
 ///   -X1ScanPrintTooltips YES     print every tooltip with a shortcut (in the launch's language), quit
 ///   -X1ScanPanelWidth <points>   panel width (bounded to 280-480; saved like a drag)
 ///   -X1ScanAspect <a>            crop proportions: free, original or W:H, e.g. 24:36
@@ -178,6 +180,24 @@ enum DebugSnapshot {
                 if let film = arguments.string(forKey: "X1ScanFilm").flatMap(FilmType.init(rawValue:)) { model.setFilmType(film) }
             }
             try? await Task.sleep(for: .seconds(arguments.bool(forKey: "X1ScanAutoPreview") ? 7 : 2))
+            if arguments.string(forKey: "X1ScanOpen") == nil,
+               let film = arguments.string(forKey: "X1ScanFilm").flatMap(FilmType.init(rawValue:)) { model.setFilmType(film) }
+            // An old-style property list (the argument domain's syntax), its values strings:
+            // numbers and YES / NO made JSON values again.
+            if let value = arguments.object(forKey: "X1ScanTones") {
+                let dictionary = (value as? [String: Any] ?? [:]).mapValues { (item: Any) -> Any in
+                    guard let text = item as? String else { return item }
+                    if let number = Double(text) { return number }
+                    if text == "YES" || text == "NO" { return text == "YES" }
+                    return text
+                }
+                let data = try? JSONSerialization.data(withJSONObject: dictionary)
+                if !dictionary.isEmpty, let data, let tones = try? JSONDecoder().decode(ToneSettings.self, from: data) {
+                    model.setTones(tones)
+                } else {
+                    FileHandle.standardError.write(Data("X1ScanTones: \(value) not understood\n".utf8))
+                }
+            }
             if arguments.bool(forKey: "X1ScanCropDemo") {
                 // In preview pixels, on the final size (not the rows received so far).
                 if let image = model.currentImage {

@@ -10403,6 +10403,780 @@
           }
         }
       }
+    },
+    "panel.section.tones": {
+      "comment": "Panel section (Develop tab): exposure, rendering, contrast, highlights, shadows, whites, blacks, midtones",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tons"
+          }
+        }
+      }
+    },
+    "tones.needConversion": {
+      "comment": "Develop panel, Tones section without a converted image (no film chosen, conversion undone, or preview under way): what to do",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Convert the image in Conversion to adjust the tones."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Convertissez l’image dans Conversion pour régler les tons."
+          }
+        }
+      }
+    },
+    "tones.exposure": {
+      "comment": "Develop › Tones label: exposure in stops",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exposure"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exposition"
+          }
+        }
+      }
+    },
+    "tones.unit.stops": {
+      "comment": "Unit of exposure: stops (EV in English, IL in French)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EV"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IL"
+          }
+        }
+      }
+    },
+    "tones.exposure.help": {
+      "comment": "Tooltip of Develop › Tones › Exposure",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brightens or darkens the whole image, in stops, before the rendering curve."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Éclaircit ou assombrit toute l’image, en IL, avant la courbe de rendu."
+          }
+        }
+      }
+    },
+    "tones.rendering": {
+      "comment": "Develop › Tones label: the named tone curve",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rendering"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rendu"
+          }
+        }
+      }
+    },
+    "tones.rendering.help": {
+      "comment": "Tooltip of the Rendering menu of Develop › Tones",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tone curve applied after the inversion, the same for every film: Linear keeps the conversion as it is."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Courbe de tons appliquée après l’inversion, la même pour tous les films : Linéaire garde la conversion telle quelle."
+          }
+        }
+      }
+    },
+    "tones.rendering.linear": {
+      "comment": "Tone rendering name: no curve",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linear"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linéaire"
+          }
+        }
+      }
+    },
+    "tones.rendering.standard": {
+      "comment": "Tone rendering name: a gentle S curve",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standard"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standard"
+          }
+        }
+      }
+    },
+    "tones.rendering.contrasted": {
+      "comment": "Tone rendering name: a strong S curve",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contrasted"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contrasté"
+          }
+        }
+      }
+    },
+    "tones.rendering.soft": {
+      "comment": "Tone rendering name: a flatter curve",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soft"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doux"
+          }
+        }
+      }
+    },
+    "tones.rendering.previous": {
+      "comment": "VoiceOver label of the ‹ button of Develop › Tones › Rendering",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previous Rendering"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rendu précédent"
+          }
+        }
+      }
+    },
+    "tones.rendering.next": {
+      "comment": "VoiceOver label of the › button of Develop › Tones › Rendering",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next Rendering"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rendu suivant"
+          }
+        }
+      }
+    },
+    "tones.rendering.previous.help": {
+      "comment": "Tooltip of the ‹ button of Develop › Tones › Rendering",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The previous rendering of the menu, without opening it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le rendu précédent du menu, sans l’ouvrir."
+          }
+        }
+      }
+    },
+    "tones.rendering.next.help": {
+      "comment": "Tooltip of the › button of Develop › Tones › Rendering",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The next rendering of the menu, without opening it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le rendu suivant du menu, sans l’ouvrir."
+          }
+        }
+      }
+    },
+    "tones.density": {
+      "comment": "Develop › Tones label: density shift of the print",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Density"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Densité"
+          }
+        }
+      }
+    },
+    "tones.density.help": {
+      "comment": "Tooltip of Develop › Tones › Density",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moves the range of densities printed, in D: higher prints denser (darker), as a longer exposure of a print."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplace la plage de densités imprimée, en D : plus haut, le tirage est plus dense (plus sombre), comme un tirage plus exposé."
+          }
+        }
+      }
+    },
+    "tones.contrast": {
+      "comment": "Develop › Tones label",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contrast"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contraste"
+          }
+        }
+      }
+    },
+    "tones.contrast.help": {
+      "comment": "Tooltip of Develop › Tones › Contrast",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steepens or flattens the middle of the curve; black, middle grey and white stay."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accentue ou adoucit le milieu de la courbe ; le noir, le gris moyen et le blanc restent."
+          }
+        }
+      }
+    },
+    "tones.highlights": {
+      "comment": "Develop › Tones label",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Highlights"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumières"
+          }
+        }
+      }
+    },
+    "tones.highlights.help": {
+      "comment": "Tooltip of Develop › Tones › Highlights",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brightens or darkens the light tones, most around three quarters, without moving white."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Éclaircit ou assombrit les tons clairs, surtout vers les trois quarts, sans bouger le blanc."
+          }
+        }
+      }
+    },
+    "tones.shadows": {
+      "comment": "Develop › Tones label",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shadows"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ombres"
+          }
+        }
+      }
+    },
+    "tones.shadows.help": {
+      "comment": "Tooltip of Develop › Tones › Shadows",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brightens or darkens the dark tones, most around one quarter, without moving black."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Éclaircit ou assombrit les tons sombres, surtout vers le quart, sans bouger le noir."
+          }
+        }
+      }
+    },
+    "tones.whites": {
+      "comment": "Develop › Tones label",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whites"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blancs"
+          }
+        }
+      }
+    },
+    "tones.whites.help": {
+      "comment": "Tooltip of Develop › Tones › Whites",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Positive: the lightest tones become white (clipped). Negative: white becomes a light grey."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Positif : les tons les plus clairs deviennent blancs (écrêtés). Négatif : le blanc devient un gris clair."
+          }
+        }
+      }
+    },
+    "tones.blacks": {
+      "comment": "Develop › Tones label",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blacks"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noirs"
+          }
+        }
+      }
+    },
+    "tones.blacks.help": {
+      "comment": "Tooltip of Develop › Tones › Blacks",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Positive: black becomes a dark grey. Negative: the darkest tones become black (clipped)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Positif : le noir devient un gris sombre. Négatif : les tons les plus sombres deviennent noirs (écrêtés)."
+          }
+        }
+      }
+    },
+    "tones.midtones": {
+      "comment": "Develop › Tones label: strict gamma",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Midtones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tons moyens"
+          }
+        }
+      }
+    },
+    "tones.midtones.help": {
+      "comment": "Tooltip of Develop › Tones › Midtones; %@: the gamma, e.g. 1.00",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A strict gamma on the midtones, black and white kept: now γ %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un gamma strict sur les tons moyens, noir et blanc gardés : actuellement γ %@."
+          }
+        }
+      }
+    },
+    "tones.auto": {
+      "comment": "Button in the title row of Develop › Tones",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto"
+          }
+        }
+      }
+    },
+    "tones.auto.help": {
+      "comment": "Tooltip of the Auto button of Develop › Tones",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Black and white points per channel measured on the analysis area (Settings › Develop); Whites and Blacks back to 0."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Points noir et blanc par canal mesurés sur la zone d’analyse (Réglages › Développer) ; Blancs et Noirs remis à 0."
+          }
+        }
+      }
+    },
+    "tones.auto.action": {
+      "comment": "Edit menu: Undo Auto Tones",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto Tones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tons auto"
+          }
+        }
+      }
+    },
+    "tones.reset": {
+      "comment": "VoiceOver label of the Reset button of Develop › Tones",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset Tones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réinitialiser les tons"
+          }
+        }
+      }
+    },
+    "tones.reset.help": {
+      "comment": "Tooltip of the Reset button of Develop › Tones",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every tone setting back to its default: the conversion as it is."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les réglages de tons à leur valeur par défaut : la conversion telle quelle."
+          }
+        }
+      }
+    },
+    "tones.reset.action": {
+      "comment": "Edit menu: Undo Reset Tones",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset Tones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réinitialisation des tons"
+          }
+        }
+      }
+    },
+    "tones.change.action": {
+      "comment": "Edit menu: Undo <setting> Change; %@: the slider's name",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Change"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modification : %@"
+          }
+        }
+      }
+    },
+    "settings.develop.tab": {
+      "comment": "Settings tab: Auto of Develop › Tones",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Develop"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Développer"
+          }
+        }
+      }
+    },
+    "settings.develop.auto": {
+      "comment": "Settings › Develop: section title, the percentiles of Auto",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto (advanced)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto (avancé)"
+          }
+        }
+      }
+    },
+    "settings.develop.auto.black": {
+      "comment": "Settings › Develop: share of the pixels Auto puts under black, per channel",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pixels under black"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pixels sous le noir"
+          }
+        }
+      }
+    },
+    "settings.develop.auto.white": {
+      "comment": "Settings › Develop: share of the pixels Auto keeps under white, per channel",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pixels under white"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pixels sous le blanc"
+          }
+        }
+      }
+    },
+    "settings.develop.auto.defaults": {
+      "comment": "Settings › Develop: button putting back 0.1 % and 99.9 %",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Default Values"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valeurs par défaut"
+          }
+        }
+      }
+    },
+    "settings.develop.auto.note": {
+      "comment": "Settings › Develop: note under the Auto section; %1$@ and %2$@: the default percentiles with their unit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto in Develop › Tones and every first conversion use these shares, measured per channel on the analysis area; %1$@ and %2$@ by default. An image keeps the values it was rendered with until Auto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto dans Développer › Tons et chaque première conversion utilisent ces parts, mesurées par canal sur la zone d’analyse ; %1$@ et %2$@ par défaut. Une image garde les valeurs de son rendu jusqu’à Auto."
+          }
+        }
+      }
+    },
+    "settings.develop.auto.range": {
+      "comment": "Tooltip of a percentile field in Settings › Develop; the bounds with their unit, e.g. “0 %”",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From %1$@ to %2$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De %1$@ à %2$@."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

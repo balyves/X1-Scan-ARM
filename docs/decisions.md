@@ -2510,6 +2510,17 @@ is never written again.
     the base), or multiplied by 10^density (a positive's transmissions);
   - exposure before the table (linear light, clipped at 1), midtones after
     it (linear light); neutral tones run lot 3a's code path unchanged.
+- **Auto and the Tones section** (step B2): the black and white points
+  per channel are always measured on the analysis area (lot 3a's levels,
+  no longer provisional). Auto, in the Tones title row, applies the
+  percentiles of Settings › Develop (an advanced pane; 0-2 % and 98-100 %,
+  0.1 % and 99.9 % by default) to the image, and puts the density window,
+  Whites and Blacks back; the other settings stay. Every first conversion
+  takes those percentiles; an image keeps the ones it was rendered with
+  until Auto. Auto is one Undo step, its percentiles included (test). The
+  title row also holds Reset (every tone setting to its default). The
+  rows are disabled, with a short line saying why, until the image is
+  converted.
 - **C/M/J balance** (question 2): 1 point = 0.025 D (about 1/12 of a
   stop): +1 cyan multiplies red by 10^(−0.025) ≈ 0.944, magenta green,
   yellow blue. ±20 points, a slider step of 1, kept to the tenth (the

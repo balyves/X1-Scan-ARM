@@ -11,4 +11,4 @@ The base pipette measures the clear film base of a negative, the part of the fil
 - Esc: cancels the measures made since the pipette was taken: the base, and whether the conversion was applied, come back as they were. Another image shown leaves the pipette.
 - Measure on the clear edge, between the frames or along the perforations, never on the light passing beside the film nor through the holder’s slits.
 - The pipette reads the pixels as scanned, before the conversion. Nothing is sent to the scanner.
-- For now the measured base does not change the positive: the starting levels stretch each channel on its own ([Develop](develop.md#levels)). It is kept in the recipe for the tones and colour of a later version.
+- The measured base does not change the positive: Auto's black and white points stretch each channel on its own ([Develop](develop.md#levels)). It is kept in the recipe.

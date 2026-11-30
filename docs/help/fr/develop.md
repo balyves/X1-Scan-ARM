@@ -1,6 +1,6 @@
 # Développer
 
-L’onglet Développer (⌥⌘3) transforme l’image affichée en positif. Rien n’est envoyé au scanner, et le master n’est jamais modifié : les réglages vont dans la recette, puis dans un export.
+L’onglet Développer (⌥⌘3) transforme l’image affichée en positif, puis en règle les [tons](tones.md). Rien n’est envoyé au scanner, et le master n’est jamais modifié : les réglages vont dans la recette, puis dans un export.
 
 ## Conversion {#conversion}
 
@@ -12,12 +12,12 @@ L’onglet Développer (⌥⌘3) transforme l’image affichée en positif. Rien
 - Profil : « Neutre (sans profil) ». Pas encore de profil du scanner ni d’interprétation de film : les valeurs du scanner sont converties telles quelles. Le profil du scanner viendra dans une version ultérieure.
 - Annuler la conversion réaffiche l’image telle que numérisée, un négatif en négatif. Le film et la base restent dans la recette : Appliquer la conversion ramène le positif.
 
-## Niveaux de départ {#levels}
+## Points noir et blanc (Auto) {#levels}
 
-- Pour que le positif soit lisible avant les réglages de tons d’une version ultérieure, chaque canal est étiré entre ses valeurs les plus sombres et les plus claires : 0,1 % des pixels sous le noir, 0,1 % au-dessus du blanc.
-- Ces niveaux sont mesurés à l’intérieur du cadre (toute l’image sur un scan, ou sans cadre), moins les bandes hors film et la marge d’analyse de chaque côté ([Marge](#margin)), pour que le bord du film ne compte pas. Ils sont provisoires : l’Auto et les curseurs de tons les remplaceront dans une version ultérieure.
+- Chaque canal est étiré entre ses points noir et blanc, mesurés par l’Auto : 0,1 % des pixels sous le noir, 0,1 % au-dessus du blanc, par défaut (Réglages › Développer). La section [Tons](tones.md) règle ensuite la lumière et le contraste.
+- Ces points sont mesurés à l’intérieur du cadre (toute l’image sur un scan, ou sans cadre), moins les bandes hors film et la marge d’analyse de chaque côté ([Marge](#margin)), pour que le bord du film ne compte pas.
 - Une diapositive est étirée de la même façon, sur ses propres valeurs.
-- Comme chaque canal est étiré séparément, la base ne change pas le positif pour l’instant : ses densités sont une constante par canal, que l’étirement retire. La base est gardée dans la recette pour les tons et la couleur d’une version ultérieure.
+- Comme chaque canal est étiré séparément, la base ne change pas le positif : ses densités sont une constante par canal, que l’étirement retire. Caler le noir sur la base a été essayé puis écarté : sur de vrais négatifs, les ombres devenaient moins neutres.
 
 ## Marge {#margin}
 

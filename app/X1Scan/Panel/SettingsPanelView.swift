@@ -66,6 +66,7 @@ struct SettingsPanelView: View {
         case .framing: FramingPanelSection(model: model)
         case .scan: plain(section) { ScanSection(model: model) }
         case .conversion: plain(section) { ConversionSection(model: model) }
+        case .tones: TonesPanelSection(model: model)
         case .exposure: plain(section) { ExposureSection(model: model) }
         case .histogram: plain(section) { HistogramView(model: model) }
         case .output: plain(section) { OutputSection(model: model) }
@@ -97,6 +98,20 @@ private struct FramingPanelSection: View {
         .background(cropping ? Color.accentColor.opacity(0.07) : Color.clear)
         .accessibilityElement(children: .contain)
         .modifier(EscapeAction(enabled: cropping) { model.escape() })
+    }
+}
+
+/// Develop › Tones (lot 3b), with Auto and Reset in its title row.
+private struct TonesPanelSection: View {
+    @Bindable var model: AppModel
+
+    var body: some View {
+        CompactSection(Strings.panelSection(.tones), summary: Strings.panelSummary(.tones, model: model),
+                       foldTexts: Strings.foldTexts, isExpanded: model.panel.expansion(of: .tones)) {
+            ToneSection(model: model)
+        } accessory: {
+            ToneHeaderButtons(model: model)
+        }
     }
 }
 

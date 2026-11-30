@@ -1374,3 +1374,16 @@ MMEL2). Registry listings read only, kept outside the repository.
   saturation, sharpening and FlexTouch at 0; no gamma shown in them. The
   TIFF is 8 bits per channel (not 16), a part of the strip resampled by
   about 1/1.027 along the strip.
+
+## 2026-11-30: lot 3b, steps B1 and B2 (tones)
+
+- B1: the tones run in the conversion's Metal kernel, after Auto, for the
+  screen and the exports: exposure, the four renderings, contrast,
+  highlights, shadows, whites and blacks (one table of 4 096 floats),
+  midtones (a strict gamma), density (moves the window). Each formula has
+  its CPU reference; the GPU stays within 2 steps of 16 bits for every
+  setting and film type; neutral tones run lot 3a's code unchanged.
+- B2: Develop › Tones (Auto and Reset in its title row, a slider per
+  setting, the rendering menu with ‹ ›), Settings › Develop for Auto's
+  percentiles, the Tones help page in French and English; Auto is one
+  Undo step (test). Stop for the user's tests.

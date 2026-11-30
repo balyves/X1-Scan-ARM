@@ -131,6 +131,35 @@ public final class AppSettings {
     public var rgbUnit: RGBUnit {
         didSet { defaults.set(rgbUnit.rawValue, forKey: Keys.rgbUnit) }
     }
+    /// Settings › Develop (lot 3b): the share of the analysis area's pixels
+    /// Auto puts under black, per channel (0.1 % by default); kept within
+    /// `blackPercentileRange`.
+    public var autoBlackPercentile: Double {
+        get { storedBlackPercentile }
+        set {
+            storedBlackPercentile = Self.clampPercentile(newValue, Self.blackPercentileRange, ConversionSettings.defaultBlackPercentile)
+            defaults.set(storedBlackPercentile, forKey: Keys.autoBlackPercentile)
+        }
+    }
+    /// The share Auto keeps under white, per channel (99.9 % by default);
+    /// kept within `whitePercentileRange`.
+    public var autoWhitePercentile: Double {
+        get { storedWhitePercentile }
+        set {
+            storedWhitePercentile = Self.clampPercentile(newValue, Self.whitePercentileRange, ConversionSettings.defaultWhitePercentile)
+            defaults.set(storedWhitePercentile, forKey: Keys.autoWhitePercentile)
+        }
+    }
+    private var storedBlackPercentile: Double
+    private var storedWhitePercentile: Double
+    /// Bounds of Auto's percentiles, as fractions: 0 to 2 %, 98 to 100 %.
+    public static let blackPercentileRange: ClosedRange<Double> = 0...0.02
+    public static let whitePercentileRange: ClosedRange<Double> = 0.98...1
+
+    static func clampPercentile(_ value: Double, _ range: ClosedRange<Double>, _ fallback: Double) -> Double {
+        guard value.isFinite else { return fallback }
+        return (min(max(value, range.lowerBound), range.upperBound) * 100_000).rounded() / 100_000
+    }
 
     private let defaults: UserDefaults
 
@@ -143,6 +172,8 @@ public final class AppSettings {
         static let startupZoom = "StartupZoom"
         static let startupSource = "StartupSource"
         static let rgbUnit = "RGBUnit"
+        static let autoBlackPercentile = "AutoBlackPercentile"
+        static let autoWhitePercentile = "AutoWhitePercentile"
     }
 
     public init(defaults: UserDefaults = .standard) {
@@ -155,6 +186,12 @@ public final class AppSettings {
         startupZoom = Self.value(defaults, Keys.startupZoom, StartupZoom.fit)
         startupSource = Self.value(defaults, Keys.startupSource, StartupSource.last)
         rgbUnit = Self.value(defaults, Keys.rgbUnit, RGBUnit.eightBit)
+        storedBlackPercentile = Self.clampPercentile(
+            defaults.object(forKey: Keys.autoBlackPercentile) as? Double ?? ConversionSettings.defaultBlackPercentile,
+            Self.blackPercentileRange, ConversionSettings.defaultBlackPercentile)
+        storedWhitePercentile = Self.clampPercentile(
+            defaults.object(forKey: Keys.autoWhitePercentile) as? Double ?? ConversionSettings.defaultWhitePercentile,
+            Self.whitePercentileRange, ConversionSettings.defaultWhitePercentile)
     }
 
     private static func value<T: RawRepresentable<String>>(_ defaults: UserDefaults, _ key: String, _ fallback: T) -> T {

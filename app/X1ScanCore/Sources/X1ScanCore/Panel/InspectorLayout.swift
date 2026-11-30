@@ -10,6 +10,8 @@ public enum PanelSection: String, Sendable, Hashable, CaseIterable, Codable {
     case scan
     /// Develop › Conversion (lot 3a): film type, base, undo.
     case conversion
+    /// Develop › Tones (lot 3b): exposure, rendering, density, contrast, highlights, shadows, whites, blacks, midtones.
+    case tones
     case histogram
     case exposure
     case output
@@ -41,7 +43,7 @@ public enum PanelTab: String, Sendable, Hashable, CaseIterable, Codable {
         switch self {
         case .prepare: [.original, .framing]
         case .scan: [.scan]
-        case .develop: [.conversion]
+        case .develop: [.conversion, .tones]
         case .output: [.output]
         }
     }

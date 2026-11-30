@@ -1,6 +1,6 @@
 # Develop
 
-The Develop tab (⌥⌘3) turns the image shown into a positive. Nothing is sent to the scanner, and the master is never changed: the settings go into the recipe, then into an export.
+The Develop tab (⌥⌘3) turns the image shown into a positive, then sets its [tones](tones.md). Nothing is sent to the scanner, and the master is never changed: the settings go into the recipe, then into an export.
 
 ## Conversion {#conversion}
 
@@ -12,12 +12,12 @@ The Develop tab (⌥⌘3) turns the image shown into a positive. Nothing is sent
 - Profile: “Neutral (no profile)”. No scanner profile and no film interpretation yet: the scanner’s values are converted as they are. The scanner profile comes in a later version.
 - Undo Conversion shows the image as scanned again, a negative as a negative. The film and the base stay in the recipe: Apply Conversion brings the positive back.
 
-## Starting levels {#levels}
+## Black and white points (Auto) {#levels}
 
-- So that the positive can be read before the tone settings of a later version, each channel is stretched between its darkest and its brightest values: 0.1 % of the pixels below black, 0.1 % above white.
-- These levels are measured inside the frame (the whole image on a scan, or without a frame), minus the bands outside the film and the analysis margin on each side ([Margin](#margin)), so that the film edge does not count. They are provisional: Auto and the tone sliders replace them in a later version.
+- Each channel is stretched between its black and white points, measured by Auto: 0.1 % of the pixels below black, 0.1 % above white, by default (Settings › Develop). The [Tones](tones.md) section then sets the light and contrast.
+- These points are measured inside the frame (the whole image on a scan, or without a frame), minus the bands outside the film and the analysis margin on each side ([Margin](#margin)), so that the film edge does not count.
 - A slide is stretched the same way, on its own values.
-- Because each channel is stretched on its own, the base does not change the positive for now: its densities are a constant per channel, which the stretch takes away. The base is kept in the recipe for the tones and colour of a later version.
+- Because each channel is stretched on its own, the base does not change the positive: its densities are a constant per channel, which the stretch takes away. Anchoring black on the base was tried and left out: on real negatives it made the shadows less neutral.
 
 ## Margin {#margin}
 

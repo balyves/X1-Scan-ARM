@@ -14,4 +14,4 @@ La zone Informations est en bas du panneau, dans tous les onglets.
 - « Plage CCD utilisée » : la part de la plage du capteur qu’occupe l’image.
 - « écrêté » : la part des pixels trop clairs pour le capteur.
 - La case « Voir les zones écrêtées et sous le bruit » montre ces pixels sur l’image : voir [Zones d’exposition](tool-exposure-zones.md).
-- La mesure ne change rien à l’image.
+- La mesure ne change rien à l’image. Pour éclaircir ou assombrir l’image convertie, voir Exposition dans [Tons](tones.md#settings).

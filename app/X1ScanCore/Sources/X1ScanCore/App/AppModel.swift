@@ -1800,7 +1800,12 @@ public final class AppModel {
     /// shows them: the recipe's, or before any choice the film type of
     /// Prepare › Original, not applied.
     public var conversionSettings: ConversionSettings {
-        recipe.conversion ?? ConversionSettings(filmType: scanSettings.filmType, enabled: false)
+        if let conversion = recipe.conversion { return conversion }
+        // A first conversion takes Auto's percentiles of Settings › Develop (lot 3b).
+        var conversion = ConversionSettings(filmType: scanSettings.filmType, enabled: false)
+        conversion.blackPercentile = settings.autoBlackPercentile
+        conversion.whitePercentile = settings.autoWhitePercentile
+        return conversion
     }
 
     /// The film of the image shown: one value per image, in its recipe,
@@ -1888,13 +1893,20 @@ public final class AppModel {
     /// The colour of the image shown, as Develop › Colour shows it.
     public var colorSettings: ColorSettings { recipe.appliedColor }
 
-    /// The part of the recipe a tone or colour change touches, and its Undo puts back.
+    /// The part of the recipe a tone or colour change touches, and its Undo
+    /// puts back: the tones, the colour, and Auto's percentiles (kept in the
+    /// conversion, lot 3a; nil without one).
     struct DevelopState: Equatable {
         var tones: ToneSettings?
         var color: ColorSettings?
+        var blackPercentile: Double?
+        var whitePercentile: Double?
     }
 
-    var developState: DevelopState { DevelopState(tones: recipe.tones, color: recipe.color) }
+    var developState: DevelopState {
+        DevelopState(tones: recipe.tones, color: recipe.color, blackPercentile: recipe.conversion?.blackPercentile,
+                     whitePercentile: recipe.conversion?.whitePercentile)
+    }
 
     /// The tones and colour when a slider drag began; nil outside a drag.
     @ObservationIgnored private var developGestureStart: DevelopState?
@@ -1913,6 +1925,23 @@ public final class AppModel {
     public func setColor(_ color: ColorSettings, actionName: String? = nil) {
         var state = developState
         state.color = color.isNeutral ? nil : color
+        changeDevelop(to: state, actionName: actionName)
+    }
+
+    /// Auto (Develop › Tones, lot 3b): the black and white points per channel
+    /// measured on the analysis area with the percentiles of Settings ›
+    /// Develop, the density window back to Auto's, Whites and Blacks back to
+    /// 0. One Undo step.
+    public func autoTones(actionName: String? = nil) {
+        guard activeConversion != nil else { return }
+        var state = developState
+        var tones = recipe.appliedTones
+        tones.window = nil
+        tones.whites = 0
+        tones.blacks = 0
+        state.tones = tones.isNeutral ? nil : tones
+        state.blackPercentile = settings.autoBlackPercentile
+        state.whitePercentile = settings.autoWhitePercentile
         changeDevelop(to: state, actionName: actionName)
     }
 
@@ -1941,6 +1970,11 @@ public final class AppModel {
         var updated = recipe
         updated.tones = state.tones
         updated.color = state.color
+        if var conversion = updated.conversion, let black = state.blackPercentile, let white = state.whitePercentile {
+            conversion.blackPercentile = black
+            conversion.whitePercentile = white
+            updated.conversion = conversion
+        }
         applyingUndoableChange = true
         recipe = updated
         applyingUndoableChange = false
