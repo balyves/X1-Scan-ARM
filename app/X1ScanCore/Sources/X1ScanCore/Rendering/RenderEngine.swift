@@ -46,6 +46,11 @@ public final class RenderEngine: @unchecked Sendable {
         var base: SIMD4<Float>
         var low: SIMD4<Float>
         var high: SIMD4<Float>
+        /// Tones (lot 3b): 1 when the tones do something, 1 when there is a curve.
+        var toned: Int32 = 0
+        var hasCurve: Int32 = 0
+        var exposureGain: Float = 1
+        var midtoneExponent: Float = 1
     }
 
     /// `samples` (RGB 16-bit, interleaved) converted; nil if the GPU could not
@@ -66,12 +71,20 @@ public final class RenderEngine: @unchecked Sendable {
         func vector(_ values: [Double]) -> SIMD4<Float> {
             SIMD4(Float(values[0]), Float(values[1]), Float(values[2]), 0)
         }
+        let tones = parameters.tones
         var uniforms = Uniforms(mode: parameters.mode.rawValue, pixelCount: UInt32(pixels),
-                                base: vector(parameters.base), low: vector(parameters.low), high: vector(parameters.high))
+                                base: vector(parameters.base), low: vector(parameters.low), high: vector(parameters.high),
+                                toned: tones.isIdentity ? 0 : 1, hasCurve: tones.curve == nil ? 0 : 1,
+                                exposureGain: Float(tones.exposureGain), midtoneExponent: Float(tones.midtoneExponent))
         encoder.setComputePipelineState(pipeline)
         encoder.setBuffer(input, offset: 0, index: 0)
         encoder.setBuffer(output, offset: 0, index: 1)
         encoder.setBytes(&uniforms, length: MemoryLayout<Uniforms>.stride, index: 2)
+        // The curve's table (4 096 floats, 16 KiB: more than setBytes takes, so a buffer).
+        let curve = tones.curve ?? [0, 1]
+        guard let table = curve.withUnsafeBytes({ device.makeBuffer(bytes: $0.baseAddress!, length: $0.count,
+                                                                     options: .storageModeShared) }) else { return nil }
+        encoder.setBuffer(table, offset: 0, index: 3)
         let width = pipeline.threadExecutionWidth
         encoder.dispatchThreads(MTLSize(width: pixels, height: 1, depth: 1),
                                 threadsPerThreadgroup: MTLSize(width: width, height: 1, depth: 1))
@@ -83,7 +96,7 @@ public final class RenderEngine: @unchecked Sendable {
         return Array(UnsafeBufferPointer(start: pointer, count: samples.count))
     }
 
-    /// The kernel: the same steps as `ConversionParameters.apply`.
+    /// The kernel: the same steps as `ConversionParameters.apply` and `toned`.
     static let source = """
     #include <metal_stdlib>
     using namespace metal;
@@ -96,7 +109,13 @@ public final class RenderEngine: @unchecked Sendable {
         float4 base;       // base transmissions, R G B
         float4 low;        // working value mapped to black, per channel
         float4 high;       // working value mapped to white, per channel
+        int toned;         // lot 3b: the tones do something
+        int hasCurve;      // the curve's table is in buffer 3
+        float exposureGain;
+        float midtoneExponent;
     };
+
+    constant int curveSize = 4096;
 
     constant float minimumTransmission = 1.0f / 65535.0f;
 
@@ -105,9 +124,41 @@ public final class RenderEngine: @unchecked Sendable {
         return x <= 0.04045f ? x / 12.92f : pow((x + 0.055f) / 1.055f, 2.4f);
     }
 
+    static float srgbEncode(float v) {
+        float x = clamp(v, 0.0f, 1.0f);
+        return x <= 0.0031308f ? x * 12.92f : 1.055f * pow(x, 1.0f / 2.4f) - 0.055f;
+    }
+
+    static float curveAt(device const float *table, float v) {
+        float x = clamp(v, 0.0f, 1.0f) * float(curveSize - 1);
+        int i = min(int(x), curveSize - 2);
+        float f = x - float(i);
+        return table[i] + (table[i + 1] - table[i]) * f;
+    }
+
+    // One channel's stretched value n (0...1) to linear light (ConversionParameters.toned).
+    static float toned(float n, bool positive, constant X1ConvertParams &p, device const float *table) {
+        float linear = positive ? n : srgbDecode(n);
+        if (p.toned == 0) { return linear; }
+        float light = linear;
+        float encoded = positive ? srgbEncode(n) : n;
+        if (p.exposureGain != 1.0f) {
+            light = min(light * p.exposureGain, 1.0f);
+            encoded = srgbEncode(light);
+        }
+        if (p.hasCurve != 0) {
+            light = srgbDecode(curveAt(table, encoded));
+        }
+        if (p.midtoneExponent != 1.0f) {
+            light = pow(light, p.midtoneExponent);
+        }
+        return light;
+    }
+
     kernel void x1_convert(device const ushort *input [[buffer(0)]],
                            device ushort *output [[buffer(1)]],
                            constant X1ConvertParams &p [[buffer(2)]],
+                           device const float *table [[buffer(3)]],
                            uint index [[thread_position_in_grid]]) {
         if (index >= p.pixelCount) { return; }
         uint i = index * 3;
@@ -124,7 +175,8 @@ public final class RenderEngine: @unchecked Sendable {
         }
         float3 span = max(p.high.rgb - p.low.rgb, 1e-6f);
         float3 n = clamp((w - p.low.rgb) / span, 0.0f, 1.0f);
-        float3 v = p.mode == 1 ? n : float3(srgbDecode(n.r), srgbDecode(n.g), srgbDecode(n.b));
+        bool positive = p.mode == 1;
+        float3 v = float3(toned(n.r, positive, p, table), toned(n.g, positive, p, table), toned(n.b, positive, p, table));
         output[i] = ushort(rint(v.r * 65535.0f));
         output[i + 1] = ushort(rint(v.g * 65535.0f));
         output[i + 2] = ushort(rint(v.b * 65535.0f));

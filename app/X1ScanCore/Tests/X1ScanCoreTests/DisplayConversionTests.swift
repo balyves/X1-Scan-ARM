@@ -72,6 +72,40 @@ struct DisplayConversionTests {
         #expect(left < 3_000 && right > 40_000, "\(left) \(right)")
     }
 
+    /// Lot 3b: the tones reach the screen and the export (the same kernel):
+    /// one stop less halves the linear values of the exported positive.
+    @Test func tonesAreShownAndExported() async throws {
+        let url = try Self.negativeFile(width: 400, height: 40)
+        let model = OpenImageTests.model()
+        let folder = try OpenImageTests.folder()
+        model.exportSettings.folder = folder
+        model.exportSettings.compression = .none
+        model.viewSizeChanged(CGSize(width: 800, height: 600))
+        _ = await model.openImage(at: url)
+        model.setFilmType(.colorNegative)
+        model.refreshImage()
+        await model.waitForRendering()
+        let neutral = try #require(model.displayImage)
+        model.exportSettings.nameTemplate = "neutral"
+        guard case .success(let first) = await model.export() else { Issue.record("export failed"); return }
+
+        var tones = model.toneSettings
+        tones.exposure = -1
+        model.setTones(tones)
+        model.refreshImage()
+        await model.waitForRendering()
+        #expect(model.displayImage !== neutral, "rendered again with the tones")
+        model.exportSettings.nameTemplate = "darker"
+        guard case .success(let second) = await model.export() else { Issue.record("export failed"); return }
+        let recipe = try Recipe.decode(from: Data(contentsOf: Recipe.fileURL(forImage: second)))
+        #expect(recipe.tones?.exposure == -1)
+        let a = try TIFFImageReader.read(Data(contentsOf: first)).image.samples
+        let b = try TIFFImageReader.read(Data(contentsOf: second)).image.samples
+        let i = (20 * 400 + 300) * 3 + 1
+        #expect(Int(a[i]) > 4_000)
+        #expect(abs(Int(b[i]) * 2 - Int(a[i])) <= 4, "\(a[i]) → \(b[i])")
+    }
+
     /// DNG of an opened file: in the export folder; the positive by default,
     /// the negative when Output asks for it (lot 3a, user's decision 3).
     @Test func dngExportPositiveOrNegative() async throws {

@@ -1780,6 +1780,8 @@ public final class AppModel {
     private struct DisplayKey: Hashable {
         var revision: ImageRevision
         var conversion: ConversionSettings?
+        /// The tones applied after the conversion (lot 3b); neutral without a conversion.
+        var tones: ToneSettings
         var frame: PixelRect?
         /// The pyramid level; -1 before the pyramid exists.
         var level: Int
@@ -2029,14 +2031,16 @@ public final class AppModel {
     var analysisFrame: PixelRect? { frameAppliesToImage ? histogramRegion : nil }
 
     /// The parameters of the active conversion for the image shown (resolved
-    /// on the full image, shared by the screen and the export).
+    /// on the full image, shared by the screen and the export), with the
+    /// recipe's tones (lot 3b). The measures are cached apart from the tones:
+    /// moving a tone slider measures nothing again.
     func conversionParameters() -> ConversionParameters {
         guard let conversion = activeConversion, let image = currentImage else { return .off }
         let key = ParametersKey(revision: imageRevision, conversion: conversion, frame: analysisFrame)
-        if let cache = parametersCache, cache.key == key { return cache.parameters }
+        if let cache = parametersCache, cache.key == key { return cache.parameters.developed(recipe.appliedTones) }
         let parameters = ConversionAnalysis.parameters(for: image.exportImage, settings: conversion, frame: key.frame)
         parametersCache = (key, parameters)
-        return parameters
+        return parameters.developed(recipe.appliedTones)
     }
 
     /// Makes `displayImage` again when the image, its conversion, the
@@ -2049,7 +2053,8 @@ public final class AppModel {
         let scale = viewport.magnification * displayScale
         let pyramid = pyramidCache?.revision == revision ? pyramidCache?.pyramid : nil
         let level = conversion == nil ? 0 : (pyramid?.levelIndex(forScale: scale) ?? -1)
-        let key = DisplayKey(revision: revision, conversion: conversion, frame: frame, level: level)
+        let tones = conversion == nil ? ToneSettings.neutral : recipe.appliedTones
+        let key = DisplayKey(revision: revision, conversion: conversion, tones: tones, frame: frame, level: level)
         guard key != displayedKey else { return }
         displayedKey = key
         renderTask?.cancel()
@@ -2072,7 +2077,7 @@ public final class AppModel {
                 let levels = pyramid ?? ImagePyramid(full)
                 let index = levels.levelIndex(forScale: scale)
                 let level = levels.levels[index]
-                let converted = Conversion.render(level, parameters: parameters)
+                let converted = Conversion.render(level, parameters: parameters.developed(tones))
                 let factor = (Double(full.width) / Double(level.width), Double(full.height) / Double(level.height))
                 return DisplayRender(image: DisplayImage.make(from: converted).map(SendableImage.init), factor: factor,
                                      pyramid: levels, parameters: parameters, level: index)

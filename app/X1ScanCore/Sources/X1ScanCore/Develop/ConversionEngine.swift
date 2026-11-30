@@ -3,9 +3,9 @@ import Foundation
 import X1Image
 
 /// What every pixel of a conversion needs, resolved once per image (lot 3a):
-/// the mode, the base, and the provisional levels. The GPU kernel and the
-/// CPU reference (`ConversionCPU`) read the same values, so that the screen
-/// and the export agree.
+/// the mode, the base, and the levels measured by Auto; and the tones after
+/// it (lot 3b). The GPU kernel and the CPU reference (`ConversionCPU`) read
+/// the same values, so that the screen and the export agree.
 public struct ConversionParameters: Sendable, Hashable {
     public enum Mode: Int32, Sendable, Hashable {
         /// No conversion: the scanner's values as they are.
@@ -22,12 +22,43 @@ public struct ConversionParameters: Sendable, Hashable {
     /// transmission for a positive, the density above the base for a negative.
     public var low: [Double]
     public var high: [Double]
+    /// The tones after the conversion (lot 3b); identity: lot 3a's rendering.
+    public var tones = ToneParameters.identity
 
-    public init(mode: Mode, base: [Double] = [1, 1, 1], low: [Double] = [0, 0, 0], high: [Double] = [1, 1, 1]) {
+    public init(mode: Mode, base: [Double] = [1, 1, 1], low: [Double] = [0, 0, 0], high: [Double] = [1, 1, 1],
+                tones: ToneParameters = .identity) {
         self.mode = mode
         self.base = base
         self.low = low
         self.high = high
+        self.tones = tones
+    }
+
+    /// These measures with `tones` applied (lot 3b): the window moved by
+    /// Density, the tones' parameters set.
+    public func developed(_ tones: ToneSettings) -> ConversionParameters {
+        guard mode != .off else { return self }
+        var developed = shifted(density: tones.density)
+        developed.tones = ToneParameters(tones)
+        return developed
+    }
+
+    /// The window moved by `density` D (Tones › Density, lot 3b): positive
+    /// makes the print denser (darker). A negative's working values are
+    /// densities, moved by `density`; a positive's are transmissions,
+    /// multiplied by 10^density.
+    public func shifted(density: Double) -> ConversionParameters {
+        guard density != 0, mode != .off else { return self }
+        var shifted = self
+        if mode == .positive {
+            let factor = pow(10, density)
+            shifted.low = low.map { $0 * factor }
+            shifted.high = high.map { $0 * factor }
+        } else {
+            shifted.low = low.map { $0 + density }
+            shifted.high = high.map { $0 + density }
+        }
+        return shifted
     }
 
     public static let off = ConversionParameters(mode: .off)
@@ -50,17 +81,17 @@ public struct ConversionParameters: Sendable, Hashable {
 
     /// The converted pixel, linear 0...1 (CPU reference of the GPU kernel).
     ///
-    /// Negatives: density above the base, stretched between `low` and `high`,
-    /// read as an sRGB-encoded value and decoded to linear. Positives: the
-    /// transmission stretched linearly. **Provisional** starting point (lot
-    /// 3a): the tones and Auto of lot 3b replace the stretch.
+    /// Negatives: density above the base, stretched between `low` and `high`
+    /// (Auto), read as an sRGB-encoded value and decoded to linear.
+    /// Positives: the transmission stretched linearly. Then the tones (lot
+    /// 3b, `toned`), in the order of docs/decisions.md.
     public func apply(_ t: (Double, Double, Double)) -> (Double, Double, Double) {
         guard mode != .off else { return t }
         var out = (0.0, 0.0, 0.0)
         for c in 0..<3 {
             let span = max(high[c] - low[c], 1e-6)
             let n = min(max((working(t, channel: c) - low[c]) / span, 0), 1)
-            let value = mode == .positive ? n : FilmMath.srgbDecode(n)
+            let value = toned(n)
             switch c {
             case 0: out.0 = value
             case 1: out.1 = value
@@ -68,6 +99,28 @@ public struct ConversionParameters: Sendable, Hashable {
             }
         }
         return out
+    }
+
+    /// One channel's stretched value `n` (0…1) to linear light: lot 3a's
+    /// rendering, then exposure (a gain on linear light), the curve (on the
+    /// encoded value), the midtones (a strict gamma on linear light).
+    @inline(__always)
+    func toned(_ n: Double) -> Double {
+        let linear = mode == .positive ? n : FilmMath.srgbDecode(n)
+        guard !tones.isIdentity else { return linear }
+        var light = linear
+        var encoded = mode == .positive ? FilmMath.srgbEncode(n) : n
+        if tones.exposureGain != 1 {
+            light = min(light * tones.exposureGain, 1)
+            encoded = FilmMath.srgbEncode(light)
+        }
+        if let curve = tones.curve {
+            light = FilmMath.srgbDecode(ToneCurve.evaluate(curve, encoded))
+        }
+        if tones.midtoneExponent != 1 {
+            light = pow(light, tones.midtoneExponent)
+        }
+        return light
     }
 }
 

@@ -2493,6 +2493,23 @@ is never written again.
   decision: as in Lightroom); midtones ±100, a strict gamma
   L' = L^(1/γ) on linear light, γ = 2^(midtones / 100), 0.50 to 2.00,
   no linear part, so that it stays a pure power for colour management.
+- **Tone formulas** (step B1), on v unless said otherwise, composed into
+  one table of 4 096 32-bit floats read with linear interpolation by the
+  kernel and the CPU reference alike:
+  - Contrast: v − s·sin(2πv)/(2π), s = 0.6 × contrast / 100 (slope 1 + s
+    at 0.5, 1 − s at the ends; 0, 0.5 and 1 kept);
+  - Highlights and Shadows: v + 0.12 × amount / 100 × sin²(2π(v − 0.5))
+    on 0.5…1, and × sin²(2πv) on 0…0.5 (the largest shift 0.12 at 0.75
+    or 0.25; below 1/(2π), so the curve keeps rising);
+  - Whites and Blacks: positive Whites bring the input's white down to
+    1 − 0.10 × whites / 100 (clipping), negative Whites lower the output's
+    white as much; positive Blacks lift the output's black to
+    0.10 × blacks / 100, negative Blacks raise the input's black (clipping);
+  - order: rendering, Contrast, Highlights, Shadows, Whites and Blacks;
+  - Density: the window moved by the density (a negative's densities above
+    the base), or multiplied by 10^density (a positive's transmissions);
+  - exposure before the table (linear light, clipped at 1), midtones after
+    it (linear light); neutral tones run lot 3a's code path unchanged.
 - **C/M/J balance** (question 2): 1 point = 0.025 D (about 1/12 of a
   stop): +1 cyan multiplies red by 10^(−0.025) ≈ 0.944, magenta green,
   yellow blue. ±20 points, a slider step of 1, kept to the tenth (the
