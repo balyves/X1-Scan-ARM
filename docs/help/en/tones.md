@@ -10,8 +10,10 @@ The Tones section of the Develop tab (⌥⌘3) sets the light and contrast of th
 ## Auto {#auto}
 
 - Auto measures the black and white points of each channel on the analysis area (the frame, less the bands outside the film and the [margin](develop.md#margin)): 0.1 % of the pixels under black, 0.1 % above white, by default. These shares are set in Settings › Develop (advanced).
-- These points are always measured, from the conversion on. The Auto button, in the section's title row, applies the shares of Settings › Develop to the image shown and puts Whites and Blacks back to 0; the other settings stay.
-- Every new conversion takes the shares of Settings › Develop; an image keeps those it was rendered with until Auto is clicked.
+- These points are always measured, from the conversion on: right after it, Auto has nothing to change.
+- The Auto button, in the section's title row, applies the shares of Settings › Develop to the image shown and puts back to 0 everything that moves the black and white points: Exposure, Density, Whites and Blacks. The rendering, Contrast, Highlights, Shadows and Midtones stay.
+- For a few seconds the status bar says what Auto did, with the shares used, or “already applied” when there was nothing to change.
+- Changing a share in Settings › Develop measures the image shown again at once, its other settings untouched. Edit › Undo (⌘Z) in the main window puts the image back; the setting stays. Every new conversion takes these shares; other images keep those they were rendered with until Auto is clicked.
 
 ## The settings {#settings}
 

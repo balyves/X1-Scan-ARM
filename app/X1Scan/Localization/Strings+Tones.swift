@@ -96,7 +96,7 @@ extension Strings {
         String(localized: "tones.auto", defaultValue: "Auto", comment: "Button in the title row of Develop › Tones")
     }
     static var toneAutoHelp: String {
-        String(localized: "tones.auto.help", defaultValue: "Black and white points per channel measured on the analysis area (Settings › Develop); Whites and Blacks back to 0.", comment: "Tooltip of the Auto button of Develop › Tones")
+        String(localized: "tones.auto.help", defaultValue: "Black and white points per channel measured on the analysis area (Settings › Develop); Exposure, Density, Whites and Blacks back to 0.", comment: "Tooltip of the Auto button of Develop › Tones")
     }
     static var toneAutoAction: String {
         String(localized: "tones.auto.action", defaultValue: "Auto Tones", comment: "Edit menu: Undo Auto Tones")
@@ -156,10 +156,32 @@ extension Strings {
     static var settingsAutoNote: String {
         let black = "\((ConversionSettings.defaultBlackPercentile * 100).formatted(.number.grouping(.never)))\u{00A0}%"
         let white = "\((ConversionSettings.defaultWhitePercentile * 100).formatted(.number.grouping(.never)))\u{00A0}%"
-        return String(localized: "settings.develop.auto.note", defaultValue: "Auto in Develop › Tones and every first conversion use these shares, measured per channel on the analysis area; \(black) and \(white) by default. An image keeps the values it was rendered with until Auto.", comment: "Settings › Develop: note under the Auto section")
+        return String(localized: "settings.develop.auto.note", defaultValue: "Auto in Develop › Tones and every first conversion use these shares, measured per channel on the analysis area; \(black) and \(white) by default. A change measures the image shown again at once (Edit › Undo in the main window puts the image back, not this setting); other images keep theirs until Auto.", comment: "Settings › Develop: note under the Auto section")
+    }
+    static var settingsAutoAction: String {
+        String(localized: "settings.develop.auto.action", defaultValue: "Auto Percentiles", comment: "Edit › Undo name: a change of Auto's percentiles in Settings › Develop")
     }
     static func settingsPercentRange(_ low: String, _ high: String) -> String {
         String(localized: "settings.develop.auto.range", defaultValue: "From \(low) to \(high).", comment: "Tooltip of a percentile field in Settings › Develop; the bounds with their unit, e.g. “0 %”")
+    }
+}
+
+/// What Auto did, in the status bar for a few seconds (user's request of 2026-12-02).
+extension Strings {
+    /// A fraction as a percentage with up to three decimals, e.g. “0.1 %”.
+    static func autoPercent(_ fraction: Double) -> String {
+        "\((fraction * 100).formatted(.number.precision(.fractionLength(0...3)).grouping(.never)))\u{00A0}%"
+    }
+    static func autoReport(_ report: AppModel.AutoReport) -> String {
+        let black = autoPercent(report.black), white = autoPercent(1 - report.white)
+        switch report.outcome {
+        case .applied:
+            return String(localized: "status.auto.applied", defaultValue: "Auto: \(black) under black, \(white) above white", comment: "Status bar after Auto of Develop › Tones; the shares of pixels, e.g. “0.1 %”")
+        case .alreadyApplied:
+            return String(localized: "status.auto.already", defaultValue: "Auto already applied: \(black) · \(white)", comment: "Status bar after Auto when the image already had Auto's points; the shares of pixels")
+        case .measuredAgain:
+            return String(localized: "status.auto.measuredAgain", defaultValue: "Auto measured again: \(black) · \(white)", comment: "Status bar after a change of Auto's percentiles in Settings › Develop; the shares of pixels")
+        }
     }
 }
 

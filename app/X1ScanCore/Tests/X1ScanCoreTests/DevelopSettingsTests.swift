@@ -184,6 +184,85 @@ struct DevelopUndoTests {
         #expect(model.toneSettings.whites == 0 && model.recipe.conversion?.blackPercentile == 0.005)
     }
 
+    /// Auto always does something visible (user's tests of 2026-12-02): a
+    /// conversion is measured with Auto's points from the start, so Auto
+    /// puts back every setting that moves them (Exposure, Density, Whites,
+    /// Blacks) and says so in the status bar, also when nothing changed.
+    @Test func autoAlwaysReports() async throws {
+        let (model, defaults, suite) = try model()
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let undo = undoManager(model)
+        model.startPreview()
+        await model.session.waitUntilIdle()
+        model.refreshImage()
+        model.setFilmType(.colorNegative)
+        let measured: ConversionParameters = model.conversionParameters()
+        // Right after the conversion: already Auto's points, nothing to undo, but a report.
+        let fresh = model.recipe
+        model.autoTones(actionName: "Auto Tones")
+        #expect(model.recipe == fresh && !undo.canUndo)
+        #expect(model.autoReport?.outcome == .alreadyApplied)
+        #expect(model.autoReport?.black == ConversionSettings.defaultBlackPercentile)
+        // Exposure, Density, Whites and Blacks moved: Auto puts them back, the shape stays.
+        var tones = model.toneSettings
+        tones.exposure = 1
+        tones.density = 0.2
+        tones.whites = 25
+        tones.blacks = -10
+        tones.shadows = 30
+        tones.rendering = .standard
+        step(undo) { model.setTones(tones, actionName: "Exposure") }
+        #expect(model.conversionParameters() != measured)
+        let serial: Int = model.autoReport?.serial ?? 0
+        step(undo) { model.autoTones(actionName: "Auto Tones") }
+        let after = model.toneSettings
+        #expect(after.exposure == 0 && after.density == 0 && after.whites == 0 && after.blacks == 0)
+        #expect(after.shadows == 30 && after.rendering == .standard, "Auto keeps the curve's shape")
+        #expect(model.autoReport?.outcome == .applied && model.autoReport?.serial == serial + 1)
+        var shape = ToneSettings()
+        shape.shadows = 30
+        shape.rendering = .standard
+        let expected: ConversionParameters = ConversionAnalysis.parameters(for: model.currentImage!.exportImage,
+                                                 settings: model.recipe.conversion!, frame: model.analysisFrame)
+            .developed(shape)
+        #expect(model.conversionParameters() == expected, "Auto's points, with the shape kept")
+    }
+
+    /// A change of percentile in Settings › Develop measures the image shown
+    /// again at once (user's tests of 2026-12-02), its other tones kept; one
+    /// Undo step. Without a converted image only the setting changes.
+    @Test func percentileChangeMeasuresAgain() async throws {
+        let (model, defaults, suite) = try model()
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let undo = undoManager(model)
+        model.setAutoPercentiles(black: 0.003, white: 0.997)
+        #expect(model.settings.autoBlackPercentile == 0.003 && model.recipe.conversion == nil && !undo.canUndo)
+        model.setAutoPercentiles(black: ConversionSettings.defaultBlackPercentile,
+                                 white: ConversionSettings.defaultWhitePercentile)
+        model.startPreview()
+        await model.session.waitUntilIdle()
+        model.refreshImage()
+        model.setFilmType(.colorNegative)
+        var tones = model.toneSettings
+        tones.whites = 20
+        step(undo) { model.setTones(tones, actionName: "Whites") }
+        let before = model.recipe
+        let levels: ConversionParameters = model.conversionParameters()
+        step(undo) { model.setAutoPercentiles(black: 0.02, white: 0.98, actionName: "Auto Percentiles") }
+        #expect(model.recipe.conversion?.blackPercentile == 0.02 && model.recipe.conversion?.whitePercentile == 0.98)
+        #expect(model.toneSettings.whites == 20, "the other tones stay")
+        let measuredAgain: ConversionParameters = model.conversionParameters()
+        #expect(measuredAgain.low != levels.low && measuredAgain.high != levels.high, "the image is measured again")
+        #expect(model.autoReport?.outcome == .measuredAgain && undo.undoActionName == "Auto Percentiles")
+        undo.undo()
+        #expect(model.recipe == before)
+        #expect(model.settings.autoBlackPercentile == 0.02, "Undo puts back the image, not the setting")
+        // The same values again (a field left without typing): nothing, though the image has others.
+        let undone = model.recipe
+        step(undo) { model.setAutoPercentiles(black: 0.02, white: 0.98, actionName: "Auto Percentiles") }
+        #expect(model.recipe == undone && undo.undoActionName != "Auto Percentiles")
+    }
+
     /// Without a converted image, Auto does nothing (its button is disabled).
     @Test func autoNeedsAConversion() throws {
         let (model, defaults, suite) = try model()

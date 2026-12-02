@@ -37,6 +37,13 @@ struct StatusBarView: View {
                     .frame(maxWidth: 160)
             }
             exportStatus
+            if model.exportProgress == nil, model.exportDone == nil, let report = model.autoReport {
+                // What Auto did (user's request of 2026-12-02), even when nothing changed.
+                Label(Strings.autoReport(report), systemImage: "checkmark.circle")
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .layoutPriority(-1)
+            }
             Spacer(minLength: 8)
             if let bytes = model.estimatedExportBytes {
                 Text(Strings.estimatedSize(bytes))
@@ -47,6 +54,12 @@ struct StatusBarView: View {
             if model.currentImage != nil { RGBReadout(model: model) }
             ZoomComboBox(model: model, magnification: model.viewport.magnification, enabled: model.currentImage != nil)
                 .frame(width: 118)
+        }
+        .onChange(of: model.autoReport?.serial) { _, serial in
+            // Announced once per report, whatever the bar shows meanwhile.
+            if serial != nil, let report = model.autoReport {
+                AccessibilityNotification.Announcement(Strings.autoReport(report)).post()
+            }
         }
         .font(.callout)
         .controlSize(.small)

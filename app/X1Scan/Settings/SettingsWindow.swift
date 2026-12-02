@@ -32,7 +32,7 @@ final class SettingsWindowController: NSWindowController {
         }
         pane(String(localized: "General", comment: "Settings tab"), "gearshape", height: 230, GeneralSettings(settings: model.settings))
         pane(String(localized: "Display", comment: "Settings tab"), "display", height: 280, DisplaySettings(settings: model.settings))
-        pane(Strings.settingsDevelopTab, "camera.filters", height: 230, DevelopSettingsForm(settings: model.settings))
+        pane(Strings.settingsDevelopTab, "camera.filters", height: 230, DevelopSettingsForm(model: model))
         pane(String(localized: "Export", comment: "Palette title"), "square.and.arrow.up", height: 860, ExportSettingsForm(model: model))
         pane(String(localized: "Metadata", comment: "Settings tab"), "text.badge.star", height: 560, MetadataSettings(model: model))
         pane(String(localized: "Holders", comment: "Settings tab"), "film.stack", height: 460, HolderSettings(model: model))

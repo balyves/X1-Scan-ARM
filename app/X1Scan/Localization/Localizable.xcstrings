@@ -10933,13 +10933,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Black and white points per channel measured on the analysis area (Settings › Develop); Whites and Blacks back to 0."
+            "value": "Black and white points per channel measured on the analysis area (Settings › Develop); Exposure, Density, Whites and Blacks back to 0."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Points noir et blanc par canal mesurés sur la zone d’analyse (Réglages › Développer) ; Blancs et Noirs remis à 0."
+            "value": "Points noir et blanc par canal mesurés sur la zone d’analyse (Réglages › Développer) ; Exposition, Densité, Blancs et Noirs remis à 0."
           }
         }
       }
@@ -11131,13 +11131,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Auto in Develop › Tones and every first conversion use these shares, measured per channel on the analysis area; %1$@ and %2$@ by default. An image keeps the values it was rendered with until Auto."
+            "value": "Auto in Develop › Tones and every first conversion use these shares, measured per channel on the analysis area; %1$@ and %2$@ by default. A change measures the image shown again at once (Edit › Undo in the main window puts the image back, not this setting); other images keep theirs until Auto."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Auto dans Développer › Tons et chaque première conversion utilisent ces parts, mesurées par canal sur la zone d’analyse ; %1$@ et %2$@ par défaut. Une image garde les valeurs de son rendu jusqu’à Auto."
+            "value": "Auto dans Développer › Tons et chaque première conversion utilisent ces parts, mesurées par canal sur la zone d’analyse ; %1$@ et %2$@ par défaut. Un changement mesure aussitôt l’image affichée (Édition › Annuler, dans la fenêtre principale, remet l’image, pas ce réglage) ; les autres images gardent les leurs jusqu’à Auto."
           }
         }
       }
@@ -11246,6 +11246,78 @@
           "stringUnit": {
             "state": "translated",
             "value": "FlexColor enregistre les pixels d’un 3F avec ce gamma ; X1 Scan le retire à l’ouverture du fichier, pour que la conversion travaille sur des valeurs linéaires."
+          }
+        }
+      }
+    },
+    "settings.develop.auto.action": {
+      "comment": "Edit › Undo name: a change of Auto's percentiles in Settings › Develop",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto Percentiles"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parts de l’Auto"
+          }
+        }
+      }
+    },
+    "status.auto.applied": {
+      "comment": "Status bar after Auto of Develop › Tones; the shares of pixels under black and above white, e.g. “0.1 %”",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto: %1$@ under black, %2$@ above white"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto : %1$@ sous le noir, %2$@ au-dessus du blanc"
+          }
+        }
+      }
+    },
+    "status.auto.already": {
+      "comment": "Status bar after Auto when the image already had Auto's points; the shares of pixels under black and above white",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto already applied: %1$@ · %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto déjà appliqué : %1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "status.auto.measuredAgain": {
+      "comment": "Status bar after a change of Auto's percentiles in Settings › Develop; the shares of pixels under black and above white",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto measured again: %1$@ · %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto mesuré à nouveau : %1$@ · %2$@"
           }
         }
       }

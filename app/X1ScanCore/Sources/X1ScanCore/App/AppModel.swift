@@ -1930,19 +1930,82 @@ public final class AppModel {
 
     /// Auto (Develop › Tones, lot 3b): the black and white points per channel
     /// measured on the analysis area with the percentiles of Settings ›
-    /// Develop, the density window back to Auto's, Whites and Blacks back to
-    /// 0. One Undo step.
+    /// Develop, and every setting that moves those points back to 0:
+    /// Exposure, Density, the density window, Whites and Blacks (user's tests
+    /// of 2026-12-02: a conversion is already measured with Auto's points, so
+    /// an Auto that kept Exposure changed nothing visible). The shape of the
+    /// curve (rendering, contrast, highlights, shadows, midtones, soft toe
+    /// and shoulder) stays. One Undo step; the status bar says what it did,
+    /// also when the image already had Auto's points.
     public func autoTones(actionName: String? = nil) {
         guard activeConversion != nil else { return }
         var state = developState
         var tones = recipe.appliedTones
+        tones.exposure = 0
+        tones.density = 0
         tones.window = nil
         tones.whites = 0
         tones.blacks = 0
         state.tones = tones.isNeutral ? nil : tones
         state.blackPercentile = settings.autoBlackPercentile
         state.whitePercentile = settings.autoWhitePercentile
+        let changed = state != developState
         changeDevelop(to: state, actionName: actionName)
+        reportAuto(changed ? .applied : .alreadyApplied)
+    }
+
+    /// Settings › Develop: Auto's percentiles. The image shown, when converted,
+    /// is measured again with them at once, its other tones kept (user's
+    /// request of 2026-12-02: a change of percentile did nothing until Auto);
+    /// one Undo step. Other images keep theirs until Auto. The same values
+    /// again (a field left without typing) change nothing, not even an image
+    /// rendered with other percentiles.
+    public func setAutoPercentiles(black: Double, white: Double, actionName: String? = nil) {
+        let before = (settings.autoBlackPercentile, settings.autoWhitePercentile)
+        settings.autoBlackPercentile = black
+        settings.autoWhitePercentile = white
+        guard (settings.autoBlackPercentile, settings.autoWhitePercentile) != before,
+              activeConversion != nil else { return }
+        var state = developState
+        state.blackPercentile = settings.autoBlackPercentile
+        state.whitePercentile = settings.autoWhitePercentile
+        guard state != developState else { return }
+        changeDevelop(to: state, actionName: actionName)
+        reportAuto(.measuredAgain)
+    }
+
+    /// What Auto, or a change of its percentiles, did to the image shown: in
+    /// the status bar for a few seconds, with the percentiles used.
+    public struct AutoReport: Sendable, Equatable {
+        public enum Outcome: Sendable, Equatable {
+            /// Auto changed the image.
+            case applied
+            /// The image already had Auto's points: nothing to change.
+            case alreadyApplied
+            /// Settings › Develop: the image shown measured with new percentiles.
+            case measuredAgain
+        }
+        public var outcome: Outcome
+        /// Fractions, e.g. 0.001 and 0.999.
+        public var black: Double
+        public var white: Double
+        /// Tells two reports with the same values apart (the status bar shows each).
+        public var serial: Int
+    }
+    public private(set) var autoReport: AutoReport?
+    public static let autoReportDuration: Duration = .seconds(4)
+    @ObservationIgnored private var autoReportTask: Task<Void, Never>?
+
+    private func reportAuto(_ outcome: AutoReport.Outcome) {
+        let report = AutoReport(outcome: outcome, black: settings.autoBlackPercentile,
+                                white: settings.autoWhitePercentile, serial: (autoReport?.serial ?? 0) + 1)
+        autoReport = report
+        autoReportTask?.cancel()
+        autoReportTask = Task { [weak self] in
+            try? await Task.sleep(for: Self.autoReportDuration)
+            guard !Task.isCancelled, self?.autoReport == report else { return }
+            self?.autoReport = nil
+        }
     }
 
     /// A slider drag begins: its changes make one Undo step, registered when it ends.

@@ -10,8 +10,10 @@ La section Tons de l’onglet Développer (⌥⌘3) règle la lumière et le con
 ## Auto {#auto}
 
 - Auto mesure les points noir et blanc de chaque canal sur la zone d’analyse (le cadre, moins les bandes hors film et la [marge](develop.md#margin)) : 0,1 % des pixels sous le noir, 0,1 % au-dessus du blanc, par défaut. Ces parts se règlent dans Réglages › Développer (avancé).
-- Ces points sont toujours mesurés, dès la conversion. Le bouton Auto, dans le titre de la section, applique les parts de Réglages › Développer à l’image affichée et remet Blancs et Noirs à 0 ; les autres réglages restent.
-- Chaque nouvelle conversion prend les parts de Réglages › Développer ; une image garde celles de son rendu jusqu’à un clic sur Auto.
+- Ces points sont toujours mesurés, dès la conversion : juste après, Auto n’a rien à changer.
+- Le bouton Auto, dans le titre de la section, applique les parts de Réglages › Développer à l’image affichée et remet à 0 tout ce qui déplace les points noir et blanc : Exposition, Densité, Blancs et Noirs. Le rendu, Contraste, Lumières, Ombres et Tons moyens restent.
+- La barre d’état dit ce qu’a fait Auto pendant quelques secondes, avec les parts utilisées, ou « déjà appliqué » s’il n’y avait rien à changer.
+- Changer une part dans Réglages › Développer mesure aussitôt l’image affichée, sans toucher à ses autres réglages. Édition › Annuler (⌘Z), dans la fenêtre principale, remet l’image ; le réglage reste. Chaque nouvelle conversion prend ces parts ; les autres images gardent celles de leur rendu jusqu’à un clic sur Auto.
 
 ## Les réglages {#settings}
 

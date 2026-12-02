@@ -2517,9 +2517,16 @@ is never written again.
   per channel are always measured on the analysis area (lot 3a's levels,
   no longer provisional). Auto, in the Tones title row, applies the
   percentiles of Settings › Develop (an advanced pane; 0-2 % and 98-100 %,
-  0.1 % and 99.9 % by default) to the image, and puts the density window,
-  Whites and Blacks back; the other settings stay. Every first conversion
-  takes those percentiles; an image keeps the ones it was rendered with
+  0.1 % and 99.9 % by default) to the image, and puts back everything
+  that moves the black and white points: Exposure, Density, the density
+  window, Whites and Blacks (user's tests of 2026-12-02: an Auto that
+  kept Exposure did nothing visible, the conversion being measured with
+  Auto's points already); the curve's shape (rendering, contrast,
+  highlights, shadows, midtones) stays. The status bar says what Auto did
+  for 4 s, with the percentiles, "already applied" included. Every first
+  conversion takes those percentiles; a change of percentile in Settings
+  › Develop measures the image shown again at once, its other tones kept
+  (one Undo step, user's request of 2026-12-02); other images keep theirs
   until Auto. Auto is one Undo step, its percentiles included (test). The
   title row also holds Reset (every tone setting to its default). The
   rows are disabled, with a short line saying why, until the image is
@@ -2535,7 +2542,7 @@ is never written again.
   bounds in D above the base (a positive: densities of the film); by
   default Auto's, its per-channel offsets kept (neutrality). Density
   moves both handles; Whites and Blacks act after, on the output: no
-  conflict. Auto puts the window, Whites and Blacks back. The clipped
+  conflict. Auto puts Exposure, Density, the window, Whites and Blacks back. The clipped
   shares (% of the analysis area's pixels) come from Auto's histogram.
 - **Neutral grey pipette** (question 4): key N (neutral, the same letter
   in French and English).

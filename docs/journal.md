@@ -1420,3 +1420,24 @@ MMEL2). Registry listings read only, kept outside the repository.
   - the choice of the output profile, and a grey TIFF for B&W;
   - an approval level as an XMP label;
   - the 24×36 resolutions (up to 6 300 ppi).
+
+## 2026-12-02: lot 3b, Auto and its percentiles (user's tests of B2)
+
+- The user's tests of B2 and B3 pass except two: Auto had no visible
+  effect, nor had a change of percentile in Settings › Develop.
+- Auto: the conversion is measured with Auto's points from the start
+  (lot 3a's levels), and Auto only put back Whites, Blacks and the density
+  window: right after a conversion, or with Exposure moved, it changed
+  nothing and said nothing. Now it also puts back Exposure and Density
+  (everything that moves the black and white points, the curve's shape
+  kept) and the status bar says what it did for 4 s, "already applied"
+  included.
+- Percentiles: the field applied its value on Return or when it lost the
+  focus, but clicking Auto in the main window leaves the focus in the
+  Settings window: the value typed was never applied. The field now also
+  applies it when its window stops being the key window, and a change
+  measures the image shown again at once (one Undo step); the status bar
+  says so. Measured on three of the user's copies, 0.1 % → 0.5 % moves the
+  colour negative's white by about 5 % of its range: visible.
+- One test for each case (`autoAlwaysReports`,
+  `percentileChangeMeasuresAgain`).

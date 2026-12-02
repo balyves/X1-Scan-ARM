@@ -1,25 +1,41 @@
 // SPDX-License-Identifier: MIT
+import AppKit
 import SwiftUI
 import X1ScanCore
 
 /// Settings › Develop (lot 3b): Auto's percentiles, an advanced setting.
-/// Auto (Develop › Tones) and every first conversion take them; a recipe
-/// keeps the values it was rendered with.
+/// Auto (Develop › Tones) and every first conversion take them; a change
+/// measures the image shown again at once (user's request of 2026-12-02),
+/// other recipes keep the values they were rendered with.
 struct DevelopSettingsForm: View {
-    @Bindable var settings: AppSettings
+    @Bindable var model: AppModel
+    private var settings: AppSettings { model.settings }
+
+    /// Each field goes through the model: the image shown is measured again.
+    private var black: Binding<Double> {
+        Binding(get: { model.settings.autoBlackPercentile },
+                set: { model.setAutoPercentiles(black: $0, white: model.settings.autoWhitePercentile,
+                                                actionName: Strings.settingsAutoAction) })
+    }
+    private var white: Binding<Double> {
+        Binding(get: { model.settings.autoWhitePercentile },
+                set: { model.setAutoPercentiles(black: model.settings.autoBlackPercentile, white: $0,
+                                                actionName: Strings.settingsAutoAction) })
+    }
 
     var body: some View {
         Form {
             Section {
-                percentField(Strings.settingsAutoBlack, value: $settings.autoBlackPercentile,
+                percentField(Strings.settingsAutoBlack, value: black,
                              range: AppSettings.blackPercentileRange)
-                percentField(Strings.settingsAutoWhite, value: $settings.autoWhitePercentile,
+                percentField(Strings.settingsAutoWhite, value: white,
                              range: AppSettings.whitePercentileRange)
                 HStack {
                     Spacer()
                     Button(Strings.settingsAutoDefaults) {
-                        settings.autoBlackPercentile = ConversionSettings.defaultBlackPercentile
-                        settings.autoWhitePercentile = ConversionSettings.defaultWhitePercentile
+                        model.setAutoPercentiles(black: ConversionSettings.defaultBlackPercentile,
+                                                 white: ConversionSettings.defaultWhitePercentile,
+                                                 actionName: Strings.settingsAutoAction)
                     }
                     .disabled(settings.autoBlackPercentile == ConversionSettings.defaultBlackPercentile
                               && settings.autoWhitePercentile == ConversionSettings.defaultWhitePercentile)
@@ -44,7 +60,9 @@ struct DevelopSettingsForm: View {
 
 /// A percentage read with the panel's rule (`CompactValueFormat`): comma or
 /// full stop, spaces ignored, "%" accepted at the end; clamped to its range
-/// and shown again as applied, Return or leaving the field.
+/// and shown again as applied: Return, leaving the field, or leaving the
+/// window (user's tests of 2026-12-02: a value typed, then Auto clicked in
+/// the main window, was never applied, the field keeping its focus).
 private struct PercentField: View {
     let label: String
     @Binding var value: Double
@@ -77,7 +95,7 @@ private struct PercentField: View {
                     .frame(width: 70)
                     .focused($isEditing)
                     .onSubmit(apply)
-                    .accessibilityValue("\(shown()) %")
+                    .accessibilityValue(Text(verbatim: "\(shown())\u{00A0}%"))
                 Text(verbatim: "%")
                     .foregroundStyle(.secondary)
                     .accessibilityHidden(true)
@@ -87,10 +105,14 @@ private struct PercentField: View {
         .onAppear { text = shown() }
         .onChange(of: value) { text = shown() }
         .onChange(of: isEditing) { _, editing in if !editing { apply() } }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didResignKeyNotification)) { _ in
+            if isEditing { apply() }
+        }
     }
 
     private func apply() {
-        if let typed = format.value(parsing: text, unit: "%") { value = typed / 100 }
+        // Only a value typed: leaving the field untouched changes nothing (x1-ui, 2026-12-02).
+        if text != shown(), let typed = format.value(parsing: text, unit: "%"), typed / 100 != value { value = typed / 100 }
         text = shown()  // the value applied, or again the value when the text is not a number
     }
 }
