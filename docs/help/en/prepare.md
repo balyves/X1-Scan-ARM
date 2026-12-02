@@ -1,6 +1,6 @@
-# Prepare: Original and Framing
+# Prepare: Original, Framing and Scan
 
-The Prepare tab (⌥⌘1) describes the original and the framing of the image.
+The Prepare tab (⌥⌘1) describes the original and the framing of the image, and sets the scan.
 
 ## Original {#original}
 
@@ -66,3 +66,30 @@ On a scan, the frame is not applied: the scan always covers the same fixed area 
 
 - While cropping, “Done” (Return) keeps the changes and goes back to the previous tool.
 - Esc cancels the changes made since cropping started.
+
+## Scan {#scan}
+
+The Scan section, the last one of the Prepare tab, sets the resolution and the scale, and shows the sizes. Folded, it shows the resolution and the scale next to its title.
+
+### Resolution {#resolution}
+
+- The scan resolution, in pixels per inch (ppi).
+- It is saved. For now the scan stays at 2 000 ppi.
+
+### Scale {#scale}
+
+- The size of the output relative to the input, in percent.
+- It is saved. It will be applied in a later step; until then the Output size does not include it.
+
+### Input and Output {#sizes}
+
+- Input: the pixels of the image under the frame, or of the whole image.
+- Output: the size of the file an export would write, in square pixels (see [Export](export.md#export)).
+
+### The Scan button {#scan-button}
+
+- The “Scan” button is at the bottom of the panel, next to “Preview”. Also: Scanner › Scan… (⇧⌘R).
+- An [export folder](output.md#folder) is needed first.
+- Today the scan replays FlexColor’s 2 000 ppi scan, with its frame. The panel’s frame does not change the area scanned, and is not applied to the scan received: see [Framing](prepare.md#framing).
+- “Stop” (⌘. or Esc) stops it.
+- At the end, the [master DNG](master.md#master) is saved in the export folder, with its recipe.

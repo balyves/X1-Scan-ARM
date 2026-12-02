@@ -595,10 +595,10 @@ struct CropModeTests {
     @Test func cropModeShowsTheFramingSection() throws {
         let (model, defaults, suite) = try model()
         defer { defaults.removePersistentDomain(forName: suite) }
-        model.panel.select(.scan)
+        model.panel.select(.develop)
         model.panel.setFolded(.framing, true)
         model.tools.selected = .zoom
-        #expect(model.panel.layout.tab == .scan, "other tools leave the panel alone")
+        #expect(model.panel.layout.tab == .develop, "other tools leave the panel alone")
         model.tools.selected = .straighten
         #expect(model.panel.layout.tab == .prepare && !model.panel.layout.isFolded(.framing))
         model.panel.select(.output)

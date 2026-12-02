@@ -5,7 +5,7 @@ import X1Image
 import X1ScanCore
 
 /// The settings panel on the right (lot 1b), top to bottom: the tab bar
-/// (Prepare, Scan, Output), the tab's sections (scrolling), the
+/// (Prepare, Develop, Output), the tab's sections (scrolling), the
 /// Information area (Histogram, Scan exposure; fixed, common to every tab), and
 /// the Preview and Scan buttons, fixed. Small controls everywhere. All
 /// sections follow the compact panel conventions
@@ -156,8 +156,9 @@ private struct OriginalSection: View {
     }
 }
 
-/// Scan section (lot 1): resolution, scale, input, output. The Main /
-/// Advanced tabs of step 3 are gone; they will come back with corrections.
+/// Scan section (lot 1): resolution, scale, input, output. The last section
+/// of Prepare since 2026-12-02 (its own tab before); folded, its summary
+/// shows the resolution and scale.
 private struct ScanSection: View {
     @Bindable var model: AppModel
 

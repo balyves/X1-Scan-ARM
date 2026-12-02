@@ -24,16 +24,17 @@ public enum PanelSection: String, Sendable, Hashable, CaseIterable, Codable {
 }
 
 /// A tab of the settings panel (lot 1b), in the tab bar's order. Develop
-/// (lot 3a) sits between Scan and Output. Only `visible` tabs reach the tab
-/// bar, the menu and the saved layout.
+/// came with lot 3a; the Scan tab became the last section of Prepare
+/// (user's decision of 2026-12-02): a layout saved on "scan" opens on
+/// Prepare, as any unknown tab. Only `visible` tabs reach the tab bar, the
+/// menu and the saved layout.
 public enum PanelTab: String, Sendable, Hashable, CaseIterable, Codable {
     case prepare
-    case scan
     case develop
     case output
 
-    /// The tabs shown, in order (Develop since lot 3a).
-    public static let visible: [PanelTab] = [.prepare, .scan, .develop, .output]
+    /// The tabs shown, in order.
+    public static let visible: [PanelTab] = [.prepare, .develop, .output]
 
     public var isVisible: Bool { Self.visible.contains(self) }
 
@@ -41,8 +42,7 @@ public enum PanelTab: String, Sendable, Hashable, CaseIterable, Codable {
     /// in the Information area, common to every tab.
     public var sections: [PanelSection] {
         switch self {
-        case .prepare: [.original, .framing]
-        case .scan: [.scan]
+        case .prepare: [.original, .framing, .scan]
         case .develop: [.conversion, .tones]
         case .output: [.output]
         }
@@ -95,7 +95,7 @@ public struct InspectorLayout: Sendable, Hashable, Codable {
     private enum CodingKeys: String, CodingKey { case width, isHidden, tab, folded }
 
     /// Unknown sections (another version) are dropped, not fatal; an
-    /// unknown or hidden tab gives Prepare.
+    /// unknown or hidden tab gives Prepare (the Scan tab, before 2026-12-02, too).
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         setWidth(try container.decodeIfPresent(Double.self, forKey: .width) ?? Self.defaultWidth)

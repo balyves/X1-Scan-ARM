@@ -15,8 +15,7 @@ Cette aide décrit l’application telle qu’elle est aujourd’hui.
 
 ## Le panneau de réglages {#panel}
 
-- [Préparer : Original et Cadrage](prepare.md)
-- [Scan](scan.md)
+- [Préparer : Original, Cadrage et Scan](prepare.md)
 - [Développer : Conversion](develop.md)
 - [Développer : Tons](tones.md)
 - [Sortie](output.md)
@@ -26,7 +25,7 @@ Cette aide décrit l’application telle qu’elle est aujourd’hui.
 
 - Faites glisser le trait vertical à gauche de la colonne d’outils vers le bord droit de la fenêtre : le panneau se masque et le trait s’arrête contre la colonne d’outils (onglets, Informations, boutons Aperçu, Numériser et Exporter). La colonne d’outils reste visible, l’image prend toute la largeur.
 - Aussi : Présentation › Masquer le panneau de réglages (⌥⌘P).
-- Pour le réafficher : faites glisser vers la gauche le trait à gauche de la colonne d’outils, choisissez Présentation › Afficher le panneau de réglages (⌥⌘P), ou un onglet (⌥⌘1 à ⌥⌘4).
+- Pour le réafficher : faites glisser vers la gauche le trait à gauche de la colonne d’outils, choisissez Présentation › Afficher le panneau de réglages (⌥⌘P), ou un onglet (⌥⌘1 à ⌥⌘3).
 - Panneau masqué, l’aperçu et la numérisation restent dans le menu Scanner : Aperçu… (⌘R) et Numériser… (⇧⌘R).
 - Le panneau garde sa largeur, et l’application se souvient s’il est masqué. Cela marche aussi en plein écran.
 
@@ -65,7 +64,7 @@ Cette aide décrit l’application telle qu’elle est aujourd’hui.
 - [Dépannage](troubleshooting.md)
 - [Dépannage de l’image](troubleshooting.md#image)
 - [Dossier d’export](output.md#folder)
-- [Échelle](scan.md#scale)
+- [Échelle](prepare.md#scale)
 - [Exporter](export.md#export)
 - [Exposition (tons)](tones.md#settings)
 - [Exposition au scan](information.md#exposure)
@@ -86,7 +85,7 @@ Cette aide décrit l’application telle qu’elle est aujourd’hui.
 - [Mode découverte](discovery.md)
 - [Modifier les métadonnées de fichiers…](metadata.md#files)
 - [Nom de fichier](output.md#name)
-- [Numériser](scan.md#scan-button)
+- [Numériser](prepare.md#scan-button)
 - [Orientation](prepare.md#orientation)
 - [Ouvrir avec](export.md#export)
 - [Ouvrir une image (Fichier › Ouvrir…)](open.md)
@@ -102,7 +101,7 @@ Cette aide décrit l’application telle qu’elle est aujourd’hui.
 - [Règle de redressement](tool-rule.md)
 - [Réinitialiser le cadrage](prepare.md#reset)
 - [Rendu des tons](tones.md#settings)
-- [Résolution](scan.md#resolution)
+- [Résolution](prepare.md#resolution)
 - [Sous-dossier par lot](output.md#batch)
 - [TIFF brut](master.md#master)
 - [Tons](tones.md)

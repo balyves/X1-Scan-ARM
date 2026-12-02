@@ -1450,3 +1450,14 @@ MMEL2). Registry listings read only, kept outside the repository.
   (`CropSettings.angleStep` 0.1, `CompactValueFormat.cropAngle`); the
   arrow keys keep 1° and 5° (`angleKeyStep`). Tests: `angleGoesByTenths`,
   and the DNG test writes 1.3°.
+
+## 2026-12-02: the Scan tab merged into Prepare
+
+- User's decision: three tabs, Prepare ⌥⌘1, Develop ⌥⌘2, Output ⌥⌘3. The
+  Scan section (resolution, scale, input and output sizes) is now the last
+  section of Prepare, foldable with its summary; a layout saved on the
+  Scan tab opens on Prepare (test `savedScanTabOpensOnPrepare`). The help
+  page scan.md became the "Scan" section of prepare.md, with the same
+  anchors; links and the ⌥⌘N of the help renumbered. The Scan tab's
+  tooltip and View menu item are gone from the catalog; Prepare's tooltip
+  names resolution and scale.

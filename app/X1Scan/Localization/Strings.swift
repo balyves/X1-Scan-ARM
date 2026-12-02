@@ -380,9 +380,7 @@ enum Strings {
     static func panelTab(_ tab: PanelTab) -> String {
         switch tab {
         case .prepare: String(localized: "panel.tab.prepare", defaultValue: "Prepare",
-                              comment: "Settings panel tab: the film, orientation and framing")
-        case .scan: String(localized: "panel.tab.scan", defaultValue: "Scan",
-                           comment: "Settings panel tab: resolution, scale, sizes")
+                              comment: "Settings panel tab: the film, orientation, framing, resolution and scale")
         case .develop: String(localized: "panel.tab.develop", defaultValue: "Develop",
                               comment: "Settings panel tab: conversion of the negative, corrections later")
         case .output: String(localized: "panel.tab.output", defaultValue: "Output",
@@ -394,7 +392,6 @@ enum Strings {
     static func panelTabMenuItem(_ tab: PanelTab) -> String {
         switch tab {
         case .prepare: String(localized: "Prepare Tab", comment: "View menu item: show the Prepare tab of the settings panel")
-        case .scan: String(localized: "Scan Tab", comment: "View menu item: show the Scan tab of the settings panel")
         case .develop: String(localized: "Develop Tab", comment: "View menu item: show the Develop tab of the settings panel")
         case .output: String(localized: "Output Tab", comment: "View menu item: show the Output tab of the settings panel")
         }

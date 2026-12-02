@@ -1,6 +1,6 @@
 # Développer
 
-L’onglet Développer (⌥⌘3) transforme l’image affichée en positif, puis en règle les [tons](tones.md). Rien n’est envoyé au scanner, et le master n’est jamais modifié : les réglages vont dans la recette, puis dans un export.
+L’onglet Développer (⌥⌘2) transforme l’image affichée en positif, puis en règle les [tons](tones.md). Rien n’est envoyé au scanner, et le master n’est jamais modifié : les réglages vont dans la recette, puis dans un export.
 
 ## Conversion {#conversion}
 

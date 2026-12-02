@@ -1,6 +1,6 @@
 # Tons
 
-La section Tons de l’onglet Développer (⌥⌘3) règle la lumière et le contraste de l’image convertie. Rien n’est envoyé au scanner et le master n’est jamais modifié : les réglages vont dans la recette, puis dans un export. Il faut une image convertie : choisissez d’abord un film dans [Conversion](develop.md#conversion).
+La section Tons de l’onglet Développer (⌥⌘2) règle la lumière et le contraste de l’image convertie. Rien n’est envoyé au scanner et le master n’est jamais modifié : les réglages vont dans la recette, puis dans un export. Il faut une image convertie : choisissez d’abord un film dans [Conversion](develop.md#conversion).
 
 ## Ordre des opérations {#order}
 

@@ -1,6 +1,6 @@
 # Develop
 
-The Develop tab (⌥⌘3) turns the image shown into a positive, then sets its [tones](tones.md). Nothing is sent to the scanner, and the master is never changed: the settings go into the recipe, then into an export.
+The Develop tab (⌥⌘2) turns the image shown into a positive, then sets its [tones](tones.md). Nothing is sent to the scanner, and the master is never changed: the settings go into the recipe, then into an export.
 
 ## Conversion {#conversion}
 

@@ -61,6 +61,7 @@ X1: **either** (nothing is sent to the scanner).
 X1: **on**, nothing moved since the preview. FlexColor: **closed**.
 
 - First choose an [export folder](output.md#folder): the scan is saved there.
+- The resolution and the scale are in the [Scan](prepare.md#scan) section of the Prepare tab.
 - Click “Scan” at the bottom of the panel, or choose Scanner › Scan… (⇧⌘R).
 - The bottom bar shows the focusing, then the image lines.
 

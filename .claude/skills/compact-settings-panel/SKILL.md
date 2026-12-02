@@ -9,8 +9,9 @@ The panel on the right of the main window holds the scan and export
 settings. It is a working tool used for hours: dense, quiet and aligned, with
 every number readable and editable in one place. These rules apply to every
 section of the panel. Since lot 1b the panel is, top to bottom: a tab bar
-(Prepare: Original, Framing; Scan: Scan; Develop: Conversion, since lot
-3a; Output: Output), the tab's
+(Prepare: Original, Framing, Scan; Develop: Conversion, Tones, since lot
+3a; Output: Output; the Scan tab became Prepare's last section on
+2026-12-02), the tab's
 sections, the Information area common to every tab (Histogram, Scan exposure),
 and the Preview, Scan and Export buttons (Export since lot 2).
 
@@ -27,8 +28,8 @@ and the Preview, Scan and Export buttons (Export since lot 2).
 - The tab bar (`app/X1Scan/Panel/PanelTabBar.swift`): a native
   `NSSegmentedControl`, regular size (a tab bar, not a row), one segment per
   tab of `PanelTab.visible`, each with its tooltip and the tab's shortcut
-  (⌥⌘1, ⌥⌘2…, from its place, as in the View menu: Develop ⌥⌘3, Output
-  ⌥⌘4 since lot 3a). A tab of a later lot is declared in `PanelTab` but
+  (⌥⌘1, ⌥⌘2…, from its place, as in the View menu: Prepare ⌥⌘1, Develop
+  ⌥⌘2, Output ⌥⌘3 since 2026-12-02). A tab of a later lot is declared in `PanelTab` but
   stays out of `visible` until it has content: no empty tab, no inactive
   control. The tab shown is saved with the panel layout.
 - `CompactDisclosureStyle(texts:isHeader:)`: the disclosure style of the
@@ -92,8 +93,8 @@ passes every string, already translated (see Text and languages).
   a slider row its own (`Strings.sliderRow(help:)`). The standard Cancel
   and OK buttons of a popover or dialog need none. A function with a
   keyboard shortcut ends its tooltip with it in parentheses ("Crop: draw
-  and adjust the frame, in Prepare › Framing (C)", "Resolution, scale and
-  sizes of the scan (⌥⌘2)": symbols for ⌘ ⌥ ⇧ and the arrows, Return, Esc
+  and adjust the frame, in Prepare › Framing (C)", "Film type and
+  conversion of the image (⌥⌘2)": symbols for ⌘ ⌥ ⇧ and the arrows, Return, Esc
   and Space in full and translated), never typed by hand: add the
   shortcut to `AppShortcut` (X1ScanCore, also used by the menus and the
   key handling) and the tooltip to `ShortcutTooltip` (its sentence without

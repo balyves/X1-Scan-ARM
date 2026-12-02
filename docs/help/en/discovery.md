@@ -11,7 +11,7 @@ Discovery mode lets you try X1 Scan without a scanner.
 ## What works {#features}
 
 - A banner above the image reminds you: “Discovery mode — no scanner connected”.
-- The [preview](first-scan.md#preview), [framing](prepare.md#framing), the tools and the [scan](scan.md#scan-button) work as with a scanner.
+- The [preview](first-scan.md#preview), [framing](prepare.md#framing), the tools and the [scan](prepare.md#scan-button) work as with a scanner.
 - The image comes from a simulated X1: a test pattern. The preview also has one patch too bright and one too dark, to try the [exposure zones](tool-exposure-zones.md).
 
 ## Sample files {#files}

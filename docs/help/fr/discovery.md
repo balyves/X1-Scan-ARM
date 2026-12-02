@@ -11,7 +11,7 @@ Le mode découverte permet d’essayer X1 Scan sans scanner.
 ## Ce qui marche {#features}
 
 - Un bandeau en haut de l’image rappelle « Mode découverte — aucun scanner branché ».
-- L’[aperçu](first-scan.md#preview), le [cadrage](prepare.md#framing), les outils et la [numérisation](scan.md#scan-button) marchent comme avec un scanner.
+- L’[aperçu](first-scan.md#preview), le [cadrage](prepare.md#framing), les outils et la [numérisation](prepare.md#scan-button) marchent comme avec un scanner.
 - L’image vient d’un X1 simulé : une mire de test. L’aperçu a aussi une plage trop claire et une plage trop sombre, pour essayer les [zones d’exposition](tool-exposure-zones.md).
 
 ## Fichiers d’exemple {#files}

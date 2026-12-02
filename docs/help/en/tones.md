@@ -1,6 +1,6 @@
 # Tones
 
-The Tones section of the Develop tab (⌥⌘3) sets the light and contrast of the converted image. Nothing is sent to the scanner and the master is never changed: the settings go into the recipe, then into an export. The image must be converted: choose a film in [Conversion](develop.md#conversion) first.
+The Tones section of the Develop tab (⌥⌘2) sets the light and contrast of the converted image. Nothing is sent to the scanner and the master is never changed: the settings go into the recipe, then into an export. The image must be converted: choose a film in [Conversion](develop.md#conversion) first.
 
 ## Order of operations {#order}
 

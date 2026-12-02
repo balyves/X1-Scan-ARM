@@ -102,7 +102,7 @@ reproduces its captured sequences.
   - by default, a simple native tooltip, one sentence, after about one
     second;
   - a function with a keyboard shortcut ends its tooltip with it, in
-    parentheses, in Mac symbols ("Crop (C)", "Scan tab (⌥⌘2)"), taken
+    parentheses, in Mac symbols ("Crop (C)", "Develop tab (⌥⌘2)"), taken
     from the same table as the shortcuts themselves (done in lot 1b);
   - holding ⌥ while hovering shows detailed help: a popover with a title,
     two or three sentences, a small illustration if useful, and "Learn
@@ -1718,6 +1718,11 @@ the interface only: nothing sent to the scanner changes.
   Scan buttons. Develop (corrections, lot 3) has its place between Scan
   and Output but is not shown: no empty tab, no inactive control. The tab
   shown and the folded sections are remembered between launches.
+  Since 2026-12-02 (user's decision): three tabs, Prepare ⌥⌘1, Develop
+  ⌥⌘2 (lot 3a), Output ⌥⌘3; the Scan tab became the last section of
+  Prepare, foldable with its summary (resolution · scale); a layout saved
+  on the Scan tab opens on Prepare. The help's scan.md became the "Scan"
+  section of prepare.md (same anchors).
 - **Prepare**: Original (film, holder) and **Framing**, a permanent
   section that replaces the crop options shown at the top of the panel in
   lot 1: orientation, proportions and lock, angle, straighten (rule; Auto
@@ -1762,7 +1767,8 @@ the interface only: nothing sent to the scanner changes.
   English and French. Detailed help (⌥ + hover) comes later. A function
   with a keyboard shortcut ends its tooltip with the shortcut in
   parentheses ("Crop: draw and adjust the frame, in Prepare › Framing
-  (C)", "Resolution, scale and sizes of the scan (⌥⌘2)"; user's decision
+  (C)", "Resolution, scale and sizes of the scan (⌥⌘2)", a tooltip
+  removed with the Scan tab on 2026-12-02; user's decision
   after the push of lot 1b): Mac symbols for ⌘ ⌥ ⇧ and the arrows, the
   keys without a letter in full, in the application's language (Return,
   Esc, Space; Retour, Échap, Espace). A key may also be named inside the

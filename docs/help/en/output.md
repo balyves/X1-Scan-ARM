@@ -1,6 +1,6 @@
 # Output
 
-The Output tab (⌥⌘4) sets the exported file.
+The Output tab (⌥⌘3) sets the exported file.
 
 ## Type {#type}
 

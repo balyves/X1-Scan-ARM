@@ -36,6 +36,17 @@ struct InspectorLayoutTests {
         #expect(try JSONDecoder().decode(InspectorLayout.self, from: JSONEncoder().encode(changed)) == changed)
     }
 
+    /// A layout saved on the Scan tab (before 2026-12-02) opens on Prepare,
+    /// the Scan section folded or not as it was.
+    @Test func savedScanTabOpensOnPrepare() throws {
+        let json = #"{"width":320,"isHidden":false,"folded":["scan","histogram"],"tab":"scan"}"#
+        let layout = try JSONDecoder().decode(InspectorLayout.self, from: Data(json.utf8))
+        #expect(layout.tab == .prepare && layout.width == 320)
+        #expect(layout.isFolded(.scan) && layout.isFolded(.histogram) && !layout.isFolded(.framing))
+        let saved = String(decoding: try JSONEncoder().encode(layout), as: UTF8.self)
+        #expect(saved.contains(#""tab":"prepare""#))
+    }
+
     @Test func migratesTheSettingsSectionOfStep3() throws {
         // Step 3 saved the Main / Advanced section as "settings", with a tab: now the Scan section.
         let json = #"{"width":300,"isHidden":false,"folded":["settings"],"tab":"advanced"}"#
@@ -46,12 +57,13 @@ struct InspectorLayoutTests {
         #expect(!saved.contains("advanced") && !saved.contains("settings") && saved.contains(#""tab":"prepare""#))
     }
 
-    /// Lot 1b: Prepare, Scan, Output; Develop between Scan and Output since lot 3a.
+    /// Prepare, Develop, Output (user's decision of 2026-12-02): the Scan
+    /// tab became the last section of Prepare.
     @Test func tabsAndTheirSections() throws {
-        #expect(PanelTab.visible == [.prepare, .scan, .develop, .output])
-        #expect(PanelTab.allCases == [.prepare, .scan, .develop, .output], "Develop between Scan and Output")
-        #expect(PanelTab.prepare.sections == [.original, .framing])
-        #expect(PanelTab.scan.sections == [.scan] && PanelTab.output.sections == [.output])
+        #expect(PanelTab.visible == [.prepare, .develop, .output])
+        #expect(PanelTab.allCases == [.prepare, .develop, .output])
+        #expect(PanelTab.prepare.sections == [.original, .framing, .scan])
+        #expect(PanelTab.output.sections == [.output])
         #expect(PanelTab.develop.sections == [.conversion, .tones])
         let inTabs = Set(PanelTab.allCases.flatMap(\.sections))
         #expect(!inTabs.contains(.histogram) && !inTabs.contains(.exposure), "common to every tab")
@@ -69,11 +81,11 @@ struct InspectorLayoutTests {
     @Test func tabAndFoldsAreRememberedAndFramingShown() {
         withTemporaryDefaults { defaults in
             let controller = PanelController(defaults: defaults)
-            controller.select(.scan)
+            controller.select(.develop)
             controller.setFolded(.framing, true)
             controller.setFolded(.exposure, true)
             let reloaded = PanelController(defaults: defaults)
-            #expect(reloaded.layout.tab == .scan && reloaded.layout.isFolded(.framing) && reloaded.layout.isFolded(.exposure))
+            #expect(reloaded.layout.tab == .develop && reloaded.layout.isFolded(.framing) && reloaded.layout.isFolded(.exposure))
             reloaded.showFraming()
             #expect(reloaded.layout.tab == .prepare && !reloaded.layout.isFolded(.framing))
             #expect(reloaded.layout.isFolded(.exposure), "other sections keep their state")

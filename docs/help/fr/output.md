@@ -1,6 +1,6 @@
 # Sortie
 
-L’onglet Sortie (⌥⌘4) règle le fichier exporté.
+L’onglet Sortie (⌥⌘3) règle le fichier exporté.
 
 ## Type {#type}
 

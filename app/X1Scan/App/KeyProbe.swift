@@ -37,10 +37,10 @@ enum KeyProbe {
             }
             let savedTab = model.panel.layout.tab
             await step("launch", key: "c") {}
-            await step("click tab Scan", key: "c") { clickSegment(1, in: window) }
+            await step("click tab Develop", key: "c") { clickSegment(1, in: window) }
             await step("click tab Output", key: "r") { clickSegment(2, in: window) }
             await step("click tab Prepare", key: "r") { clickSegment(0, in: window) }
-            // Test 3 of the user: C from the Scan tab, then R and C again without touching anything.
+            // Test 3 of the user: C from the second tab (Develop since 2026-12-02), then R and C again without touching anything.
             clickSegment(1, in: window)
             try? await Task.sleep(for: .milliseconds(400))
             for key in ["c", "r", "c"] {
@@ -50,19 +50,26 @@ enum KeyProbe {
                 lines.append("PROBE chain: focus=\(focus) key=\(key) -> tool=\(model.tools.selected.rawValue), tab \(model.panel.layout.tab.rawValue)")
             }
             model.finishCrop()
-            await step("click first text field (Scan tab)", key: "c") {
-                model.panel.select(.scan)
+            // Since 2026-12-02 the Scan section is Prepare's last: Original and Framing folded,
+            // its Resolution field is the first text field, as on the Scan tab before.
+            let savedFolds = (model.panel.layout.isFolded(.original), model.panel.layout.isFolded(.framing),
+                              model.panel.layout.isFolded(.scan))
+            model.panel.setFolded(.original, true)
+            model.panel.setFolded(.framing, true)
+            model.panel.setFolded(.scan, false)
+            await step("click first text field (Prepare › Scan)", key: "c") {
+                model.panel.select(.prepare)
                 clickFirstTextField(in: window)
             }
-            // A value typed in a field of the Scan tab (Return), then another tab: the field is gone.
+            // A value typed in a field of Prepare › Scan (Return), then another tab: the field is gone.
             model.tools.selected = .hand
-            model.panel.select(.scan)
+            model.panel.select(.prepare)
             try? await Task.sleep(for: .milliseconds(400))
             clickFirstTextField(in: window)
             try? await Task.sleep(for: .milliseconds(300))
             pressReturn(in: window)
             try? await Task.sleep(for: .milliseconds(300))
-            lines.append("PROBE after Return in a Scan field: focus=\(responder())")
+            lines.append("PROBE after Return in a Prepare › Scan field: focus=\(responder())")
             clickSegment(2, in: window)
             try? await Task.sleep(for: .milliseconds(400))
             let gone = responder()
@@ -71,7 +78,7 @@ enum KeyProbe {
             lines.append("PROBE then tab Output: focus=\(gone) key=c -> tool=\(model.tools.selected.rawValue)")
             model.finishCrop()
             // A field left focused (clicked, nothing typed), then a click on another tab.
-            model.panel.select(.scan)
+            model.panel.select(.prepare)
             try? await Task.sleep(for: .milliseconds(400))
             clickFirstTextField(in: window)
             try? await Task.sleep(for: .milliseconds(300))
@@ -83,8 +90,8 @@ enum KeyProbe {
             lines.append("PROBE field focused, then tab Output: focus=\(left) key=r -> tool=\(model.tools.selected.rawValue)")
             model.finishCrop()
             // The tab bar holding the keyboard focus, as after a click with Keyboard navigation on.
-            await step("focus on the tab bar (Scan tab)", key: "c") {
-                model.panel.select(.scan)
+            await step("focus on the tab bar (Prepare tab)", key: "c") {
+                model.panel.select(.prepare)
                 if let content = window.contentView, let bar = views(NSSegmentedControl.self, in: content).first {
                     window.makeFirstResponder(bar)
                 }
@@ -106,6 +113,9 @@ enum KeyProbe {
             // Space depends on the pointer's place since 2026-11-25: AngleProbe checks it.
             lines.append("PROBE canvas keys: angle \(startAngle) -> → \(afterArrow) -> ⇧→ \(afterShiftArrow); Return -> \(afterReturn.rawValue) (zoom expected); Esc -> \(afterEscape.rawValue) (zoom expected)")
             model.panel.select(savedTab)  // the tab is saved with the panel layout: put it back
+            model.panel.setFolded(.original, savedFolds.0)
+            model.panel.setFolded(.framing, savedFolds.1)
+            model.panel.setFolded(.scan, savedFolds.2)
             for line in lines { FileHandle.standardError.write(Data((line + "\n").utf8)) }
             NSApp.terminate(nil)
         }
