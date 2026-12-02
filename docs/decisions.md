@@ -1618,7 +1618,7 @@ received, on the display or on exported files.
 - **Recipe** (`Recipe`, JSON `"version": 1`, `<name>.x1recipe.json` next
   to the image): orientation (quarter turns clockwise after an optional
   horizontal mirror), fine angle (degrees, −45 to 45, steps of 0.1 in the
-  recipe; lot 1b: the controls move by whole degrees, see below; positive
+  recipe, and in the slider and the field since 2026-12-02, see below; positive
   clockwise on screen), crop frame normalised in the image after
   the quarter turns and before the fine angle (physical units: a preview
   pixel counts 3 in height), proportions, portrait, lock, constraint. The
@@ -1809,14 +1809,16 @@ the interface only: nothing sent to the scanner changes.
 - **Language** (user's decision, replacing the brief's point F): the
   Language menu of Settings > General stays, with the sentence "Restart X1
   Scan to apply the language." next to it.
-- **Fine angle** (user's decision): the slider, the typed field and the
-  arrow keys move by whole degrees (−45° to 45°). An arrow goes to the
-  next whole degree in its direction (from −1.3°, → gives −1° and ← gives
-  −2°); ⇧ + arrow to the next multiple of 5° (from −1.3°, → gives 0°,
-  then 5°). The straightening rule
-  keeps the angle it measures to the tenth: the recipe keeps tenths, and
-  the field, the summary and the rule's label show whole degrees, or a
-  tenth when the rule measured one ("−1.3°").
+- **Fine angle** (user's decisions of 2026-11-20 and 2026-12-02): −45°
+  to 45°, to the tenth of a degree in the slider, the typed field, the
+  straightening rule, the recipe and the DNG's `crs:CropAngle` (lot 1b
+  had whole degrees in the slider and the field; the user's tests of
+  2026-12-02 found a whole degree left a visible tilt). The field always
+  shows one decimal; the summary and the rule's label show a tenth only
+  when there is one ("−1.3°", "12°"). The arrow keys keep whole degrees
+  (`angleKeyStep`): an arrow goes to the next whole degree in its
+  direction (from −1.3°, → gives −1° and ← gives −2°); ⇧ + arrow to the
+  next multiple of 5° (from −1.3°, → gives 0°, then 5°).
 
 ## Built-in help (lot A, 2026-11-20)
 

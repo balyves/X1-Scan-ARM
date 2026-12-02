@@ -61,8 +61,11 @@ public struct CropSettings: Sendable, Hashable, Codable {
     /// Precision of the angle kept in the recipe: the straightening rule
     /// measures to the tenth (user's decision of 2026-11-20, lot 1b).
     public static let angleResolution = 0.1
-    /// Step of the slider, the field and the arrow keys (lot 1b): whole degrees.
-    public static let angleStep = 1.0
+    /// Step of the slider and the Angle field: the tenth, as the rule and the
+    /// recipe (user's tests of 2026-12-02: a whole degree left a visible tilt).
+    public static let angleStep = 0.1
+    /// The arrow keys (lot 1b): whole degrees.
+    public static let angleKeyStep = 1.0
     /// Shift + arrow.
     public static let angleLargeStep = 5.0
 

@@ -38,8 +38,8 @@ Sur un scan, le cadre n’est pas appliqué : pour l’instant, le scan couvre t
 
 ### Angle {#angle}
 
-- Rotation fine de l’image, en degrés, jusqu’à ±45°.
-- Tapez une valeur, puis appuyez sur Retour (ou la touche Entrée) pour l’appliquer. Le clavier revient ensuite à l’image.
+- Rotation fine de l’image, en degrés, jusqu’à ±45°, au dixième de degré : champ Angle, [Règle](tool-rule.md), recette et export DNG. Le curseur règle à vue.
+- Tapez une valeur (« 1,3 » ou « 1.3 »), puis appuyez sur Retour (ou la touche Entrée) pour l’appliquer. Le clavier revient ensuite à l’image.
 - « −3 » et « 3° » sont compris.
 - Avec le Recadrage ou la Règle, les flèches ← → vont au degré entier suivant. Avec Maj, au multiple de 5° suivant.
 

@@ -318,7 +318,7 @@ public struct CompactSliderRow: View {
                 .accessibilityHidden(true)  // the slider and the field carry the label
             // The slider moves a position (0...1), linear or logarithmic; the field keeps the exact value.
             // A click on the knob without moving it sends its own position: ignored, so that a value
-            // finer than the step (the rule's tenths on a slider of whole degrees) is kept.
+            // finer than the step (set elsewhere, finer than the step) is kept.
             Slider(value: Binding(get: { format.sliderPosition(for: value) },
                                   set: { position in
                                       guard abs(position - format.sliderPosition(for: value)) > 1e-9 else { return }

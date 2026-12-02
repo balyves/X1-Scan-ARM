@@ -111,7 +111,7 @@ final class ExportDNGTests {
         let fingerprint = try MasterWriter.sha256(of: master)
         model.exportSettings.fileType = .dng
         model.rotateClockwise()
-        model.setCropAngle(1.5)
+        model.setCropAngle(1.3)  // a tenth, as the slider, the field and the rule give (2026-12-02)
         #expect(model.toolbar.canExport && model.nextExportFileName() == "D-001_v1.dng")
         let url = try await model.export().get()
         #expect(url.lastPathComponent == "D-001_v1.dng")
@@ -121,10 +121,10 @@ final class ExportDNGTests {
         #expect(try file.uints(256) == [609], "pixels not turned")
         let text = String(decoding: data, as: UTF8.self)
         #expect(text.contains("<tiff:Orientation>6</tiff:Orientation>"))
-        #expect(text.contains("<crs:HasCrop>True</crs:HasCrop>") && text.contains("<crs:CropAngle>1.500000</crs:CropAngle>"))
+        #expect(text.contains("<crs:HasCrop>True</crs:HasCrop>") && text.contains("<crs:CropAngle>1.300000</crs:CropAngle>"))
         #expect(try MasterWriter.sha256(of: master) == fingerprint, "the master is never touched")
         let recipe = try Recipe.decode(from: Data(contentsOf: Recipe.fileURL(forImage: url)))
-        #expect(recipe.orientation == Orientation(quarterTurns: 1))
+        #expect(recipe.orientation == Orientation(quarterTurns: 1) && recipe.crop.angle == 1.3, "the recipe keeps the tenth")
         // Then a TIFF version: the next number.
         model.exportSettings.fileType = .tiff
         #expect(try await model.export().get().lastPathComponent == "D-001_v2.tif")

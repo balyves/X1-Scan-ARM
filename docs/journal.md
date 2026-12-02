@@ -1441,3 +1441,12 @@ MMEL2). Registry listings read only, kept outside the repository.
   colour negative's white by about 5 % of its range: visible.
 - One test for each case (`autoAlwaysReports`,
   `percentileChangeMeasuresAgain`).
+
+## 2026-12-02: the angle to the tenth of a degree
+
+- User's tests: a whole degree left a visible tilt. The rule, the recipe
+  and the DNG's `crs:CropAngle` already kept tenths (lot 1b); the slider
+  and the Angle field went by whole degrees. Both now go by tenths
+  (`CropSettings.angleStep` 0.1, `CompactValueFormat.cropAngle`); the
+  arrow keys keep 1° and 5° (`angleKeyStep`). Tests: `angleGoesByTenths`,
+  and the DNG test writes 1.3°.

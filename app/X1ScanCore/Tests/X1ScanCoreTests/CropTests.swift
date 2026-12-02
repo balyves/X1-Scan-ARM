@@ -9,10 +9,28 @@ import X1Transport
 struct CropGeometryTests {
     private let image = CGSize(width: 600, height: 400)
 
+    /// The slider and the Angle field go by tenths (user's tests of
+    /// 2026-12-02), as the rule; the recipe and the DNG keep them.
+    @Test func angleGoesByTenths() throws {
+        let format = CompactValueFormat.cropAngle
+        #expect(CropSettings.angleStep == 0.1 && format.step == 0.1)
+        #expect(format.value(parsing: "1,3", unit: "°") == 1.3 && format.value(parsing: "-0.7°", unit: "°") == -0.7)
+        #expect(format.value(parsing: "1,34") == 1.3, "kept to the tenth")
+        #expect(format.text(for: 1.3, locale: Locale(identifier: "fr_FR")) == "1,3")
+        let position: Double = format.sliderPosition(for: 1.3)
+        #expect(abs(format.value(forSliderPosition: position) - 1.3) < 1e-9, "the slider lands on tenths")
+        // The rule: a line 3 % off the horizontal, about 1.7°, applied to the tenth.
+        let rule = try #require(Straighten.correction(from: CGPoint(x: 0, y: 0), to: CGPoint(x: 1000, y: 30)))
+        #expect(rule.angle == -1.7 && rule.axis == .horizontal)
+        var crop = CropSettings()
+        crop.angle = 1.34
+        #expect(crop.angle == 1.3)
+    }
+
     /// Lot 1b (user's decisions of 2026-11-20): the arrows go to the next
     /// whole degree, Shift to the next multiple of 5°; the recipe keeps tenths.
     @Test func arrowsGoToTheNextMultipleOfTheirStep() {
-        #expect(CropSettings.angleStep == 1 && CropSettings.angleLargeStep == 5 && CropSettings.angleResolution == 0.1)
+        #expect(CropSettings.angleKeyStep == 1 && CropSettings.angleLargeStep == 5 && CropSettings.angleResolution == 0.1)
         #expect(CropSettings.nudgedAngle(-1.3, by: 1) == -1)
         #expect(CropSettings.nudgedAngle(-1.3, by: -1) == -2)
         #expect(CropSettings.nudgedAngle(-1, by: 1) == 0)

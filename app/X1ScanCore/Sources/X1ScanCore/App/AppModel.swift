@@ -497,7 +497,8 @@ public final class AppModel {
     }
 
     /// The fine angle (degrees, clockwise; ±45°), kept to the tenth
-    /// (`CropSettings.angleResolution`); the controls step by whole degrees.
+    /// (`CropSettings.angleResolution`), as the slider, the field and the
+    /// rule give it; the arrow keys step by whole degrees.
     public func setCropAngle(_ angle: Double) {
         recipe.crop.angle = angle
         reconstrainCrop()

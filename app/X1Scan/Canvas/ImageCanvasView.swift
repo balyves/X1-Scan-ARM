@@ -585,7 +585,7 @@ final class ImageCanvasView: NSView {
         switch shortcut {
         case .angle, .angleLarge:
             // ← →: the next whole degree (⇧: the next multiple of 5°).
-            let step = shortcut == .angleLarge ? CropSettings.angleLargeStep : CropSettings.angleStep
+            let step = shortcut == .angleLarge ? CropSettings.angleLargeStep : CropSettings.angleKeyStep
             model.setCropAngle(CropSettings.nudgedAngle(model.recipe.crop.angle,
                                                      by: event.keyCode == KeyShortcut.Key.rightArrowKeyCode ? step : -step))
         case .done:

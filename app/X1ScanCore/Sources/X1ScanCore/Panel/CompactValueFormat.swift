@@ -20,8 +20,8 @@ public struct CompactValueFormat: Sendable, Hashable {
     public let step: Double?
     public let fractionDigits: Int
     public let sliderScale: SliderScale
-    /// Digits of a value finer than the step, set elsewhere (the
-    /// straightening rule's −1.3° on a slider of whole degrees): shown so,
+    /// Digits of a value finer than the step, set elsewhere (by another
+    /// control than the row itself): shown so,
     /// never typed (typed values keep the step). Nil: always `fractionDigits`.
     public let finerFractionDigits: Int?
 
@@ -136,4 +136,12 @@ public struct CompactValueFormat: Sendable, Hashable {
         guard !cleaned.isEmpty, let number = Double(cleaned), number.isFinite else { return nil }
         return clamped(number)
     }
+}
+
+public extension CompactValueFormat {
+    /// Prepare › Framing › Angle: ±45°, to the tenth for the slider and the
+    /// field, as the rule and the recipe (user's tests of 2026-12-02; lot 1b
+    /// had whole degrees, the rule's tenths shown but not typed).
+    static let cropAngle = CompactValueFormat(range: CropSettings.angleRange, defaultValue: 0,
+                                              step: CropSettings.angleStep, fractionDigits: 1)
 }

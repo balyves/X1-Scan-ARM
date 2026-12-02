@@ -38,8 +38,8 @@ On a scan, the frame is not applied: the scan always covers the same fixed area 
 
 ### Angle {#angle}
 
-- Fine rotation of the image, in degrees, up to ±45°.
-- Type a value, then press Return (or Enter) to apply it. The keyboard then goes back to the image.
+- Fine rotation of the image, in degrees, up to ±45°, to the tenth of a degree: Angle field, [Rule](tool-rule.md), recipe and DNG export. The slider sets it by eye.
+- Type a value (“1.3” or “1,3”), then press Return (or Enter) to apply it. The keyboard then goes back to the image.
 - “−3” and “3°” are understood.
 - With the Crop tool or the Rule, the ← → arrows go to the next whole degree. With Shift, to the next multiple of 5°.
 

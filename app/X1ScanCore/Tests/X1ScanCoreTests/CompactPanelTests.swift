@@ -21,7 +21,8 @@ struct CompactValueFormatTests {
         #expect(format.clamped(.infinity) == 5)
     }
 
-    /// Lot 1b: the angle moves by whole degrees, but shows the rule's tenths.
+    /// A value set elsewhere, finer than the step, keeps its digits (the
+    /// angle's format of lot 1b; the angle goes by tenths since 2026-12-02).
     @Test func finerValuesSetElsewhereKeepTheirDigits() {
         let format = CompactValueFormat(range: -45...45, defaultValue: 0, step: 1, fractionDigits: 0,
                                         finerFractionDigits: 1)
@@ -69,8 +70,9 @@ struct CompactValueFormatTests {
         #expect(format.value(parsing: "") == nil)
         #expect(format.value(parsing: "abc") == nil)
         // Session of 2026-11-25: the Angle field and Return.
-        let angle = CompactValueFormat(range: -45...45, defaultValue: 0, step: 1, fractionDigits: 0, finerFractionDigits: 1)
+        let angle = CompactValueFormat.cropAngle  // the real field's format (tenths since 2026-12-02)
         #expect(angle.value(parsing: "-3") == -3)
+        #expect(angle.value(parsing: "\u{2212}1,3", unit: "°") == -1.3, "typographic minus and a tenth")
         #expect(angle.value(parsing: "\u{2212}3") == -3, "typographic minus")
         #expect(angle.value(parsing: "\u{2013}3") == -3, "Option-hyphen")
         #expect(angle.value(parsing: "3°", unit: "°") == 3 && angle.value(parsing: "-3 °", unit: "°") == -3, "the row's unit")
