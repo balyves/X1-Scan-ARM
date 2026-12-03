@@ -11647,7 +11647,7 @@
       }
     },
     "color.balance": {
-      "comment": "Develop › Colour label: the menu of the range the C/M/J sliders act on",
+      "comment": "Develop › Colour label: the menu of the range the C/M/Y sliders act on",
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -11809,7 +11809,7 @@
       }
     },
     "color.unit.points": {
-      "comment": "Unit of the C/M/J balance: printer points (1 point = 0.025 D)",
+      "comment": "Unit of the C/M/Y balance: printer points (1 point = 0.025 D)",
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -11917,7 +11917,7 @@
       }
     },
     "color.change.ranged": {
-      "comment": "Edit › Undo name of a C/M/J change in a range: the colour, then the range, e.g. “Cyan (Shadows)”",
+      "comment": "Edit › Undo name of a C/M/Y change in a range: the colour, then the range, e.g. “Cyan (Shadows)”",
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -12200,6 +12200,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dominante %@ D"
+          }
+        }
+      }
+    },
+    "pipette.grey.notMeasured": {
+      "comment": "Under the grey pipette's banner: the measures of the image are not ready yet",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The image is still being measured: click again in a moment."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’image est encore en cours de mesure : recliquez dans un instant."
           }
         }
       }

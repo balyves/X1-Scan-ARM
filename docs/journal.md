@@ -1480,7 +1480,7 @@ MMEL2). Registry listings read only, kept outside the repository.
 
 ## 2026-12-03: lot 3b, step D1 (colour)
 
-- The C/M/J balance (global and by range) and the saturation run in the
+- The C/M/Y balance (global and by range) and the saturation run in the
   conversion's kernel after the tones, with their CPU reference
   (`ColorParameters`); GPU within 2 steps of 16 bits. Formulas in
   decisions.md ("Colour, step D1"). No interface yet (D2).
@@ -1513,3 +1513,10 @@ MMEL2). Registry listings read only, kept outside the repository.
   blocked highlights, blocked shadows and a cast on a B&W image, and the
   colour negative cast now points to the grey pipette and the balance.
   README updated.
+- Final x1-reviewer pass on steps C to E (no blocking item): a positive's
+  window now reads a level lifted above full transmission by Density (a
+  negative density) instead of bounding it at 1, so that moving one handle
+  no longer shifts the other (test); "C/M/Y" in the English code and
+  docs; the printer point's density passed to the kernel; the grey pipette
+  judges a clip on the area as it is and says when the image is still
+  being measured.

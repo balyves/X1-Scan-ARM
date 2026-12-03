@@ -171,6 +171,24 @@ struct ToneTests {
         }
     }
 
+    /// Step C (final review): on a positive, Density can lift the white above
+    /// full transmission; the window shown reads it (a negative density) and
+    /// the round trip through the recipe is exact.
+    @Test func positiveWindowAboveFullTransmission() throws {
+        let positive = ConversionParameters(mode: .positive, low: [0.01, 0.012, 0.015], high: [0.9, 0.85, 0.8])
+        var tones = ToneSettings()
+        tones.density = 0.3
+        let shown = try #require(positive.developed(tones).densityWindow)
+        let auto = try #require(positive.densityWindow)
+        #expect(abs(shown.low - (auto.low - 0.3)) < 1e-9, "the white moves to a negative density")
+        #expect(shown.low < 0)
+        let moved = DensityWindow(low: shown.low, high: shown.high + 0.2)  // only the black handle moved
+        tones.window = positive.storedWindow(displayed: moved, density: 0.3)
+        let again = try #require(positive.developed(tones).densityWindow)
+        #expect(abs(again.low - moved.low) < 1e-9, "the white does not jump")
+        #expect(abs(again.high - moved.high) < 1e-9)
+    }
+
     /// Step C: the soft ends are quadratic knees, slope 1 inside and 0 at
     /// their outer end, rising, the middle untouched.
     @Test func softEndsRollOff() {
@@ -179,8 +197,11 @@ struct ToneTests {
         p.softHighlights = true
         let k = ToneParameters.softKnee
         #expect(p.softened(0.5) == 0.5 && p.softened(1 - k) == 1 - k && p.softened(k) == k)
-        #expect(p.softened(1 + k) == 1 && p.softened(1.5) == 1 && p.softened(-k) == 0 && p.softened(-1) == 0)
-        #expect(abs(p.softened(1) - (1 - k / 4)) < 1e-12 && abs(p.softened(0) - k / 4) < 1e-12)
+        #expect(p.softened(1 + k) == 1 && p.softened(1.5) == 1)
+        #expect(p.softened(-k) == 0 && p.softened(-1) == 0)
+        let atWhite: Double = p.softened(1), atBlack: Double = p.softened(0)
+        #expect(abs(atWhite - (1 - k / 4)) < 1e-12)
+        #expect(abs(atBlack - k / 4) < 1e-12)
         let rising = Self.isRising { (n: Double) -> Double in p.softened(n * 1.6 - 0.3) }
         #expect(rising)
         let hard = ToneParameters()

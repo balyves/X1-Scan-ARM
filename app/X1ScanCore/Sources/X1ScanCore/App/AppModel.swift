@@ -1951,7 +1951,7 @@ public final class AppModel {
         changeDevelop(to: state, actionName: actionName)
     }
 
-    /// The range Develop › Colour's C/M/J sliders show (step D2): the
+    /// The range Develop › Colour's C/M/Y sliders show (step D2): the
     /// panel's choice, not the recipe's; Global at launch.
     public var colorRange: ColorRange = .global
 
@@ -2146,8 +2146,12 @@ public final class AppModel {
     /// not be neutralised (`greyPipetteFailure` says why) or not measured.
     @discardableResult
     public func measureNeutral(at pixel: PixelCoordinate) -> Bool {
-        guard greyPipetteAvailable, let parameters = measuredDevelopedParameters,
-              let reading = loupeReading(at: pixel) else { return false }
+        guard greyPipetteAvailable, let reading = loupeReading(at: pixel) else { return false }
+        guard let parameters = measuredDevelopedParameters else {
+            greyPipetteFailure = .notMeasured
+            greyPipetteFailures &+= 1
+            return false
+        }
         let t = (reading.transmission[0], reading.transmission[1], reading.transmission[2])
         switch NeutralPipette.globalPoints(for: t, parameters: parameters, color: recipe.appliedColor) {
         case .success(let points):

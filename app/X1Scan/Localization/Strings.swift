@@ -1105,6 +1105,7 @@ extension Strings {
         switch failure {
         case .clipped: String(localized: "pipette.grey.clipped", defaultValue: "Too dark or too light here: click a mid grey.", comment: "Under the grey pipette's banner: the area clicked is clipped in some channel")
         case .outOfRange: String(localized: "pipette.grey.outOfRange", defaultValue: "This area needs more than 20 points: is it really grey?", comment: "Under the grey pipette's banner: the correction would exceed ±20 points")
+        case .notMeasured: String(localized: "pipette.grey.notMeasured", defaultValue: "The image is still being measured: click again in a moment.", comment: "Under the grey pipette's banner: the measures of the image are not ready yet")
         }
     }
     static var greyPipetteAction: String {

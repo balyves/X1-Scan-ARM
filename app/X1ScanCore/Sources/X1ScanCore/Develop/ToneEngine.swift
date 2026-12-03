@@ -207,7 +207,7 @@ extension FilmMath {
 }
 
 /// What the colour needs per pixel (lot 3b, step D), resolved once: the
-/// C/M/J points per channel (cyan acts on red, magenta on green, yellow on
+/// C/M/Y points per channel (cyan acts on red, magenta on green, yellow on
 /// blue), global and per range, and the saturation's factor. Applied on
 /// linear light after the tones (docs/decisions.md, "Lot 3b: tones and
 /// colour").

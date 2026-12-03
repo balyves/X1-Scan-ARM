@@ -180,7 +180,7 @@ public struct PrinterPoints: Sendable, Hashable, Codable {
     }
 }
 
-/// The part of the tones a C/M/J balance acts on (Develop › Colour, lot 3b
+/// The part of the tones a C/M/Y balance acts on (Develop › Colour, lot 3b
 /// step D2): every tone, or one of the three ranges.
 public enum ColorRange: String, Sendable, Hashable, CaseIterable {
     case global
@@ -211,7 +211,7 @@ extension ColorSettings {
     }
 }
 
-/// The colour of a recipe (lot 3b), applied after the tones: the C/M/J
+/// The colour of a recipe (lot 3b), applied after the tones: the C/M/Y
 /// balance (global, then by range), then the saturation.
 public struct ColorSettings: Sendable, Hashable, Codable {
     public var global = PrinterPoints()

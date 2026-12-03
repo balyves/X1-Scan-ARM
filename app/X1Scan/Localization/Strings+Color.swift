@@ -5,13 +5,13 @@ import X1ScanCore
 /// Texts of Develop › Colour (lot 3b, step D), in the String Catalog with their French translation.
 extension Strings {
     static var panelSectionColor: String {
-        String(localized: "panel.section.color", defaultValue: "Colour", comment: "Panel section (Develop tab): C/M/J balance, saturation, neutral grey pipette")
+        String(localized: "panel.section.color", defaultValue: "Colour", comment: "Panel section (Develop tab): C/M/Y balance, saturation, neutral grey pipette")
     }
     static var colorNeedsConversion: String {
         String(localized: "color.needConversion", defaultValue: "Convert the image in Conversion to adjust the colour.", comment: "Develop panel, Colour section without a converted image: what to do")
     }
     static var colorBalance: String {
-        String(localized: "color.balance", defaultValue: "Balance", comment: "Develop › Colour label: the menu of the range the C/M/J sliders act on")
+        String(localized: "color.balance", defaultValue: "Balance", comment: "Develop › Colour label: the menu of the range the C/M/Y sliders act on")
     }
     static var colorBalanceHelp: String {
         String(localized: "color.balance.help", defaultValue: "The tones the cyan, magenta and yellow below act on: all of them, or the highlights, midtones or shadows only.", comment: "Tooltip of Develop › Colour › Balance")
@@ -34,7 +34,7 @@ extension Strings {
         String(localized: "color.yellow", defaultValue: "Yellow", comment: "Develop › Colour label: yellow printer points")
     }
     static var pointsUnit: String {
-        String(localized: "color.unit.points", defaultValue: "pt", comment: "Unit of the C/M/J balance: printer points (1 point = 0.025 D)")
+        String(localized: "color.unit.points", defaultValue: "pt", comment: "Unit of the C/M/Y balance: printer points (1 point = 0.025 D)")
     }
     static var colorCyanHelp: String {
         String(localized: "color.cyan.help", defaultValue: "Printer points of cyan (1 point = 0.025 D): more cyan takes red away; negative adds red.", comment: "Tooltip of Develop › Colour › Cyan")
@@ -54,7 +54,7 @@ extension Strings {
     /// Edit › Undo: "Cyan (Shadows)"; the range only when not Global.
     static func colorChangeAction(_ label: String, range: ColorRange) -> String {
         guard range != .global else { return toneChangeAction(label) }
-        let named = String(localized: "color.change.ranged", defaultValue: "\(label) (\(colorRangeName(range)))", comment: "Edit › Undo name of a C/M/J change in a range: the colour, then the range, e.g. “Cyan (Shadows)”")
+        let named = String(localized: "color.change.ranged", defaultValue: "\(label) (\(colorRangeName(range)))", comment: "Edit › Undo name of a C/M/Y change in a range: the colour, then the range, e.g. “Cyan (Shadows)”")
         return toneChangeAction(named)
     }
     static var colorReset: String {

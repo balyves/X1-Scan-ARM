@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import Foundation
 
-/// The neutral grey pipette (lot 3b, step D3): the global C/M/J points
+/// The neutral grey pipette (lot 3b, step D3): the global C/M/Y points
 /// that make a measured area grey, the other settings kept.
 public enum NeutralPipette {
     /// An area this close to black or white in any channel tells nothing
@@ -17,6 +17,8 @@ public enum NeutralPipette {
         case clipped
         /// The correction needs more than ±20 points in some channel.
         case outOfRange
+        /// The image is still being measured: click again in a moment.
+        case notMeasured
     }
 
     /// The global points that make the area of mean transmissions `t` (raw,
@@ -29,13 +31,15 @@ public enum NeutralPipette {
         var points = [color.global.cyan, color.global.magenta, color.global.yellow]
         trial.saturation = 0  // a grey stays grey whatever the saturation; it would only hide the cast
         var exceeded = false
-        for _ in 0..<passes {
+        for pass in 0..<passes {
             trial.global = PrinterPoints(cyan: points[0], magenta: points[1], yellow: points[2])
             var p = parameters
             p.color = ColorParameters(trial)
             let light = p.apply(t)
             let values = [light.0, light.1, light.2]
-            guard values.allSatisfy({ $0 > darkest && $0 < lightest }) else { return .failure(.clipped) }
+            // Judged on the area as it is: a correction that lifts a channel later is not a clip.
+            if pass == 0, !values.allSatisfy({ $0 > darkest && $0 < lightest }) { return .failure(.clipped) }
+            guard values.allSatisfy({ $0 > 0 }) else { return .failure(.clipped) }
             let densities = values.map { -log10($0) }
             let target = densities.reduce(0, +) / 3
             for c in 0..<3 { points[c] += (target - densities[c]) / DevelopRanges.pointDensity }

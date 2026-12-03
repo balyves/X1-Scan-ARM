@@ -290,8 +290,9 @@ struct DevelopUndoTests {
         tones.density = 0.1
         step(undo) { model.setTones(tones, actionName: "Density") }
         let moved = try #require(model.densityWindowShown)
-        #expect(abs(moved.low - auto.low - 0.1) < 1e-9 && abs(moved.high - auto.high - 0.1) < 1e-9,
-                "Density moves both handles")
+        let lowMove: Double = moved.low - auto.low, highMove: Double = moved.high - auto.high
+        #expect(abs(lowMove - 0.1) < 1e-9, "Density moves both handles")
+        #expect(abs(highMove - 0.1) < 1e-9)
         let wider = DensityWindow(low: moved.low - 0.3, high: moved.high + 0.3)
         step(undo) { model.setDensityWindow(shown: wider, actionName: "Range") }
         let shown = try #require(model.densityWindowShown)

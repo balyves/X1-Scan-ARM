@@ -56,9 +56,11 @@ public final class RenderEngine: @unchecked Sendable {
         var softHighlights: Int32 = 0
         var softKnee: Float = 0
         /// Colour (lot 3b, step D): 1 when it does something; the saturation's factor;
-        /// the C/M/J points per channel R G B, global and per range.
+        /// the C/M/Y points per channel R G B, global and per range.
         var colored: Int32 = 0
         var saturation: Float = 1
+        /// D of one printer point (`DevelopRanges.pointDensity`), so that the kernel never drifts from it.
+        var pointDensity: Float = 0.025
         var globalPoints = SIMD4<Float>(repeating: 0)
         var shadowPoints = SIMD4<Float>(repeating: 0)
         var midtonePoints = SIMD4<Float>(repeating: 0)
@@ -93,6 +95,7 @@ public final class RenderEngine: @unchecked Sendable {
         let color = parameters.color
         uniforms.colored = color.isIdentity ? 0 : 1
         uniforms.saturation = Float(color.saturationFactor)
+        uniforms.pointDensity = Float(DevelopRanges.pointDensity)
         uniforms.globalPoints = vector(color.global)
         uniforms.shadowPoints = vector(color.shadows)
         uniforms.midtonePoints = vector(color.midtones)
@@ -141,7 +144,8 @@ public final class RenderEngine: @unchecked Sendable {
         float softKnee;
         int colored;       // lot 3b, step D: the colour does something
         float saturation;  // 1 + saturation / 100
-        float4 globalPoints;    // C/M/J points per channel R G B
+        float pointDensity;  // D of one printer point
+        float4 globalPoints;    // C/M/Y points per channel R G B
         float4 shadowPoints;
         float4 midtonePoints;
         float4 highlightPoints;
@@ -209,7 +213,7 @@ public final class RenderEngine: @unchecked Sendable {
         float wh = x <= 0.5f ? 0.0f : c * c;
         float wm = s * s;
         float3 points = p.globalPoints.rgb + ws * p.shadowPoints.rgb + wm * p.midtonePoints.rgb + wh * p.highlightPoints.rgb;
-        float3 out = min(light * pow(10.0f, -0.025f * points), 1.0f);
+        float3 out = min(light * pow(10.0f, -p.pointDensity * points), 1.0f);
         if (p.saturation != 1.0f) {
             float grey = dot(out, luminance);
             out = clamp(grey + p.saturation * (out - grey), 0.0f, 1.0f);

@@ -59,8 +59,9 @@ public struct ConversionParameters: Sendable, Hashable {
         case .off:
             return nil
         case .positive:
-            let white = high.map { FilmMath.density(FilmMath.clampTransmission($0)) }
-            let black = low.map { FilmMath.density(FilmMath.clampTransmission($0)) }
+            // Not bounded at 1: Density can raise a level above full transmission (a negative density).
+            let white = high.map { Self.unboundedDensity($0) }
+            let black = low.map { Self.unboundedDensity($0) }
             return DensityWindow(low: Self.mean(white), high: Self.mean(black))
         case .colorNegative, .blackAndWhiteNegative:
             return DensityWindow(low: Self.mean(low), high: Self.mean(high))
@@ -76,8 +77,8 @@ public struct ConversionParameters: Sendable, Hashable {
         let dLow = window.low - current.low, dHigh = window.high - current.high
         if mode == .positive {
             // The lower density is the white (high transmission), the higher one the black.
-            moved.high = high.map { FilmMath.clampTransmission($0) * pow(10, -dLow) }
-            moved.low = low.map { FilmMath.clampTransmission($0) * pow(10, -dHigh) }
+            moved.high = high.map { max($0, FilmMath.minimumTransmission) * pow(10, -dLow) }
+            moved.low = low.map { max($0, FilmMath.minimumTransmission) * pow(10, -dHigh) }
         } else {
             moved.low = low.map { $0 + dLow }
             moved.high = high.map { $0 + dHigh }
@@ -110,6 +111,11 @@ public struct ConversionParameters: Sendable, Hashable {
             white = max(white, shares.above)
         }
         return (black, white)
+    }
+
+    /// −log10 of a transmission above the 16-bit floor, without the bound at 1.
+    static func unboundedDensity(_ t: Double) -> Double {
+        -log10(t.isFinite ? max(t, FilmMath.minimumTransmission) : FilmMath.minimumTransmission)
     }
 
     private static func mean(_ values: [Double]) -> Double {
