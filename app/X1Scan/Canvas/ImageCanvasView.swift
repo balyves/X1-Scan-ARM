@@ -312,7 +312,7 @@ final class ImageCanvasView: NSView {
         case .hand: dragStart == nil ? .openHand : .closedHand
         case .zoom: NSEvent.modifierFlags.contains(.option) ? .zoomOut : .zoomIn
         case .crop, .straighten: .crosshair
-        case .basePipette: Self.pipetteCursor  // user's tests of 2026-11-29: a pipette
+        case .basePipette, .greyPipette: Self.pipetteCursor  // user's tests of 2026-11-29: a pipette
         }
     }
 
@@ -386,11 +386,12 @@ final class ImageCanvasView: NSView {
 
     /// The base pipette's click as a named action (lot 3a): measures under the pointer.
     override func accessibilityCustomActions() -> [NSAccessibilityCustomAction]? {
-        guard model.tools.selected == .basePipette else { return super.accessibilityCustomActions() }
+        guard model.tools.selected.isPipette else { return super.accessibilityCustomActions() }
+        let grey = model.tools.selected == .greyPipette
         return [
-            NSAccessibilityCustomAction(name: Strings.measureBaseAction) { [weak self] in
+            NSAccessibilityCustomAction(name: grey ? Strings.measureNeutralAction : Strings.measureBaseAction) { [weak self] in
                 guard let self, let pixel = self.model.pointer else { return false }
-                return self.model.measureBase(at: pixel)
+                return grey ? self.model.measureNeutral(at: pixel) : self.model.measureBase(at: pixel)
             },
             // Return and Esc reach the canvas only with the focus: the same as actions.
             NSAccessibilityCustomAction(name: Strings.finishPipetteAction) { [weak self] in
@@ -425,6 +426,10 @@ final class ImageCanvasView: NSView {
         case .basePipette:
             // Lot 3a: the 5 × 5 area under the pointer becomes the measured base.
             if let pixel = pixel(for: event), model.measureBase(at: pixel) { return }
+            NSSound.beep()
+        case .greyPipette:
+            // Lot 3b, step D3: the 5 × 5 area under the pointer made grey (global C/M/Y points).
+            if let pixel = pixel(for: event), model.measureNeutral(at: pixel) { return }
             NSSound.beep()
         }
     }
@@ -481,7 +486,7 @@ final class ImageCanvasView: NSView {
             // Lot 3a+: near the edge of the view, the image scrolls, so that a long line can be drawn.
             ruleDragLocation = event.locationInWindow
             startRuleAutoscroll()
-        case .zoom, .basePipette:
+        case .zoom, .basePipette, .greyPipette:
             break
         }
     }
@@ -579,7 +584,7 @@ final class ImageCanvasView: NSView {
     /// (`AppShortcut.canvasKeys`, the source of their tooltips too).
     override func keyDown(with event: NSEvent) {
         let cropping = model.tools.showsCropOptions
-        let pipette = model.tools.selected == .basePipette
+        let pipette = model.tools.selected.isPipette
         let shortcut: AppShortcut? = AppShortcut.matching(KeyPress(event),
                                                           among: AppShortcut.canvasKeys(cropping: cropping, pipette: pipette))
         switch shortcut {

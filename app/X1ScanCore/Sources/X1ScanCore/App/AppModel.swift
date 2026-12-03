@@ -233,11 +233,24 @@ public final class AppModel {
             if tools.selected == .basePipette && oldValue.selected != .basePipette {
                 guard basePipetteAvailable else { tools.selected = oldValue.selected; return }
                 // Not back into crop mode (it would open Prepare › Framing): the hand instead.
-                pipetteReturnTool = oldValue.showsCropOptions ? .hand : oldValue.selected
+                // From one pipette to the other: the tool before the first one stays the way back.
+                if !oldValue.selected.isPipette { pipetteReturnTool = oldValue.showsCropOptions ? .hand : oldValue.selected }
                 pipetteEntry = PipetteEntry(base: recipe.conversion?.base, enabled: recipe.conversion?.enabled ?? false)
             }
             if tools.selected != .basePipette && oldValue.selected == .basePipette {
                 pipetteEntry = nil
+            }
+            // The grey pipette (lot 3b, step D3) needs a converted image; Esc puts the colour back.
+            if tools.selected == .greyPipette && oldValue.selected != .greyPipette {
+                guard greyPipetteAvailable else { tools.selected = oldValue.selected; return }
+                // From one pipette to the other: the tool before the first one stays the way back.
+                if !oldValue.selected.isPipette { pipetteReturnTool = oldValue.showsCropOptions ? .hand : oldValue.selected }
+                greyPipetteEntry = recipe.appliedColor
+                greyPipetteFailure = nil
+            }
+            if tools.selected != .greyPipette && oldValue.selected == .greyPipette {
+                greyPipetteEntry = nil
+                greyPipetteFailure = nil
             }
             trackCropMode(from: oldValue)
             // The rule's line goes with its tool; Space's temporary hand keeps it (user's decision of 2026-11-25).
@@ -429,6 +442,15 @@ public final class AppModel {
                 conversion.base = entry.base
                 conversion.enabled = entry.enabled
                 recipe.conversion = conversion
+            }
+            tools.selected = pipetteReturnTool
+        } else if tools.selected == .greyPipette {
+            // The grey pipette: cancelled, its Global points as they were when it was taken
+            // (one Undo step); other colour changes made meanwhile in the panel stay.
+            if let entry = greyPipetteEntry, entry.global != recipe.appliedColor.global {
+                var color = recipe.appliedColor
+                color.global = entry.global
+                setColor(color, actionName: greyPipetteActionName)
             }
             tools.selected = pipetteReturnTool
         } else if tools.showsCropOptions {
@@ -1884,6 +1906,7 @@ public final class AppModel {
         var conversion = conversionSettings
         conversion.enabled = enabled
         recipe.conversion = conversion
+        leavePipetteIfUnavailable()  // the grey pipette needs the conversion
     }
 
     /// The analysis margin, 0...0.10 of the frame (lot 3a, step E).
@@ -2080,15 +2103,16 @@ public final class AppModel {
     /// Another image is shown: the pipette's measures belong to the previous
     /// one, Esc must not bring them onto this one; the tool before comes back.
     private func leavePipetteForAnotherImage() {
-        guard tools.selected == .basePipette else { return }
+        guard tools.selected.isPipette else { return }
         pipetteEntry = nil
+        greyPipetteEntry = nil
         tools.selected = pipetteReturnTool
     }
     @ObservationIgnored private var pipetteEntry: PipetteEntry?
 
-    /// Return with the base pipette: its last measure is kept, the tool before comes back.
+    /// Return with a pipette: its last measure is kept, the tool before comes back.
     public func finishPipette() {
-        guard tools.selected == .basePipette else { return }
+        guard tools.selected.isPipette else { return }
         tools.selected = pipetteReturnTool
     }
 
@@ -2096,9 +2120,62 @@ public final class AppModel {
     public var basePipetteAvailable: Bool { currentImage?.isComplete == true && filmType.isNegative }
 
     /// The pipette goes when it can no longer measure (a positive film, a new
-    /// image, a preview starting): back to the tool before it.
+    /// image, a preview starting, the conversion undone): back to the tool before it.
     func leavePipetteIfUnavailable() {
         if tools.selected == .basePipette && !basePipetteAvailable { tools.selected = pipetteReturnTool }
+        if tools.selected == .greyPipette && !greyPipetteAvailable { tools.selected = pipetteReturnTool }
+    }
+
+    // MARK: Neutral grey pipette (lot 3b, step D3)
+
+    /// The grey pipette can be used: a converted image.
+    public var greyPipetteAvailable: Bool { activeConversion != nil }
+    /// The colour before the grey pipette was taken, put back by Esc.
+    @ObservationIgnored private var greyPipetteEntry: ColorSettings?
+    /// Why the last click could not neutralise the area; nil after a measure that worked.
+    public private(set) var greyPipetteFailure: NeutralPipette.Failure?
+    /// Counts the refused clicks, so that each is announced, the same reason twice included.
+    public private(set) var greyPipetteFailures = 0
+    /// Set by the application: the Edit › Undo name of the pipette's changes.
+    @ObservationIgnored public var greyPipetteActionName: String?
+
+    /// The click of the grey pipette: Develop › Colour's global points set so
+    /// that the 5 × 5 area at `pixel` prints grey, the ranges and the
+    /// saturation kept; one Undo step per click. The pipette stays until
+    /// Return (kept) or Esc (the colour as it was). False when the area could
+    /// not be neutralised (`greyPipetteFailure` says why) or not measured.
+    @discardableResult
+    public func measureNeutral(at pixel: PixelCoordinate) -> Bool {
+        guard greyPipetteAvailable, let parameters = measuredDevelopedParameters,
+              let reading = loupeReading(at: pixel) else { return false }
+        let t = (reading.transmission[0], reading.transmission[1], reading.transmission[2])
+        switch NeutralPipette.globalPoints(for: t, parameters: parameters, color: recipe.appliedColor) {
+        case .success(let points):
+            greyPipetteFailure = nil
+            var color = recipe.appliedColor
+            color.global = points
+            setColor(color, actionName: greyPipetteActionName)
+            colorRange = .global  // the fields show the points the click set
+            return true
+        case .failure(let failure):
+            greyPipetteFailure = failure
+            greyPipetteFailures &+= 1
+            return false
+        }
+    }
+
+    /// What the grey pipette's loupe shows at `pixel`: the pixels as printed
+    /// (the conversion, the tones and the colour), linear light; nil outside
+    /// or before the measures.
+    public func printedLoupeReading(at pixel: PixelCoordinate) -> LoupeReading? {
+        guard let parameters = measuredDevelopedParameters, var reading = loupeReading(at: pixel) else { return nil }
+        func printed(_ t: [Double]) -> [Double] {
+            let light = parameters.apply((t[0], t[1], t[2]))
+            return [max(light.0, 1e-6), max(light.1, 1e-6), max(light.2, 1e-6)]
+        }
+        reading.grid = reading.grid.map { $0.map(printed) }
+        reading.transmission = printed(reading.transmission)
+        return reading
     }
 
     /// What the pixel loupe shows at `pixel` of the image shown (raw pixels,

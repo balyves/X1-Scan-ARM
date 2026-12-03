@@ -14,6 +14,8 @@ final class CanvasPointer {
 /// densities R G B, and a warning when the area is not uniform.
 struct PixelLoupeView: View {
     let reading: LoupeReading
+    /// The grey pipette's loupe (lot 3b): the pixels as printed, and their cast.
+    var printed = false
     /// The image's orientation and the shape of a source pixel as shown (a
     /// preview pixel is 3 times taller than wide), so that the loupe looks like the screen.
     var orientation: Orientation = .identity
@@ -50,6 +52,12 @@ struct PixelLoupeView: View {
             Text(Strings.loupeDensities(reading.densities))
                 .font(.caption)
                 .monospacedDigit()
+            if printed {
+                let t = reading.transmission
+                Text(Strings.loupeCast(NeutralPipette.cast((t[0], t[1], t[2]))))
+                    .font(.caption)
+                    .monospacedDigit()
+            }
             if !reading.isUniform {
                 Label(Strings.loupeNotUniform, systemImage: "exclamationmark.triangle")
                     .font(.caption)
@@ -62,7 +70,7 @@ struct PixelLoupeView: View {
     }
 }
 
-/// Over the image while the base pipette is active (lot 3a): the
+/// Over the image while a pipette is active (base, lot 3a; grey, lot 3b): the
 /// contextual banner at the top, the loupe next to the pointer. Lets every
 /// click through to the image.
 struct PipetteOverlay: View {
@@ -73,21 +81,32 @@ struct PipetteOverlay: View {
 
     var body: some View {
         GeometryReader { proxy in
-            if model.tools.effective == .basePipette {
+            if model.tools.effective.isPipette {
+                let grey = model.tools.effective == .greyPipette
                 ZStack(alignment: .topLeading) {
-                    Text(Strings.basePipetteBanner)
-                        .font(.callout)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
-                        .background(.regularMaterial, in: .capsule)
-                        .frame(maxWidth: .infinity)
-                        .padding(.top, 8)
-                    if let location = pointer.location, let pixel = model.pointer, let reading = model.loupeReading(at: pixel) {
+                    VStack(spacing: 4) {
+                        Text(grey ? Strings.greyPipetteBanner : Strings.basePipetteBanner)
+                            .font(.callout)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 4)
+                            .background(.regularMaterial, in: .capsule)
+                        if grey, let failure = model.greyPipetteFailure {
+                            Label(Strings.greyPipetteFailure(failure), systemImage: "exclamationmark.triangle")
+                                .font(.caption)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 3)
+                                .background(.regularMaterial, in: .capsule)
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 8)
+                    if let location = pointer.location, let pixel = model.pointer,
+                       let reading = grey ? model.printedLoupeReading(at: pixel) : model.loupeReading(at: pixel) {
                         let size = loupeSize
                         // Below right of the pointer, moved to the other side near the edges.
                         let x = location.x + 24 + size.width > proxy.size.width ? location.x - 24 - size.width : location.x + 24
                         let y = location.y + 24 + size.height > proxy.size.height ? location.y - 24 - size.height : location.y + 24
-                        PixelLoupeView(reading: reading, orientation: model.recipe.orientation,
+                        PixelLoupeView(reading: reading, printed: grey, orientation: model.recipe.orientation,
                                        pixelSize: RecipeRenderer.orientedPixelSize(pixelAspectRatio: model.viewport.pixelAspectRatio,
                                                                                    orientation: model.recipe.orientation))
                             .fixedSize()
@@ -98,11 +117,19 @@ struct PipetteOverlay: View {
             }
         }
         .allowsHitTesting(false)
-        .onChange(of: model.tools.effective == .basePipette) { _, active in
+        .onChange(of: model.greyPipetteFailures) { _, _ in
+            // VoiceOver hears why a click did nothing, each time.
+            guard let failure = model.greyPipetteFailure else { return }
+            NSAccessibility.post(element: NSApp.mainWindow as Any, notification: .announcementRequested,
+                                 userInfo: [.announcement: Strings.greyPipetteFailure(failure),
+                                            .priority: NSAccessibilityPriorityLevel.high.rawValue])
+        }
+        .onChange(of: model.tools.effective.isPipette) { _, active in
             // VoiceOver hears what the banner says.
             guard active else { return }
+            let banner = model.tools.effective == .greyPipette ? Strings.greyPipetteBanner : Strings.basePipetteBanner
             NSAccessibility.post(element: NSApp.mainWindow as Any, notification: .announcementRequested,
-                                 userInfo: [.announcement: Strings.basePipetteBanner,
+                                 userInfo: [.announcement: banner,
                                             .priority: NSAccessibilityPriorityLevel.high.rawValue])
         }
     }

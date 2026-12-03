@@ -14,6 +14,12 @@ public enum Tool: String, Sendable, Hashable, CaseIterable, Codable {
     /// The base pipette (lot 3a): a click on the clear edge of a negative
     /// measures its film base, with a pixel loupe. Never sent to the scanner.
     case basePipette
+    /// The neutral grey pipette (lot 3b, step D3): a click on what should be
+    /// grey sets Develop › Colour's global C/M/Y points. Never sent to the scanner.
+    case greyPipette
+
+    /// A pipette: its loupe, its banner, Return keeps, Esc cancels.
+    public var isPipette: Bool { self == .basePipette || self == .greyPipette }
 
     /// Single-key shortcut, as in image editors.
     public var key: Character {
@@ -23,6 +29,7 @@ public enum Tool: String, Sendable, Hashable, CaseIterable, Codable {
         case .crop: "c"
         case .straighten: "r"
         case .basePipette: "i"
+        case .greyPipette: "n"  // neutral, the same letter in French and English (plan of lot 3b)
         }
     }
 

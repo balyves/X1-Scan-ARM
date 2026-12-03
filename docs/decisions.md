@@ -2582,7 +2582,20 @@ is never written again.
   grey; neutrals never move). A B&W negative takes the colour too (a
   tint).
 - **Neutral grey pipette** (question 4): key N (neutral, the same letter
-  in French and English).
+  in French and English). Step D3 (2026-12-03): a tool of the column
+  (also Tools › Grey Pipette and a button in the Colour title row), on a
+  converted image. A click sets the Global C/M/Y points so that the 5 × 5
+  area prints grey: the printed densities (−log10 of the output light,
+  with the tones, the ranges' points kept, the saturation set aside) are
+  brought to their mean, in four passes (the ranges' weights follow the
+  luminance), centred (the three points add up to 0, so that the
+  lightness stays), to the tenth. Refused, with a line under the banner,
+  when the area is black or white in a channel (output below 0.002 or
+  above 0.98) or when a point would pass ±20. The loupe of the base
+  pipette, showing the pixels as printed, their densities and the cast
+  (max − min of the densities). Each click one Undo step; Return keeps,
+  Esc puts back the Global points of when the tool was taken (other colour changes made meanwhile stay, as with the base pipette); a click shows Global in the Balance menu; going from one pipette to the other keeps the tool before the first as the way back; another image or
+  the conversion undone leaves the tool.
 - **Layout** (question 5): Develop holds Conversion, Tones (the density
   window at its foot) and Colour, each foldable with a summary; one row
   per slider at the panel's minimum width (280 pt); the clipped shares

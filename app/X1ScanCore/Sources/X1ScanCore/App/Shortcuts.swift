@@ -249,7 +249,7 @@ extension AppShortcut {
 
     /// Keys the image canvas handles when it has the focus: Esc, and in crop
     /// mode the arrows and Return.
-    /// `pipette`: the base pipette is active (lot 3a): Return keeps its measure.
+    /// `pipette`: a pipette is active (base, lot 3a; grey, lot 3b): Return keeps its measure.
     public static func canvasKeys(cropping: Bool, pipette: Bool = false) -> [AppShortcut] {
         [.escape] + (cropping ? [.angle, .angleLarge, .done] : pipette ? [.done] : [])
     }
@@ -266,7 +266,7 @@ extension AppShortcut {
 /// added at the end in parentheses by `text(_:)`. The application
 /// translates `key`; the parentheses are the same in every language.
 public enum ShortcutTooltip: String, Sendable, CaseIterable {
-    case handTool, zoomTool, cropTool, ruleTool, basePipetteTool
+    case handTool, zoomTool, cropTool, ruleTool, basePipetteTool, greyPipetteTool
     case ruleButton, straightenRow, swapProportions, done, angle
     case prepareTab, developTab, outputTab
     case rotateCounterclockwise, rotateClockwise, gridButton
@@ -280,6 +280,7 @@ public enum ShortcutTooltip: String, Sendable, CaseIterable {
         case .cropTool: "Crop: draw and adjust the frame, in Prepare › Framing"
         case .ruleTool: "Straightening Rule: draw a line along what should be horizontal or vertical"
         case .basePipetteTool: "Base Pipette: click the clear edge of a negative to measure its film base"
+        case .greyPipetteTool: "Grey Pipette: click what should be neutral grey to remove the colour cast"
         case .ruleButton: "Draw a line along what should be horizontal or vertical"
         case .straightenRow: "Straighten the image with the rule, or from the frame's edges in a later version"
         case .swapProportions: "Swap Width and Height"
@@ -310,6 +311,7 @@ public enum ShortcutTooltip: String, Sendable, CaseIterable {
         case .cropTool: [.tool(.crop)]
         case .ruleTool, .ruleButton, .straightenRow: [.tool(.straighten)]
         case .basePipetteTool: [.tool(.basePipette)]
+        case .greyPipetteTool: [.tool(.greyPipette)]
         case .swapProportions: [.swapProportions]
         case .done: [.done, .escape]
         case .angle: [.angle, .angleLarge]
@@ -336,6 +338,7 @@ public enum ShortcutTooltip: String, Sendable, CaseIterable {
         case .crop: .cropTool
         case .straighten: .ruleTool
         case .basePipette: .basePipetteTool
+        case .greyPipette: .greyPipetteTool
         }
     }
 

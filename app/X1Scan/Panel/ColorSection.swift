@@ -81,11 +81,17 @@ struct ColorSection: View {
     }
 }
 
-/// The Colour title row: Reset (every colour setting to neutral), undone by ⌘Z.
+/// The Colour title row: the grey pipette (the tool, as in the tool column;
+/// lot 3b, step D3), and Reset (every colour setting to neutral), undone by ⌘Z.
 struct ColorHeaderButtons: View {
     @Bindable var model: AppModel
 
     var body: some View {
+        Button { model.tools.selected = .greyPipette } label: { Image(AppIcon.greyPipette) }
+            .buttonStyle(.bordered)
+            .disabled(!model.greyPipetteAvailable || model.tools.selected == .greyPipette)
+            .help(Strings.tooltip(.greyPipetteTool))
+            .accessibilityLabel(Strings.toolName(.greyPipette))
         Button { model.setColor(.neutral, actionName: Strings.colorResetAction) } label: { Image(AppIcon.reset) }
             .buttonStyle(.bordered)
             .disabled(model.colorSettings.isNeutral || model.activeConversion == nil)

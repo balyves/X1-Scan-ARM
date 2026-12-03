@@ -34,6 +34,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         super.init(window: window)
         window.delegate = self
         model.undoManager = window.undoManager  // Reset of the Framing section, undone by ⌘Z
+        model.greyPipetteActionName = Strings.greyPipetteAction
         observers.append(Observing { [weak self] in self?.modelChanged() })
         cropKeyMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp]) { [weak self] event in
             guard let self else { return event }
@@ -141,6 +142,9 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         case #selector(selectBasePipetteTool(_:)):
             menuItem.state = model.tools.selected == .basePipette ? .on : .off
             return model.basePipetteAvailable
+        case #selector(selectGreyPipetteTool(_:)):
+            menuItem.state = model.tools.selected == .greyPipette ? .on : .off
+            return model.greyPipetteAvailable
         case #selector(zoomToFit(_:)): menuItem.state = model.viewport.mode == .fit ? .on : .off
         case #selector(zoomToFill(_:)): menuItem.state = model.viewport.mode == .fill ? .on : .off
         case #selector(zoomToStep(_:)):
@@ -335,6 +339,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
     @objc func selectCropTool(_ sender: Any?) { model.tools.selected = .crop }
     @objc func selectStraightenTool(_ sender: Any?) { model.tools.selected = .straighten }
     @objc func selectBasePipetteTool(_ sender: Any?) { model.tools.selected = .basePipette }
+    @objc func selectGreyPipetteTool(_ sender: Any?) { model.tools.selected = .greyPipette }
     @objc func toggleSettingsPanel(_ sender: Any?) { model.panel.toggleHidden() }
     /// View > Prepare Tab… (⌥⌘1…): the tab, and the panel if it was hidden.
     @objc func selectPanelTab(_ sender: Any?) {

@@ -7,7 +7,7 @@ The Colour section of the Develop tab (⌥⌘2) sets the colour balance and the 
 - Cyan, Magenta, Yellow: printer points, from −20 to +20. One point is 0.025 D (about 1/12 of a stop). More cyan takes red away, more magenta takes green away, more yellow takes blue away; a negative value does the opposite.
 - The Balance menu chooses the tones the three sliders act on: Global (every tone), Highlights, Midtones or Shadows. Each range keeps its own points; they add to Global's.
 - The three ranges overlap smoothly: their weight follows the pixel's luminance, and they always add up to 1 (no step between two ranges).
-- The sliders go by whole points.
+- The sliders go by whole points; the [grey pipette](tool-grey-pipette.md) (key N) sets the Global points to the tenth, which the field shows.
 
 ## Saturation {#saturation}
 

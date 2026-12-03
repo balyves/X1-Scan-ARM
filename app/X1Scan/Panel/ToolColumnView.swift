@@ -7,7 +7,7 @@ import X1ScanCore
 /// Frame (crop, rule; they open Prepare > Framing), Measure (the base
 /// pipette, lot 3a), then Show (grid, exposure zones) (user's request of
 /// 2026-11-21; the order may change). Only tools that work are shown (the
-/// neutral pipette and the densitometer come with lots 3b and 3c).
+/// neutral grey pipette came with lot 3b; the densitometer comes with lot 3c).
 struct ToolColumnView: View {
     @Bindable var model: AppModel
 
@@ -22,6 +22,9 @@ struct ToolColumnView: View {
             // Measure (lot 3a): the base pipette, on a complete negative.
             tool(.basePipette)
                 .disabled(!model.basePipetteAvailable)
+            // Lot 3b: the neutral grey pipette, on a converted image.
+            tool(.greyPipette)
+                .disabled(!model.greyPipetteAvailable)
             separator
             gridButton
             zonesButton

@@ -21,7 +21,7 @@ import X1ScanCore
 ///   -X1ScanGrid <kind>           show the grid: thirds, fine or centre (lot 1)
 ///   -X1ScanCropDemo YES          draw a centred crop on the preview before the snapshot
 ///                                (needs -X1ScanAutoPreview YES)
-///   -X1ScanTool <tool>           select a tool: hand, zoom, crop, straighten (lot 1)
+///   -X1ScanTool <tool>           select a tool: hand, zoom, crop, straighten (lot 1), basePipette, greyPipette
 ///   -X1ScanAngle <degrees>       fine angle, after the crop demo (lot 1)
 ///   -X1ScanFold <sections>       fold these panel sections, e.g. 'conversion,tones' (lot 3b; saved
 ///                                with the panel layout, as -X1ScanTab)

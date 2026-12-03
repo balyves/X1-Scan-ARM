@@ -1492,3 +1492,13 @@ MMEL2). Registry listings read only, kept outside the repository.
   sliders show (printer points, ±20), then Saturation; Reset in the title
   row; folded, Global's points, "ranges" and the saturation. Help page
   color.md (FR/EN), in the home index with Density range (step C).
+
+## 2026-12-03: lot 3b, step D3 (neutral grey pipette)
+
+- The grey pipette (key N, tool column, Tools menu, Colour title row): a
+  click makes the 5 × 5 area grey by setting the Global C/M/Y points,
+  ranges and saturation kept; the loupe shows the area as printed and its
+  cast; Return keeps, Esc puts the colour back. Formula and refusals in
+  decisions.md ("Neutral grey pipette"); tests on the correction (cast
+  under 0.003 D after a click) and in the model. Help page
+  tool-grey-pipette.md (FR/EN).

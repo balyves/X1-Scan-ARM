@@ -40,6 +40,8 @@ enum Strings {
                                  comment: "Tool: draw a line along what should be horizontal or vertical")
         case .basePipette: String(localized: "tool.basePipette", defaultValue: "Base Pipette",
                                   comment: "Tool: measures the clear film base of a negative (Develop › Conversion)")
+        case .greyPipette: String(localized: "tool.greyPipette", defaultValue: "Grey Pipette",
+                                  comment: "Tool: a click on what should be neutral grey sets Develop › Colour's balance")
         }
     }
 
@@ -1093,6 +1095,31 @@ extension Strings {
     }
 }
 
+/// The neutral grey pipette (lot 3b, step D3).
+extension Strings {
+    static var greyPipetteBanner: String {
+        let done = keyNames.returnKey, escape = keyNames.escape
+        return String(localized: "pipette.grey.banner", defaultValue: "Click what should be neutral grey · \(done) finishes · \(escape) cancels", comment: "Banner at the top of the image while the grey pipette is active; %1$@: the name of the Return key, %2$@: the name of the Escape key")
+    }
+    static func greyPipetteFailure(_ failure: NeutralPipette.Failure) -> String {
+        switch failure {
+        case .clipped: String(localized: "pipette.grey.clipped", defaultValue: "Too dark or too light here: click a mid grey.", comment: "Under the grey pipette's banner: the area clicked is clipped in some channel")
+        case .outOfRange: String(localized: "pipette.grey.outOfRange", defaultValue: "This area needs more than 20 points: is it really grey?", comment: "Under the grey pipette's banner: the correction would exceed ±20 points")
+        }
+    }
+    static var greyPipetteAction: String {
+        String(localized: "pipette.grey.undo", defaultValue: "Grey Pipette", comment: "Edit › Undo name of a grey pipette click or its cancellation")
+    }
+    static var measureNeutralAction: String {
+        String(localized: "pipette.grey.action", defaultValue: "Make the area under the pointer grey", comment: "VoiceOver action of the image while the grey pipette is active")
+    }
+    /// The grey pipette's loupe: the cast of the area as printed, max − min of its densities.
+    static func loupeCast(_ cast: Double) -> String {
+        let value = cast.formatted(.number.precision(.fractionLength(2)).grouping(.never))
+        return String(localized: "loupe.cast", defaultValue: "Cast \(value) D", comment: "Grey pipette's loupe: spread of the printed densities R G B of the area, e.g. “0.04”")
+    }
+}
+
 extension Strings {
     static var measureBaseAction: String {
         String(localized: "pipette.base.action", defaultValue: "Measure the base under the pointer", comment: "VoiceOver action of the image while the base pipette is active")
@@ -1123,10 +1150,10 @@ extension Strings {
 
 extension Strings {
     static var finishPipetteAction: String {
-        String(localized: "pipette.base.finishAction", defaultValue: "Keep the measure and leave the pipette", comment: "VoiceOver action of the image while the base pipette is active (same as Return)")
+        String(localized: "pipette.base.finishAction", defaultValue: "Keep and leave the pipette", comment: "VoiceOver action of the image while a pipette (base or grey) is active (same as Return)")
     }
     static var cancelPipetteAction: String {
-        String(localized: "pipette.base.cancelAction", defaultValue: "Cancel the measures and leave the pipette", comment: "VoiceOver action of the image while the base pipette is active (same as Esc)")
+        String(localized: "pipette.base.cancelAction", defaultValue: "Cancel and leave the pipette", comment: "VoiceOver action of the image while a pipette (base or grey) is active (same as Esc)")
     }
 }
 

@@ -10009,37 +10009,37 @@
       }
     },
     "pipette.base.finishAction": {
-      "comment": "VoiceOver action of the image while the base pipette is active (same as Return)",
+      "comment": "VoiceOver action of the image while a pipette (base or grey) is active (same as Return)",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keep the measure and leave the pipette"
+            "value": "Keep and leave the pipette"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Garder la mesure et quitter la pipette"
+            "value": "Garder et quitter la pipette"
           }
         }
       }
     },
     "pipette.base.cancelAction": {
-      "comment": "VoiceOver action of the image while the base pipette is active (same as Esc)",
+      "comment": "VoiceOver action of the image while a pipette (base or grey) is active (same as Esc)",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cancel the measures and leave the pipette"
+            "value": "Cancel and leave the pipette"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Annuler les mesures et quitter la pipette"
+            "value": "Annuler et quitter la pipette"
           }
         }
       }
@@ -12056,6 +12056,150 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sat. %@"
+          }
+        }
+      }
+    },
+    "Grey Pipette: click what should be neutral grey to remove the colour cast": {
+      "comment": "Tooltip of the grey pipette in the tool column and of its button in the Colour title row",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grey Pipette: click what should be neutral grey to remove the colour cast"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pipette de gris : cliquez sur ce qui doit être gris neutre pour retirer la dominante"
+          }
+        }
+      }
+    },
+    "tool.greyPipette": {
+      "comment": "Tool: a click on what should be neutral grey sets Develop › Colour's balance",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grey Pipette"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pipette de gris"
+          }
+        }
+      }
+    },
+    "pipette.grey.banner": {
+      "comment": "Banner at the top of the image while the grey pipette is active; %1$@: the name of the Return key, %2$@: the name of the Escape key",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Click what should be neutral grey · %1$@ finishes · %2$@ cancels"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cliquez sur ce qui doit être gris neutre · %1$@ termine · %2$@ annule"
+          }
+        }
+      }
+    },
+    "pipette.grey.clipped": {
+      "comment": "Under the grey pipette's banner: the area clicked is clipped in some channel",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too dark or too light here: click a mid grey."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trop sombre ou trop clair ici : cliquez sur un gris moyen."
+          }
+        }
+      }
+    },
+    "pipette.grey.outOfRange": {
+      "comment": "Under the grey pipette's banner: the correction would exceed ±20 points",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This area needs more than 20 points: is it really grey?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette zone demande plus de 20 points : est-elle vraiment grise ?"
+          }
+        }
+      }
+    },
+    "pipette.grey.undo": {
+      "comment": "Edit › Undo name of a grey pipette click or its cancellation",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grey Pipette"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pipette de gris"
+          }
+        }
+      }
+    },
+    "pipette.grey.action": {
+      "comment": "VoiceOver action of the image while the grey pipette is active",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make the area under the pointer grey"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rendre grise la zone sous le pointeur"
+          }
+        }
+      }
+    },
+    "loupe.cast": {
+      "comment": "Grey pipette's loupe: spread of the printed densities R G B of the area, e.g. “0.04”",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cast %@ D"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dominante %@ D"
           }
         }
       }
