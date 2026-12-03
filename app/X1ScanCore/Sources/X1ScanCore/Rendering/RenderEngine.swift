@@ -55,6 +55,14 @@ public final class RenderEngine: @unchecked Sendable {
         var softShadows: Int32 = 0
         var softHighlights: Int32 = 0
         var softKnee: Float = 0
+        /// Colour (lot 3b, step D): 1 when it does something; the saturation's factor;
+        /// the C/M/J points per channel R G B, global and per range.
+        var colored: Int32 = 0
+        var saturation: Float = 1
+        var globalPoints = SIMD4<Float>(repeating: 0)
+        var shadowPoints = SIMD4<Float>(repeating: 0)
+        var midtonePoints = SIMD4<Float>(repeating: 0)
+        var highlightPoints = SIMD4<Float>(repeating: 0)
     }
 
     /// `samples` (RGB 16-bit, interleaved) converted; nil if the GPU could not
@@ -82,6 +90,13 @@ public final class RenderEngine: @unchecked Sendable {
                                 exposureGain: Float(tones.exposureGain), midtoneExponent: Float(tones.midtoneExponent),
                                 softShadows: tones.softShadows ? 1 : 0, softHighlights: tones.softHighlights ? 1 : 0,
                                 softKnee: Float(ToneParameters.softKnee))
+        let color = parameters.color
+        uniforms.colored = color.isIdentity ? 0 : 1
+        uniforms.saturation = Float(color.saturationFactor)
+        uniforms.globalPoints = vector(color.global)
+        uniforms.shadowPoints = vector(color.shadows)
+        uniforms.midtonePoints = vector(color.midtones)
+        uniforms.highlightPoints = vector(color.highlights)
         encoder.setComputePipelineState(pipeline)
         encoder.setBuffer(input, offset: 0, index: 0)
         encoder.setBuffer(output, offset: 0, index: 1)
@@ -124,6 +139,12 @@ public final class RenderEngine: @unchecked Sendable {
         int softShadows;   // lot 3b, step C: soft toe and shoulder
         int softHighlights;
         float softKnee;
+        int colored;       // lot 3b, step D: the colour does something
+        float saturation;  // 1 + saturation / 100
+        float4 globalPoints;    // C/M/J points per channel R G B
+        float4 shadowPoints;
+        float4 midtonePoints;
+        float4 highlightPoints;
     };
 
     constant int curveSize = 4096;
@@ -178,6 +199,24 @@ public final class RenderEngine: @unchecked Sendable {
         return n;
     }
 
+    // The colour on linear light (ColorParameters.apply).
+    static float3 colored(float3 light, constant X1ConvertParams &p) {
+        if (p.colored == 0) { return light; }
+        const float3 luminance = float3(0.2126f, 0.7152f, 0.0722f);
+        float x = clamp(srgbEncode(dot(light, luminance)), 0.0f, 1.0f);
+        float c = cos(M_PI_F * x), s = sin(M_PI_F * x);
+        float ws = x <= 0.5f ? c * c : 0.0f;
+        float wh = x <= 0.5f ? 0.0f : c * c;
+        float wm = s * s;
+        float3 points = p.globalPoints.rgb + ws * p.shadowPoints.rgb + wm * p.midtonePoints.rgb + wh * p.highlightPoints.rgb;
+        float3 out = min(light * pow(10.0f, -0.025f * points), 1.0f);
+        if (p.saturation != 1.0f) {
+            float grey = dot(out, luminance);
+            out = clamp(grey + p.saturation * (out - grey), 0.0f, 1.0f);
+        }
+        return out;
+    }
+
     kernel void x1_convert(device const ushort *input [[buffer(0)]],
                            device ushort *output [[buffer(1)]],
                            constant X1ConvertParams &p [[buffer(2)]],
@@ -200,7 +239,8 @@ public final class RenderEngine: @unchecked Sendable {
         float3 n = clamp(float3(softened((w.r - p.low.r) / span.r, p), softened((w.g - p.low.g) / span.g, p),
                                 softened((w.b - p.low.b) / span.b, p)), 0.0f, 1.0f);
         bool positive = p.mode == 1;
-        float3 v = float3(toned(n.r, positive, p, table), toned(n.g, positive, p, table), toned(n.b, positive, p, table));
+        float3 v = colored(float3(toned(n.r, positive, p, table), toned(n.g, positive, p, table),
+                                  toned(n.b, positive, p, table)), p);
         output[i] = ushort(rint(v.r * 65535.0f));
         output[i + 1] = ushort(rint(v.g * 65535.0f));
         output[i + 2] = ushort(rint(v.b * 65535.0f));

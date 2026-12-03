@@ -1477,3 +1477,10 @@ MMEL2). Registry listings read only, kept outside the repository.
   back. Formulas in decisions.md ("Density window, step C"); CPU
   references tested, GPU within 2 steps of 16 bits with a window and soft
   ends.
+
+## 2026-12-03: lot 3b, step D1 (colour)
+
+- The C/M/J balance (global and by range) and the saturation run in the
+  conversion's kernel after the tones, with their CPU reference
+  (`ColorParameters`); GPU within 2 steps of 16 bits. Formulas in
+  decisions.md ("Colour, step D1"). No interface yet (D2).

@@ -210,6 +210,53 @@ struct ToneTests {
         #expect(LevelHistograms(counts: counts, total: 20_000, range: 0...2) == histograms)
     }
 
+    /// Step D: the three ranges' weights add up to 1, each at its place.
+    @Test func rangeWeightsAddUpToOne() {
+        for v in Self.ramp(201) {
+            let w = ColorParameters.rangeWeights(v)
+            let sum: Double = w.shadows + w.midtones + w.highlights
+            #expect(abs(sum - 1) < 1e-12)
+        }
+        let black = ColorParameters.rangeWeights(0), grey = ColorParameters.rangeWeights(0.5)
+        let white = ColorParameters.rangeWeights(1)
+        #expect(abs(black.shadows - 1) < 1e-12 && abs(grey.midtones - 1) < 1e-12 && abs(white.highlights - 1) < 1e-12)
+        let quarter = ColorParameters.rangeWeights(0.25)
+        #expect(abs(quarter.shadows - 0.5) < 1e-12 && quarter.highlights == 0)
+    }
+
+    /// Step D: one point is 0.025 D on its channel; the ranges act on their
+    /// tones only; the saturation turns around the luminance.
+    @Test func printerPointsAndSaturation() {
+        var color = ColorSettings()
+        color.global.cyan = 1
+        let cyan = ColorParameters(color).apply((0.2, 0.2, 0.2))
+        #expect(abs(cyan.0 - 0.2 * pow(10, -0.025)) < 1e-12 && cyan.1 == 0.2 && cyan.2 == 0.2)
+        var yellow = ColorSettings()
+        yellow.global.yellow = -4
+        let bluer = ColorParameters(yellow).apply((0.2, 0.2, 0.2))
+        #expect(abs(bluer.2 - 0.2 * pow(10, 0.1)) < 1e-12, "minus yellow adds blue")
+        // Shadows only: a dark grey moves, white does not.
+        var shadows = ColorSettings()
+        shadows.shadows.magenta = 10
+        let dark = ColorParameters(shadows).apply((0.002, 0.002, 0.002))
+        #expect(dark.1 < 0.002 * 0.6 && dark.0 == 0.002)
+        let white = ColorParameters(shadows).apply((1, 1, 1))
+        #expect(white == (1, 1, 1))
+        // Saturation: −100 grey, neutral untouched, +100 twice the distance to grey.
+        var grey = ColorSettings()
+        grey.saturation = -100
+        let flat = ColorParameters(grey).apply((0.6, 0.3, 0.1))
+        let y: Double = 0.2126 * 0.6 + 0.7152 * 0.3 + 0.0722 * 0.1
+        #expect(abs(flat.0 - y) < 1e-12 && abs(flat.1 - y) < 1e-12 && abs(flat.2 - y) < 1e-12)
+        var vivid = ColorSettings()
+        vivid.saturation = 100
+        let strong = ColorParameters(vivid).apply((0.4, 0.3, 0.3))
+        let y2: Double = 0.2126 * 0.4 + 0.7152 * 0.3 + 0.0722 * 0.3
+        #expect(abs(strong.0 - (y2 + 2 * (0.4 - y2))) < 1e-12)
+        #expect(ColorParameters(vivid).apply((0.5, 0.5, 0.5)) == (0.5, 0.5, 0.5))
+        #expect(ColorParameters(ColorSettings()).isIdentity)
+    }
+
     @Test func srgbEncodeInvertsDecode() {
         for v in Self.ramp(513) { #expect(abs(FilmMath.srgbEncode(FilmMath.srgbDecode(v)) - v) < 1e-12) }
     }
@@ -258,6 +305,33 @@ struct ToneTests {
         return cases
     }
 
+    /// Tone cases with neutral colour, then colour cases (step D).
+    static var developCases: [(ToneSettings, ColorSettings)] {
+        var cases: [(ToneSettings, ColorSettings)] = toneCases.map { (tones: ToneSettings) -> (ToneSettings, ColorSettings) in
+            (tones, ColorSettings())
+        }
+        func with(_ change: (inout ColorSettings) -> Void) {
+            var color = ColorSettings()
+            change(&color)
+            cases.append((ToneSettings(), color))
+        }
+        with { $0.global = PrinterPoints(cyan: 3, magenta: -2, yellow: 5) }
+        with { $0.shadows = PrinterPoints(cyan: -8, magenta: 4, yellow: 0) }
+        with { $0.midtones = PrinterPoints(cyan: 0, magenta: 6.5, yellow: -3) }
+        with { $0.highlights = PrinterPoints(cyan: 10, magenta: 0, yellow: -10) }
+        with { $0.saturation = -100 }
+        with { $0.saturation = 60 }
+        var tones = ToneSettings()
+        tones.rendering = .contrasted
+        tones.softHighlights = true
+        var color = ColorSettings()
+        color.global = PrinterPoints(cyan: -20, magenta: 20, yellow: 1)
+        color.midtones = PrinterPoints(cyan: 2, magenta: 2, yellow: 2)
+        color.saturation = 35
+        cases.append((tones, color))
+        return cases
+    }
+
     /// The GPU and the CPU reference agree within 2 steps of 16 bits for every
     /// tone setting and film type (plan of lot 3b).
     @Test(.enabled(if: RenderEngine.shared != nil, "no Metal device"))
@@ -265,13 +339,13 @@ struct ToneTests {
         let engine = try #require(RenderEngine.shared)
         let image = RenderEngineTests.noise(width: 257, height: 131, seed: 11)
         for measures in RenderEngineTests.modes {
-            for tones in Self.toneCases {
-                let parameters = measures.developed(tones)
+            for (tones, color) in Self.developCases {
+                let parameters = measures.developed(tones, color: color)
                 let gpu = try #require(engine.convert(image.samples, parameters: parameters))
                 let cpu = ConversionCPU.render(image, parameters: parameters).samples
                 var worst = 0
                 for (a, b) in zip(gpu, cpu) { worst = max(worst, abs(Int(a) - Int(b))) }
-                #expect(worst <= 2, "\(measures.mode), \(tones): \(worst) steps")
+                #expect(worst <= 2, "\(measures.mode), \(tones), \(color): \(worst) steps")
             }
         }
     }

@@ -311,6 +311,23 @@ struct DevelopUndoTests {
         #expect(abs(back.low - auto.low) < 1e-9 && model.toneSettings.window == nil && model.toneSettings.density == 0)
     }
 
+    /// Step D: the colour reaches the parameters the screen and the export share.
+    @Test func colourReachesTheParameters() async throws {
+        let (model, defaults, suite) = try model()
+        defer { defaults.removePersistentDomain(forName: suite) }
+        model.startPreview()
+        await model.session.waitUntilIdle()
+        model.refreshImage()
+        model.setFilmType(.colorNegative)
+        #expect(model.conversionParameters().color.isIdentity)
+        var color = model.colorSettings
+        color.global.cyan = 4
+        color.saturation = -50
+        model.setColor(color, actionName: "Cyan")
+        let parameters: ConversionParameters = model.conversionParameters()
+        #expect(parameters.color == ColorParameters(color) && parameters.color.global[0] == 4)
+    }
+
     /// Without a converted image, Auto does nothing (its button is disabled).
     @Test func autoNeedsAConversion() throws {
         let (model, defaults, suite) = try model()

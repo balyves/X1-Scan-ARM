@@ -1783,6 +1783,8 @@ public final class AppModel {
         var conversion: ConversionSettings?
         /// The tones applied after the conversion (lot 3b); neutral without a conversion.
         var tones: ToneSettings
+        /// The colour after the tones (lot 3b, step D); neutral without a conversion.
+        var color: ColorSettings
         var frame: PixelRect?
         /// The pyramid level; -1 before the pyramid exists.
         var level: Int
@@ -2139,10 +2141,10 @@ public final class AppModel {
     func conversionParameters() -> ConversionParameters {
         guard let conversion = activeConversion, let image = currentImage else { return .off }
         let key = ParametersKey(revision: imageRevision, conversion: conversion, frame: analysisFrame)
-        if let cache = parametersCache, cache.key == key { return cache.parameters.developed(recipe.appliedTones) }
+        if let cache = parametersCache, cache.key == key { return cache.parameters.developed(recipe.appliedTones, color: recipe.appliedColor) }
         let parameters = ConversionAnalysis.parameters(for: image.exportImage, settings: conversion, frame: key.frame)
         parametersCache = (key, parameters)
-        return parameters.developed(recipe.appliedTones)
+        return parameters.developed(recipe.appliedTones, color: recipe.appliedColor)
     }
 
     /// The measured parameters of the image shown, with its tones, only when
@@ -2153,7 +2155,7 @@ public final class AppModel {
         guard let conversion = activeConversion else { return nil }
         let key = ParametersKey(revision: imageRevision, conversion: conversion, frame: analysisFrame)
         guard let cache = parametersCache, cache.key == key else { return nil }
-        return cache.parameters.developed(recipe.appliedTones)
+        return cache.parameters.developed(recipe.appliedTones, color: recipe.appliedColor)
     }
 
     /// Develop › Tones › Range (lot 3b, step C): the density window printed,
@@ -2203,7 +2205,9 @@ public final class AppModel {
         let pyramid = pyramidCache?.revision == revision ? pyramidCache?.pyramid : nil
         let level = conversion == nil ? 0 : (pyramid?.levelIndex(forScale: scale) ?? -1)
         let tones = conversion == nil ? ToneSettings.neutral : recipe.appliedTones
-        let key = DisplayKey(revision: revision, conversion: conversion, tones: tones, frame: frame, level: level)
+        let color = conversion == nil ? ColorSettings.neutral : recipe.appliedColor
+        let key = DisplayKey(revision: revision, conversion: conversion, tones: tones, color: color, frame: frame,
+                             level: level)
         guard key != displayedKey else { return }
         displayedKey = key
         renderTask?.cancel()
@@ -2226,7 +2230,7 @@ public final class AppModel {
                 let levels = pyramid ?? ImagePyramid(full)
                 let index = levels.levelIndex(forScale: scale)
                 let level = levels.levels[index]
-                let converted = Conversion.render(level, parameters: parameters.developed(tones))
+                let converted = Conversion.render(level, parameters: parameters.developed(tones, color: color))
                 let factor = (Double(full.width) / Double(level.width), Double(full.height) / Double(level.height))
                 return DisplayRender(image: DisplayImage.make(from: converted).map(SendableImage.init), factor: factor,
                                      pyramid: levels, parameters: parameters, level: index)

@@ -205,3 +205,63 @@ extension FilmMath {
         return x <= 0.003_130_8 ? x * 12.92 : 1.055 * pow(x, 1 / 2.4) - 0.055
     }
 }
+
+/// What the colour needs per pixel (lot 3b, step D), resolved once: the
+/// C/M/J points per channel (cyan acts on red, magenta on green, yellow on
+/// blue), global and per range, and the saturation's factor. Applied on
+/// linear light after the tones (docs/decisions.md, "Lot 3b: tones and
+/// colour").
+public struct ColorParameters: Sendable, Hashable {
+    /// Points per channel R, G, B.
+    public var global: [Double] = [0, 0, 0]
+    public var shadows: [Double] = [0, 0, 0]
+    public var midtones: [Double] = [0, 0, 0]
+    public var highlights: [Double] = [0, 0, 0]
+    /// 1 + saturation / 100: 0 grey, 1 unchanged, 2 twice the chroma.
+    public var saturationFactor: Double = 1
+
+    public init() {}
+
+    public init(_ color: ColorSettings) {
+        func points(_ p: PrinterPoints) -> [Double] { [p.cyan, p.magenta, p.yellow] }
+        global = points(color.global)
+        shadows = points(color.shadows)
+        midtones = points(color.midtones)
+        highlights = points(color.highlights)
+        saturationFactor = 1 + color.saturation / 100
+    }
+
+    public static let identity = ColorParameters()
+
+    public var isIdentity: Bool { self == .identity }
+
+    /// Rec. 709 luminance weights of linear light (the neutral axis of the saturation, and the range's v).
+    public static let luminance = (0.2126, 0.7152, 0.0722)
+
+    /// The weights of the three ranges at the encoded value v (0 black, 1
+    /// white): shadows cos²(πv) on 0…0.5, midtones sin²(πv), highlights
+    /// cos²(πv) on 0.5…1; they add up to 1.
+    @inline(__always)
+    public static func rangeWeights(_ v: Double) -> (shadows: Double, midtones: Double, highlights: Double) {
+        let x = min(max(v, 0), 1)
+        let c = cos(Double.pi * x), s = sin(Double.pi * x)
+        return x <= 0.5 ? (c * c, s * s, 0) : (0, s * s, c * c)
+    }
+
+    /// A pixel's linear light with the colour applied (CPU reference of the kernel).
+    public func apply(_ light: (Double, Double, Double)) -> (Double, Double, Double) {
+        guard !isIdentity else { return light }
+        let y = Self.luminance.0 * light.0 + Self.luminance.1 * light.1 + Self.luminance.2 * light.2
+        let w = Self.rangeWeights(FilmMath.srgbEncode(y))
+        var out = [light.0, light.1, light.2]
+        for c in 0..<3 {
+            let points = global[c] + w.shadows * shadows[c] + w.midtones * midtones[c] + w.highlights * highlights[c]
+            out[c] = min(out[c] * pow(10, -DevelopRanges.pointDensity * points), 1)
+        }
+        if saturationFactor != 1 {
+            let grey = Self.luminance.0 * out[0] + Self.luminance.1 * out[1] + Self.luminance.2 * out[2]
+            for c in 0..<3 { out[c] = min(max(grey + saturationFactor * (out[c] - grey), 0), 1) }
+        }
+        return (out[0], out[1], out[2])
+    }
+}

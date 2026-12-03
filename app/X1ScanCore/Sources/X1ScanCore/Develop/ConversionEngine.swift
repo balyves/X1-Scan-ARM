@@ -24,6 +24,8 @@ public struct ConversionParameters: Sendable, Hashable {
     public var high: [Double]
     /// The tones after the conversion (lot 3b); identity: lot 3a's rendering.
     public var tones = ToneParameters.identity
+    /// The colour after the tones (lot 3b, step D); identity: none.
+    public var color = ColorParameters.identity
     /// The working values Auto measured them on (lot 3b, step C): the clipped
     /// shares of a density window are read from them. Nil: not measured.
     public var histograms: LevelHistograms?
@@ -39,11 +41,12 @@ public struct ConversionParameters: Sendable, Hashable {
 
     /// These measures with `tones` applied (lot 3b): the density window
     /// chosen (step C), then moved by Density, the tones' parameters set.
-    public func developed(_ tones: ToneSettings) -> ConversionParameters {
+    public func developed(_ tones: ToneSettings, color: ColorSettings = .neutral) -> ConversionParameters {
         guard mode != .off else { return self }
         let windowed = tones.window.map { self.windowed($0) } ?? self
         var developed = windowed.shifted(density: tones.density)
         developed.tones = ToneParameters(tones)
+        developed.color = ColorParameters(color)
         return developed
     }
 
@@ -168,7 +171,7 @@ public struct ConversionParameters: Sendable, Hashable {
             default: out.2 = value
             }
         }
-        return out
+        return color.apply(out)
     }
 
     /// One channel's stretched value `n` (0…1) to linear light: lot 3a's

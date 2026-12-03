@@ -2571,6 +2571,16 @@ is never written again.
   per channel, kept with the measures), the pixels beyond the window's
   ends, or beyond the knees when softened; the channel most clipped.
   Exposure's clip and Whites/Blacks are not counted (they act after).
+- **Colour, step D1** (2026-12-03): on linear light, after the midtones
+  (the order above), in the same kernel and its CPU reference
+  (`ColorParameters`). Per channel, points P = global + w_s·shadows +
+  w_m·midtones + w_h·highlights, the weights taken at v = the sRGB
+  encoding of the pixel's Rec. 709 luminance (one v per pixel, so that a
+  range does not split a colour); light × 10^(−0.025·P), clipped at 1
+  (cyan on red, magenta on green, yellow on blue). Then the saturation
+  around the luminance: Y + (1 + s/100)·(L − Y), clipped to 0…1 (−100:
+  grey; neutrals never move). A B&W negative takes the colour too (a
+  tint).
 - **Neutral grey pipette** (question 4): key N (neutral, the same letter
   in French and English).
 - **Layout** (question 5): Develop holds Conversion, Tones (the density
