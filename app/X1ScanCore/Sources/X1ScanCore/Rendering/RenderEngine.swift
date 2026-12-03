@@ -81,6 +81,8 @@ public final class RenderEngine: @unchecked Sendable {
         encoder.setBuffer(output, offset: 0, index: 1)
         encoder.setBytes(&uniforms, length: MemoryLayout<Uniforms>.stride, index: 2)
         // The curve's table (4 096 floats, 16 KiB: more than setBytes takes, so a buffer).
+        // The kernel reads `ToneCurve.size` values: any other table goes to the CPU reference.
+        if let curve = tones.curve, curve.count != ToneCurve.size { return nil }
         let curve = tones.curve ?? [0, 1]
         guard let table = curve.withUnsafeBytes({ device.makeBuffer(bytes: $0.baseAddress!, length: $0.count,
                                                                      options: .storageModeShared) }) else { return nil }

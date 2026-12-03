@@ -204,6 +204,12 @@ older ones in `docs/protocol.md` §1-§11 are still to be added.
   XMP fields opened in Camera Raw. Settle: open a new master in Camera
   Raw, then change the Workflow Options resolution and see whether the
   value shown in Photoshop follows.
+- The X1's data is linear in transmission, so the masters' LinearRaw is
+  right (decisions.md, "Lot 3b, step B3"). Known: FlexColor sends the X1
+  no table or LUT [confirmed]; its TIFF follows a slope of about 0.5 in
+  log against our flat-fielded data. Missing: the sensor's or firmware's
+  own response. Settle: a step wedge of known densities scanned to a
+  master with X1 Scan.
 
 ## Export (lot 2)
 

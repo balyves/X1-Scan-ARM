@@ -21,8 +21,10 @@ Readable with `tifffile` (Python).
 - **IFD 0's pixels are encoded with the `Gamma` setting**: a value v holds
   a transmission of about v^Gamma **[hypothesis]** (docs/hypotheses.md).
   X1 Scan undoes it at opening (v ↦ v^Gamma); without the key, the pixels
-  are taken as linear. The data the X1 sends is linear: FlexColor sends it
-  no table or curve (only 0xF0, SET WINDOW and 0xE4 carry data in every
-  capture, protocol.md §4) **[confirmed]**, and its TIFF against our
-  flat-fielded data follows a slope of about 0.5 in log (protocol.md §10):
-  the gamma is FlexColor's, applied when it writes the 3F.
+  are taken as linear. FlexColor sends the X1 no table or curve (only
+  0xF0, SET WINDOW and 0xE4 carry data in every capture, protocol.md §4)
+  **[confirmed]**; that the X1's data is linear in transmission, and the
+  gamma FlexColor's, applied when it writes the 3F, is a **[hypothesis]**
+  (its TIFF against our flat-fielded data follows a slope of about 0.5 in
+  log, protocol.md §10, which does not exclude a response of the sensor
+  or the firmware; docs/hypotheses.md).

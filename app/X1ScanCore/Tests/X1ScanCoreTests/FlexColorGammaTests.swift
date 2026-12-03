@@ -85,7 +85,10 @@ struct FlexColorGammaTests {
         let opened = try OpenedImage.read(encoded)
         #expect(opened.sourceGamma == 2 && opened.recipe.sourceGamma == 2)
         let g = opened.image.corrected
-        #expect(abs(Int(g[2 * 3 + 1]) - 16_384) <= 1 && g[3 * 3] == 65_535 && abs(Int(g[3]) - 4_096) <= 1)
+        let middle: Int = Int(g[2 * 3 + 1]), quarter: Int = Int(g[3])
+        #expect(abs(middle - 16_384) <= 1)
+        #expect(g[3 * 3] == 65_535)
+        #expect(abs(quarter - 4_096) <= 1)
         // Without the setting: as stored.
         let linear = folder.appending(path: "linear 001.fff")
         try Self.threeF(width: 2, height: 1, values: [16_384, 32_768], settings: nil).write(to: linear)

@@ -2576,10 +2576,12 @@ User's decisions of 2026-11-30, after the measures of step A
 
 - **Masters are not touched**: FlexColor sends the X1 no gamma table or
   LUT (in the 18 captured sequences, only 0xF0, SET WINDOW and 0xE4 carry
-  data; no 0x2A, 0x55, 0x3B or 0xD0) **[confirmed]**, and its TIFF follows
-  a slope of about 0.5 in log against our flat-fielded data (protocol.md
-  §10): the X1's data is linear and the masters' LinearRaw is right; the
-  gamma is FlexColor's, applied when it writes a 3F.
+  data; no 0x2A, 0x55, 0x3B or 0xD0) **[confirmed]**. That the X1's data
+  is linear, the masters' LinearRaw right and the gamma FlexColor's,
+  applied when it writes a 3F, is a **[hypothesis]** (docs/hypotheses.md):
+  its TIFF follows a slope of about 0.5 in log against our flat-fielded
+  data (protocol.md §10), which a response of the sensor or the firmware
+  would not contradict.
 - **Opening a 3F**: the key `Gamma` of the settings plist (tag 50457) is
   read, the first one in the document, a `<real>` or an `<integer>`
   within 1…3; the pixels are linearised (v ↦ v^Gamma, a table of 65 536

@@ -23,7 +23,7 @@ import X1ScanCore
 ///                                (needs -X1ScanAutoPreview YES)
 ///   -X1ScanTool <tool>           select a tool: hand, zoom, crop, straighten (lot 1)
 ///   -X1ScanAngle <degrees>       fine angle, after the crop demo (lot 1)
-///   -X1ScanTab <tab>             show a panel tab: prepare, scan, develop, output (lot 1b, 3a)
+///   -X1ScanTab <tab>             show a panel tab: prepare, develop, output (lot 1b, 3a; Scan in Prepare since 2026-12-02)
 ///   -X1ScanOpen <path>           open a master DNG or a 3F first, read only (lot 3a)
 ///   -X1ScanFilm <type>           then convert it: positive, colorNegative, blackAndWhiteNegative (lot 3a);
 ///                                without -X1ScanOpen, the preview once received

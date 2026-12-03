@@ -1391,8 +1391,10 @@ MMEL2). Registry listings read only, kept outside the repository.
 ## 2026-11-30: lot 3b, step B3 (gamma of 3F files)
 
 - FlexColor sends the X1 no gamma table or LUT (only 0xF0, SET WINDOW and
-  0xE4 carry data in the 18 captures) **[confirmed]**: the masters'
-  LinearRaw is right, nothing changed in their writing.
+  0xE4 carry data in the 18 captures) **[confirmed]**; that the masters'
+  LinearRaw is therefore right is a [hypothesis] (x1-reviewer, 2026-12-03:
+  the sensor or the firmware may have a response of their own; a step
+  wedge would settle it). Nothing changed in their writing.
 - Opening a 3F now reads its `Gamma` setting (2 in thirteen of the user's
   files, 2.27 in one) and linearises the pixels; the recipe records it,
   Information › Scan exposure (renamed from Exposure) shows it.

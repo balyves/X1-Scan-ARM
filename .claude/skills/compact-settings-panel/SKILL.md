@@ -9,8 +9,8 @@ The panel on the right of the main window holds the scan and export
 settings. It is a working tool used for hours: dense, quiet and aligned, with
 every number readable and editable in one place. These rules apply to every
 section of the panel. Since lot 1b the panel is, top to bottom: a tab bar
-(Prepare: Original, Framing, Scan; Develop: Conversion, Tones, since lot
-3a; Output: Output; the Scan tab became Prepare's last section on
+(Prepare: Original, Framing, Scan; Develop: Conversion since lot 3a,
+Tones since lot 3b; Output: Output; the Scan tab became Prepare's last section on
 2026-12-02), the tab's
 sections, the Information area common to every tab (Histogram, Scan exposure),
 and the Preview, Scan and Export buttons (Export since lot 2).
