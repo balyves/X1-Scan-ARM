@@ -23,6 +23,8 @@ import X1ScanCore
 ///                                (needs -X1ScanAutoPreview YES)
 ///   -X1ScanTool <tool>           select a tool: hand, zoom, crop, straighten (lot 1)
 ///   -X1ScanAngle <degrees>       fine angle, after the crop demo (lot 1)
+///   -X1ScanFold <sections>       fold these panel sections, e.g. 'conversion,tones' (lot 3b; saved
+///                                with the panel layout, as -X1ScanTab)
 ///   -X1ScanTab <tab>             show a panel tab: prepare, develop, output (lot 1b, 3a; Scan in Prepare since 2026-12-02)
 ///   -X1ScanOpen <path>           open a master DNG or a 3F first, read only (lot 3a)
 ///   -X1ScanFilm <type>           then convert it: positive, colorNegative, blackAndWhiteNegative (lot 3a);
@@ -102,6 +104,9 @@ enum DebugSnapshot {
         if arguments.bool(forKey: "X1ScanMirror") { model.mirrorHorizontally() }
         if arguments.bool(forKey: "X1ScanZones") { model.showsExposureZones = true }
         if let tab = arguments.string(forKey: "X1ScanTab").flatMap(PanelTab.init(rawValue:)) { model.panel.select(tab) }
+        for name in (arguments.string(forKey: "X1ScanFold") ?? "").split(separator: ",") {
+            if let section = PanelSection(rawValue: String(name)) { model.panel.setFolded(section, true) }
+        }
         if arguments.object(forKey: "X1ScanPanelWidth") != nil { model.panel.setWidth(arguments.double(forKey: "X1ScanPanelWidth")) }
         if let aspect = arguments.string(forKey: "X1ScanAspect") {
             let parts = aspect.split(separator: ":").compactMap { Double($0) }

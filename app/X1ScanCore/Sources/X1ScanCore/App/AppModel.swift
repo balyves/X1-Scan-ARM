@@ -1928,6 +1928,10 @@ public final class AppModel {
         changeDevelop(to: state, actionName: actionName)
     }
 
+    /// The range Develop › Colour's C/M/J sliders show (step D2): the
+    /// panel's choice, not the recipe's; Global at launch.
+    public var colorRange: ColorRange = .global
+
     /// Develop › Colour, undone as `setTones` is.
     public func setColor(_ color: ColorSettings, actionName: String? = nil) {
         var state = developState

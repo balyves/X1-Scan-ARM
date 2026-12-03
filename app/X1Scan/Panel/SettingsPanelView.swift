@@ -67,6 +67,7 @@ struct SettingsPanelView: View {
         case .scan: plain(section) { ScanSection(model: model) }
         case .conversion: plain(section) { ConversionSection(model: model) }
         case .tones: TonesPanelSection(model: model)
+        case .color: ColorPanelSection(model: model)
         case .exposure: plain(section) { ExposureSection(model: model) }
         case .histogram: plain(section) { HistogramView(model: model) }
         case .output: plain(section) { OutputSection(model: model) }
@@ -111,6 +112,20 @@ private struct TonesPanelSection: View {
             ToneSection(model: model)
         } accessory: {
             ToneHeaderButtons(model: model)
+        }
+    }
+}
+
+/// Develop › Colour (lot 3b, step D2), with Reset in its title row.
+private struct ColorPanelSection: View {
+    @Bindable var model: AppModel
+
+    var body: some View {
+        CompactSection(Strings.panelSection(.color), summary: Strings.panelSummary(.color, model: model),
+                       foldTexts: Strings.foldTexts, isExpanded: model.panel.expansion(of: .color)) {
+            ColorSection(model: model)
+        } accessory: {
+            ColorHeaderButtons(model: model)
         }
     }
 }

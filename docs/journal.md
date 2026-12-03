@@ -1484,3 +1484,11 @@ MMEL2). Registry listings read only, kept outside the repository.
   conversion's kernel after the tones, with their CPU reference
   (`ColorParameters`); GPU within 2 steps of 16 bits. Formulas in
   decisions.md ("Colour, step D1"). No interface yet (D2).
+
+## 2026-12-03: lot 3b, step D2 (Develop › Colour)
+
+- Develop › Colour after Tones: the Balance menu (Global, Highlights,
+  Midtones, Shadows) chooses the range the Cyan, Magenta and Yellow
+  sliders show (printer points, ±20), then Saturation; Reset in the title
+  row; folded, Global's points, "ranges" and the saturation. Help page
+  color.md (FR/EN), in the home index with Density range (step C).

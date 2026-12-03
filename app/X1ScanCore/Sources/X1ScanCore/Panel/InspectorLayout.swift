@@ -12,6 +12,8 @@ public enum PanelSection: String, Sendable, Hashable, CaseIterable, Codable {
     case conversion
     /// Develop › Tones (lot 3b): exposure, rendering, density, contrast, highlights, shadows, whites, blacks, midtones.
     case tones
+    /// Develop › Colour (lot 3b, step D2): C/M/Y balance, saturation.
+    case color
     case histogram
     case exposure
     case output
@@ -43,7 +45,7 @@ public enum PanelTab: String, Sendable, Hashable, CaseIterable, Codable {
     public var sections: [PanelSection] {
         switch self {
         case .prepare: [.original, .framing, .scan]
-        case .develop: [.conversion, .tones]
+        case .develop: [.conversion, .tones, .color]
         case .output: [.output]
         }
     }

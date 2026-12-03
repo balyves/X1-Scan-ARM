@@ -11609,6 +11609,456 @@
           }
         }
       }
+    },
+    "panel.section.color": {
+      "comment": "Panel section (Develop tab): C/M/Y balance, saturation",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colour"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couleur"
+          }
+        }
+      }
+    },
+    "color.needConversion": {
+      "comment": "Develop panel, Colour section without a converted image: what to do",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Convert the image in Conversion to adjust the colour."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Convertissez l’image dans Conversion pour régler la couleur."
+          }
+        }
+      }
+    },
+    "color.balance": {
+      "comment": "Develop › Colour label: the menu of the range the C/M/J sliders act on",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balance"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balance"
+          }
+        }
+      }
+    },
+    "color.balance.help": {
+      "comment": "Tooltip of Develop › Colour › Balance",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The tones the cyan, magenta and yellow below act on: all of them, or the highlights, midtones or shadows only."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les tons sur lesquels agissent le cyan, le magenta et le jaune ci-dessous : tous, ou seulement les hautes lumières, les tons moyens ou les ombres."
+          }
+        }
+      }
+    },
+    "color.range.global": {
+      "comment": "Develop › Colour › Balance menu item: every tone",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Global"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Global"
+          }
+        }
+      }
+    },
+    "color.range.highlights": {
+      "comment": "Develop › Colour › Balance menu item",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Highlights"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hautes lumières"
+          }
+        }
+      }
+    },
+    "color.range.midtones": {
+      "comment": "Develop › Colour › Balance menu item",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Midtones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tons moyens"
+          }
+        }
+      }
+    },
+    "color.range.shadows": {
+      "comment": "Develop › Colour › Balance menu item",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shadows"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ombres"
+          }
+        }
+      }
+    },
+    "color.cyan": {
+      "comment": "Develop › Colour label: cyan printer points",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cyan"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cyan"
+          }
+        }
+      }
+    },
+    "color.magenta": {
+      "comment": "Develop › Colour label: magenta printer points",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magenta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magenta"
+          }
+        }
+      }
+    },
+    "color.yellow": {
+      "comment": "Develop › Colour label: yellow printer points",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yellow"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jaune"
+          }
+        }
+      }
+    },
+    "color.unit.points": {
+      "comment": "Unit of the C/M/J balance: printer points (1 point = 0.025 D)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pt"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pt"
+          }
+        }
+      }
+    },
+    "color.cyan.help": {
+      "comment": "Tooltip of Develop › Colour › Cyan",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Printer points of cyan (1 point = 0.025 D): more cyan takes red away; negative adds red."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Points de tireuse en cyan (1 point = 0,025 D) : plus de cyan retire du rouge ; en négatif, ajoute du rouge."
+          }
+        }
+      }
+    },
+    "color.magenta.help": {
+      "comment": "Tooltip of Develop › Colour › Magenta",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Printer points of magenta (1 point = 0.025 D): more magenta takes green away; negative adds green."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Points de tireuse en magenta (1 point = 0,025 D) : plus de magenta retire du vert ; en négatif, ajoute du vert."
+          }
+        }
+      }
+    },
+    "color.yellow.help": {
+      "comment": "Tooltip of Develop › Colour › Yellow",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Printer points of yellow (1 point = 0.025 D): more yellow takes blue away; negative adds blue."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Points de tireuse en jaune (1 point = 0,025 D) : plus de jaune retire du bleu ; en négatif, ajoute du bleu."
+          }
+        }
+      }
+    },
+    "color.saturation": {
+      "comment": "Develop › Colour label",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saturation"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saturation"
+          }
+        }
+      }
+    },
+    "color.saturation.help": {
+      "comment": "Tooltip of Develop › Colour › Saturation",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stronger or weaker colours around the grey of the same luminance: −100 gives black and white; greys do not move."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couleurs plus ou moins vives autour du gris de même luminance : −100 donne du noir et blanc ; les gris ne bougent pas."
+          }
+        }
+      }
+    },
+    "color.change.ranged": {
+      "comment": "Edit › Undo name of a C/M/J change in a range: the colour, then the range, e.g. “Cyan (Shadows)”",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        }
+      }
+    },
+    "color.reset": {
+      "comment": "VoiceOver label of the Reset button of Develop › Colour",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset Colour"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réinitialiser la couleur"
+          }
+        }
+      }
+    },
+    "color.reset.help": {
+      "comment": "Tooltip of the Reset button of Develop › Colour",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every colour setting back to neutral, in every range."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les réglages de couleur remis à neutre, dans toutes les plages."
+          }
+        }
+      }
+    },
+    "color.reset.action": {
+      "comment": "Edit menu: Undo Reset Colour",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset Colour"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réinitialiser la couleur"
+          }
+        }
+      }
+    },
+    "color.summary.neutral": {
+      "comment": "Develop › Colour folded: no colour setting",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neutral"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neutre"
+          }
+        }
+      }
+    },
+    "color.summary.points": {
+      "comment": "Develop › Colour folded: the global cyan, magenta, yellow points (initials in the language)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C %1$@ · M %2$@ · Y %3$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C %1$@ · M %2$@ · J %3$@"
+          }
+        }
+      }
+    },
+    "color.summary.ranges": {
+      "comment": "Develop › Colour folded: some range has its own points",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ranges"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "plages"
+          }
+        }
+      }
+    },
+    "color.summary.saturation": {
+      "comment": "Develop › Colour folded: the saturation, abbreviated",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sat. %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sat. %@"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

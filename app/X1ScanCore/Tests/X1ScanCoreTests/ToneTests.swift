@@ -257,6 +257,16 @@ struct ToneTests {
         #expect(ColorParameters(ColorSettings()).isIdentity)
     }
 
+    /// Step D2: each range's points read and written by `ColorSettings[range]`.
+    @Test func colorRangesAreReadAndWritten() {
+        var color = ColorSettings()
+        for (i, range) in ColorRange.allCases.enumerated() {
+            color[range] = PrinterPoints(cyan: Double(i + 1), magenta: 0, yellow: -1)
+        }
+        #expect(color.global.cyan == 1 && color.highlights.cyan == 2 && color.midtones.cyan == 3 && color.shadows.cyan == 4)
+        #expect(color[.shadows] == color.shadows && color[.global].yellow == -1)
+    }
+
     @Test func srgbEncodeInvertsDecode() {
         for v in Self.ramp(513) { #expect(abs(FilmMath.srgbEncode(FilmMath.srgbDecode(v)) - v) < 1e-12) }
     }
