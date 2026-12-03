@@ -24,6 +24,9 @@ public struct ConversionParameters: Sendable, Hashable {
     public var high: [Double]
     /// The tones after the conversion (lot 3b); identity: lot 3a's rendering.
     public var tones = ToneParameters.identity
+    /// The working values Auto measured them on (lot 3b, step C): the clipped
+    /// shares of a density window are read from them. Nil: not measured.
+    public var histograms: LevelHistograms?
 
     public init(mode: Mode, base: [Double] = [1, 1, 1], low: [Double] = [0, 0, 0], high: [Double] = [1, 1, 1],
                 tones: ToneParameters = .identity) {
@@ -34,13 +37,80 @@ public struct ConversionParameters: Sendable, Hashable {
         self.tones = tones
     }
 
-    /// These measures with `tones` applied (lot 3b): the window moved by
-    /// Density, the tones' parameters set.
+    /// These measures with `tones` applied (lot 3b): the density window
+    /// chosen (step C), then moved by Density, the tones' parameters set.
     public func developed(_ tones: ToneSettings) -> ConversionParameters {
         guard mode != .off else { return self }
-        var developed = shifted(density: tones.density)
+        let windowed = tones.window.map { self.windowed($0) } ?? self
+        var developed = windowed.shifted(density: tones.density)
         developed.tones = ToneParameters(tones)
         return developed
+    }
+
+    /// The neutral density window these levels print (lot 3b, step C): the
+    /// mean of the three channels' bounds, in D above the base for a
+    /// negative, in densities of the film for a positive (its white at the
+    /// lower density). Nil without a conversion.
+    public var densityWindow: DensityWindow? {
+        switch mode {
+        case .off:
+            return nil
+        case .positive:
+            let white = high.map { FilmMath.density(FilmMath.clampTransmission($0)) }
+            let black = low.map { FilmMath.density(FilmMath.clampTransmission($0)) }
+            return DensityWindow(low: Self.mean(white), high: Self.mean(black))
+        case .colorNegative, .blackAndWhiteNegative:
+            return DensityWindow(low: Self.mean(low), high: Self.mean(high))
+        }
+    }
+
+    /// These levels moved so that their neutral window is `window`, each
+    /// channel's offset from the neutral bounds kept (neutrality; plan of
+    /// lot 3b, question 3).
+    public func windowed(_ window: DensityWindow) -> ConversionParameters {
+        guard let current = densityWindow else { return self }
+        var moved = self
+        let dLow = window.low - current.low, dHigh = window.high - current.high
+        if mode == .positive {
+            // The lower density is the white (high transmission), the higher one the black.
+            moved.high = high.map { FilmMath.clampTransmission($0) * pow(10, -dLow) }
+            moved.low = low.map { FilmMath.clampTransmission($0) * pow(10, -dHigh) }
+        } else {
+            moved.low = low.map { $0 + dLow }
+            moved.high = high.map { $0 + dHigh }
+        }
+        return moved
+    }
+
+    /// The window `displayed` (Density included, as the two-handle slider
+    /// shows it) without Density's move: what the recipe keeps.
+    public func storedWindow(displayed: DensityWindow, density: Double) -> DensityWindow {
+        // A negative's window moves by +density; a positive's densities by −density (`shifted`).
+        let move = mode == .positive ? -density : density
+        return DensityWindow(low: displayed.low - move, high: displayed.high - move)
+    }
+
+    /// The shares of the analysis area's pixels clipped to black and to
+    /// white by these levels (lot 3b, step C), the channel most clipped;
+    /// with a soft toe or shoulder, only what lies beyond it. Nil when not
+    /// measured.
+    public var clippedShares: (black: Double, white: Double)? {
+        guard let histograms, histograms.total > 0, mode != .off else { return nil }
+        let soft = ToneParameters.softKnee
+        var black = 0.0, white = 0.0
+        for c in 0..<3 {
+            let span = max(high[c] - low[c], 1e-6)
+            let blackLimit = low[c] - (tones.softShadows ? soft * span : 0)
+            let whiteLimit = high[c] + (tones.softHighlights ? soft * span : 0)
+            let shares = histograms.shares(channel: c, below: blackLimit, above: whiteLimit)
+            black = max(black, shares.below)
+            white = max(white, shares.above)
+        }
+        return (black, white)
+    }
+
+    private static func mean(_ values: [Double]) -> Double {
+        values.isEmpty ? 0 : values.reduce(0, +) / Double(values.count)
     }
 
     /// The window moved by `density` D (Tones › Density, lot 3b): positive
@@ -90,7 +160,7 @@ public struct ConversionParameters: Sendable, Hashable {
         var out = (0.0, 0.0, 0.0)
         for c in 0..<3 {
             let span = max(high[c] - low[c], 1e-6)
-            let n = min(max((working(t, channel: c) - low[c]) / span, 0), 1)
+            let n = min(max(tones.softened((working(t, channel: c) - low[c]) / span), 0), 1)
             let value = toned(n)
             switch c {
             case 0: out.0 = value
@@ -217,10 +287,11 @@ public enum ConversionAnalysis {
         let film = filmArea(image, within: frame ?? PixelRect(x: 0, y: 0, width: image.width, height: image.height))
         let region = analysisRegion(width: image.width, height: image.height, frame: film,
                                     margin: settings.analysisMargin)
-        let levels = self.levels(image, parameters: parameters, region: region,
-                                 black: settings.blackPercentile, white: settings.whitePercentile)
+        let levels = measure(image, parameters: parameters, region: region,
+                             black: settings.blackPercentile, white: settings.whitePercentile)
         parameters.low = levels.low
         parameters.high = levels.high
+        parameters.histograms = levels.histograms
         return parameters
     }
 
@@ -317,6 +388,13 @@ public enum ConversionAnalysis {
     /// Per channel, the working values at the `black` and `white` percentiles of `region`.
     static func levels(_ image: RGB16Image, parameters: ConversionParameters, region: PixelRect,
                        black: Double, white: Double) -> (low: [Double], high: [Double]) {
+        let measured = measure(image, parameters: parameters, region: region, black: black, white: white)
+        return (measured.low, measured.high)
+    }
+
+    /// The levels and the histograms they come from (lot 3b, step C: the clipped shares).
+    static func measure(_ image: RGB16Image, parameters: ConversionParameters, region: PixelRect,
+                        black: Double, white: Double) -> (low: [Double], high: [Double], histograms: LevelHistograms?) {
         let range = range(parameters.mode)
         let width = range.upperBound - range.lowerBound
         var histograms = [[Int]](repeating: [Int](repeating: 0, count: bins), count: 3)
@@ -348,13 +426,13 @@ public enum ConversionAnalysis {
             }
         }
         var low = [0.0, 0.0, 0.0], high = [1.0, 1.0, 1.0]
-        guard count > 0 else { return (low, parameters.mode == .positive ? high : [2, 2, 2]) }
+        guard count > 0 else { return (low, parameters.mode == .positive ? high : [2, 2, 2], nil) }
         for c in 0..<3 {
             low[c] = percentile(histograms[c], total: count, fraction: black, range: range)
             high[c] = percentile(histograms[c], total: count, fraction: white, range: range)
             if high[c] - low[c] < 0.01 { high[c] = low[c] + 0.01 }
         }
-        return (low, high)
+        return (low, high, LevelHistograms(counts: histograms, total: count, range: range))
     }
 
     /// The value below which `fraction` of the counted values lie (the bin's centre).
@@ -390,5 +468,43 @@ public enum ConversionCPU {
             }
         }
         return RGB16Image(width: image.width, height: image.height, samples: out)
+    }
+}
+
+/// The histograms of the working values Auto measured (lot 3b, step C), per
+/// channel, over `range`: the clipped shares of a density window come from
+/// them without reading the image again. A class, shared by every copy of
+/// the parameters; equal when the counts are.
+public final class LevelHistograms: Sendable, Hashable {
+    public let counts: [[Int]]
+    public let total: Int
+    public let range: ClosedRange<Double>
+
+    public init(counts: [[Int]], total: Int, range: ClosedRange<Double>) {
+        self.counts = counts
+        self.total = total
+        self.range = range
+    }
+
+    /// The shares of the counted values of `channel` below `below` and above
+    /// `above` (each bin taken at its centre).
+    public func shares(channel: Int, below: Double, above: Double) -> (below: Double, above: Double) {
+        guard channel < counts.count, total > 0 else { return (0, 0) }
+        let bins = counts[channel]
+        let width = (range.upperBound - range.lowerBound) / Double(bins.count)
+        var under = 0, over = 0
+        for (bin, n) in bins.enumerated() where n > 0 {
+            let centre = range.lowerBound + (Double(bin) + 0.5) * width
+            if centre < below { under += n } else if centre > above { over += n }
+        }
+        return (Double(under) / Double(total), Double(over) / Double(total))
+    }
+
+    public static func == (a: LevelHistograms, b: LevelHistograms) -> Bool {
+        a === b || (a.total == b.total && a.range == b.range && a.counts == b.counts)
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(total)
     }
 }

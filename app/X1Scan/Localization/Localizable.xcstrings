@@ -11267,6 +11267,348 @@
           }
         }
       }
+    },
+    "tones.range": {
+      "comment": "Develop › Tones label: the two-handle slider of the density range printed",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Range"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dynamique"
+          }
+        }
+      }
+    },
+    "tones.range.help": {
+      "comment": "Tooltip of Develop › Tones › Range",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Densities printed from one end to the other, in D above the base (a positive: densities of the film); drag either end, or use ← → on a handle. Density moves both."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Densités imprimées d’un bout à l’autre, en D au-dessus de la base (un positif : densités du film) ; faites glisser l’un ou l’autre bout, ou ← → sur une poignée. Densité déplace les deux."
+          }
+        }
+      }
+    },
+    "tones.range.lower": {
+      "comment": "VoiceOver name of the lower handle of Develop › Tones › Range",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lower End"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borne basse"
+          }
+        }
+      }
+    },
+    "tones.range.upper": {
+      "comment": "VoiceOver name of the upper handle of Develop › Tones › Range",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upper End"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borne haute"
+          }
+        }
+      }
+    },
+    "tones.range.reset": {
+      "comment": "VoiceOver action of Develop › Tones › Range",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to Auto's Range"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revenir à la dynamique de l’Auto"
+          }
+        }
+      }
+    },
+    "tones.range.resetHelp": {
+      "comment": "Tooltip of the Range label of Develop › Tones",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Double-click to go back to Auto's range"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Double-clic : revenir à la dynamique de l’Auto"
+          }
+        }
+      }
+    },
+    "tones.clipped": {
+      "comment": "Develop › Tones label: shares of pixels clipped by the range",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clipped"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écrêtés"
+          }
+        }
+      }
+    },
+    "tones.clipped.value": {
+      "comment": "Develop › Tones › Clipped: the shares clipped to black and to white, e.g. “0.3 %”",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "black %1$@ · white %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "noir %1$@ · blanc %2$@"
+          }
+        }
+      }
+    },
+    "tones.clipped.help": {
+      "comment": "Tooltip of Develop › Tones › Clipped",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share of the analysis area's pixels the range clips to black and to white, in the channel most clipped; with soft ends, only what lies beyond them."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Part des pixels de la zone d’analyse que la dynamique écrête au noir et au blanc, dans le canal le plus écrêté ; avec des bouts adoucis, seulement ce qui est au-delà."
+          }
+        }
+      }
+    },
+    "tones.soften": {
+      "comment": "Develop › Tones label: the soft toe and shoulder checkboxes",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soften"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adoucir"
+          }
+        }
+      }
+    },
+    "tones.soften.help": {
+      "comment": "Tooltip of Develop › Tones › Soften",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rolls the ends of the range off instead of clipping them."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adoucit les bouts de la dynamique au lieu de les écrêter."
+          }
+        }
+      }
+    },
+    "tones.soften.shadows": {
+      "comment": "Develop › Tones › Soften checkbox: soft toe",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shadows"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ombres"
+          }
+        }
+      }
+    },
+    "tones.soften.highlights": {
+      "comment": "Develop › Tones › Soften checkbox: soft shoulder",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Highlights"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumières"
+          }
+        }
+      }
+    },
+    "tones.soften.shadows.help": {
+      "comment": "Tooltip of the Shadows checkbox of Develop › Tones › Soften",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soft toe: the shadows just beyond the range roll off into black instead of being clipped."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pied adouci : les ombres juste au-delà de la dynamique se fondent dans le noir au lieu d’être écrêtées."
+          }
+        }
+      }
+    },
+    "tones.soften.highlights.help": {
+      "comment": "Tooltip of the Highlights checkbox of Develop › Tones › Soften",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soft shoulder: the highlights just beyond the range roll off into white instead of being clipped."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Épaule adoucie : les hautes lumières juste au-delà de la dynamique se fondent dans le blanc au lieu d’être écrêtées."
+          }
+        }
+      }
+    },
+    "tones.range.help.now": {
+      "comment": "End of the tooltip of Develop › Tones › Range: the two ends, e.g. “0.32” and “2.61”",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Now %1$@ to %2$@ D."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actuellement de %1$@ à %2$@ D."
+          }
+        }
+      }
+    },
+    "tones.range.width": {
+      "comment": "VoiceOver, after a Range handle's value: “0.32 D, width 2.29 D”",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "width"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "largeur"
+          }
+        }
+      }
+    },
+    "tones.soften.shadows.name": {
+      "comment": "VoiceOver label and Edit › Undo name of the Shadows checkbox of Develop › Tones › Soften",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soften Shadows"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adoucir les ombres"
+          }
+        }
+      }
+    },
+    "tones.soften.highlights.name": {
+      "comment": "VoiceOver label and Edit › Undo name of the Highlights checkbox of Develop › Tones › Soften",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soften Highlights"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adoucir les hautes lumières"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

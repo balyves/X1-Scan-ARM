@@ -45,6 +45,25 @@ and the Preview, Scan and Export buttons (Export since lot 2).
   value and the field let go of the keyboard (the Angle row gives the
   keyboard back to the image); a plain `.onSubmit` around the row cannot
   move the keyboard away, the field's focus state takes it back.
+- `CompactRangeRow(range:geometry:keyStep:format:texts:…)` (lot 3b, step
+  C): a range on one row, on a slider row's grid: label (`labelWidth`), a
+  two-handle slider taking the remaining width, the range's width read
+  only in the `fieldWidth` column (digits trailing, `.monospacedDigit()`,
+  inset `fieldTextInset` like a field's digits), the unit in `unitWidth`.
+  The slider's bounds are fixed for an image, so that nothing moves under
+  the pointer; the ends stay inside them, at least `minimumWidth` apart,
+  on the step (`CompactRangeGeometry`, in `Panel/`, tested). A press on
+  the track takes the nearer handle (the lower one left of overlapping
+  handles) and keeps where a handle was taken. A double-click on the
+  label restores the default range; the label's tooltip says which; the
+  same named action for VoiceOver. Each handle takes the keyboard focus
+  (← →, its outline in the accent colour) and is an adjustable element
+  with its name, its value and unit, and the width. The slider's tooltip
+  gives both ends. Colours: track `.quaternary`, selected range
+  `accentColor` (`secondary` disabled), handle opaque (window background
+  under `controlColor`) with a `secondary` outline. Sizes in
+  `CompactPanelMetrics` (`rangeThumbSize`, `rangeTrackHeight`); texts from
+  `Strings` through `CompactRangeRow.Texts`.
 - `CompactInfoRow(label, value:help:)`: a read-only value on one row.
 - `CompactControlRow(label, help:) { … }`: a choice or an action on one row,
   the control across the whole control column.

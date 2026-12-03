@@ -166,6 +166,76 @@ extension Strings {
     }
 }
 
+/// The density window of Develop › Tones (lot 3b, step C).
+extension Strings {
+    static var toneRange: String {
+        String(localized: "tones.range", defaultValue: "Range", comment: "Develop › Tones label: the two-handle slider of the density range printed")
+    }
+    /// The tooltip, with the ends shown when known.
+    static func toneRangeHelp(_ ends: (low: String, high: String)?) -> String {
+        let base = String(localized: "tones.range.help", defaultValue: "Densities printed from one end to the other, in D above the base (a positive: densities of the film); drag either end, or use ← → on a handle. Density moves both.", comment: "Tooltip of Develop › Tones › Range")
+        guard let ends else { return base }
+        let now = String(localized: "tones.range.help.now", defaultValue: "Now \(ends.low) to \(ends.high) D.", comment: "End of the tooltip of Develop › Tones › Range: the two ends, e.g. “0.32” and “2.61”")
+        return base + " " + now
+    }
+    static var toneRangeWidth: String {
+        String(localized: "tones.range.width", defaultValue: "width", comment: "VoiceOver, after a Range handle's value: “0.32 D, width 2.29 D”")
+    }
+    static var toneRangeLower: String {
+        String(localized: "tones.range.lower", defaultValue: "Lower End", comment: "VoiceOver name of the lower handle of Develop › Tones › Range")
+    }
+    static var toneRangeUpper: String {
+        String(localized: "tones.range.upper", defaultValue: "Upper End", comment: "VoiceOver name of the upper handle of Develop › Tones › Range")
+    }
+    static var toneRangeReset: String {
+        String(localized: "tones.range.reset", defaultValue: "Back to Auto's Range", comment: "VoiceOver action of Develop › Tones › Range")
+    }
+    static var toneRangeResetHelp: String {
+        String(localized: "tones.range.resetHelp", defaultValue: "Double-click to go back to Auto's range", comment: "Tooltip of the Range label of Develop › Tones")
+    }
+    static var toneClipped: String {
+        String(localized: "tones.clipped", defaultValue: "Clipped", comment: "Develop › Tones label: shares of pixels clipped by the range")
+    }
+    static func toneClippedValue(_ shares: (black: Double, white: Double)?) -> String {
+        guard let shares else { return "—" }
+        let black = clippedPercent(shares.black), white = clippedPercent(shares.white)
+        return String(localized: "tones.clipped.value", defaultValue: "black \(black) · white \(white)", comment: "Develop › Tones › Clipped: the shares clipped to black and to white, e.g. “0.3 %”")
+    }
+    /// A share as a percentage, to the tenth (to the hundredth below 1 %).
+    static func clippedPercent(_ fraction: Double) -> String {
+        let percent = fraction * 100
+        let digits = percent > 0 && percent < 1 ? 2 : 1
+        return "\(percent.formatted(.number.precision(.fractionLength(digits)).grouping(.never)))\u{00A0}%"
+    }
+    static var toneClippedHelp: String {
+        String(localized: "tones.clipped.help", defaultValue: "Share of the analysis area's pixels the range clips to black and to white, in the channel most clipped; with soft ends, only what lies beyond them.", comment: "Tooltip of Develop › Tones › Clipped")
+    }
+    static var toneSoften: String {
+        String(localized: "tones.soften", defaultValue: "Soften", comment: "Develop › Tones label: the soft toe and shoulder checkboxes")
+    }
+    static var toneSoftenHelp: String {
+        String(localized: "tones.soften.help", defaultValue: "Rolls the ends of the range off instead of clipping them.", comment: "Tooltip of Develop › Tones › Soften")
+    }
+    static var toneSoftShadows: String {
+        String(localized: "tones.soften.shadows", defaultValue: "Shadows", comment: "Develop › Tones › Soften checkbox: soft toe")
+    }
+    static var toneSoftHighlights: String {
+        String(localized: "tones.soften.highlights", defaultValue: "Highlights", comment: "Develop › Tones › Soften checkbox: soft shoulder")
+    }
+    static var toneSoftShadowsName: String {
+        String(localized: "tones.soften.shadows.name", defaultValue: "Soften Shadows", comment: "VoiceOver label and Edit › Undo name of the Shadows checkbox of Develop › Tones › Soften")
+    }
+    static var toneSoftHighlightsName: String {
+        String(localized: "tones.soften.highlights.name", defaultValue: "Soften Highlights", comment: "VoiceOver label and Edit › Undo name of the Highlights checkbox of Develop › Tones › Soften")
+    }
+    static var toneSoftShadowsHelp: String {
+        String(localized: "tones.soften.shadows.help", defaultValue: "Soft toe: the shadows just beyond the range roll off into black instead of being clipped.", comment: "Tooltip of the Shadows checkbox of Develop › Tones › Soften")
+    }
+    static var toneSoftHighlightsHelp: String {
+        String(localized: "tones.soften.highlights.help", defaultValue: "Soft shoulder: the highlights just beyond the range roll off into white instead of being clipped.", comment: "Tooltip of the Highlights checkbox of Develop › Tones › Soften")
+    }
+}
+
 /// What Auto did, in the status bar for a few seconds (user's request of 2026-12-02).
 extension Strings {
     /// A fraction as a percentage with up to three decimals, e.g. “0.1 %”.

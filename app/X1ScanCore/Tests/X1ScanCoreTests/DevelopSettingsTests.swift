@@ -263,6 +263,54 @@ struct DevelopUndoTests {
         #expect(model.recipe == undone && undo.undoActionName != "Auto Percentiles")
     }
 
+    /// Step C: the two-handle slider sets the window shown (Density
+    /// included); the recipe keeps it without; the clipped shares follow;
+    /// one Undo step; Auto puts Auto's window back.
+    @Test func densityWindowIsShownSetAndUndone() async throws {
+        let (model, defaults, suite) = try model()
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let undo = undoManager(model)
+        #expect(model.densityWindowShown == nil, "no conversion")
+        model.startPreview()
+        await model.session.waitUntilIdle()
+        model.refreshImage()
+        model.setFilmType(.colorNegative)
+        _ = model.conversionParameters()  // measured, as the display's task does
+        let auto = try #require(model.densityWindowShown)
+        let autoClip = try #require(model.densityClipping)
+        let bounds = try #require(model.densityRangeBounds)
+        let margin: Double = max(auto.width, 0.5)
+        let limits = DensityWindow.limits
+        let lowest: Double = max(auto.low - margin, limits.lowerBound)
+        let highest: Double = min(auto.high + margin, limits.upperBound)
+        #expect(bounds.lowerBound <= lowest + 1e-9 && bounds.upperBound >= highest - 1e-9, "\(bounds) \(auto)")
+        let tenthLow: Double = bounds.lowerBound * 10, tenthHigh: Double = bounds.upperBound * 10
+        #expect(abs(tenthLow - tenthLow.rounded()) < 1e-9 && abs(tenthHigh - tenthHigh.rounded()) < 1e-9, "to the tenth")
+        var tones = model.toneSettings
+        tones.density = 0.1
+        step(undo) { model.setTones(tones, actionName: "Density") }
+        let moved = try #require(model.densityWindowShown)
+        #expect(abs(moved.low - auto.low - 0.1) < 1e-9 && abs(moved.high - auto.high - 0.1) < 1e-9,
+                "Density moves both handles")
+        let wider = DensityWindow(low: moved.low - 0.3, high: moved.high + 0.3)
+        step(undo) { model.setDensityWindow(shown: wider, actionName: "Range") }
+        let shown = try #require(model.densityWindowShown)
+        #expect(abs(shown.low - wider.low) < 1e-9 && abs(shown.high - wider.high) < 1e-9)
+        let reach = try #require(model.densityRangeBounds)
+        #expect(reach.lowerBound <= shown.low && reach.upperBound >= shown.high, "the bounds hold the window shown")
+        let stored = try #require(model.toneSettings.window)
+        #expect(abs(stored.low - (auto.low - 0.3)) < 1e-9, "kept without Density")
+        let clip = try #require(model.densityClipping)
+        #expect(clip.black <= autoClip.black && clip.white <= autoClip.white, "a wider window clips less")
+        #expect(undo.undoActionName == "Range")
+        undo.undo()
+        #expect(model.toneSettings.window == nil && model.toneSettings.density == 0.1)
+        undo.redo()
+        step(undo) { model.autoTones(actionName: "Auto Tones") }
+        let back = try #require(model.densityWindowShown)
+        #expect(abs(back.low - auto.low) < 1e-9 && model.toneSettings.window == nil && model.toneSettings.density == 0)
+    }
+
     /// Without a converted image, Auto does nothing (its button is disabled).
     @Test func autoNeedsAConversion() throws {
         let (model, defaults, suite) = try model()

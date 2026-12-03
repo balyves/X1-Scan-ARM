@@ -51,6 +51,10 @@ public final class RenderEngine: @unchecked Sendable {
         var hasCurve: Int32 = 0
         var exposureGain: Float = 1
         var midtoneExponent: Float = 1
+        /// Soft toe and shoulder (lot 3b, step C), and the knee's half width.
+        var softShadows: Int32 = 0
+        var softHighlights: Int32 = 0
+        var softKnee: Float = 0
     }
 
     /// `samples` (RGB 16-bit, interleaved) converted; nil if the GPU could not
@@ -75,7 +79,9 @@ public final class RenderEngine: @unchecked Sendable {
         var uniforms = Uniforms(mode: parameters.mode.rawValue, pixelCount: UInt32(pixels),
                                 base: vector(parameters.base), low: vector(parameters.low), high: vector(parameters.high),
                                 toned: tones.isIdentity ? 0 : 1, hasCurve: tones.curve == nil ? 0 : 1,
-                                exposureGain: Float(tones.exposureGain), midtoneExponent: Float(tones.midtoneExponent))
+                                exposureGain: Float(tones.exposureGain), midtoneExponent: Float(tones.midtoneExponent),
+                                softShadows: tones.softShadows ? 1 : 0, softHighlights: tones.softHighlights ? 1 : 0,
+                                softKnee: Float(ToneParameters.softKnee))
         encoder.setComputePipelineState(pipeline)
         encoder.setBuffer(input, offset: 0, index: 0)
         encoder.setBuffer(output, offset: 0, index: 1)
@@ -115,6 +121,9 @@ public final class RenderEngine: @unchecked Sendable {
         int hasCurve;      // the curve's table is in buffer 3
         float exposureGain;
         float midtoneExponent;
+        int softShadows;   // lot 3b, step C: soft toe and shoulder
+        int softHighlights;
+        float softKnee;
     };
 
     constant int curveSize = 4096;
@@ -157,6 +166,18 @@ public final class RenderEngine: @unchecked Sendable {
         return light;
     }
 
+    // The soft toe and shoulder (ToneParameters.softened).
+    static float softened(float n, constant X1ConvertParams &p) {
+        float k = p.softKnee;
+        if (p.softHighlights != 0 && n > 1.0f - k) {
+            return n >= 1.0f + k ? 1.0f : n - (n - (1.0f - k)) * (n - (1.0f - k)) / (4.0f * k);
+        }
+        if (p.softShadows != 0 && n < k) {
+            return n <= -k ? 0.0f : n + (k - n) * (k - n) / (4.0f * k);
+        }
+        return n;
+    }
+
     kernel void x1_convert(device const ushort *input [[buffer(0)]],
                            device ushort *output [[buffer(1)]],
                            constant X1ConvertParams &p [[buffer(2)]],
@@ -176,7 +197,8 @@ public final class RenderEngine: @unchecked Sendable {
             w = float3(log10(baseMean / max(mean, minimumTransmission)));
         }
         float3 span = max(p.high.rgb - p.low.rgb, 1e-6f);
-        float3 n = clamp((w - p.low.rgb) / span, 0.0f, 1.0f);
+        float3 n = clamp(float3(softened((w.r - p.low.r) / span.r, p), softened((w.g - p.low.g) / span.g, p),
+                                softened((w.b - p.low.b) / span.b, p)), 0.0f, 1.0f);
         bool positive = p.mode == 1;
         float3 v = float3(toned(n.r, positive, p, table), toned(n.g, positive, p, table), toned(n.b, positive, p, table));
         output[i] = ushort(rint(v.r * 65535.0f));

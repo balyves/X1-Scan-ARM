@@ -139,6 +139,77 @@ struct ToneTests {
         #expect(ConversionParameters.off.developed(tones) == .off)
     }
 
+    /// Step C: a density window moves the levels to its neutral bounds,
+    /// each channel's offset kept; on a positive, in densities of the film.
+    @Test func windowMovesTheLevelsKeepingTheOffsets() throws {
+        let negative = ConversionParameters(mode: .colorNegative, base: [0.8, 0.45, 0.25],
+                                            low: [0.1, 0.2, 0.3], high: [1.1, 1.3, 1.5])
+        let auto = try #require(negative.densityWindow)
+        #expect(abs(auto.low - 0.2) < 1e-12 && abs(auto.high - 1.3) < 1e-12)
+        let wider = negative.windowed(DensityWindow(low: 0, high: 1.8))
+        let lows: [Double] = wider.low, highs: [Double] = wider.high
+        #expect(abs(lows[0] + 0.1) < 1e-12 && abs(lows[2] - 0.1) < 1e-12)
+        #expect(abs(highs[0] - 1.6) < 1e-12 && abs(highs[2] - 2.0) < 1e-12)
+        let positive = ConversionParameters(mode: .positive, low: [0.01, 0.02, 0.04], high: [0.5, 0.6, 0.7])
+        let target = DensityWindow(low: 0.1, high: 2.5)
+        let moved = try #require(positive.windowed(target).densityWindow)
+        #expect(abs(moved.low - 0.1) < 1e-9 && abs(moved.high - 2.5) < 1e-9)
+        let ratio: Double = positive.windowed(target).high[0] / positive.windowed(target).high[1]
+        #expect(abs(ratio - 0.5 / 0.6) < 1e-12, "the channels' ratios kept")
+        #expect(ConversionParameters.off.densityWindow == nil)
+    }
+
+    /// Step C: the window shown includes Density; the recipe keeps it without.
+    @Test func storedWindowUndoesDensity() throws {
+        for measures in RenderEngineTests.modes {
+            var tones = ToneSettings()
+            tones.window = DensityWindow(low: 0.3, high: 1.6)
+            tones.density = 0.2
+            let shown = try #require(measures.developed(tones).densityWindow)
+            let stored = measures.storedWindow(displayed: shown, density: 0.2)
+            #expect(abs(stored.low - 0.3) < 1e-9 && abs(stored.high - 1.6) < 1e-9, "\(measures.mode)")
+        }
+    }
+
+    /// Step C: the soft ends are quadratic knees, slope 1 inside and 0 at
+    /// their outer end, rising, the middle untouched.
+    @Test func softEndsRollOff() {
+        var p = ToneParameters()
+        p.softShadows = true
+        p.softHighlights = true
+        let k = ToneParameters.softKnee
+        #expect(p.softened(0.5) == 0.5 && p.softened(1 - k) == 1 - k && p.softened(k) == k)
+        #expect(p.softened(1 + k) == 1 && p.softened(1.5) == 1 && p.softened(-k) == 0 && p.softened(-1) == 0)
+        #expect(abs(p.softened(1) - (1 - k / 4)) < 1e-12 && abs(p.softened(0) - k / 4) < 1e-12)
+        let rising = Self.isRising { (n: Double) -> Double in p.softened(n * 1.6 - 0.3) }
+        #expect(rising)
+        let hard = ToneParameters()
+        #expect(hard.softened(1.2) == 1.2, "off: the value goes on to the clamp")
+    }
+
+    /// Step C: the clipped shares, read from Auto's histograms; the soft
+    /// ends clip only beyond their knee.
+    @Test func clippedSharesComeFromTheHistograms() throws {
+        // 100 values per bin over 0…2 D, 200 bins: 1 % per 0.02 D.
+        let counts: [[Int]] = [[Int]](repeating: [Int](repeating: 100, count: 200), count: 3)
+        let histograms = LevelHistograms(counts: counts, total: 20_000, range: 0...2)
+        var parameters = ConversionParameters(mode: .colorNegative, base: [1, 1, 1], low: [0.2, 0.2, 0.2], high: [1.8, 1.8, 1.8])
+        parameters.histograms = histograms
+        let hard = try #require(parameters.clippedShares)
+        #expect(abs(hard.black - 0.10) < 1e-9 && abs(hard.white - 0.10) < 1e-9)
+        var tones = ToneSettings()
+        tones.softShadows = true
+        tones.softHighlights = true
+        let soft = try #require(parameters.developed(tones).clippedShares)
+        // The knee reaches 0.15 × 1.6 = 0.24 D beyond each end.
+        #expect(abs(soft.black - 0.0) < 1e-9 && abs(soft.white - 0.0) < 1e-9)
+        var narrow = ToneSettings()
+        narrow.window = DensityWindow(low: 0.6, high: 1.4)
+        let clipped = try #require(parameters.developed(narrow).clippedShares)
+        #expect(abs(clipped.black - 0.30) < 1e-9 && abs(clipped.white - 0.30) < 1e-9)
+        #expect(LevelHistograms(counts: counts, total: 20_000, range: 0...2) == histograms)
+    }
+
     @Test func srgbEncodeInvertsDecode() {
         for v in Self.ramp(513) { #expect(abs(FilmMath.srgbEncode(FilmMath.srgbDecode(v)) - v) < 1e-12) }
     }
@@ -163,6 +234,16 @@ struct ToneTests {
         with { $0.midtones = 70 }
         with { $0.midtones = -100 }
         with { $0.density = 0.3 }
+        with { $0.window = DensityWindow(low: 0.2, high: 1.4) }
+        with { $0.softShadows = true }
+        with { $0.softHighlights = true }
+        with {
+            $0.window = DensityWindow(low: -0.1, high: 2.6)
+            $0.softShadows = true
+            $0.softHighlights = true
+            $0.density = 0.1
+            $0.rendering = .standard
+        }
         with {
             $0.exposure = 0.7
             $0.rendering = .contrasted

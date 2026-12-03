@@ -157,6 +157,10 @@ public struct ToneParameters: Sendable, Hashable {
     public var curve: [Float]?
     /// 1 / γ, γ = 2^(midtones / 100): L' = L^(1/γ) on linear light, after the curve.
     public var midtoneExponent: Double = 1
+    /// Soft toe and shoulder (step C): the window's ends rolled off instead
+    /// of clipped, on the stretched value before everything else.
+    public var softShadows = false
+    public var softHighlights = false
 
     public init() {}
 
@@ -164,11 +168,34 @@ public struct ToneParameters: Sendable, Hashable {
         exposureGain = pow(2, tones.exposure)
         curve = ToneCurve.table(for: tones)
         midtoneExponent = 1 / pow(2, tones.midtones / 100)
+        softShadows = tones.softShadows
+        softHighlights = tones.softHighlights
     }
 
     public static let identity = ToneParameters()
 
+    /// The curve and the gamma do nothing (the soft ends act apart, `softened`).
     public var isIdentity: Bool { exposureGain == 1 && curve == nil && midtoneExponent == 1 }
+
+    /// Half the width of a soft end, in the stretched value (step C): the
+    /// shoulder runs from 1 − k to 1 + k, the toe from −k to k.
+    public static let softKnee = 0.15
+
+    /// The stretched value `n` (not yet clamped) with its soft toe and
+    /// shoulder: a quadratic knee of slope 1 at its inner end and 0 at its
+    /// outer end, so that what lay up to `softKnee` beyond the window still
+    /// shows, compressed, and nothing inside moves elsewhere.
+    @inline(__always)
+    public func softened(_ n: Double) -> Double {
+        let k = Self.softKnee
+        if softHighlights && n > 1 - k {
+            return n >= 1 + k ? 1 : n - (n - (1 - k)) * (n - (1 - k)) / (4 * k)
+        }
+        if softShadows && n < k {
+            return n <= -k ? 0 : n + (k - n) * (k - n) / (4 * k)
+        }
+        return n
+    }
 }
 
 extension FilmMath {

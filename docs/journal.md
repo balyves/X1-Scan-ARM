@@ -1463,3 +1463,17 @@ MMEL2). Registry listings read only, kept outside the repository.
   anchors; links and the ⌥⌘N of the help renumbered. The Scan tab's
   tooltip and View menu item are gone from the catalog; Prepare's tooltip
   names resolution and scale.
+
+## 2026-12-03: lot 3b pushed to step B; step C (density range)
+
+- The user's tests 1-15 passed; the nine commits of lot 3b so far were
+  pushed after an x1-reviewer pass (no blocking item; LinearRaw of the
+  masters now a [hypothesis], docs/hypotheses.md).
+- Step C: Develop › Tones › Range, a two-handle slider of the density
+  window printed (its width in D), Clipped (black and white shares, from
+  Auto's histograms) and Soften › Shadows / Highlights (soft toe and
+  shoulder, a quadratic knee of 0.15 of the window). The window keeps the
+  channels' offsets; Density moves it; Auto and a double-click put Auto's
+  back. Formulas in decisions.md ("Density window, step C"); CPU
+  references tested, GPU within 2 steps of 16 bits with a window and soft
+  ends.

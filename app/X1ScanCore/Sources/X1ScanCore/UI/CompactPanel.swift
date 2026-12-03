@@ -24,6 +24,12 @@ public enum CompactPanelMetrics {
     public static let contentTopInset: CGFloat = 4
     /// Height of a gauge bar (exposure).
     public static let gaugeHeight: CGFloat = 10
+    /// A handle of a two-handle slider (`CompactRangeRow`), and its track's height.
+    public static let rangeThumbSize: CGFloat = 14
+    public static let rangeTrackHeight: CGFloat = 4
+    /// The inset of the digits inside a rounded field: a read-only number
+    /// in the field column ends where the fields' digits do.
+    public static let fieldTextInset: CGFloat = 5
     /// Around the panel's tab bar: the sections' side insets, so that it lines up with their rows.
     public static let tabBarInsets = EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12)
     /// The tab's content keeps at least this height when the window is low
@@ -241,8 +247,8 @@ public struct CompactInfoRow: View {
     }
 }
 
-/// Tooltip and VoiceOver hint, only when there is a text.
-private struct OptionalHelp: ViewModifier {
+/// Tooltip and VoiceOver hint, only when there is a text (also `CompactRangeRow`).
+struct OptionalHelp: ViewModifier {
     let text: String?
 
     func body(content: Content) -> some View {

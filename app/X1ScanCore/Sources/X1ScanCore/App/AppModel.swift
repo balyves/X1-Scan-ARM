@@ -1790,7 +1790,11 @@ public final class AppModel {
     /// The pyramid of the image shown, made once per image.
     @ObservationIgnored private var pyramidCache: (revision: ImageRevision, pyramid: ImagePyramid)?
     /// The parameters last resolved, for the display and the export.
-    @ObservationIgnored private var parametersCache: (key: ParametersKey, parameters: ConversionParameters)?
+    @ObservationIgnored private var parametersCache: (key: ParametersKey, parameters: ConversionParameters)? {
+        didSet { if parametersCache?.key != oldValue?.key { measuresChanged &+= 1 } }
+    }
+    /// Counts the measures cached, so that what reads them is observed (step C).
+    private var measuresChanged = 0
     private struct ParametersKey: Hashable {
         var revision: ImageRevision
         var conversion: ConversionSettings
@@ -2139,6 +2143,53 @@ public final class AppModel {
         let parameters = ConversionAnalysis.parameters(for: image.exportImage, settings: conversion, frame: key.frame)
         parametersCache = (key, parameters)
         return parameters.developed(recipe.appliedTones)
+    }
+
+    /// The measured parameters of the image shown, with its tones, only when
+    /// already measured (never measures on the main actor: the display's
+    /// task does); nil otherwise or without a conversion.
+    var measuredDevelopedParameters: ConversionParameters? {
+        _ = measuresChanged  // observed: the views follow the measures as they arrive
+        guard let conversion = activeConversion else { return nil }
+        let key = ParametersKey(revision: imageRevision, conversion: conversion, frame: analysisFrame)
+        guard let cache = parametersCache, cache.key == key else { return nil }
+        return cache.parameters.developed(recipe.appliedTones)
+    }
+
+    /// Develop › Tones › Range (lot 3b, step C): the density window printed,
+    /// Density included, as the two-handle slider shows it; nil until the
+    /// image is converted and measured.
+    public var densityWindowShown: DensityWindow? { measuredDevelopedParameters?.densityWindow }
+
+    /// What the two handles reach (step C): Auto's window widened on each
+    /// side by its width (at least 0.5 D), to the tenth, and always the
+    /// window shown; nil until measured. Fixed for an image, so that the
+    /// slider does not move under the pointer.
+    public var densityRangeBounds: ClosedRange<Double>? {
+        guard let developed = measuredDevelopedParameters, let shown = developed.densityWindow,
+              let conversion = activeConversion else { return nil }
+        let key = ParametersKey(revision: imageRevision, conversion: conversion, frame: analysisFrame)
+        guard let auto = parametersCache.flatMap({ $0.key == key ? $0.parameters.densityWindow : nil }) else { return nil }
+        let margin = max(auto.width, 0.5)
+        let limits = DensityWindow.limits
+        let low = max(min((auto.low - margin) * 10, shown.low * 10).rounded(.down) / 10, limits.lowerBound)
+        let high = min(max((auto.high + margin) * 10, shown.high * 10).rounded(.up) / 10, limits.upperBound)
+        return low...high
+    }
+
+    /// The shares of the analysis area clipped to black and to white by the
+    /// window shown (soft ends included); nil until measured.
+    public var densityClipping: (black: Double, white: Double)? { measuredDevelopedParameters?.clippedShares }
+
+    /// The two-handle slider moved: the window `shown` (Density included)
+    /// kept in the recipe without Density's move. Undone as `setTones`.
+    public func setDensityWindow(shown: DensityWindow, actionName: String? = nil) {
+        guard let conversion = activeConversion else { return }
+        let key = ParametersKey(revision: imageRevision, conversion: conversion, frame: analysisFrame)
+        guard let cache = parametersCache, cache.key == key else { return }
+        var tones = recipe.appliedTones
+        tones.window = cache.parameters.storedWindow(displayed: shown, density: tones.density)
+        setTones(tones, actionName: actionName)
     }
 
     /// Makes `displayImage` again when the image, its conversion, the

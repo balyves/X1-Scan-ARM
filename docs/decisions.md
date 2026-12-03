@@ -2552,6 +2552,25 @@ is never written again.
   moves both handles; Whites and Blacks act after, on the output: no
   conflict. Auto puts Exposure, Density, the window, Whites and Blacks back. The clipped
   shares (% of the analysis area's pixels) come from Auto's histogram.
+- **Density window, step C** (2026-12-03): the window shown is the neutral
+  bounds of the levels, the mean of the three channels (a positive: its
+  white at the lower density, −log10 of the transmissions); moving it
+  moves every channel by as much (a positive: transmissions multiplied by
+  10^−ΔD), so that their offsets stay. The recipe keeps the window without
+  Density (Density moves a negative's window by +D, a positive's
+  densities by −D). The slider spans Auto's window widened by its width on
+  each side, at least 0.5 D, to the tenth, and always the window shown:
+  fixed for an image, so that nothing moves under the pointer. The ends
+  step by 0.01 D (VoiceOver 0.05 D); the width shows where a slider row
+  has its field (read only). Soft toe and shoulder: a quadratic knee on
+  the stretched value n, before the clamp, of half width k = 0.15:
+  n − (n − (1 − k))²/(4k) on 1 − k…1 + k (shoulder), n + (k − n)²/(4k)
+  on −k…k (toe); slope 1 inside, 0 at the outer end, so that what lay up
+  to 0.15 of the window beyond it still shows; k is a choice to check in
+  the user's tests. Clipped shares: from Auto's histograms (16 384 bins
+  per channel, kept with the measures), the pixels beyond the window's
+  ends, or beyond the knees when softened; the channel most clipped.
+  Exposure's clip and Whites/Blacks are not counted (they act after).
 - **Neutral grey pipette** (question 4): key N (neutral, the same letter
   in French and English).
 - **Layout** (question 5): Develop holds Conversion, Tones (the density

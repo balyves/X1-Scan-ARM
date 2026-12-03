@@ -268,3 +268,38 @@ struct CompactPopUpIndexTests {
         #expect(Ints.menu(of: [[], []]).isEmpty)
     }
 }
+
+/// Lot 3b, step C: the two-handle slider's arithmetic (`CompactRangeRow`).
+struct CompactRangeGeometryTests {
+    let geometry = CompactRangeGeometry(bounds: -0.5...2.5, minimumWidth: 0.05, step: 0.01)
+
+    @Test func positionsAndValues() {
+        #expect(geometry.position(-0.5) == 0 && geometry.position(2.5) == 1 && geometry.position(1) == 0.5)
+        #expect(geometry.position(9) == 1 && geometry.position(-9) == 0 && geometry.position(.nan) == 0)
+        #expect(geometry.value(atPosition: 0.5) == 1 && geometry.value(atPosition: 2) == 2.5)
+    }
+
+    @Test func handlesStayInsideApartAndOnTheStep() {
+        let range: ClosedRange<Double> = 0.2...1.4
+        let lowered: ClosedRange<Double> = geometry.moved(range, .lower, to: 0.3337)
+        #expect(abs(lowered.lowerBound - 0.33) < 1e-12 && lowered.upperBound == 1.4)
+        #expect(geometry.moved(range, .lower, to: -3).lowerBound == -0.5, "inside the bounds")
+        let crossed: ClosedRange<Double> = geometry.moved(range, .lower, to: 2)
+        #expect(abs(crossed.lowerBound - 1.35) < 1e-12, "at least the minimum width below the other end")
+        #expect(geometry.moved(range, .upper, to: 9).upperBound == 2.5)
+        let squeezed: ClosedRange<Double> = geometry.moved(range, .upper, to: 0)
+        #expect(abs(squeezed.upperBound - 0.25) < 1e-12)
+        #expect(geometry.moved(range, .upper, to: .nan) == range)
+    }
+
+    @Test func aPressTakesTheNearerHandle() {
+        let range: ClosedRange<Double> = 0.5...1.5  // positions 1/3 and 2/3
+        #expect(geometry.handle(at: 0.1, in: range) == .lower)
+        #expect(geometry.handle(at: 0.45, in: range) == .lower)
+        #expect(geometry.handle(at: 0.55, in: range) == .upper)
+        #expect(geometry.handle(at: 0.9, in: range) == .upper)
+        // Overlapping handles: left of them the lower one, right of them the upper one.
+        let same: ClosedRange<Double> = 1.0...1.0
+        #expect(geometry.handle(at: 0.4, in: same) == .lower && geometry.handle(at: 0.6, in: same) == .upper)
+    }
+}

@@ -44,6 +44,7 @@ struct ToneSection: View {
                        help: Strings.toneBlacksHelp)
                 slider(\.midtones, format: Self.sliderFormat, label: Strings.toneMidtones, unit: "",
                        help: Strings.toneMidtonesHelp(gamma: pow(2, tones.midtones / 100)))
+                DensityRangeRows(model: model)
             }
             .disabled(model.activeConversion == nil)
         }
@@ -66,6 +67,73 @@ struct ToneSection: View {
             onEditingChanged: { editing in
                 if editing { model.beginDevelopGesture() } else { model.endDevelopGesture(actionName: action) }
             })
+    }
+}
+
+/// The density window at the foot of Tones (lot 3b, step C): the two-handle
+/// slider and its width in D, the shares it clips, the soft toe and
+/// shoulder. Each change undone by ⌘Z, a drag in one step.
+private struct DensityRangeRows: View {
+    @Bindable var model: AppModel
+
+    /// The ends shown to the hundredth of a density.
+    private static let format = CompactValueFormat(range: DensityWindow.limits, defaultValue: 0,
+                                                   step: 0.01, fractionDigits: 2)
+
+    var body: some View {
+        let label = Strings.toneRange
+        let action = Strings.toneChangeAction(label)
+        let shown = model.densityWindowShown
+        let geometry = CompactRangeGeometry(bounds: model.densityRangeBounds ?? DensityWindow.limits,
+                                            minimumWidth: DensityWindow.minimumWidth, step: 0.01)
+        let help = Strings.toneRangeHelp(shown.map { (Self.format.text(for: $0.low, locale: .current),
+                                                      Self.format.text(for: $0.high, locale: .current)) })
+        CompactRangeRow(
+            range: shown.map { $0.low...$0.high }, geometry: geometry, keyStep: 0.05, format: Self.format,
+            texts: CompactRangeRow.Texts(label: label, unit: "D", lowerName: Strings.toneRangeLower,
+                                         upperName: Strings.toneRangeUpper, widthName: Strings.toneRangeWidth,
+                                         resetAction: Strings.toneRangeReset, resetHelp: Strings.toneRangeResetHelp,
+                                         help: help),
+            onChange: { range in
+                model.setDensityWindow(shown: DensityWindow(low: range.lowerBound, high: range.upperBound),
+                                       actionName: action)
+            },
+            onEditingChanged: { editing in
+                if editing { model.beginDevelopGesture() } else { model.endDevelopGesture(actionName: action) }
+            },
+            onReset: {
+                var tones = model.toneSettings
+                tones.window = nil
+                model.setTones(tones, actionName: action)
+            })
+        CompactInfoRow(Strings.toneClipped, value: Strings.toneClippedValue(model.densityClipping),
+                       help: Strings.toneClippedHelp)
+        CompactControlRow(Strings.toneSoften, help: Strings.toneSoftenHelp) {
+            HStack(spacing: CompactPanelMetrics.columnSpacing * 2) {
+                toggle(\.softShadows, title: Strings.toneSoftShadows, name: Strings.toneSoftShadowsName,
+                       help: Strings.toneSoftShadowsHelp)
+                toggle(\.softHighlights, title: Strings.toneSoftHighlights, name: Strings.toneSoftHighlightsName,
+                       help: Strings.toneSoftHighlightsHelp)
+                Spacer(minLength: 0)
+            }
+        }
+    }
+
+    /// `name`: the full name, for VoiceOver and Edit › Undo ("Soften Shadows"),
+    /// apart from the Shadows slider above.
+    private func toggle(_ key: WritableKeyPath<ToneSettings, Bool>, title: String, name: String,
+                        help: String) -> some View {
+        Toggle(title, isOn: Binding {
+            model.toneSettings[keyPath: key]
+        } set: { value in
+            var tones = model.toneSettings
+            tones[keyPath: key] = value
+            model.setTones(tones, actionName: Strings.toneChangeAction(name))
+        })
+        .toggleStyle(.checkbox)
+        .lineLimit(1)
+        .help(help)
+        .accessibilityLabel(name)
     }
 }
 
