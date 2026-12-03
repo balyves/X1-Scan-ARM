@@ -1502,3 +1502,14 @@ MMEL2). Registry listings read only, kept outside the repository.
   decisions.md ("Neutral grey pipette"); tests on the correction (cast
   under 0.003 D after a click) and in the model. Help page
   tool-grey-pipette.md (FR/EN).
+
+## 2026-12-03: lot 3b, step E (exports, help)
+
+- The TIFF and the positive DNG take the tones and the colour through the
+  same parameters as the screen; a test exports +4 points of cyan and
+  reads the red multiplied by 10^−0.1, green untouched.
+- Help FR/EN: Density range has its own page (density-range.md, from
+  Tones); Troubleshooting › The image, by symptom gains flat image,
+  blocked highlights, blocked shadows and a cast on a B&W image, and the
+  colour negative cast now points to the grey pipette and the balance.
+  README updated.

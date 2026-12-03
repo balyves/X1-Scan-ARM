@@ -4,14 +4,14 @@ La section Tons de l’onglet Développer (⌥⌘2) règle la lumière et le con
 
 ## Ordre des opérations {#order}
 
-- X1 Scan applique toujours les réglages dans cet ordre : géométrie (orientation, angle, cadre), conversion (avec la [dynamique](#range) et ses bouts adoucis), exposition, rendu des tons et réglages de tons, tons moyens, puis couleur et sortie.
+- X1 Scan applique toujours les réglages dans cet ordre : géométrie (orientation, angle, cadre), conversion (avec la [dynamique](density-range.md) et ses bouts adoucis), exposition, rendu des tons et réglages de tons, tons moyens, puis couleur et sortie.
 - Sans aucun réglage, l’image est exactement celle de la conversion : une recette écrite avant ces réglages s’affiche comme avant.
 
 ## Auto {#auto}
 
 - Auto mesure les points noir et blanc de chaque canal sur la zone d’analyse (le cadre, moins les bandes hors film et la [marge](develop.md#margin)) : 0,1 % des pixels sous le noir, 0,1 % au-dessus du blanc, par défaut. Ces parts se règlent dans Réglages › Développer (avancé).
 - Ces points sont toujours mesurés, dès la conversion : juste après, Auto n’a rien à changer.
-- Le bouton Auto, dans le titre de la section, applique les parts de Réglages › Développer à l’image affichée et remet à 0 tout ce qui déplace les points noir et blanc : Exposition, Densité, la [dynamique](#range), Blancs et Noirs. Le rendu, Contraste, Lumières, Ombres, Tons moyens et Adoucir restent.
+- Le bouton Auto, dans le titre de la section, applique les parts de Réglages › Développer à l’image affichée et remet à 0 tout ce qui déplace les points noir et blanc : Exposition, Densité, la [dynamique](density-range.md), Blancs et Noirs. Le rendu, Contraste, Lumières, Ombres, Tons moyens et Adoucir restent.
 - La barre d’état dit ce qu’a fait Auto pendant quelques secondes, avec les parts utilisées, ou « déjà appliqué » s’il n’y avait rien à changer.
 - Changer une part dans Réglages › Développer mesure aussitôt l’image affichée, sans toucher à ses autres réglages. Édition › Annuler (⌘Z), dans la fenêtre principale, remet l’image ; le réglage reste. Chaque nouvelle conversion prend ces parts ; les autres images gardent celles de leur rendu jusqu’à un clic sur Auto.
 
@@ -27,12 +27,7 @@ La section Tons de l’onglet Développer (⌥⌘2) règle la lumière et le con
 
 ## Dynamique en densité {#range}
 
-- Dynamique : la plage de densités imprimée, du noir au blanc, en D au-dessus de la base (un positif : densités du film). Le nombre à droite est sa largeur, par exemple « 1,80 D ».
-- Faites glisser l’une ou l’autre poignée. Par défaut, c’est la dynamique mesurée par l’[Auto](#auto) ; les écarts entre les canaux R, V, B sont gardés, pour la neutralité. Densité déplace les deux poignées ; Blancs et Noirs agissent après, sur le rendu.
-- Le curseur couvre la dynamique de l’Auto, élargie de sa largeur de chaque côté (au moins 0,5 D). Une poignée sélectionnée se règle aussi avec ← → ; l’infobulle donne les deux bouts.
-- Un double-clic sur « Dynamique » revient à celle de l’Auto ; Auto et Réinitialiser aussi.
-- Écrêtés : la part des pixels de la zone d’analyse que la dynamique rend noirs et blancs, dans le canal le plus touché. Elle suit les poignées.
-- Adoucir › Ombres (pied) et Lumières (épaule) : au lieu d’être écrêtés net, les tons juste au-delà de la dynamique (jusqu’à 15 % de sa largeur) se fondent dans le noir ou le blanc ; seuls ceux au-delà comptent alors comme écrêtés.
+- Au pied de la section : Dynamique, Écrêtés et Adoucir. Voir [Dynamique en densité](density-range.md).
 
 ## Annuler et réinitialiser {#undo}
 

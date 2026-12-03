@@ -106,6 +106,42 @@ struct DisplayConversionTests {
         #expect(abs(Int(b[i]) * 2 - Int(a[i])) <= 4, "\(a[i]) → \(b[i])")
     }
 
+    /// Lot 3b, step E: the colour reaches the screen and the export (the same
+    /// kernel): +4 points of cyan multiply the exported red by 10^−0.1,
+    /// green untouched; the recipe keeps the colour.
+    @Test func colourIsShownAndExported() async throws {
+        let url = try Self.negativeFile(width: 400, height: 40)
+        let model = OpenImageTests.model()
+        let folder = try OpenImageTests.folder()
+        model.exportSettings.folder = folder
+        model.exportSettings.compression = .none
+        model.viewSizeChanged(CGSize(width: 800, height: 600))
+        _ = await model.openImage(at: url)
+        model.setFilmType(.colorNegative)
+        model.refreshImage()
+        await model.waitForRendering()
+        model.exportSettings.nameTemplate = "neutral"
+        guard case .success(let first) = await model.export() else { Issue.record("export failed"); return }
+        let neutral = try #require(model.displayImage)
+        var color = model.colorSettings
+        color.global.cyan = 4
+        model.setColor(color)
+        model.refreshImage()
+        await model.waitForRendering()
+        #expect(model.displayImage !== neutral, "rendered again with the colour")
+        model.exportSettings.nameTemplate = "cyan"
+        guard case .success(let second) = await model.export() else { Issue.record("export failed"); return }
+        let recipe = try Recipe.decode(from: Data(contentsOf: Recipe.fileURL(forImage: second)))
+        #expect(recipe.color?.global.cyan == 4)
+        let a = try TIFFImageReader.read(Data(contentsOf: first)).image.samples
+        let b = try TIFFImageReader.read(Data(contentsOf: second)).image.samples
+        let i = (20 * 400 + 300) * 3
+        let red: Double = Double(a[i]) * pow(10, -0.1)
+        #expect(Int(a[i]) > 4_000)
+        #expect(abs(Double(b[i]) - red) <= 4, "\(a[i]) → \(b[i])")
+        #expect(abs(Int(b[i + 1]) - Int(a[i + 1])) <= 2, "green untouched")
+    }
+
     /// DNG of an opened file: in the export folder; the positive by default,
     /// the negative when Output asks for it (lot 3a, user's decision 3).
     @Test func dngExportPositiveOrNegative() async throws {

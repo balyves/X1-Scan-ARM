@@ -125,17 +125,37 @@ After a stop by a safety check, switch the X1 off and on again before starting a
 
 ## The image, by symptom {#image}
 
-Symptom, probable cause, remedy. These entries concern the conversion of a negative ([Develop](develop.md)).
+Symptom, probable cause, remedy. These entries concern the conversion and its settings ([Develop](develop.md), [Tones](tones.md), [Colour](color.md)). Always start with Auto, in the Tones title row.
 
 ### Orange edges or a washed-out image {#orange}
 
 - Cause: the film edge, or light passing beside the film, is inside the measured area: the starting levels are stretched on it.
 - Remedy: raise the [margin](develop.md#margin), or draw a frame inside the image (Crop). On a scan the frame does not apply: raise the margin.
 
+### Flat image, no contrast {#flat}
+
+- Cause: the range is wider than the image (an edge, a perforation or stray light in the measured area), or the Soft rendering is chosen.
+- Remedy: Auto; then narrow the [range](density-range.md) until a slight clip (“Clipped” around 0.1 %), choose the Standard or Contrasted rendering, or raise Contrast. If an edge is the cause, raise the [margin](develop.md#margin).
+
+### Blocked highlights {#blocked-highlights}
+
+- Cause: the range's white end is too low, Exposure or Whites are too high; “Clipped” shows a high share of white.
+- Remedy: move the range's white handle out (see [range](density-range.md)), lower Exposure or Whites, or tick Soften › Highlights; negative Highlights brightens the light tones less.
+
+### Blocked shadows {#blocked-shadows}
+
+- Cause: the range's black end is too high, or Blacks is negative; “Clipped” shows a high share of black.
+- Remedy: move the range's black handle (see [range](density-range.md)), tick Soften › Shadows, or raise Shadows; positive Blacks gives a softer black.
+
 ### Colour cast on a colour negative {#colour-cast}
 
-- Cause: for now each channel is stretched on its own between its darkest and brightest values; a scene dominated by one colour (sky, foliage) is pulled towards grey, and the film edge in the measured area shifts the colours.
-- Remedy: raise the margin so that the edge leaves the measured area. The colour balance comes with the tones and colour of a later version; measuring the base again does not change it for now ([Develop](develop.md#levels)).
+- Cause: Auto stretches each channel on its own; a scene dominated by one colour (sky, foliage) is pulled towards grey, and the film edge in the measured area shifts the colours.
+- Remedy: raise the margin so that the edge leaves the measured area; then the [grey pipette](tool-grey-pipette.md) (key N) on a grey of the scene, or the [C/M/Y balance](color.md#balance): Global first, then Highlights, Midtones or Shadows if the cast changes with the luminance.
+
+### Colour cast on a black and white image {#bw-cast}
+
+- Cause: with B&W negative the image is grey by construction; a cast comes from the colour (a C/M/Y balance or a saturation set) or from a wrong film (Colour negative instead of B&W negative).
+- Remedy: check Film in [Conversion](develop.md#conversion); put the colour back to neutral (Reset, in the Colour title row), or lower Saturation to −100 for a strict grey. A slight tint is made with the C/M/Y balance.
 
 ## Image and files {#files}
 

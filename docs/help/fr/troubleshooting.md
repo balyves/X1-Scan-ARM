@@ -125,17 +125,37 @@ Après un arrêt par un garde-fou, éteignez puis rallumez le X1 avant de recomm
 
 ## L’image, par symptôme {#image}
 
-Symptôme, cause probable, remède. Ces entrées concernent la conversion d’un négatif ([Développer](develop.md)).
+Symptôme, cause probable, remède. Ces entrées concernent la conversion et ses réglages ([Développer](develop.md), [Tons](tones.md), [Couleur](color.md)). Commencez toujours par Auto, dans le titre de Tons.
 
 ### Bords orangés ou image délavée {#orange}
 
 - Cause : le bord du film, ou la lumière qui passe à côté du film, est dans la zone mesurée : les niveaux de départ s’étirent sur lui.
 - Remède : augmentez la [marge](develop.md#margin), ou tracez un cadre à l’intérieur de l’image (Recadrage). Sur une numérisation, le cadre ne s’applique pas : augmentez la marge.
 
+### Image plate, sans contraste {#flat}
+
+- Cause : la dynamique est plus large que l’image (un bord, une perforation ou une lumière parasite dans la zone mesurée), ou le rendu Doux est choisi.
+- Remède : Auto ; puis resserrez la [dynamique](density-range.md) jusqu’à un léger écrêtage (« Écrêtés » autour de 0,1 %), choisissez le rendu Standard ou Contrasté, ou montez Contraste. Si un bord est en cause, augmentez la [marge](develop.md#margin).
+
+### Hautes lumières bouchées {#blocked-highlights}
+
+- Cause : le bout blanc de la dynamique est trop bas, Exposition ou Blancs sont trop hauts ; « Écrêtés » montre une part de blanc élevée.
+- Remède : remontez la poignée du blanc de la [dynamique](density-range.md), baissez Exposition ou Blancs, ou cochez Adoucir › Lumières ; Lumières négatif éclaircit moins les tons clairs.
+
+### Ombres bouchées {#blocked-shadows}
+
+- Cause : le bout noir de la dynamique est trop haut, ou Noirs est négatif ; « Écrêtés » montre une part de noir élevée.
+- Remède : déplacez la poignée du noir de la [dynamique](density-range.md), cochez Adoucir › Ombres, ou montez Ombres ; Noirs positif rend un noir plus doux.
+
 ### Dominante sur un négatif couleur {#colour-cast}
 
-- Cause : pour l’instant chaque canal est étiré seul entre ses valeurs les plus sombres et les plus claires ; une scène dominée par une couleur (ciel, feuillage) est tirée vers le gris, et le bord du film dans la zone mesurée décale les couleurs.
-- Remède : augmentez la marge pour que le bord sorte de la zone mesurée. L’équilibre des couleurs viendra avec les tons et la couleur d’une version ultérieure ; mesurer de nouveau la base ne la change pas pour l’instant ([Développer](develop.md#levels)).
+- Cause : chaque canal est étiré seul par l’Auto ; une scène dominée par une couleur (ciel, feuillage) est tirée vers le gris, et le bord du film dans la zone mesurée décale les couleurs.
+- Remède : augmentez la marge pour que le bord sorte de la zone mesurée ; puis la [pipette de gris](tool-grey-pipette.md) (touche N) sur un gris de la scène, ou la [balance C/M/J](color.md#balance) : Global d’abord, puis Hautes lumières, Tons moyens ou Ombres si la dominante change avec la luminance.
+
+### Dominante sur un N&B {#bw-cast}
+
+- Cause : en Négatif N&B, l’image est grise par construction ; une dominante vient de la couleur (une balance C/M/J ou une saturation réglées) ou d’un film choisi à tort (Négatif couleur au lieu de Négatif N&B).
+- Remède : vérifiez Film dans [Conversion](develop.md#conversion) ; remettez la couleur à neutre (Réinitialiser, dans le titre de Couleur), ou baissez Saturation à −100 pour un gris strict. Un virage léger se fait avec la balance C/M/J.
 
 ## Image et fichiers {#files}
 

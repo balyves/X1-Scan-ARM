@@ -94,11 +94,19 @@ and the scanner track: `docs/decisions.md`, "Roadmap of the application"):
   files (read only), a Metal conversion engine with a preview pyramid, a
   Develop tab (film type, conversion in densities, film base pipette with
   a pixel loupe, analysis margin, base applied to the roll), TIFF and DNG
-  exports of the positive. Provisional starting levels until lot 3b.
-- **Lot 3a+** (done on 2026-11-29, not pushed yet): the rule scrolling the
-  image near the edge, a Metadata tool in the tool column.
-- **Lots 3b, 3c**: 3b, tone renderings, tone controls and C/M/Y balance;
-  3c, histogram with the tone curve, values under the pointer in
+  exports of the positive.
+- **Lot 3a+** (pushed): the rule scrolling the image near
+  the edge, a Metadata tool in the tool column.
+- **Lot 3b, tones and colour** (steps A to B pushed on 2026-12-03, steps C
+  to E done, not pushed yet): recipe version 4; Develop › Tones (Auto,
+  exposure, named renderings, density, contrast, highlights, shadows,
+  whites, blacks, midtones), the density range with its clipped shares
+  and soft toe and shoulder; Develop › Colour (C/M/Y balance global and by
+  range, saturation, neutral grey pipette); all in the Metal kernel with a
+  tested CPU reference, for the screen and the exports; the gamma of 3F
+  files undone at opening; the Scan tab merged into Prepare; the angle to
+  the tenth of a degree.
+- **Lot 3c**: histogram with the tone curve, values under the pointer in
   densities and RGB, densitometer, navigator and before / after.
 - **Lot 4, FlexColor heritage**: FlexColor's colour presets read from the
   user's installation, old .fff files re-opened with their settings.
