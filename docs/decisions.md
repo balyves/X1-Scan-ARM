@@ -87,7 +87,7 @@ Recorded on 2026-11-14.
   working on linear data, added in this order: basic adjustments, then full
   FlexColor-style corrections.
 
-## Roadmap of the application (user's plan, updated 2026-11-29)
+## Roadmap of the application (user's plan, updated 2026-12-04)
 
 The user's plan of the functions, lot by lot. It is a plan, not a
 commitment: each lot gets its own plan, and its decisions are recorded in
@@ -223,7 +223,9 @@ reproduces its captured sequences.
     Saturation.
   - Help: the first image troubleshooting section.
 - **Lot 3c: measuring and viewing**:
-  - Information area: histogram with the current tone curve over it; a
+  - Information area: histogram of the rendering (the user's tests of
+    2026-12-04: lot 3b's histogram counts the analysed image, the
+    negative, not the rendering), with the current tone curve over it; a
     scan information line (holder, ppi, focus correction); a message when
     empty; exposure gauge; values under the pointer in densities and RGB;
     densitometer in the status bar.
@@ -247,6 +249,12 @@ reproduces its captured sequences.
 - **Lot 5a: judging and comparing**:
   - a detailed adjustments window: levels (per channel, midtones), curves,
     balance;
+  - colour wheels for the balances by range, as in some raw developers,
+    the numbered C/M/Y sliders kept (the user's tests of 2026-12-04);
+  - a "Neutralise" option for the black and white points, tied to Auto,
+    and numbered target values for black and white (the user's notes of
+    2026-11-30);
+  - a selective colour correction (the user's notes of 2026-11-30);
   - a rendering board: films, tone renderings, a ring-around (±CC), and
     Compare, a detail window (up to four panes, 100/200/400 %, lockable for
     before/after or two images, horizontal / vertical / 2 × 2), with a
@@ -263,6 +271,9 @@ reproduces its captured sequences.
     metadata), with strength, grain protection and grain softness; colour
     noise reduction keeping fine colour detail;
   - careful grain reduction, colour restoration;
+  - dust and scratch removal, in the same lot as sharpening and noise
+    (the user's notes of 2026-11-30: one lot for sharpness, noise and
+    dust);
   - history: the list of the recipe's changes, back to any step; named
     snapshots.
 - **Lot 6: roll and production**, in two lots (user's decision of
@@ -280,14 +291,19 @@ reproduces its captured sequences.
   - scenes: frames taken under the same light share balance and exposure,
     a change on one is passed to the others (can be turned off per frame);
   - automatic film type (positive / colour negative; black and white
-    always manual), automatic levels per image.
+    always manual), automatic levels per image;
+  - a queue of several exports, run one after the other (the user's
+    tests of 2026-12-04);
+  - the choice of the output profile, and a grey TIFF for black and white
+    (the user's notes of 2026-11-30).
 - **Lot 6b: filmstrip and rating**:
   - a filmstrip at the bottom of the preview: the roll's thumbnails, its
     name, filters (originals, unrated, rating), sorted by scan date or
     frame number; can be hidden;
   - rating: keys 1/2/3 for green / yellow / red, plus stars and reject,
     written in standard XMP (xmp:Rating, xmp:Label) so that raw editors
-    read it; automatic rating from the exposure indicator (then sharpness,
+    read it; an approval level as an XMP label (the user's notes of
+    2026-11-30); automatic rating from the exposure indicator (then sharpness,
     framing);
   - automatic crop on the film edges with an overlap (mm, ±): enables lot
     1's "Auto (edges)" button.
@@ -345,6 +361,10 @@ not captured from FlexColor and approved.
   user changing that rule; until then, no trial on the X1. Then: the real
   gain measured on a resolution target. Files of about 1.3 GB in 16 bits
   for a 6 × 7.
+- The 24 × 36 resolutions, up to the 35 mm holder's highest (6 300 ppi,
+  **[hypothesis]**, above; the user's notes of 2026-11-30): only from
+  FlexColor's captured 35 mm scans, one capture and the user's approval
+  per resolution (rule 4), like the Resolution menu above.
 
 ### Other ideas (2026-11-20, in reserve)
 
@@ -2414,7 +2434,7 @@ User's decisions (lot 3a plan, questions 1-6, and the brief):
   Export › Roll) in the app's preferences; a preview or scan of that roll
   without a base takes it, never an opened file; a new preview forgets the
   previous frame's base. The roll's finer management is lot 6.
-- **Open point, for the user** (x1-ui review of step 7): with levels
+- **Closed point** (x1-ui review of step 7): with levels
   stretched per channel, the base is a constant per channel that the
   stretch removes, so the measured, estimated or roll base does not
   change the positive in lot 3a (the help says so). Measured on the
@@ -2422,7 +2442,8 @@ User's decisions (lot 3a plan, questions 1-6, and the brief):
   the base (within 0.01 D) on seven files; on the eighth the black is
   above the base (blue 0.09 D) and anchoring it on the base would make
   the blue brighter, not neutral. Not applied; abandoned in lot 3b
-  (below, "Lot 3b: tones and colour").
+  (user's decision of 2026-11-30, question 6; below, "Lot 3b: tones and
+  colour").
 - **Recipe version 3**: an optional `conversion` (film type, enabled,
   base with its origin and place, margin, profile, percentiles); versions
   1 and 2 still read.
