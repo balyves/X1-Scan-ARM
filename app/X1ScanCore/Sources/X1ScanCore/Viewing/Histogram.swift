@@ -1,19 +1,25 @@
 // SPDX-License-Identifier: MIT
 import Foundation
 
-/// RGB histogram of the corrected 16-bit values (what is exported), 256 bins per channel.
+/// RGB histogram, 256 bins per channel: of the corrected 16-bit values
+/// (the image analysed, top 8 bits of the linear value), or of the
+/// rendering (`RenderedHistogram`, lot 3c: encoded values, and a fourth
+/// channel, the luminance).
 public struct Histogram: Sendable, Hashable {
     public static let binCount = 256
 
-    /// `[red, green, blue]`, each `binCount` counts.
+    /// `[red, green, blue]`, or `[red, green, blue, luminance]`, each `binCount` counts.
     public let bins: [[Int]]
     public let pixelCount: Int
 
     public init(bins: [[Int]], pixelCount: Int) {
-        precondition(bins.count == 3 && bins.allSatisfy { $0.count == Self.binCount })
+        precondition((bins.count == 3 || bins.count == 4) && bins.allSatisfy { $0.count == Self.binCount })
         self.bins = bins
         self.pixelCount = pixelCount
     }
+
+    /// The luminance's counts, when the histogram has them.
+    public var luminance: [Int]? { bins.count == 4 ? bins[3] : nil }
 
     public static let empty = Histogram(bins: Array(repeating: Array(repeating: 0, count: binCount), count: 3),
                                         pixelCount: 0)
@@ -70,9 +76,10 @@ public struct Histogram: Sendable, Hashable {
         case logarithmic
     }
 
-    /// Bins scaled to 0...1 for drawing. With `peakPercentile` below 1, the
+    /// Bins scaled to 0...1 for drawing, every channel (the luminance too)
+    /// on the scale of R, G and B. With `peakPercentile` below 1, the
     /// top of the scale is that percentile of all the bins of the three
-    /// channels (nearest rank; 0.995 of 768 bins: the 4th tallest), and taller
+    /// colour channels (nearest rank; 0.995 of 768 bins: the 4th tallest), and taller
     /// bins are drawn cut at 1, so that a few isolated peaks do not flatten the
     /// rest. When fewer bins are non-empty than one in `1 - peakPercentile`
     /// (under 200 for 0.995, e.g. a small uniform crop), nothing is cut: the
@@ -84,7 +91,7 @@ public struct Histogram: Sendable, Hashable {
         case .squareRoot: { Double($0).squareRoot() }
         case .logarithmic: { log1p(Double($0)) }
         }
-        let values = bins.flatMap { $0 }.map(transform).sorted()
+        let values = bins.prefix(3).flatMap { $0 }.map(transform).sorted()
         guard let largest = values.last, largest > 0 else { return bins.map { $0.map { _ in 0 } } }
         let fraction = min(max(peakPercentile.isFinite ? peakPercentile : 1, 0), 1)
         var top = largest

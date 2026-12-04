@@ -231,13 +231,22 @@ enum DebugSnapshot {
                     try? await Task.sleep(for: .seconds(2))
                 }
             }
+            // A conversion asked: its first render (the GPU kernel compiled, the image measured)
+            // and the measures of the rendering arrived first, 10 s at most (lot 3c).
+            if arguments.string(forKey: "X1ScanFilm") != nil {
+                for _ in 0..<100 where model.renderingCurve == nil || model.renderClipping == nil {
+                    try? await Task.sleep(for: .milliseconds(100))
+                }
+            }
             model.pointer = PixelCoordinate(x: 1000, y: 400)
             try? await Task.sleep(for: .milliseconds(300))
             FileHandle.standardError.write(Data("""
                 state=\(model.session.state) lines=\(model.session.progress.linesReceived) \
                 image=\(model.displayImage.map { "\($0.width)x\($0.height)" } ?? "nil") \
                 viewport=\(model.viewport.magnification) mode=\(model.viewport.mode) view=\(model.viewSize) \
-                histogram=\(model.histogram.pixelCount) reading=\(String(describing: model.pixelReading))
+                histogram=\(model.histogram.pixelCount) reading=\(String(describing: model.pixelReading)) \
+                rendered=\(model.renderedHistogram.pixelCount) clipping=\(String(describing: model.renderClipping)) \
+                curve=\(model.renderingCurve != nil) range=\(String(describing: model.densityClipping))
 
                 """.utf8))
             guard let view = window.contentView,

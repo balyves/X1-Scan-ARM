@@ -292,6 +292,7 @@ public final class AppModel {
             if recipe.crop != oldValue.crop || recipe.orientation != oldValue.orientation {
                 let region = histogramRegion
                 if region != lastHistogramRegion { refreshHistogram() }
+                if region != renderSampleCache?.region { refreshRenderMeasures() }
             }
         }
     }
@@ -641,7 +642,18 @@ public final class AppModel {
     /// Pixel under the pointer, reported by the canvas.
     public var pointer: PixelCoordinate?
     public private(set) var displayImage: CGImage?
+    /// The histogram of the image analysed: the corrected values, before the conversion.
     public private(set) var histogram = Histogram.empty
+    /// The histogram of the rendering (lot 3c, step A): the frame's pixels
+    /// as exported (conversion, tones, colour), encoded, with the luminance;
+    /// the image as it is without a conversion.
+    public private(set) var renderedHistogram = Histogram.empty
+    /// The shares the rendering clips (lot 3c): the one source of the
+    /// histogram's and of Tones › Range's (`densityClipping`); nil without a
+    /// conversion or before the measures.
+    public private(set) var renderClipping: RenderClipping.Shares?
+    /// What the histogram's info line says about the image shown (lot 3c).
+    public private(set) var openedScanInfo: ScanInfoLine?
     /// Exposure indicator (lot 1): measured read-only on the raw samples of
     /// the last complete preview; kept while a scan is shown.
     public private(set) var exposure: ExposureReading?
@@ -787,6 +799,14 @@ public final class AppModel {
         recipe = opened.recipe
         undoManager?.removeAllActions(withTarget: self)
         ruleLine = nil
+        // A master: its scan's holder, resolution and focus from its XMP; a 3F: its resolution only.
+        if opened.format == .masterDNG {
+            let info = openedInfo(opened)
+            openedScanInfo = ScanInfoLine(holder: info.holderFormat, resolution: opened.statedResolution ?? info.resolution,
+                                          focusPosition: info.focusPosition)
+        } else {
+            openedScanInfo = ScanInfoLine(resolution: opened.statedResolution)
+        }
     }
 
     /// Back to the session's image (a run starts, or the file is closed).
@@ -1767,6 +1787,7 @@ public final class AppModel {
             displayedKey = nil
             histogram = .empty
             renderTask?.cancel()
+            refreshRenderMeasures()
             return
         }
         // A complete preview: its holder and owner are frozen for its exports.
@@ -2326,7 +2347,12 @@ public final class AppModel {
 
     /// The shares of the analysis area clipped to black and to white by the
     /// window shown (soft ends included); nil until measured.
-    public var densityClipping: (black: Double, white: Double)? { measuredDevelopedParameters?.clippedShares }
+    /// Since lot 3c, the rendering's shares (`renderClipping`), as the histogram
+    /// shows them: the range, the soft ends, the tones and the colour.
+    public var densityClipping: (black: Double, white: Double)? {
+        guard measuredDevelopedParameters != nil, let shares = renderClipping else { return nil }
+        return (shares.black, shares.white)
+    }
 
     /// The two-handle slider moved: the window `shown` (Density included)
     /// kept in the recipe without Density's move. Undone as `setTones`.
@@ -2389,7 +2415,88 @@ public final class AppModel {
             self.resolvedBase = conversion?.filmType.isNegative == true ? rendered.parameters?.base : nil
             self.displayImage = rendered.image?.image
             self.displayFactor = rendered.factor
+            // After the display: the histogram never delays the image.
+            self.refreshRenderMeasures()
         }
+    }
+
+    // MARK: Measures of the rendering (lot 3c, step A)
+
+    /// The frame's pixels the rendered histogram counts, made once per image and frame.
+    @ObservationIgnored private var renderSampleCache: (revision: ImageRevision, region: PixelRect?, sample: [UInt16])?
+    @ObservationIgnored private(set) var renderMeasuresRunning = false
+    @ObservationIgnored private var renderMeasuresPending = false
+
+    /// Measures the rendered histogram and the clipped shares again, off the
+    /// main actor. Calls during a measure are gathered into one more, with
+    /// the settings as they are by then: a drag never queues measures.
+    func refreshRenderMeasures() {
+        renderMeasuresPending = true
+        guard !renderMeasuresRunning else { return }
+        renderMeasuresRunning = true
+        Task {
+            while self.renderMeasuresPending {
+                self.renderMeasuresPending = false
+                await self.measureRendering()
+            }
+            self.renderMeasuresRunning = false
+        }
+    }
+
+    private func measureRendering() async {
+        guard let image = currentImage else {
+            renderedHistogram = .empty
+            renderClipping = nil
+            renderSampleCache = nil
+            return
+        }
+        let revision = imageRevision
+        let region = histogramRegion
+        // Converted but not measured yet: the display's task measures, then calls again.
+        // Another image meanwhile: the previous one's measures go at once.
+        let parameters = measuredDevelopedParameters
+        if activeConversion != nil, parameters == nil {
+            if renderSampleCache?.revision != revision {
+                renderedHistogram = .empty
+                renderClipping = nil
+            }
+            return
+        }
+        let cached = renderSampleCache.flatMap { $0.revision == revision && $0.region == region ? $0.sample : nil }
+        let result = await Task.detached(priority: .userInitiated) {
+            let sample = cached ?? RenderSample.extract(image.corrected, width: image.width, region: region)
+            let measured = RenderMeasures.measure(sample: sample, parameters: parameters)
+            return (sample, measured.histogram, measured.clipping)
+        }.value
+        guard revision == imageRevision, region == histogramRegion else {
+            renderMeasuresPending = true  // the image or the frame changed meanwhile
+            return
+        }
+        renderSampleCache = (revision, region, result.0)
+        renderedHistogram = result.1
+        renderClipping = result.2
+    }
+
+    /// The rendering curve over the histogram (lot 3c): the tones on a
+    /// neutral grey; nil without a conversion or before the measures.
+    public var renderingCurve: [Double]? { measuredDevelopedParameters.flatMap { RenderingCurve.values($0) } }
+
+    /// The histogram's info line (lot 3c): the holder, the resolution and the
+    /// focus position, those known; nil when none is.
+    public var scanInfoLine: ScanInfoLine? {
+        let line: ScanInfoLine
+        switch imageKind {
+        case .file:
+            line = openedScanInfo ?? ScanInfoLine()
+        case .scan:
+            let info = scanMasterInfo
+            line = ScanInfoLine(holder: info?.holderFormat ?? selectedHolder?.format, resolution: ScanScript.resolution,
+                                focusPosition: info?.focusPosition)
+        case .preview:
+            guard currentImage != nil else { return nil }
+            line = ScanInfoLine(holder: previewDeviceInfo?.holderFormat ?? selectedHolder?.format)
+        }
+        return line.isEmpty ? nil : line
     }
 
     /// Once a preview is complete: the exposure reading and the zone overlay,

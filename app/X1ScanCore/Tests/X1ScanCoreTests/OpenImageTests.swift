@@ -60,6 +60,35 @@ struct OpenImageTests {
         #expect(try Data(contentsOf: url) == before)
     }
 
+    /// Lot 3c: the histogram's info line, the parts known for each kind of image.
+    @Test func scanInfoLineSaysWhatIsKnown() async throws {
+        let folder = try Self.folder()
+        let model = Self.model()
+        #expect(model.scanInfoLine == nil, "no image")
+        // A master with its scan's XMP: holder, resolution, focus position.
+        var info = MasterInfo(source: .real, resolution: 2_000, appVersion: "0.2", date: Self.metadata.date)
+        info.holderFormat = "6×7"
+        info.focusPosition = 16_651
+        var metadata = Self.metadata
+        metadata.xmp = XMPPacket.master(info, timeZone: TimeZone(identifier: "UTC")!)
+        let master = folder.appending(path: "X1-002.dng")
+        try DNGWriter.data(for: Self.image(), metadata: metadata).write(to: master)
+        _ = await model.openImage(at: master)
+        #expect(model.scanInfoLine == ScanInfoLine(holder: "6×7", resolution: 2_000, focusPosition: 16_651))
+        // A 3F: its resolution only.
+        let old = folder.appending(path: "old scan 002.fff")
+        try TIFFWriter.data(for: Self.image(width: 12, height: 9), format: .rgb16, compression: .none, iccProfile: nil,
+                            resolution: 3_200).write(to: old)
+        _ = await model.openImage(at: old)
+        #expect(model.scanInfoLine == ScanInfoLine(resolution: 3_200))
+        // A preview without a holder chosen: nothing.
+        model.closeOpenedImage()
+        model.startPreview()
+        await model.session.waitUntilIdle()
+        model.refreshImage()
+        #expect(model.scanInfoLine == (model.selectedHolder.map { ScanInfoLine(holder: $0.format) }))
+    }
+
     @Test func flexColor3FWithoutRecipe() async throws {
         let folder = try Self.folder()
         let url = folder.appending(path: "old scan 001.fff")

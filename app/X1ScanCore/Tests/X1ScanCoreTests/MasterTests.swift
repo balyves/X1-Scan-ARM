@@ -179,6 +179,18 @@ struct MasterTests {
         }
     }
 
+    /// Lot 3c: the focus position, when a master records it, is read back for the histogram's info line.
+    @Test func focusPositionIsReadBack() throws {
+        var info = Self.info()
+        info.focusPosition = 16_651
+        let packet = XMPPacket.master(info, timeZone: TimeZone(identifier: "UTC")!)
+        let blank = MasterInfo(source: .real, resolution: 72, appVersion: "0.2", date: Self.date)
+        let read = blank.reading(masterPacket: packet)
+        #expect(read.focusPosition == 16_651 && read.holderFormat == "6×7" && read.resolution == 2_000)
+        let without = blank.reading(masterPacket: XMPPacket.master(Self.info(), timeZone: TimeZone(identifier: "UTC")!))
+        #expect(without.focusPosition == nil)
+    }
+
     @Test func xmpCarriesTheScanAndNothingPersonal() throws {
         var info = Self.info()
         info.sample = true

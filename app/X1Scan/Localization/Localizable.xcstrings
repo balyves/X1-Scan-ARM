@@ -559,17 +559,6 @@
         }
       }
     },
-    "%lld pixels": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld pixels"
-          }
-        }
-      }
-    },
     "%lld × %lld px": {
       "extractionState": "manual",
       "localizations": {
@@ -1274,24 +1263,6 @@
         }
       }
     },
-    "Levels of red, green and blue in the image shown, inside the crop frame if there is one.": {
-      "comment": "Tooltip of the histogram",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Levels of red, green and blue in the image shown, inside the crop frame if there is one."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Niveaux de rouge, vert et bleu de l’image affichée, dans le cadre s’il y en a un."
-          }
-        }
-      }
-    },
     "Logarithmic": {
       "extractionState": "manual",
       "localizations": {
@@ -1815,17 +1786,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Redémarrez X1 Scan pour appliquer la langue."
-          }
-        }
-      }
-    },
-    "RGB histogram": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Histogramme RVB"
           }
         }
       }
@@ -9979,13 +9939,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Run a preview or open an image."
+            "value": "Open an image or run a preview to see the histogram."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faites un aperçu ou ouvrez une image."
+            "value": "Ouvrez une image ou faites un aperçu pour voir l'histogramme."
           }
         }
       }
@@ -11419,13 +11379,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Share of the analysis area's pixels the range clips to black and to white, in the channel most clipped; with soft ends, only what lies beyond them."
+            "value": "Share of the analysis area's pixels the rendering clips to black and to white (range, soft ends, tones and colour), in the channel most clipped; the histogram shows the same values."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Part des pixels de la zone d’analyse que la dynamique écrête au noir et au blanc, dans le canal le plus écrêté ; avec des bouts adoucis, seulement ce qui est au-delà."
+            "value": "Part des pixels de la zone d'analyse que le rendu écrête au noir et au blanc (plage, adoucissement, tons et couleur), dans le canal le plus écrêté ; l'histogramme montre les mêmes valeurs."
           }
         }
       }
@@ -12272,6 +12232,222 @@
           "stringUnit": {
             "state": "translated",
             "value": "Export terminé"
+          }
+        }
+      }
+    },
+    "histogram.analysed.help": {
+      "comment": "Tooltip of the histogram when it shows the image analysed",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The scan's corrected values before the conversion, red, green and blue, inside the crop frame if there is one: to judge the scan itself."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les valeurs corrigées du scan avant la conversion, rouge, vert et bleu, dans le cadre s'il y en a un : pour juger le scan lui-même."
+          }
+        }
+      }
+    },
+    "histogram.analysed.label": {
+      "comment": "VoiceOver name of the histogram of the image analysed (the scan before the conversion)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Histogram of the image analysed"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Histogramme de l'image analysée"
+          }
+        }
+      }
+    },
+    "histogram.clipped.help": {
+      "comment": "Tooltip of the Clipped row under the histogram",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share of the analysis area's pixels the rendering clips to black and to white, in the channel most clipped: the same values as Develop › Tones."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Part des pixels de la zone d'analyse que le rendu écrête au noir et au blanc, dans le canal le plus écrêté : les mêmes valeurs que Développer › Tons."
+          }
+        }
+      }
+    },
+    "histogram.info.focus": {
+      "comment": "Line under the histogram: the focus position of the scan, a motor position, e.g. “focus 16 651”",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "focus %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mise au point %@"
+          }
+        }
+      }
+    },
+    "histogram.info.help": {
+      "comment": "Tooltip of the line under the histogram",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The scan's holder, resolution and focus position (the motor position sent), those known."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le porte-film, la résolution et la mise au point du scan (la position de moteur envoyée), celles qui sont connues."
+          }
+        }
+      }
+    },
+    "histogram.pixels": {
+      "comment": "VoiceOver value of the histogram: the number of pixels counted",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld pixels counted"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld pixels comptés"
+          }
+        }
+      }
+    },
+    "histogram.rendered.help": {
+      "comment": "Tooltip of the histogram of the rendering",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The image as exported (conversion, tones and colour), inside the crop frame if there is one: red, green, blue and the luminance (grey line). Dashed: the rendering curve of the tones. A triangle in a top corner: pixels clipped at that end."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'image telle qu'exportée (conversion, tons et couleur), dans le cadre s'il y en a un : rouge, vert, bleu et la luminance (trait gris). En pointillé : la courbe de rendu des tons. Un triangle dans un coin du haut : des pixels écrêtés de ce côté."
+          }
+        }
+      }
+    },
+    "histogram.rendered.label": {
+      "comment": "VoiceOver name of the histogram of the rendering",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Histogram of the rendering"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Histogramme du rendu"
+          }
+        }
+      }
+    },
+    "histogram.source": {
+      "comment": "VoiceOver name of the histogram's choice: the rendering or the image analysed",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Histogram of"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Histogramme de"
+          }
+        }
+      }
+    },
+    "histogram.source.analysed": {
+      "comment": "Histogram choice (short, a segment): the image analysed, the scan before the conversion",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Analysed"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Analysée"
+          }
+        }
+      }
+    },
+    "histogram.source.help": {
+      "comment": "Tooltip of the histogram's choice Rendered / Analysed",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rendered: the image as exported. Analysed: the scan's values before the conversion, to judge the scan itself."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rendu : l'image telle qu'exportée. Analysée : les valeurs du scan avant la conversion, pour juger le scan lui-même."
+          }
+        }
+      }
+    },
+    "histogram.source.rendered": {
+      "comment": "Histogram choice (short, a segment): the image as exported",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rendered"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rendu"
           }
         }
       }

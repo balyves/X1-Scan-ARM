@@ -541,9 +541,58 @@ enum Strings {
     static var showInFinderHelp: String {
         String(localized: "Show the exported file in the Finder.", comment: "Tooltip of the Show in Finder link after an export")
     }
+    /// The histogram of the image analysed (lots 1 to 3b; lot 3c's choice "Analysed").
     static var histogramHelp: String {
-        String(localized: "Levels of red, green and blue in the image shown, inside the crop frame if there is one.",
-               comment: "Tooltip of the histogram")
+        String(localized: "histogram.analysed.help", defaultValue: "The scan's corrected values before the conversion, red, green and blue, inside the crop frame if there is one: to judge the scan itself.",
+               comment: "Tooltip of the histogram when it shows the image analysed")
+    }
+    /// Lot 3c, step A: the histogram of the rendering.
+    static var histogramRenderedHelp: String {
+        String(localized: "histogram.rendered.help", defaultValue: "The image as exported (conversion, tones and colour), inside the crop frame if there is one: red, green, blue and the luminance (grey line). Dashed: the rendering curve of the tones. A triangle in a top corner: pixels clipped at that end.",
+               comment: "Tooltip of the histogram of the rendering")
+    }
+    static var histogramRenderedLabel: String {
+        String(localized: "histogram.rendered.label", defaultValue: "Histogram of the rendering", comment: "VoiceOver name of the histogram of the rendering")
+    }
+    static var histogramAnalysedLabel: String {
+        String(localized: "histogram.analysed.label", defaultValue: "Histogram of the image analysed", comment: "VoiceOver name of the histogram of the image analysed (the scan before the conversion)")
+    }
+    static func histogramPixels(_ count: Int) -> String {
+        String(localized: "histogram.pixels", defaultValue: "\(count) pixels counted", comment: "VoiceOver value of the histogram: the number of pixels counted")
+    }
+    static var histogramClippedHelp: String {
+        String(localized: "histogram.clipped.help", defaultValue: "Share of the analysis area's pixels the rendering clips to black and to white, in the channel most clipped: the same values as Develop › Tones.",
+               comment: "Tooltip of the Clipped row under the histogram")
+    }
+    static var histogramSourceLabel: String {
+        String(localized: "histogram.source", defaultValue: "Histogram of", comment: "VoiceOver name of the histogram's choice: the rendering or the image analysed")
+    }
+    static var histogramSourceRendered: String {
+        String(localized: "histogram.source.rendered", defaultValue: "Rendered", comment: "Histogram choice (short, a segment): the image as exported")
+    }
+    static var histogramSourceAnalysed: String {
+        String(localized: "histogram.source.analysed", defaultValue: "Analysed", comment: "Histogram choice (short, a segment): the image analysed, the scan before the conversion")
+    }
+    static var histogramSourceHelp: String {
+        String(localized: "histogram.source.help", defaultValue: "Rendered: the image as exported. Analysed: the scan's values before the conversion, to judge the scan itself.",
+               comment: "Tooltip of the histogram's choice Rendered / Analysed")
+    }
+    /// "6×7 · 2000 ppi · focus 16651": the parts known (lot 3c; never "correction", user's decision of 2026-12-04).
+    static func scanInfoLine(_ line: ScanInfoLine) -> String {
+        var parts: [String] = []
+        if let holder = line.holder { parts.append(holder) }
+        if let resolution = line.resolution {
+            let ppi = String(localized: "ppi", comment: "Unit: pixels per inch")
+            parts.append("\(resolution.formatted(.number.grouping(.never))) \(ppi)")
+        }
+        if let focus = line.focusPosition {
+            parts.append(String(localized: "histogram.info.focus", defaultValue: "focus \(focus.formatted(.number.grouping(.never)))", comment: "Line under the histogram: the focus position of the scan, a motor position, e.g. “focus 16651”"))
+        }
+        return parts.joined(separator: " · ")
+    }
+    static var scanInfoLineHelp: String {
+        String(localized: "histogram.info.help", defaultValue: "The scan's holder, resolution and focus position (the motor position sent), those known.",
+               comment: "Tooltip of the line under the histogram")
     }
     static var logarithmicHelp: String {
         String(localized: "Logarithmic scale: shows small counts next to large peaks.", comment: "Tooltip of the histogram's Logarithmic checkbox")
@@ -1156,7 +1205,7 @@ extension Strings {
         String(localized: "conversion.margin.help", defaultValue: "Share of the frame left out on each side by the automatic measures, so that the film edge does not count.", comment: "Tooltip of the Margin row of Develop › Conversion")
     }
     static var histogramEmpty: String {
-        String(localized: "histogram.empty", defaultValue: "Run a preview or open an image.", comment: "Histogram without an image: what to do")
+        String(localized: "histogram.empty", defaultValue: "Open an image or run a preview to see the histogram.", comment: "Histogram without an image: what to do")
     }
 }
 

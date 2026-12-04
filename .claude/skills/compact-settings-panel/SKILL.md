@@ -144,7 +144,7 @@ passes every string, already translated (see Text and languages).
 - Folded state is remembered between launches: bind `isExpanded` to the
   panel layout (`model.panel.expansion(of: section)`); add a `PanelSection`
   case for a new section. All sections are open at first launch, except
-  those in `InspectorLayout.defaultFolded` (the histogram).
+  those in `InspectorLayout.defaultFolded` (Scan exposure, since lot 3c).
 - A folded section shows a short summary of its main values on the right of
   its title (`.caption`, secondary colour, one line, numbers without
   grouping): "2000 ppi · 100 %". A section with nothing to summarise

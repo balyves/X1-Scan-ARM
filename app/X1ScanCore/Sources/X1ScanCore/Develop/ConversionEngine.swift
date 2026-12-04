@@ -409,6 +409,9 @@ public enum ConversionAnalysis {
         var histograms = [[Int]](repeating: [Int](repeating: 0, count: bins), count: 3)
         let step = step(for: region)
         var count = 0
+        // The pixels counted, kept (lot 3c): the clipped shares of the rendering are measured on them.
+        var pixels: [UInt16] = []
+        pixels.reserveCapacity(min(region.width * region.height, analysisPixels + 2 * region.width + 2 * region.height) * 3)
         image.samples.withUnsafeBufferPointer { s in
             var y = region.y
             while y < region.y + region.height {
@@ -428,6 +431,9 @@ public enum ConversionAnalysis {
                         let bin = Int(((w - range.lowerBound) / width * Double(bins)).rounded(.down))
                         histograms[c][min(max(bin, 0), bins - 1)] += 1
                     }
+                    pixels.append(r)
+                    pixels.append(g)
+                    pixels.append(b)
                     count += 1
                     x += step
                 }
@@ -441,7 +447,7 @@ public enum ConversionAnalysis {
             high[c] = percentile(histograms[c], total: count, fraction: white, range: range)
             if high[c] - low[c] < 0.01 { high[c] = low[c] + 0.01 }
         }
-        return (low, high, LevelHistograms(counts: histograms, total: count, range: range))
+        return (low, high, LevelHistograms(counts: histograms, total: count, range: range, pixels: pixels))
     }
 
     /// The value below which `fraction` of the counted values lie (the bin's centre).
@@ -488,11 +494,16 @@ public final class LevelHistograms: Sendable, Hashable {
     public let counts: [[Int]]
     public let total: Int
     public let range: ClosedRange<Double>
+    /// The pixels counted, RGB 16-bit interleaved, `total` of them (lot 3c):
+    /// the clipped shares of the rendering (`RenderClipping`), shown by the
+    /// histogram and by Tones › Range, are measured on them. Empty when not kept.
+    public let pixels: [UInt16]
 
-    public init(counts: [[Int]], total: Int, range: ClosedRange<Double>) {
+    public init(counts: [[Int]], total: Int, range: ClosedRange<Double>, pixels: [UInt16] = []) {
         self.counts = counts
         self.total = total
         self.range = range
+        self.pixels = pixels
     }
 
     /// The shares of the counted values of `channel` below `below` and above

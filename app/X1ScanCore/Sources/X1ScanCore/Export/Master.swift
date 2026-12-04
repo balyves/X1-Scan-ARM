@@ -128,6 +128,7 @@ extension MasterInfo {
         info.windowFirstColumn = value("WindowFirstColumn").flatMap(Int.init) ?? info.windowFirstColumn
         info.windowWidth = value("WindowWidth").flatMap(Int.init) ?? info.windowWidth
         info.windowBinning = value("WindowBinning").flatMap(Int.init) ?? info.windowBinning
+        info.focusPosition = value("FocusPosition").flatMap(Int.init) ?? info.focusPosition
         if value("Sample") == "True" { info.sample = true }
         return info
     }

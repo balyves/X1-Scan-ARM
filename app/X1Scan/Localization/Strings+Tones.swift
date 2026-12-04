@@ -194,7 +194,7 @@ extension Strings {
         String(localized: "tones.range.resetHelp", defaultValue: "Double-click to go back to Auto's range", comment: "Tooltip of the Range label of Develop › Tones")
     }
     static var toneClipped: String {
-        String(localized: "tones.clipped", defaultValue: "Clipped", comment: "Develop › Tones label: shares of pixels clipped by the range")
+        String(localized: "tones.clipped", defaultValue: "Clipped", comment: "Label of Develop › Tones and of the row under the histogram: shares of pixels the rendering clips")
     }
     static func toneClippedValue(_ shares: (black: Double, white: Double)?) -> String {
         guard let shares else { return "—" }
@@ -208,7 +208,7 @@ extension Strings {
         return "\(percent.formatted(.number.precision(.fractionLength(digits)).grouping(.never)))\u{00A0}%"
     }
     static var toneClippedHelp: String {
-        String(localized: "tones.clipped.help", defaultValue: "Share of the analysis area's pixels the range clips to black and to white, in the channel most clipped; with soft ends, only what lies beyond them.", comment: "Tooltip of Develop › Tones › Clipped")
+        String(localized: "tones.clipped.help", defaultValue: "Share of the analysis area's pixels the rendering clips to black and to white (range, soft ends, tones and colour), in the channel most clipped; the histogram shows the same values.", comment: "Tooltip of Develop › Tones › Clipped")
     }
     static var toneSoften: String {
         String(localized: "tones.soften", defaultValue: "Soften", comment: "Develop › Tones label: the soft toe and shoulder checkboxes")

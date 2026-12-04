@@ -145,3 +145,10 @@ actor GatedTransport: SCSITransport {
         return try await inner.execute(command)
     }
 }
+
+/// The measures of the rendering (lot 3c) made again and arrived, as the display's task asks for them.
+@MainActor
+func settleRenderMeasures(_ model: AppModel) async throws {
+    model.refreshRenderMeasures()
+    try await waitUntil { !model.renderMeasuresRunning }
+}

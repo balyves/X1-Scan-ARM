@@ -10,7 +10,7 @@ struct InspectorLayoutTests {
     @Test func defaultsAndLimits() {
         var layout = InspectorLayout()
         #expect(layout.width == InspectorLayout.defaultWidth && !layout.isHidden)
-        #expect(layout.folded == [.histogram], "all sections open at first launch, except the histogram (lot 1)")
+        #expect(layout.folded == [.exposure], "all sections open at first launch, except Scan exposure (lot 3c)")
         layout.setWidth(10)
         #expect(layout.width == InspectorLayout.minimumWidth)
         layout.setWidth(.infinity)
@@ -20,9 +20,9 @@ struct InspectorLayoutTests {
         // Decision of 2026-11-16 (docs/decisions.md, step 3): 280-480 pt, 300 at first launch.
         #expect(InspectorLayout.minimumWidth == 280 && InspectorLayout.maximumWidth == 480
                 && InspectorLayout.defaultWidth == 300)
-        layout.toggleFolded(.histogram)
+        layout.toggleFolded(.exposure)
         layout.toggleFolded(.output)
-        #expect(!layout.isFolded(.histogram) && layout.isFolded(.output))
+        #expect(!layout.isFolded(.exposure) && layout.isFolded(.output))
     }
 
     @Test func decodesUnknownValuesSafely() throws {

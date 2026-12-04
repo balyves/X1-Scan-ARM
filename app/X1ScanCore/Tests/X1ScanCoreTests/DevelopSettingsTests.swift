@@ -277,6 +277,7 @@ struct DevelopUndoTests {
         model.setFilmType(.colorNegative)
         _ = model.conversionParameters()  // measured, as the display's task does
         let auto = try #require(model.densityWindowShown)
+        try await settleRenderMeasures(model)
         let autoClip = try #require(model.densityClipping)
         let bounds = try #require(model.densityRangeBounds)
         let margin: Double = max(auto.width, 0.5)
@@ -301,6 +302,7 @@ struct DevelopUndoTests {
         #expect(reach.lowerBound <= shown.low && reach.upperBound >= shown.high, "the bounds hold the window shown")
         let stored = try #require(model.toneSettings.window)
         #expect(abs(stored.low - (auto.low - 0.3)) < 1e-9, "kept without Density")
+        try await settleRenderMeasures(model)
         let clip = try #require(model.densityClipping)
         #expect(clip.black <= autoClip.black && clip.white <= autoClip.white, "a wider window clips less")
         #expect(undo.undoActionName == "Range")
@@ -310,6 +312,35 @@ struct DevelopUndoTests {
         step(undo) { model.autoTones(actionName: "Auto Tones") }
         let back = try #require(model.densityWindowShown)
         #expect(abs(back.low - auto.low) < 1e-9 && model.toneSettings.window == nil && model.toneSettings.density == 0)
+    }
+
+    /// Lot 3c, step A: the rendered histogram follows the tones; the
+    /// histogram's clipped shares and Tones › Range's are the same values.
+    @Test func renderedHistogramAndSharedClipping() async throws {
+        let (model, defaults, suite) = try model()
+        defer { defaults.removePersistentDomain(forName: suite) }
+        model.startPreview()
+        await model.session.waitUntilIdle()
+        model.refreshImage()
+        try await settleRenderMeasures(model)
+        #expect(model.renderedHistogram.pixelCount > 0 && model.renderClipping == nil, "no conversion: the image as it is")
+        #expect(model.renderingCurve == nil)
+        model.setFilmType(.colorNegative)
+        _ = model.conversionParameters()
+        try await settleRenderMeasures(model)
+        let plain = model.renderedHistogram
+        let shares = try #require(model.renderClipping)
+        let range = try #require(model.densityClipping)
+        #expect(range.black == shares.black && range.white == shares.white, "one source")
+        #expect(plain.luminance != nil && model.renderingCurve?.count == 256)
+        var tones = model.toneSettings
+        tones.whites = 90
+        model.setTones(tones, actionName: "Whites")
+        try await settleRenderMeasures(model)
+        let pushed = try #require(model.renderClipping)
+        #expect(pushed.white > shares.white, "Whites clip: the shares follow")
+        #expect(model.renderedHistogram != plain, "the histogram follows the tones")
+        #expect(model.densityClipping?.white == pushed.white)
     }
 
     /// Step D: the colour reaches the parameters the screen and the export share.

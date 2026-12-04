@@ -68,10 +68,11 @@ public struct InspectorLayout: Sendable, Hashable, Codable {
     public var isHidden = false
     /// The tab shown; Prepare at first launch, then remembered. Always a visible tab.
     public private(set) var tab: PanelTab = .prepare
-    /// At first launch every section is open except the histogram (lot 1);
+    /// At first launch every section is open except Scan exposure (lot 3c:
+    /// the histogram of the rendering is open, lot 1 folded the histogram);
     /// then remembered.
     public private(set) var folded: Set<PanelSection> = InspectorLayout.defaultFolded
-    public static let defaultFolded: Set<PanelSection> = [.histogram]
+    public static let defaultFolded: Set<PanelSection> = [.exposure]
 
     public init() {}
 

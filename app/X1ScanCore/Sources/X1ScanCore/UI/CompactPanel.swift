@@ -24,6 +24,11 @@ public enum CompactPanelMetrics {
     public static let contentTopInset: CGFloat = 4
     /// Height of a gauge bar (exposure).
     public static let gaugeHeight: CGFloat = 10
+    /// The histogram (lot 3c): side of a clipped-end triangle, width of the
+    /// luminance line, dashes of the rendering curve.
+    public static let histogramClipMarkerSize: CGFloat = 7
+    public static let histogramLuminanceWidth: CGFloat = 2
+    public static let histogramCurveDash: [CGFloat] = [3, 2]
     /// A handle of a two-handle slider (`CompactRangeRow`), and its track's height.
     public static let rangeThumbSize: CGFloat = 14
     public static let rangeTrackHeight: CGFloat = 4
