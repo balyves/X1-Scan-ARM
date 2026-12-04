@@ -35,6 +35,11 @@ final class ImageCanvasView: NSView {
     private let rulerLayer = CAShapeLayer()
     private let rulerEdgeLayer = CAShapeLayer()
     private let rulerLabel = CATextLayer()
+    /// The frozen points of the densitometer (lot 3c, step B): a white ring
+    /// on a dark edge, and its number, at the screen size whatever the zoom.
+    private let pointsEdgeLayer = CAShapeLayer()
+    private let pointsLayer = CAShapeLayer()
+    private let pointLabels: [CATextLayer] = (0..<MeasurePoint.maximumCount).map { _ in CATextLayer() }
     private var observers: [Observing] = []
     private var trackingArea: NSTrackingArea?
     private var dragStart: (point: NSPoint, origin: NSPoint)?
@@ -89,6 +94,17 @@ final class ImageCanvasView: NSView {
         rulerLabel.cornerRadius = 3
         rulerLabel.alignmentMode = .center
         rulerLabel.font = NSFont.systemFont(ofSize: 12, weight: .semibold)
+        pointsEdgeLayer.fillColor = nil
+        pointsEdgeLayer.strokeColor = NSColor.black.withAlphaComponent(0.6).cgColor
+        pointsLayer.fillColor = nil
+        pointsLayer.strokeColor = NSColor.white.cgColor
+        for label in pointLabels {
+            label.foregroundColor = NSColor.white.cgColor
+            label.backgroundColor = NSColor.black.withAlphaComponent(0.6).cgColor
+            label.cornerRadius = 3
+            label.alignmentMode = .center
+            label.font = NSFont.systemFont(ofSize: 11, weight: .semibold)
+        }
         sourceLayer.anchorPoint = .zero
         sourceLayer.addSublayer(pendingLayer)
         sourceLayer.addSublayer(imageLayer)
@@ -97,7 +113,8 @@ final class ImageCanvasView: NSView {
         zonesLayer.opacity = 0.75
         sourceLayer.addSublayer(zonesLayer)
         for sublayer in [sourceLayer, pendingLayer, imageLayer, zonesLayer, cropLayer, gridLayer,
-                         shadeLayer, handlesLayer, rulerEdgeLayer, rulerLayer, rulerLabel] {
+                         shadeLayer, handlesLayer, rulerEdgeLayer, rulerLayer, rulerLabel,
+                         pointsEdgeLayer, pointsLayer] + pointLabels {
             sublayer.actions = ["contents": NSNull(), "bounds": NSNull(), "position": NSNull(), "path": NSNull(),
                                 "transform": NSNull(), "lineWidth": NSNull(), "hidden": NSNull(),
                                 "string": NSNull(), "fontSize": NSNull(), "frame": NSNull()]
@@ -123,6 +140,9 @@ final class ImageCanvasView: NSView {
         layer.addSublayer(rulerEdgeLayer)
         layer.addSublayer(rulerLayer)
         layer.addSublayer(rulerLabel)
+        layer.addSublayer(pointsEdgeLayer)
+        layer.addSublayer(pointsLayer)
+        for label in pointLabels { layer.addSublayer(label) }
         return layer
     }
 
@@ -158,6 +178,7 @@ final class ImageCanvasView: NSView {
         updateGrid(viewport)
         updateCrop(viewport)
         updateRuler(viewport)
+        updateMeasurePoints(viewport)
         CATransaction.commit()
     }
 
@@ -251,6 +272,38 @@ final class ImageCanvasView: NSView {
         rulerLabel.isHidden = false
     }
 
+    /// The frozen points: a ring around each pixel and its number above right.
+    private func updateMeasurePoints(_ viewport: Viewport) {
+        let points = model.currentImage == nil ? [] : model.measurePoints
+        let point = screenPoint(viewport)
+        let rings = CGMutablePath()
+        let radius = 6 * point
+        let font = NSFont.systemFont(ofSize: 11, weight: .semibold)
+        for (index, label) in pointLabels.enumerated() {
+            guard index < points.count else {
+                label.isHidden = true
+                continue
+            }
+            let pixel = points[index].pixel
+            let cell = viewport.documentRect(forPixelRect: PixelRect(x: pixel.x, y: pixel.y, width: 1, height: 1))
+            let center = CGPoint(x: cell.midX, y: cell.midY)
+            rings.addEllipse(in: CGRect(x: center.x - radius, y: center.y - radius, width: 2 * radius, height: 2 * radius))
+            let text = "\(points[index].number)"
+            let width = (text as NSString).size(withAttributes: [.font: font]).width + 8
+            label.string = text
+            label.fontSize = 11 * point
+            label.contentsScale = (window?.backingScaleFactor ?? 2) * viewport.magnification
+            label.frame = CGRect(x: center.x + radius, y: center.y - radius - 14 * point, width: width * point, height: 15 * point)
+            label.isHidden = false
+        }
+        pointsLayer.path = rings
+        pointsLayer.lineWidth = 1.5 * point
+        pointsEdgeLayer.path = rings
+        pointsEdgeLayer.lineWidth = 3.5 * point
+        pointsLayer.isHidden = points.isEmpty
+        pointsEdgeLayer.isHidden = points.isEmpty
+    }
+
     /// The zone overlay: only on the preview it was measured on.
     private func updateZones(_ viewport: Viewport) {
         let size = model.exposureZonesSize
@@ -309,7 +362,8 @@ final class ImageCanvasView: NSView {
 
     private var toolCursor: NSCursor {
         switch actingTool {
-        case .hand: dragStart == nil ? .openHand : .closedHand
+        // ⌥ with the hand freezes a point (lot 3c): the crosshair says so.
+        case .hand: dragStart != nil ? .closedHand : NSEvent.modifierFlags.contains(.option) ? .crosshair : .openHand
         case .zoom: NSEvent.modifierFlags.contains(.option) ? .zoomOut : .zoomIn
         case .crop, .straighten: .crosshair
         case .basePipette: Self.basePipetteCursor  // user's tests of 2026-11-29: a pipette
@@ -403,6 +457,20 @@ final class ImageCanvasView: NSView {
 
     /// The base pipette's click as a named action (lot 3a): measures under the pointer.
     override func accessibilityCustomActions() -> [NSAccessibilityCustomAction]? {
+        if model.tools.selected == .hand {
+            // Lot 3c, step B: the ⌥-click of the hand, and Clear, as named actions.
+            var actions = [NSAccessibilityCustomAction(name: Strings.freezePointAction) { [weak self] in
+                guard let self, let pixel = self.model.pointer else { return false }
+                return self.model.toggleMeasurePoint(at: pixel)
+            }]
+            if !model.measurePoints.isEmpty {
+                actions.append(NSAccessibilityCustomAction(name: Strings.clearPointsAction) { [weak self] in
+                    self?.model.clearMeasurePoints()
+                    return true
+                })
+            }
+            return actions
+        }
         guard model.tools.selected.isPipette else { return super.accessibilityCustomActions() }
         let grey = model.tools.selected == .greyPipette
         return [
@@ -430,6 +498,12 @@ final class ImageCanvasView: NSView {
         drag = (model.tools.effective, model.tools.selected)
         switch model.tools.effective {
         case .hand:
+            if event.modifierFlags.contains(.option) {
+                // Lot 3c, step B: ⌥-click freezes a point of the densitometer, or removes the one there.
+                if let pixel = pixel(for: event), model.toggleMeasurePoint(at: pixel) { return }
+                NSSound.beep()
+                return
+            }
             guard let clip = enclosingScrollView?.contentView else { return }
             dragStart = (event.locationInWindow, clip.bounds.origin)
             NSCursor.closedHand.set()
@@ -597,7 +671,7 @@ final class ImageCanvasView: NSView {
     /// The tool keys and X are handled by the window, wherever the focus is
     /// (`MainWindowController.windowKey(_:)`), and the space bar while the
     /// pointer is over the image (`MainWindowController.pointerKey(_:)`); the
-    /// canvas handles Esc (a run, crop mode, the base pipette), and in crop mode the arrows and Return
+    /// canvas handles Esc (a run, crop mode, a pipette, then the frozen points), and in crop mode the arrows and Return
     /// (`AppShortcut.canvasKeys`, the source of their tooltips too).
     override func keyDown(with event: NSEvent) {
         let cropping = model.tools.showsCropOptions
@@ -623,7 +697,10 @@ final class ImageCanvasView: NSView {
 
     override func flagsChanged(with event: NSEvent) {
         super.flagsChanged(with: event)
-        if model.tools.effective == .zoom { window?.invalidateCursorRects(for: self) }
+        if model.tools.effective == .zoom || model.tools.effective == .hand {
+            window?.invalidateCursorRects(for: self)
+            if dragStart == nil, model.pointer != nil { toolCursor.set() }
+        }
     }
 }
 

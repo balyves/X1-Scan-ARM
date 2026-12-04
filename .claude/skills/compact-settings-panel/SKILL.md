@@ -94,6 +94,11 @@ passes every string, already translated (see Text and languages).
 - System font only. Rows in `.callout`; notes, warnings and secondary
   information in `.caption`; section titles in `.callout` semibold. No other
   sizes, no custom fonts.
+  One exception, a table of measures (Information › Measures, lot 3c):
+  seven numbers per row in `.caption` with monospaced digits, its columns
+  measured on their widest text and narrower than `labelWidth`
+  (`CompactPanelMetrics.measure*`), so that it fits at 280 pt; its Clear
+  button sits on the line of its note.
 - Small controls: the panel sets `.controlSize(.small)`; do not override it
   inside a section.
 - Tight spacing: `CompactPanelMetrics.rowSpacing` between rows, section

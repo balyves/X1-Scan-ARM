@@ -279,7 +279,7 @@ public enum ShortcutTooltip: String, Sendable, CaseIterable {
 
     public var key: String {
         switch self {
-        case .handTool: "Hand: move the image; hold %@ to use the Hand for a moment"
+        case .handTool: "Hand: move the image, ⌥-click to freeze a measure point; hold %@ to use the Hand for a moment"
         case .zoomTool: "Zoom: click to zoom in, ⌥-click to zoom out"
         case .cropTool: "Crop: draw and adjust the frame, in Prepare › Framing"
         case .ruleTool: "Straightening Rule: draw a line along what should be horizontal or vertical"

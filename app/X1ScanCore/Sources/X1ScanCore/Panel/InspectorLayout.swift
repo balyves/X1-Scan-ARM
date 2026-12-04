@@ -15,6 +15,8 @@ public enum PanelSection: String, Sendable, Hashable, CaseIterable, Codable {
     /// Develop › Colour (lot 3b, step D2): C/M/Y balance, saturation.
     case color
     case histogram
+    /// Information › Measures (lot 3c, step B): the values under the pointer and at the frozen points.
+    case measures
     case exposure
     case output
 
@@ -40,8 +42,8 @@ public enum PanelTab: String, Sendable, Hashable, CaseIterable, Codable {
 
     public var isVisible: Bool { Self.visible.contains(self) }
 
-    /// The sections of the tab, top to bottom. Histogram and Exposure are
-    /// in the Information area, common to every tab.
+    /// The sections of the tab, top to bottom. Histogram, Measures (lot 3c)
+    /// and Exposure are in the Information area, common to every tab.
     public var sections: [PanelSection] {
         switch self {
         case .prepare: [.original, .framing, .scan]

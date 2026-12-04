@@ -370,6 +370,8 @@ enum Strings {
         case .exposure: String(localized: "panel.section.scanExposure", defaultValue: "Scan exposure",
                                comment: "Information area section: share of the CCD range the preview uses (user's decision of 2026-11-30)")
         case .histogram: String(localized: "Histogram", comment: "Palette title")
+        case .measures: String(localized: "panel.section.measures", defaultValue: "Measures",
+                               comment: "Information area section: values under the pointer and at the frozen points (lot 3c)")
         case .output: String(localized: "Output", comment: "Panel section: export")
         case .conversion: String(localized: "panel.section.conversion", defaultValue: "Conversion",
                                  comment: "Panel section (Develop tab): film type, base, undo conversion")
@@ -762,6 +764,8 @@ enum Strings {
             return model.exposure.map(exposureSummary) ?? ""
         case .histogram:
             return ""
+        case .measures:
+            return measuresSummary(model.measurePoints.count)
         case .output:
             return exportFormat(model.exportSettings.format)
         case .conversion:

@@ -51,7 +51,7 @@ struct StatusBarView: View {
                     .monospacedDigit()
                     .help(Text("Uncompressed size of the file an export would write now", comment: "Tooltip"))
             }
-            if model.currentImage != nil { RGBReadout(model: model) }
+            if model.currentImage != nil { Densitometer(model: model) }
             ZoomComboBox(model: model, magnification: model.viewport.magnification, enabled: model.currentImage != nil)
                 .frame(width: 118)
         }
@@ -124,17 +124,21 @@ struct StatusBarView: View {
     }
 }
 
-/// R G B of the pixel under the pointer, in the unit of Settings > Display;
-/// the raw sensor values in the tooltip. Replaces the Info palette.
-private struct RGBReadout: View {
+/// The densitometer (lot 3c, step B; the RGB readout before): R G B under
+/// the pointer as exported (the conversion, the tones and the colour), in
+/// the unit of Settings > Display, then D and the film's densities. The
+/// area measured is the grey pipette's (Information › Measures shows the
+/// same row); the raw sensor values of the pixel are in the tooltip.
+private struct Densitometer: View {
     @Bindable var model: AppModel
 
     var body: some View {
         let unit = model.settings.rgbUnit
+        let reading = model.pointerReading
         HStack(spacing: 6) {
-            if let reading = model.pixelReading {
+            if let reading {
                 ForEach(0..<3, id: \.self) { channel in
-                    let value = Strings.rgbValue(reading.corrected[channel], unit: unit)
+                    let value = Strings.rgbValue(reading.rendered[channel], unit: unit)
                     HStack(spacing: 2) {
                         Text(Strings.channelLetter(channel))
                             .foregroundStyle([Color.red, .green, .blue][channel])
@@ -147,17 +151,21 @@ private struct RGBReadout: View {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(Strings.channelSpoken(channel, value: value))
                 }
+                let densities = reading.densities.map(Strings.densityValue)
+                HStack(spacing: 3) {
+                    Text(Strings.densityLetter)
+                        .foregroundStyle(.secondary)
+                        .font(.caption.weight(.semibold))
+                    Text(densities.joined(separator: " "))
+                        .monospacedDigit()
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Strings.densitiesSpoken(densities))
             } else {
                 Text(Strings.noPixelReading).foregroundStyle(.tertiary)
                     .accessibilityLabel(Strings.noPixelSpoken)
             }
         }
-        .help(model.pixelReading.map {
-            let shown = unit.isSRGBEncoded
-                ? String(localized: "Values encoded in sRGB, as in an 8-bit export.", comment: "Tooltip of the RGB values")
-                : String(localized: "Linear corrected values, as exported in 16 bits.", comment: "Tooltip of the RGB values")
-            return String(localized: "x \($0.coordinate.x), y \($0.coordinate.y). \(shown) Raw sensor values: \($0.raw[0]), \($0.raw[1]), \($0.raw[2])",
-                          comment: "Tooltip of the RGB values; %@ says which values are shown")
-        } ?? "")
+        .help(reading.map { Strings.densitometerHelp($0, unit: unit, raw: model.pixelReading?.raw) } ?? "")
     }
 }

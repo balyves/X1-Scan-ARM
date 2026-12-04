@@ -493,20 +493,20 @@
         }
       }
     },
-    "Hand: move the image; hold %@ to use the Hand for a moment": {
+    "Hand: move the image, ⌥-click to freeze a measure point; hold %@ to use the Hand for a moment": {
       "comment": "Tooltip of the Hand tool; %@ is the name of the space bar, added by the app with the tool's shortcut in parentheses",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hand: move the image; hold %@ to use the Hand for a moment"
+            "value": "Hand: move the image, ⌥-click to freeze a measure point; hold %@ to use the Hand for a moment"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Main : déplacer l’image ; maintenir %@ pour prendre la Main un instant"
+            "value": "Main : déplacer l’image, ⌥-clic pour figer un point de mesure ; maintenir %@ pour prendre la Main un instant"
           }
         }
       }
@@ -3334,35 +3334,8 @@
             "value": "Valeurs encodées en sRVB, comme dans un export 8 bits."
           }
         }
-      }
-    },
-    "Linear corrected values, as exported in 16 bits.": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Valeurs corrigées linéaires, comme dans un export 16 bits."
-          }
-        }
-      }
-    },
-    "x %lld, y %lld. %@ Raw sensor values: %u, %u, %u": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "x %1$lld, y %2$lld. %3$@ Valeurs brutes du capteur : %4$u, %5$u, %6$u"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "x %1$lld, y %2$lld. %3$@ Raw sensor values: %4$u, %5$u, %6$u"
-          }
-        }
-      }
+      },
+      "comment": "Tooltip of the RGB values of the status bar"
     },
     "Delete the holder “%@”?": {
       "extractionState": "manual",
@@ -12448,6 +12421,366 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rendu"
+          }
+        }
+      }
+    },
+    "panel.section.measures": {
+      "comment": "Information area section: values under the pointer and at the frozen points (lot 3c)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measures"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesures"
+          }
+        }
+      }
+    },
+    "measures.summary": {
+      "comment": "Folded Measures section: frozen points out of the maximum, e.g. Points: 2/4",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Points: %1$lld/%2$lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Points : %1$lld/%2$lld"
+          }
+        }
+      }
+    },
+    "measures.pointer": {
+      "comment": "Measures row: the values under the pointer",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pointer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pointeur"
+          }
+        }
+      }
+    },
+    "measures.densities": {
+      "comment": "Measures column header: the film's densities R G B",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Densities"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Densités"
+          }
+        }
+      }
+    },
+    "measures.point.spoken": {
+      "comment": "VoiceOver: a frozen point of Measures, by its number",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Point %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Point %lld"
+          }
+        }
+      }
+    },
+    "measures.hint": {
+      "comment": "Measures section without a frozen point: how to freeze one",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌥-click with the hand to freeze a point (%lld at most)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌥-clic avec la main pour figer un point (%lld au plus)."
+          }
+        }
+      }
+    },
+    "measures.full": {
+      "comment": "Measures section with every point taken: how to free one",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld points: ⌥-click one to remove it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld points : ⌥-clic sur l'un d'eux pour le retirer."
+          }
+        }
+      }
+    },
+    "measures.freeze.action": {
+      "comment": "VoiceOver action of the image with the hand: the ⌥-click of Measures",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freeze or remove a point under the pointer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Figer ou retirer un point sous le pointeur"
+          }
+        }
+      }
+    },
+    "measures.clear": {
+      "comment": "Measures button: removes the frozen points",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effacer"
+          }
+        }
+      }
+    },
+    "measures.clear.help": {
+      "comment": "Tooltip of the Clear button of Measures",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Removes the frozen points."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retire les points figés."
+          }
+        }
+      }
+    },
+    "measures.help": {
+      "comment": "Tooltip of Information › Measures",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Values as exported (conversion, tones, colour), in the unit of Settings › Display, and the film's densities. Measured on an area of about 10 screen points, the grain averaged out, as the grey pipette does; a frozen point keeps the area of the zoom it was frozen at."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valeurs telles qu'exportées (conversion, tons, couleur), dans l'unité de Réglages › Affichage, et densités du film. Mesurées sur une zone d'environ 10 points d'écran, le grain moyenné, comme le fait la pipette de gris ; un point figé garde la zone du zoom auquel il a été figé."
+          }
+        }
+      }
+    },
+    "measures.row.spoken": {
+      "comment": "VoiceOver: one row of Measures, the label then the values and the densities",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: red %2$@, green %3$@, blue %4$@; densities %5$@, %6$@, %7$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ : rouge %2$@, vert %3$@, bleu %4$@ ; densités %5$@, %6$@, %7$@"
+          }
+        }
+      }
+    },
+    "measures.row.empty.spoken": {
+      "comment": "VoiceOver: a row of Measures without a value",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: no value"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ : aucune valeur"
+          }
+        }
+      }
+    },
+    "densitometer.letter": {
+      "comment": "Status bar: letter before the film's densities (D in both languages)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "D"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "D"
+          }
+        }
+      }
+    },
+    "densitometer.densities.spoken": {
+      "comment": "VoiceOver: the film's densities under the pointer",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Densities %1$@, %2$@, %3$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Densités %1$@, %2$@, %3$@"
+          }
+        }
+      }
+    },
+    "densitometer.linear": {
+      "comment": "Tooltip of the RGB values",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linear values, as exported in 16 bits."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valeurs linéaires, telles qu'exportées en 16 bits."
+          }
+        }
+      }
+    },
+    "densitometer.place": {
+      "comment": "Tooltip of the status bar values: the pixel and the side of the area measured",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "x %1$lld, y %2$lld, area %3$lld × %4$lld px."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "x %1$lld, y %2$lld, zone de %3$lld × %4$lld px."
+          }
+        }
+      }
+    },
+    "densitometer.densities.help": {
+      "comment": "Tooltip of the status bar values: what D means",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "D: the film's densities."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "D : les densités du film."
+          }
+        }
+      }
+    },
+    "densitometer.raw": {
+      "comment": "Tooltip of the status bar values: the CCD samples behind the pixel",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raw sensor values of the pixel: %1$u, %2$u, %3$u."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valeurs brutes du capteur pour ce pixel : %1$u, %2$u, %3$u."
+          }
+        }
+      }
+    },
+    "measures.clear.action": {
+      "comment": "VoiceOver action of the image with the hand: removes the frozen points of Measures",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear the frozen points"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effacer les points figés"
           }
         }
       }

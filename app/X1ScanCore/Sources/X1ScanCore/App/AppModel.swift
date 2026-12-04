@@ -458,6 +458,9 @@ public final class AppModel {
             tools.selected = pipetteReturnTool
         } else if tools.showsCropOptions {
             cancelCrop()
+        } else if !measurePoints.isEmpty {
+            // Last: the frozen points (lot 3c), once nothing else uses Esc.
+            clearMeasurePoints()
         }
     }
 
@@ -787,6 +790,7 @@ public final class AppModel {
         renderTask?.cancel()
         lastExport = nil
         leavePipetteForAnotherImage()
+        measurePoints = []  // they measured the previous image (lot 3c)
         if openedImage == nil { sessionRecipe = recipe }  // the preview's turns and frame, kept
         openedImage = opened
         openedRevision += 1
@@ -813,6 +817,7 @@ public final class AppModel {
     public func closeOpenedImage() {
         guard openedImage != nil else { return }
         leavePipetteForAnotherImage()
+        measurePoints = []  // they measured the previous image (lot 3c)
         openedImage = nil
         openedRevision += 1
         // The image's size first, so that `refreshImage` keeps the session recipe's frame.
@@ -1440,6 +1445,7 @@ public final class AppModel {
         measuredRevision = .none
         // A run replaces the file shown (lot 3a): its pixels come next.
         leavePipetteForAnotherImage()
+        measurePoints = []  // they measured the previous image (lot 3c)
         closeOpenedImage()
         // A new preview takes the film of Prepare › Original (user's decision of 2026-11-29),
         // and another frame: not the base measured on the previous one (its roll's, if applied).
@@ -2163,6 +2169,54 @@ public final class AppModel {
         if tools.selected == .basePipette && !basePipetteAvailable { tools.selected = pipetteReturnTool }
         if tools.selected == .greyPipette && !greyPipetteAvailable { tools.selected = pipetteReturnTool }
     }
+
+    // MARK: Densitometer (lot 3c, step B)
+
+    /// What the densitometer reads at `pixel` of the image shown: the values
+    /// as exported and the film's densities of the grey pipette's area, its
+    /// cells of `cell` source pixels (nil: sized to the zoom shown). Nil
+    /// outside the image, or while a conversion is not measured yet (its
+    /// values would be wrong).
+    public func renderedReading(at pixel: PixelCoordinate, cell: Int? = nil) -> RenderedReading? {
+        guard let image = currentImage else { return nil }
+        let parameters: ConversionParameters?
+        if activeConversion != nil {
+            guard let measured = measuredDevelopedParameters else { return nil }
+            parameters = measured
+        } else {
+            parameters = nil
+        }
+        return RenderedReading.read(image.corrected, width: image.width, height: image.height, at: pixel,
+                                    cell: cell ?? greyPipetteCell, parameters: parameters)
+    }
+
+    /// The reading under the pointer (the status bar, Information › Measures).
+    public var pointerReading: RenderedReading? { pointer.flatMap { renderedReading(at: $0) } }
+
+    /// The points frozen by a ⌥-click with the hand (at most
+    /// `MeasurePoint.maximumCount`); cleared by Esc, the Clear button or
+    /// another image. Not in the recipe, never exported.
+    public private(set) var measurePoints: [MeasurePoint] = []
+
+    /// A ⌥-click with the hand at `pixel`: removes the point there (within
+    /// `measurePointReach` screen points), otherwise freezes a new one.
+    /// False when nothing changed (all the points taken, no image).
+    @discardableResult
+    public func toggleMeasurePoint(at pixel: PixelCoordinate) -> Bool {
+        guard currentImage != nil else { return false }
+        let magnification = viewport.magnification.isFinite && viewport.magnification > 0 ? viewport.magnification : 1
+        guard let points = MeasurePoint.toggled(measurePoints, at: pixel, reach: Self.measurePointReach / magnification,
+                                                aspect: viewport.pixelAspectRatio, cell: greyPipetteCell) else { return false }
+        measurePoints = points
+        return true
+    }
+    /// How near a ⌥-click must be to a point to remove it, in screen points.
+    public static let measurePointReach = 8.0
+
+    public func clearMeasurePoints() { measurePoints = [] }
+
+    /// The reading of a frozen point, with the settings shown now.
+    public func reading(of point: MeasurePoint) -> RenderedReading? { renderedReading(at: point.pixel, cell: point.cell) }
 
     // MARK: Neutral grey pipette (lot 3b, step D3)
 

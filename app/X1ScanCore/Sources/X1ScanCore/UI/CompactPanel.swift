@@ -29,6 +29,13 @@ public enum CompactPanelMetrics {
     public static let histogramClipMarkerSize: CGFloat = 7
     public static let histogramLuminanceWidth: CGFloat = 2
     public static let histogramCurveDash: [CGFloat] = [3, 2]
+    /// Information › Measures (lot 3c): a table of seven numbers per row in
+    /// `.caption`, its columns measured on their widest text, narrower than
+    /// `labelWidth` so that it fits at 280 pt: between the columns, between the
+    /// values and the densities, between the rows.
+    public static let measureColumnSpacing: CGFloat = 4
+    public static let measureGroupSpacing: CGFloat = 8
+    public static let measureRowSpacing: CGFloat = 2
     /// A handle of a two-handle slider (`CompactRangeRow`), and its track's height.
     public static let rangeThumbSize: CGFloat = 14
     public static let rangeTrackHeight: CGFloat = 4

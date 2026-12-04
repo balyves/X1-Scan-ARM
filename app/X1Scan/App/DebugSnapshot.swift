@@ -32,6 +32,7 @@ import X1ScanCore
 ///   -X1ScanFilm <type>           then convert it: positive, colorNegative, blackAndWhiteNegative (lot 3a);
 ///                                without -X1ScanOpen, the preview once received
 ///   -X1ScanTones <plist>         then these tones, e.g. '{rendering=standard;exposure=0.3;}' (lot 3b)
+///   -X1ScanMeasurePoints <x,y;…> then freeze these points of Measures (lot 3c), e.g. '600,300;1400,500'
 ///   -X1ScanPrintTooltips YES     print every tooltip with a shortcut (in the launch's language), quit
 ///   -X1ScanPanelWidth <points>   panel width (bounded to 280-480; saved like a drag)
 ///   -X1ScanAspect <a>            crop proportions: free, original or W:H, e.g. 24:36
@@ -238,13 +239,19 @@ enum DebugSnapshot {
                     try? await Task.sleep(for: .milliseconds(100))
                 }
             }
+            // Frozen points of Measures (lot 3c), as a ⌥-click with the hand would.
+            for pair in (arguments.string(forKey: "X1ScanMeasurePoints") ?? "").split(separator: ";") {
+                let xy = pair.split(separator: ",").compactMap { Int($0) }
+                if xy.count == 2 { model.toggleMeasurePoint(at: PixelCoordinate(x: xy[0], y: xy[1])) }
+            }
             model.pointer = PixelCoordinate(x: 1000, y: 400)
             try? await Task.sleep(for: .milliseconds(300))
             FileHandle.standardError.write(Data("""
                 state=\(model.session.state) lines=\(model.session.progress.linesReceived) \
                 image=\(model.displayImage.map { "\($0.width)x\($0.height)" } ?? "nil") \
                 viewport=\(model.viewport.magnification) mode=\(model.viewport.mode) view=\(model.viewSize) \
-                histogram=\(model.histogram.pixelCount) reading=\(String(describing: model.pixelReading)) \
+                histogram=\(model.histogram.pixelCount) reading=\(String(describing: model.pointerReading)) \
+                points=\(model.measurePoints.map { "\($0.number)@\($0.pixel.x),\($0.pixel.y)" }) \
                 rendered=\(model.renderedHistogram.pixelCount) clipping=\(String(describing: model.renderClipping)) \
                 curve=\(model.renderingCurve != nil) range=\(String(describing: model.densityClipping))
 
