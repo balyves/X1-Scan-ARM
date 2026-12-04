@@ -312,16 +312,23 @@ final class ImageCanvasView: NSView {
         case .hand: dragStart == nil ? .openHand : .closedHand
         case .zoom: NSEvent.modifierFlags.contains(.option) ? .zoomOut : .zoomIn
         case .crop, .straighten: .crosshair
-        case .basePipette, .greyPipette: Self.pipetteCursor  // user's tests of 2026-11-29: a pipette
+        case .basePipette: Self.basePipetteCursor  // user's tests of 2026-11-29: a pipette
+        case .greyPipette: Self.greyPipetteCursor  // user's tests of 2026-12-04: told apart from the base's
         }
     }
 
-    /// The base pipette's cursor: the eyedropper symbol, black with a white
-    /// outline so that it shows on any image; its tip (bottom left) is the hot spot.
-    static let pipetteCursor: NSCursor = {
-        let side: CGFloat = 20
+    /// The base pipette's cursor: the empty eyedropper.
+    static let basePipetteCursor = pipetteCursor(.basePipette, swatch: false)
+    /// The grey pipette's cursor: the full eyedropper and a small grey square
+    /// above its bulb (user's tests of 2026-12-04: the two pipettes told apart).
+    static let greyPipetteCursor = pipetteCursor(.greyPipette, swatch: true)
+
+    /// A pipette's cursor: its symbol, black with a white outline so that it
+    /// shows on any image; its tip (bottom left) is the hot spot.
+    static func pipetteCursor(_ icon: AppIcon, swatch: Bool) -> NSCursor {
+        let side: CGFloat = 24
         let configuration = NSImage.SymbolConfiguration(pointSize: 15, weight: .regular)
-        guard let name = AppIcon.basePipette.symbolName,
+        guard let name = icon.symbolName,
               let symbol = NSImage(systemSymbolName: name, accessibilityDescription: nil)?
             .withSymbolConfiguration(configuration) else { return .crosshair }
         func tinted(_ color: NSColor) -> NSImage {
@@ -339,11 +346,21 @@ final class ImageCanvasView: NSView {
                 white.draw(at: NSPoint(x: origin.x + dx, y: origin.y + dy), from: .zero, operation: .sourceOver, fraction: 1)
             } }
             black.draw(at: origin, from: .zero, operation: .sourceOver, fraction: 1)
+            if swatch {
+                // A mid grey square, outlined black then white, in the top right corner.
+                let square = NSRect(x: side - 9, y: side - 9, width: 7, height: 7)
+                NSColor.white.setFill()
+                square.insetBy(dx: -2, dy: -2).fill()
+                NSColor.black.setFill()
+                square.insetBy(dx: -1, dy: -1).fill()
+                NSColor(white: 0.5, alpha: 1).setFill()
+                square.fill()
+            }
             return true
         }
         // The tip of the symbol is at its bottom left; the hot spot counts from the top left.
         return NSCursor(image: image, hotSpot: NSPoint(x: 3, y: side - 3))
-    }()
+    }
 
     override func resetCursorRects() {
         addCursorRect(visibleRect, cursor: toolCursor)

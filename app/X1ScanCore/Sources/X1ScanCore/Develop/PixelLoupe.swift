@@ -44,40 +44,60 @@ public struct LoupeReading: Sendable, Equatable {
 
     /// The reading at `center` in RGB 16-bit `samples`; nil when the area is
     /// not entirely inside the rows received.
+    ///
+    /// `cell`: the side of a loupe cell in source pixels, each cell the mean
+    /// of its pixels (lot 3b, user's tests of 2026-12-04: the grey pipette
+    /// measures an area sized to the screen, so that the film's grain
+    /// averages out). The measured area is `areaSide` × `areaSide` cells;
+    /// `spread` is taken between its cells, so that it tells texture and
+    /// edges, not grain. With `cell` 1, the base pipette's single pixels.
     public static func read(_ samples: [UInt16], width: Int, height: Int, at center: PixelCoordinate,
-                            areaSide: Int = LoupeReading.areaSide) -> LoupeReading? {
-        let half = areaSide / 2
+                            areaSide: Int = LoupeReading.areaSide, cell: Int = 1) -> LoupeReading? {
+        let cell = max(cell, 1)
+        let span = areaSide * cell
+        let low = span / 2
         guard width > 0, height > 0, samples.count >= width * height * 3,
-              center.x - half >= 0, center.y - half >= 0, center.x + half < width, center.y + half < height else { return nil }
-        let gridHalf = gridSide / 2
+              center.x - low >= 0, center.y - low >= 0, center.x - low + span <= width,
+              center.y - low + span <= height else { return nil }
+        /// The mean transmissions of the cell whose top left pixel is (x0, y0); nil outside.
+        func cellMean(_ x0: Int, _ y0: Int) -> [Double]? {
+            guard x0 >= 0, y0 >= 0, x0 + cell <= width, y0 + cell <= height else { return nil }
+            var sums = [0.0, 0.0, 0.0]
+            for y in y0..<(y0 + cell) {
+                for x in x0..<(x0 + cell) {
+                    let i = (y * width + x) * 3
+                    sums[0] += Double(samples[i])
+                    sums[1] += Double(samples[i + 1])
+                    sums[2] += Double(samples[i + 2])
+                }
+            }
+            let n = Double(cell * cell) * 65_535
+            return sums.map { $0 / n }
+        }
+        // Cells laid so that the area's cells sit in the middle of the grid.
+        let origin = (x: center.x - low, y: center.y - low)
+        let margin = (gridSide - areaSide) / 2
         var grid: [[Double]?] = []
         grid.reserveCapacity(gridSide * gridSide)
-        for dy in -gridHalf...gridHalf {
-            for dx in -gridHalf...gridHalf {
-                let x = center.x + dx, y = center.y + dy
-                guard x >= 0, y >= 0, x < width, y < height else { grid.append(nil); continue }
-                let i = (y * width + x) * 3
-                grid.append([Double(samples[i]) / 65_535, Double(samples[i + 1]) / 65_535, Double(samples[i + 2]) / 65_535])
-            }
-        }
-        var sums = [0.0, 0.0, 0.0]
-        var densities: [[Double]] = [[], [], []]
-        for y in (center.y - half)...(center.y + half) {
-            for x in (center.x - half)...(center.x + half) {
-                let i = (y * width + x) * 3
-                for c in 0..<3 {
-                    let t = Double(samples[i + c]) / 65_535
-                    sums[c] += t
-                    densities[c].append(FilmMath.density(t))
+        var area: [[Double]] = []
+        for row in 0..<gridSide {
+            for column in 0..<gridSide {
+                let mean = cellMean(origin.x + (column - margin) * cell, origin.y + (row - margin) * cell)
+                grid.append(mean)
+                if (margin..<(margin + areaSide)).contains(row), (margin..<(margin + areaSide)).contains(column), let mean {
+                    area.append(mean)
                 }
             }
         }
-        let count = Double(areaSide * areaSide)
-        let spread = densities.map { values -> Double in
-            let mean = values.reduce(0, +) / count
-            return (values.reduce(0) { $0 + ($1 - mean) * ($1 - mean) } / count).squareRoot()
+        let count = Double(area.count)
+        var transmission = [0.0, 0.0, 0.0]
+        for value in area { for c in 0..<3 { transmission[c] += value[c] / count } }
+        let spread = (0..<3).map { (c: Int) -> Double in
+            let densities = area.map { FilmMath.density($0[c]) }
+            let mean = densities.reduce(0, +) / count
+            return (densities.reduce(0) { $0 + ($1 - mean) * ($1 - mean) } / count).squareRoot()
         }.max() ?? 0
-        return LoupeReading(center: center, grid: grid, transmission: sums.map { FilmMath.clampTransmission($0 / count) },
+        return LoupeReading(center: center, grid: grid, transmission: transmission.map(FilmMath.clampTransmission),
                             spread: spread)
     }
 }

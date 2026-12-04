@@ -1520,3 +1520,27 @@ MMEL2). Registry listings read only, kept outside the repository.
   docs; the printer point's density passed to the kernel; the grey pipette
   judges a clip on the area as it is and says when the image is still
   being measured.
+
+## 2026-12-04: lot 3b, user's tests of C, D and E
+
+- C passes (the range to be judged in use). The soft ends show little,
+  and the histogram does not show them: it counts the image analysed
+  (the scanner's samples, the negative), not the rendering **[confirmed]**
+  (`AppModel.refreshHistogram`); a histogram of the rendering is lot 3c's.
+- Grey pipette: a click "did nothing visible" and the loupe always said
+  "Area not uniform": at 8 % on a 56 Mpx scan the 5 × 5 source pixels
+  measured are under one screen pixel, and the film's grain made each
+  correction differ by 5 to 11 points from the next pixel (measured on
+  the user's copy). The area is now sized to the screen (5 × 5 cells of
+  about 2 points, each the mean of its pixels; tests). The pipette could
+  not be left with Return or Esc when the focus was in the panel (after
+  the Colour title's button): both now reach it from the window (test).
+- The two pipettes share one button of the tool column (small triangle,
+  long press or right click), each with its cursor and banner; "Area not
+  uniform" explains itself. A macOS notification ends an export of more
+  than 5 seconds (the status bar's progress bar exists since lot 3a+).
+- Notes for later lots (user's requests, nothing coded):
+  - lot 5: colour wheels for the balances by range, as in some raw
+    editors, the numbered sliders kept;
+  - lot 6: a queue of several exports;
+  - lot 3c: the histogram of the rendering (the soft ends visible there).

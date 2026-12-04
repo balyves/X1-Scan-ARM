@@ -23,6 +23,8 @@ import X1ScanCore
 ///                                (needs -X1ScanAutoPreview YES)
 ///   -X1ScanTool <tool>           select a tool: hand, zoom, crop, straighten (lot 1), basePipette, greyPipette
 ///   -X1ScanAngle <degrees>       fine angle, after the crop demo (lot 1)
+///   -X1ScanGreyAt <x,y>          the grey pipette's click at this source pixel, called on the
+///                                model (no event); prints what it set (lot 3b)
 ///   -X1ScanFold <sections>       fold these panel sections, e.g. 'conversion,tones' (lot 3b; saved
 ///                                with the panel layout, as -X1ScanTab)
 ///   -X1ScanTab <tab>             show a panel tab: prepare, develop, output (lot 1b, 3a; Scan in Prepare since 2026-12-02)
@@ -214,6 +216,21 @@ enum DebugSnapshot {
             }
             if arguments.object(forKey: "X1ScanAngle") != nil { model.setCropAngle(arguments.double(forKey: "X1ScanAngle")) }
             if let tool = arguments.string(forKey: "X1ScanTool").flatMap(Tool.init(rawValue:)) { model.tools.selected = tool }
+            // The grey pipette's click, called on the model (no event): what it measured and set.
+            if let place = arguments.string(forKey: "X1ScanGreyAt") {
+                let parts = place.split(separator: ",").compactMap { Int($0) }
+                for _ in 0..<40 where model.densityWindowShown == nil { try? await Task.sleep(for: .milliseconds(250)) }
+                if parts.count == 2 {
+                    let before = model.colorSettings.global
+                    let done = model.measureNeutral(at: PixelCoordinate(x: parts[0], y: parts[1]))
+                    FileHandle.standardError.write(Data("""
+                        X1ScanGreyAt: tool=\(model.tools.selected) measured=\(done) failure=\(String(describing: model.greyPipetteFailure)) \
+                        global \(before) -> \(model.colorSettings.global)
+
+                        """.utf8))
+                    try? await Task.sleep(for: .seconds(2))
+                }
+            }
             model.pointer = PixelCoordinate(x: 1000, y: 400)
             try? await Task.sleep(for: .milliseconds(300))
             FileHandle.standardError.write(Data("""

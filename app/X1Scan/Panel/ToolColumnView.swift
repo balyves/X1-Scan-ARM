@@ -19,12 +19,8 @@ struct ToolColumnView: View {
             tool(.crop)
             tool(.straighten)
             separator
-            // Measure (lot 3a): the base pipette, on a complete negative.
-            tool(.basePipette)
-                .disabled(!model.basePipetteAvailable)
-            // Lot 3b: the neutral grey pipette, on a converted image.
-            tool(.greyPipette)
-                .disabled(!model.greyPipetteAvailable)
+            // Measure: the base pipette (lot 3a) and the grey pipette (lot 3b), one button.
+            PipetteGroupButton(model: model)
             separator
             gridButton
             zonesButton
@@ -119,12 +115,71 @@ struct ToolColumnView: View {
     }
 }
 
+/// The two pipettes in one button of the column, as a tool group (user's
+/// tests of 2026-12-04): it shows the pipette selected, or the last one
+/// used, with a small triangle in its corner; a click takes it; a long
+/// press or a right click opens the menu of both, with their keys.
+struct PipetteGroupButton: View {
+    @Bindable var model: AppModel
+    static let pipettes: [Tool] = [.basePipette, .greyPipette]
+
+    var body: some View {
+        let shown = model.shownPipette
+        let other: Tool = shown == .basePipette ? .greyPipette : .basePipette
+        let selected = model.tools.effective == shown
+        Menu {
+            ForEach(Self.pipettes, id: \.self) { tool in
+                Toggle(isOn: Binding { model.tools.selected == tool } set: { _ in model.tools.selected = tool }) {
+                    Text(Strings.pipetteMenuItem(tool))
+                }
+                .disabled(!model.pipetteAvailable(tool))
+            }
+        } label: {
+            ToolIcon(icon: .tool(shown), highlighted: selected, available: model.pipetteAvailable(shown))
+                .overlay(alignment: .bottomTrailing) {
+                    // The group's mark, as in image editors.
+                    Image(systemName: "arrowtriangle.right.fill")
+                        .font(.system(size: 5))
+                        .rotationEffect(.degrees(45))
+                        .foregroundStyle(.secondary)
+                        .padding(2)
+                        .accessibilityHidden(true)
+                }
+        } primaryAction: {
+            model.tools.selected = shown
+            if model.tools.selected != shown { NSSound.beep() }
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .disabled(!Self.pipettes.contains { model.pipetteAvailable($0) })
+        .help(Strings.tooltip(.tool(shown)) + " " + Strings.pipetteGroupHint)
+        .accessibilityLabel(Strings.toolName(shown))
+        .accessibilityHint(Strings.pipetteGroupHint)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        // VoiceOver: the other pipette as a named action (the long press and the right click are gestures).
+        .accessibilityAction(named: Strings.toolName(other)) { model.tools.selected = other }
+        .contextMenu {
+            ForEach(Self.pipettes, id: \.self) { tool in
+                Toggle(isOn: Binding { model.tools.selected == tool } set: { _ in model.tools.selected = tool }) {
+                    Text(Strings.pipetteMenuItem(tool))
+                }
+                .disabled(!model.pipetteAvailable(tool))
+            }
+        }
+    }
+}
+
 /// A button of the column: its symbol, tinted with a light background when
 /// the tool is selected or the display it shows is on; dimmed when disabled.
 struct ToolIcon: View {
     let icon: AppIcon
     let highlighted: Bool
-    @Environment(\.isEnabled) private var isEnabled
+    /// False: drawn dimmed though the button stays enabled (the pipette group, whose menu offers the other).
+    var available = true
+    @Environment(\.isEnabled) private var environmentEnabled
+    private var isEnabled: Bool { environmentEnabled && available }
 
     var body: some View {
         Image(icon)

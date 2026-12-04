@@ -252,6 +252,8 @@ public final class AppModel {
                 greyPipetteEntry = nil
                 greyPipetteFailure = nil
             }
+            // After the guards: a pipette refused (a beep) is not the one the column's button shows.
+            if tools.selected.isPipette { lastPipette = tools.selected }
             trackCropMode(from: oldValue)
             // The rule's line goes with its tool; Space's temporary hand keeps it (user's decision of 2026-11-25).
             if tools.selected != .straighten, ruleLine != nil { ruleLine = nil }
@@ -1510,6 +1512,18 @@ public final class AppModel {
     public private(set) var exportProgress: ExportProgress?
     /// The file just exported, shown for a few seconds ("Export done", Show in Finder); nil afterwards.
     public private(set) var exportDone: URL?
+    /// An export that lasted at least `exportNotificationThreshold`, for a
+    /// macOS notification (user's tests of 2026-12-04); nil once posted.
+    public struct FinishedExport: Sendable, Equatable {
+        public var url: URL
+        public var duration: Duration
+    }
+    public private(set) var exportToNotify: FinishedExport?
+    /// Shorter exports are seen in the status bar: no notification.
+    public var exportNotificationThreshold: Duration = .seconds(5)
+    /// The application has posted the notification.
+    public func exportNotified() { exportToNotify = nil }
+
     /// How long "Export done" stays in the status bar.
     public static let exportDoneDuration: Duration = .seconds(6)
     @ObservationIgnored private var exportDoneTask: Task<Void, Never>?
@@ -1548,6 +1562,7 @@ public final class AppModel {
         let template = metadataTemplates.defaultTemplate
         let software = info.software  // "X1 Scan <version> by <publisher>", as in the master
         isExporting = true
+        let started = ContinuousClock.now
         exportDoneTask?.cancel()
         exportDone = nil
         exportProgress = ExportProgress(fileName: (nextExportFileName(date: date) as NSString).lastPathComponent, fraction: 0.05)
@@ -1581,6 +1596,8 @@ public final class AppModel {
         isExporting = false
         exportProgress = nil
         if case .success(let file) = written {
+            let duration = ContinuousClock.now - started
+            if duration >= exportNotificationThreshold { exportToNotify = FinishedExport(url: file.url, duration: duration) }
             // "Export done" for a few seconds, with Show in Finder.
             exportDone = file.url
             exportDoneTask = Task { [weak self] in
@@ -2128,6 +2145,29 @@ public final class AppModel {
 
     // MARK: Neutral grey pipette (lot 3b, step D3)
 
+    /// The pipette the column's pipette button shows and takes on a click:
+    /// the one selected, or else the last one used (user's tests of
+    /// 2026-12-04: one button for both, as a tool group).
+    public private(set) var lastPipette: Tool = .basePipette
+
+    /// The pipette the column's button shows: the one selected; else the last
+    /// used, unless only the other can be taken now (a positive converted:
+    /// the grey one), so that a click never only beeps when one would work.
+    public var shownPipette: Tool {
+        if tools.selected.isPipette { return tools.selected }
+        let other: Tool = lastPipette == .basePipette ? .greyPipette : .basePipette
+        return !pipetteAvailable(lastPipette) && pipetteAvailable(other) ? other : lastPipette
+    }
+
+    /// The pipette `tool` can be taken now.
+    public func pipetteAvailable(_ tool: Tool) -> Bool {
+        switch tool {
+        case .basePipette: basePipetteAvailable
+        case .greyPipette: greyPipetteAvailable
+        default: false
+        }
+    }
+
     /// The grey pipette can be used: a converted image.
     public var greyPipetteAvailable: Bool { activeConversion != nil }
     /// The colour before the grey pipette was taken, put back by Esc.
@@ -2146,7 +2186,7 @@ public final class AppModel {
     /// not be neutralised (`greyPipetteFailure` says why) or not measured.
     @discardableResult
     public func measureNeutral(at pixel: PixelCoordinate) -> Bool {
-        guard greyPipetteAvailable, let reading = loupeReading(at: pixel) else { return false }
+        guard greyPipetteAvailable, let reading = greyLoupeReading(at: pixel) else { return false }
         guard let parameters = measuredDevelopedParameters else {
             greyPipetteFailure = .notMeasured
             greyPipetteFailures &+= 1
@@ -2168,11 +2208,31 @@ public final class AppModel {
         }
     }
 
+    /// The side of a grey pipette's loupe cell, in source pixels: about
+    /// `greyPipetteCellPoints` on the screen at the zoom shown, so that the
+    /// measured area (5 × 5 cells, about 10 points) is what the eye sees as
+    /// one tone, the grain averaged out (user's tests of 2026-12-04: 5 × 5
+    /// source pixels at 8 % gave corrections 5 to 11 points apart 7 pixels away).
+    public var greyPipetteCell: Int {
+        let magnification = viewport.magnification
+        guard magnification.isFinite, magnification > 0 else { return 1 }
+        return min(max(Int((Self.greyPipetteCellPoints / magnification).rounded()), 1), Self.greyPipetteMaximumCell)
+    }
+    public static let greyPipetteCellPoints = 2.0
+    public static let greyPipetteMaximumCell = 40
+
+    /// The raw reading the grey pipette measures at `pixel`, its cells sized to the zoom.
+    func greyLoupeReading(at pixel: PixelCoordinate) -> LoupeReading? {
+        guard let image = currentImage else { return nil }
+        return LoupeReading.read(image.corrected, width: image.width, height: image.height, at: pixel,
+                                 cell: greyPipetteCell)
+    }
+
     /// What the grey pipette's loupe shows at `pixel`: the pixels as printed
     /// (the conversion, the tones and the colour), linear light; nil outside
     /// or before the measures.
     public func printedLoupeReading(at pixel: PixelCoordinate) -> LoupeReading? {
-        guard let parameters = measuredDevelopedParameters, var reading = loupeReading(at: pixel) else { return nil }
+        guard let parameters = measuredDevelopedParameters, var reading = greyLoupeReading(at: pixel) else { return nil }
         func printed(_ t: [Double]) -> [Double] {
             let light = parameters.apply((t[0], t[1], t[2]))
             return [max(light.0, 1e-6), max(light.1, 1e-6), max(light.2, 1e-6)]

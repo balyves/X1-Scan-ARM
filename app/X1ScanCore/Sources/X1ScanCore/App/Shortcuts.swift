@@ -243,8 +243,12 @@ extension AppShortcut {
 
     /// Single keys the window handles wherever the focus is (except while
     /// typing in a field): the tools, and X in crop mode.
-    public static func windowKeys(cropping: Bool) -> [AppShortcut] {
-        Tool.allCases.map(AppShortcut.tool) + (cropping ? [.swapProportions] : [])
+    /// `pipette`: a pipette is active: Return keeps and Esc cancels wherever
+    /// the focus is in the window (user's tests of 2026-12-04: with the focus
+    /// in the panel, after the Colour title's pipette button, neither reached
+    /// the image and the pipette stayed).
+    public static func windowKeys(cropping: Bool, pipette: Bool = false) -> [AppShortcut] {
+        Tool.allCases.map(AppShortcut.tool) + (cropping ? [.swapProportions] : []) + (pipette ? [.done, .escape] : [])
     }
 
     /// Keys the image canvas handles when it has the focus: Esc, and in crop

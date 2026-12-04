@@ -36,6 +36,12 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         model.undoManager = window.undoManager  // Reset of the Framing section, undone by ⌘Z
         model.greyPipetteActionName = Strings.greyPipetteAction
         observers.append(Observing { [weak self] in self?.modelChanged() })
+        // A long export ended: a macOS notification (user's tests of 2026-12-04).
+        observers.append(Observing { [weak self] in
+            guard let self, let export = model.exportToNotify else { return }
+            ExportNotifier.shared.post(export)
+            model.exportNotified()
+        })
         cropKeyMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp]) { [weak self] event in
             guard let self else { return event }
             if self.pointerKey(event) { return nil }
@@ -44,6 +50,8 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
             guard !event.isARepeat else { return nil }
             switch shortcut {
             case .swapProportions: self.model.toggleCropPortrait()
+            case .done: self.model.finishPipette()  // a pipette only (windowKeys)
+            case .escape: self.model.escape()
             case .tool(let tool):
                 self.model.tools.selected = tool
                 if self.model.tools.selected != tool { NSSound.beep() }  // the base pipette needs a negative
@@ -64,7 +72,8 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         guard let window, event.window === window, window.attachedSheet == nil,
               // A text field being edited has the window's field editor (an NSText) as first responder.
               !(window.firstResponder is NSText) else { return nil }
-        return AppShortcut.matching(KeyPress(event), among: AppShortcut.windowKeys(cropping: model.tools.showsCropOptions))
+        return AppShortcut.matching(KeyPress(event), among: AppShortcut.windowKeys(cropping: model.tools.showsCropOptions,
+                                                                                   pipette: model.tools.selected.isPipette))
     }
 
     /// The space bar's temporary hand (`AppShortcut.pointerKeys`): pressed

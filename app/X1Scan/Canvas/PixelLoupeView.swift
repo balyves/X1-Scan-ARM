@@ -59,9 +59,12 @@ struct PixelLoupeView: View {
                     .monospacedDigit()
             }
             if !reading.isUniform {
-                Label(Strings.loupeNotUniform, systemImage: "exclamationmark.triangle")
+                // What varies, what to do, and that the click still applies (user's tests of 2026-12-04).
+                Label(printed ? Strings.loupeNotUniformGrey : Strings.loupeNotUniform, systemImage: "exclamationmark.triangle")
                     .font(.caption)
                     .foregroundStyle(.orange)
+                    .frame(maxWidth: 170, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(6)
@@ -85,7 +88,10 @@ struct PipetteOverlay: View {
                 let grey = model.tools.effective == .greyPipette
                 ZStack(alignment: .topLeading) {
                     VStack(spacing: 4) {
-                        Text(grey ? Strings.greyPipetteBanner : Strings.basePipetteBanner)
+                        // Each pipette its own banner: its icon and its name first (user's tests of 2026-12-04).
+                        Label(grey ? Strings.greyPipetteBanner : Strings.basePipetteBanner,
+                              systemImage: (grey ? AppIcon.greyPipette : AppIcon.basePipette).symbolName ?? "eyedropper")
+                            .labelStyle(PipetteBannerLabelStyle())
                             .font(.callout)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 4)
@@ -124,9 +130,9 @@ struct PipetteOverlay: View {
                                  userInfo: [.announcement: Strings.greyPipetteFailure(failure),
                                             .priority: NSAccessibilityPriorityLevel.high.rawValue])
         }
-        .onChange(of: model.tools.effective.isPipette) { _, active in
-            // VoiceOver hears what the banner says.
-            guard active else { return }
+        .onChange(of: model.tools.effective) { _, tool in
+            // VoiceOver hears what the banner says, also from one pipette to the other.
+            guard tool.isPipette else { return }
             let banner = model.tools.effective == .greyPipette ? Strings.greyPipetteBanner : Strings.basePipetteBanner
             NSAccessibility.post(element: NSApp.mainWindow as Any, notification: .announcementRequested,
                                  userInfo: [.announcement: banner,
@@ -145,5 +151,15 @@ final class PassThroughHostingView<Content: View>: NSHostingView<Content> {
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
         for area in trackingAreas { removeTrackingArea(area) }
+    }
+}
+
+/// The banner's icon in the accent colour, before its text.
+private struct PipetteBannerLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 6) {
+            configuration.icon.foregroundStyle(Color.accentColor)
+            configuration.title
+        }
     }
 }

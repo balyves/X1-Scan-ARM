@@ -29,6 +29,35 @@ struct NeutralPipetteTests {
         #expect(abs(tenths - tenths.rounded()) < 1e-9, "to the tenth")
     }
 
+    /// User's tests of 2026-12-04: on a grainy grey, 5 × 5 pixels give
+    /// corrections far apart from one pixel to the next; cells of 20 pixels
+    /// (the area sized to the zoom) give the same correction within a point,
+    /// and the area reads as uniform.
+    @Test func largerCellsAverageTheGrain() throws {
+        let width = 400, height = 400
+        var generator = SeededGenerator(seed: 2026)
+        var samples = [UInt16](repeating: 0, count: width * height * 3)
+        let mean: [Double] = [0.2, 0.06, 0.02]  // a grey with the negative's mask
+        for i in 0..<(width * height) {
+            for c in 0..<3 {
+                let grain: Double = Double.random(in: -0.35...0.35, using: &generator)
+                samples[i * 3 + c] = UInt16(min(max(mean[c] * (1 + grain), 0), 1) * 65_535)
+            }
+        }
+        func points(at x: Int, cell: Int) throws -> PrinterPoints {
+            let reading = try #require(LoupeReading.read(samples, width: width, height: height,
+                                                         at: PixelCoordinate(x: x, y: 200), cell: cell))
+            let t = (reading.transmission[0], reading.transmission[1], reading.transmission[2])
+            return try NeutralPipette.globalPoints(for: t, parameters: Self.negative, color: ColorSettings()).get()
+        }
+        let a = try points(at: 150, cell: 20), b = try points(at: 250, cell: 20)
+        let apart: Double = max(abs(a.cyan - b.cyan), abs(a.magenta - b.magenta), abs(a.yellow - b.yellow))
+        #expect(apart < 1, "cells of 20 pixels: \(apart) points apart")
+        let big = try #require(LoupeReading.read(samples, width: width, height: height, at: PixelCoordinate(x: 200, y: 200), cell: 20))
+        let small = try #require(LoupeReading.read(samples, width: width, height: height, at: PixelCoordinate(x: 200, y: 200)))
+        #expect(big.isUniform && !small.isUniform, "the grain does not make a large area non-uniform")
+    }
+
     /// A clipped area, or one that needs more than ±20 points, is refused.
     @Test func clippedOrTooFarIsRefused() {
         let white = NeutralPipette.globalPoints(for: (0.79, 0.44, 0.24), parameters: Self.negative, color: ColorSettings())
@@ -54,6 +83,7 @@ struct GreyPipetteModelTests {
         model.undoManager = undo
         model.tools.selected = .greyPipette
         #expect(model.tools.selected == .hand, "no conversion: refused")
+        #expect(model.lastPipette == .basePipette && model.shownPipette == .basePipette, "a refused pipette is not shown")
         model.startPreview()
         await model.session.waitUntilIdle()
         model.refreshImage()
@@ -111,5 +141,22 @@ struct GreyPipetteModelTests {
         model.tools.selected = .greyPipette
         model.setConversionEnabled(false)
         #expect(model.tools.selected == .zoom, "no conversion: the pipette goes")
+        #expect(model.lastPipette == .greyPipette)
+        #expect(model.shownPipette == .basePipette, "the grey pipette unavailable, the base one is: shown")
+        model.setConversionEnabled(true)
+        #expect(model.shownPipette == .greyPipette, "both available: the last used")
+    }
+}
+
+/// A fixed sequence (SplitMix64), so that the grain test never fails by chance.
+struct SeededGenerator: RandomNumberGenerator {
+    var state: UInt64
+    init(seed: UInt64) { state = seed }
+    mutating func next() -> UInt64 {
+        state &+= 0x9E37_79B9_7F4A_7C15
+        var z = state
+        z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
+        z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
+        return z ^ (z >> 31)
     }
 }

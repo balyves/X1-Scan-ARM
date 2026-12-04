@@ -6,6 +6,7 @@ File › Export… (⇧⌘E) writes a version of the image shown. The type (TIFF
 
 - Click “Export” at the bottom of the panel, next to “Scan”, or choose File › Export… (⇧⌘E): the image shown is written, turned, straightened and cropped, then converted if Develop › Conversion applies ([Develop](develop.md#export)).
 - While the file is written, the status bar shows its name and a progress bar; then “Export done” for a few seconds, with “Show in Finder”, which selects the file in a Finder window.
+- An export that lasted more than 5 seconds also ends with a macOS notification (“Export done” and the file’s name); a click on it shows the file in the Finder. macOS asks for permission the first time (System Settings › Notifications).
 - “Export” is grey while there is nothing to export: no image, an incomplete preview, no export folder, or DNG chosen on a preview.
 - The file has square pixels.
 - A preview’s pixels are taller than wide: they are resampled.

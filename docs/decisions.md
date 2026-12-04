@@ -2596,6 +2596,19 @@ is never written again.
   (max − min of the densities). Each click one Undo step; Return keeps,
   Esc puts back the Global points of when the tool was taken (other colour changes made meanwhile stay, as with the base pipette); a click shows Global in the Balance menu; going from one pipette to the other keeps the tool before the first as the way back; another image or
   the conversion undone leaves the tool.
+  User's tests of 2026-12-04 (fixes): the area is 5 × 5 cells of about 2 screen
+  points each at the zoom shown (1 to 40 source pixels a side), each cell
+  the mean of its pixels, and the uniformity is taken between the cells
+  (texture and edges, not grain): at 8 % on a 56 Mpx scan, 5 × 5 source
+  pixels gave corrections 5 to 11 points apart 7 pixels away, 121 × 121
+  within a point. The base pipette keeps single pixels (lot 3a). Return
+  and Esc reach a pipette from the window, wherever the focus is (not
+  while typing). The two pipettes share one button of the tool column,
+  with a small triangle (a click takes the one shown, the active or last
+  used; a long press or a right click the menu of both); each has its
+  cursor (empty eyedropper; full eyedropper with a grey square) and its
+  banner (icon and name first). "Area not uniform" says the cause, what
+  to do, and that the click applies all the same.
 - **Layout** (question 5): Develop holds Conversion, Tones (the density
   window at its foot) and Colour, each foldable with a summary; one row
   per slider at the panel's minimum width (280 pt); the clipped shares

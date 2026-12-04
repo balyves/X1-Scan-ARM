@@ -9799,31 +9799,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Click the clear edge of the film · %1$@ finishes · %2$@ cancels"
+            "value": "Base pipette: click the clear edge of the film · %1$@ finishes · %2$@ cancels"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cliquez sur le bord vierge du film · %1$@ termine · %2$@ annule"
+            "value": "Pipette de base : cliquez sur le bord vierge du film · %1$@ termine · %2$@ annule"
           }
         }
       }
     },
     "loupe.notUniform": {
-      "comment": "Pixel loupe: the 5 × 5 measured area varies too much (dust, grain, edge of the image)",
+      "comment": "Base pipette's loupe: the 5 × 5 measured area varies too much; what to do; the click still measures",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Area not uniform"
+            "value": "Area not uniform (dust, grain or an edge): the click measures it all the same; move onto a smoother part of the clear edge."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zone non uniforme"
+            "value": "Zone non uniforme (poussière, grain ou bord) : le clic la mesure quand même ; déplacez-vous sur une partie plus régulière du bord vierge."
           }
         }
       }
@@ -12103,13 +12103,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Click what should be neutral grey · %1$@ finishes · %2$@ cancels"
+            "value": "Grey pipette: click what should be neutral grey · %1$@ finishes · %2$@ cancels"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cliquez sur ce qui doit être gris neutre · %1$@ termine · %2$@ annule"
+            "value": "Pipette de gris : cliquez sur ce qui doit être gris neutre · %1$@ termine · %2$@ annule"
           }
         }
       }
@@ -12218,6 +12218,60 @@
           "stringUnit": {
             "state": "translated",
             "value": "L’image est encore en cours de mesure : recliquez dans un instant."
+          }
+        }
+      }
+    },
+    "pipette.group.hint": {
+      "comment": "End of the tooltip of the pipette button of the tool column (base and grey pipettes in one button)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold or right-click for the other pipette."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maintenez ou cliquez avec le bouton droit pour l’autre pipette."
+          }
+        }
+      }
+    },
+    "loupe.notUniform.grey": {
+      "comment": "Grey pipette's loupe: the measured area's cells vary too much; what to do; the click still corrects",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Area not uniform (texture or an edge): the click corrects all the same; aim at a plainer grey."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zone non uniforme (texture ou bord) : le clic corrige quand même ; visez un gris plus uni."
+          }
+        }
+      }
+    },
+    "export.notification.title": {
+      "comment": "macOS notification at the end of an export that lasted more than a few seconds; its body is the file's name",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export done"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export terminé"
           }
         }
       }

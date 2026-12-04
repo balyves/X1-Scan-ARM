@@ -1082,10 +1082,13 @@ extension Strings {
 extension Strings {
     static var basePipetteBanner: String {
         let done = keyNames.returnKey, escape = keyNames.escape
-        return String(localized: "pipette.base.banner", defaultValue: "Click the clear edge of the film · \(done) finishes · \(escape) cancels", comment: "Banner at the top of the image while the base pipette is active; %1$@: the name of the Return key, %2$@: the name of the Escape key")
+        return String(localized: "pipette.base.banner", defaultValue: "Base pipette: click the clear edge of the film · \(done) finishes · \(escape) cancels", comment: "Banner at the top of the image while the base pipette is active; %1$@: the name of the Return key, %2$@: the name of the Escape key")
     }
     static var loupeNotUniform: String {
-        String(localized: "loupe.notUniform", defaultValue: "Area not uniform", comment: "Pixel loupe: the 5 × 5 measured area varies too much (dust, grain, edge of the image)")
+        String(localized: "loupe.notUniform", defaultValue: "Area not uniform (dust, grain or an edge): the click measures it all the same; move onto a smoother part of the clear edge.", comment: "Base pipette's loupe: the 5 × 5 measured area varies too much; what to do; the click still measures")
+    }
+    static var loupeNotUniformGrey: String {
+        String(localized: "loupe.notUniform.grey", defaultValue: "Area not uniform (texture or an edge): the click corrects all the same; aim at a plainer grey.", comment: "Grey pipette's loupe: the measured area's cells vary too much; what to do; the click still corrects")
     }
     /// "D  R 0.10  G 0.35  B 0.60".
     static func loupeDensities(_ densities: [Double]) -> String {
@@ -1097,9 +1100,17 @@ extension Strings {
 
 /// The neutral grey pipette (lot 3b, step D3).
 extension Strings {
+    /// The pipette group's menu: "Base Pipette (I)".
+    static func pipetteMenuItem(_ tool: Tool) -> String {
+        let key = AppShortcut.tool(tool).shortcut?.display() ?? ""
+        return key.isEmpty ? toolName(tool) : "\(toolName(tool)) (\(key))"
+    }
+    static var pipetteGroupHint: String {
+        String(localized: "pipette.group.hint", defaultValue: "Hold or right-click for the other pipette.", comment: "End of the tooltip of the pipette button of the tool column (base and grey pipettes in one button)")
+    }
     static var greyPipetteBanner: String {
         let done = keyNames.returnKey, escape = keyNames.escape
-        return String(localized: "pipette.grey.banner", defaultValue: "Click what should be neutral grey · \(done) finishes · \(escape) cancels", comment: "Banner at the top of the image while the grey pipette is active; %1$@: the name of the Return key, %2$@: the name of the Escape key")
+        return String(localized: "pipette.grey.banner", defaultValue: "Grey pipette: click what should be neutral grey · \(done) finishes · \(escape) cancels", comment: "Banner at the top of the image while the grey pipette is active; %1$@: the name of the Return key, %2$@: the name of the Escape key")
     }
     static func greyPipetteFailure(_ failure: NeutralPipette.Failure) -> String {
         switch failure {
@@ -1211,6 +1222,9 @@ extension Strings {
     }
     static func exportDoneAnnouncement(_ name: String) -> String {
         String(localized: "status.exportDone.announcement", defaultValue: "Export done: \(name)", comment: "VoiceOver announcement after an export: the file's name")
+    }
+    static var exportNotificationTitle: String {
+        String(localized: "export.notification.title", defaultValue: "Export done", comment: "macOS notification at the end of an export that lasted more than a few seconds; its body is the file's name")
     }
     static var exportDoneStatus: String {
         String(localized: "status.exportDone", defaultValue: "Export done", comment: "Status bar for a few seconds after an export")

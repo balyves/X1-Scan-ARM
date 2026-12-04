@@ -15,6 +15,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     private var observers: [Observing] = []
     private var quitting = false
 
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        // The notification centre's delegate from the start: a click on an export's
+        // notification left from an earlier launch shows its file too.
+        _ = ExportNotifier.shared
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         let virtualScanner: () throws -> VirtualScanner = {
             // tests/fixtures, copied into the bundle's resources.

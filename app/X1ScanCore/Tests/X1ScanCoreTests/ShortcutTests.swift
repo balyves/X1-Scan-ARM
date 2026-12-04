@@ -119,6 +119,16 @@ struct ShortcutTests {
         #expect(AppShortcut.matching(shiftC, among: AppShortcut.windowKeys(cropping: false)) == .tool(.crop), "⇧C is C, as before")
         let x = KeyPress(keyCode: 7, characters: "x", modifiers: [])
         #expect(AppShortcut.matching(x, among: AppShortcut.windowKeys(cropping: false)) == nil, "X only in crop mode")
+        // A pipette (user's tests of 2026-12-04): Return and Esc reach it wherever the focus is.
+        let returnKey = KeyPress(keyCode: 36, characters: "\r", modifiers: [])
+        let escape = KeyPress(keyCode: 53, characters: "", modifiers: [])
+        let pipetteKeys: [AppShortcut] = AppShortcut.windowKeys(cropping: false, pipette: true)
+        #expect(AppShortcut.matching(returnKey, among: pipetteKeys) == .done)
+        #expect(AppShortcut.matching(escape, among: pipetteKeys) == .escape)
+        #expect(AppShortcut.matching(returnKey, among: AppShortcut.windowKeys(cropping: false)) == nil,
+                "without a pipette, Return stays the panel's")
+        let n = KeyPress(keyCode: 45, characters: "n", modifiers: [])
+        #expect(AppShortcut.matching(n, among: AppShortcut.windowKeys(cropping: false)) == .tool(.greyPipette))
     }
 
     /// Every tooltip's sentence is in the application's String Catalog,

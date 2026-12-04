@@ -142,6 +142,25 @@ struct DisplayConversionTests {
         #expect(abs(Int(b[i + 1]) - Int(a[i + 1])) <= 2, "green untouched")
     }
 
+    /// User's tests of 2026-12-04: an export that lasted long enough is
+    /// handed over for a macOS notification; a short one is not.
+    @Test func longExportsAreNotified() async throws {
+        let url = try Self.negativeFile(width: 64, height: 16)
+        let model = OpenImageTests.model()
+        model.exportSettings.folder = try OpenImageTests.folder()
+        _ = await model.openImage(at: url)
+        model.exportNotificationThreshold = .seconds(3_600)
+        model.exportSettings.nameTemplate = "short"
+        guard case .success = await model.export() else { Issue.record("export failed"); return }
+        #expect(model.exportToNotify == nil, "a short export: the status bar is enough")
+        model.exportNotificationThreshold = .zero
+        model.exportSettings.nameTemplate = "long"
+        guard case .success(let file) = await model.export() else { Issue.record("export failed"); return }
+        #expect(model.exportToNotify?.url == file)
+        model.exportNotified()
+        #expect(model.exportToNotify == nil)
+    }
+
     /// DNG of an opened file: in the export folder; the positive by default,
     /// the negative when Output asks for it (lot 3a, user's decision 3).
     @Test func dngExportPositiveOrNegative() async throws {
