@@ -1544,3 +1544,14 @@ MMEL2). Registry listings read only, kept outside the repository.
     editors, the numbered sliders kept;
   - lot 6: a queue of several exports;
   - lot 3c: the histogram of the rendering (the soft ends visible there).
+
+## 2026-12-04: lot 3b pushed; CI duration
+
+- Lot 3b pushed (C, D, E and the fixes after the user's tests); the
+  roadmap holds the user's ideas for later lots (docs/decisions.md).
+- The CI's app job (X1ScanCore tests, then the Debug and Release builds)
+  now takes 26 to 30 minutes on GitHub's runner, against a limit of 30:
+  it was cut once during the build (run 47321592018), then passed when
+  run again. Its limit is now 45 minutes (user's decision); the job is to be made faster
+  later (for instance the X1ScanCore tests, about 4 minutes on a development Mac,
+  run in parallel, or one build instead of two).
