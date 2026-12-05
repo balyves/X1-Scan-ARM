@@ -1555,3 +1555,16 @@ MMEL2). Registry listings read only, kept outside the repository.
   run again. Its limit is now 45 minutes (user's decision); the job is to be made faster
   later (for instance the X1ScanCore tests, about 4 minutes on a development Mac,
   run in parallel, or one build instead of two).
+
+## 2026-12-04: lot 3c, focus position of the masters
+
+- The lot 3c plan said the master keeps the focus position: true of its
+  format only. `MasterInfo.focusPosition` has been written as
+  `x1scan:FocusPosition` since lot 2 when known, and read back since lot
+  3c step A, but no scan fills it: the position read on page 0x20 and
+  sent in the 400-line window stays in the runner (X1Kit) and never
+  reaches the app **[confirmed]** (`AppModel.scanInfo(date:)`). So the
+  histogram's info line shows no focus position on today's masters.
+- Carrying it to the master is a scanner track, with lot 2b or the next
+  X1 session (user's decision; docs/decisions.md, "Roadmap of the
+  application").

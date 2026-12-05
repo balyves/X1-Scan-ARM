@@ -4,7 +4,7 @@ La Règle redresse une image penchée.
 
 - Touche : R. L’outil ouvre Préparer › [Cadrage](prepare.md#framing).
 - Tracez une ligne le long de ce qui doit être horizontal ou vertical.
-- Quand l’image dépasse la zone d’image, faites glisser l’extrémité de la ligne près de son bord : l’image défile, plus vite près du bord, pour tracer une ligne longue. Le défilement s’arrête au bout de l’image.
+- Quand l’image dépasse la zone d’image, amenez l’extrémité de la ligne près d’un bord ou au-delà, bouton enfoncé : l’image défile, plus vite près du bord, même si la souris ne bouge plus, pour tracer une ligne longue. Au bout de l’image dans un sens, l’autre sens continue de défiler.
 - L’image tourne pour que la ligne devienne droite. L’[angle](prepare.md#angle) affiche la correction.
 - Retour garde la correction. Échap l’annule.
 - La ligne reste affichée jusqu’au changement d’outil. Si vous maintenez Espace pour déplacer l’image, la ligne reste. Pendant le tracé, Espace n’agit qu’une fois le bouton de la souris relâché.

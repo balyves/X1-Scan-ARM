@@ -5502,13 +5502,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stop a preview or a scan; in crop mode, cancel the changes; with the base pipette, undo its measures"
+            "value": "Stop a preview or a scan; in crop mode, cancel the changes; with a pipette, undo its measures; otherwise, on the image, clear the frozen points"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Arrêter un aperçu ou une numérisation ; en recadrage, annuler les changements ; avec la pipette de base, annuler ses mesures"
+            "value": "Arrêter un aperçu ou une numérisation ; en recadrage, annuler les changements ; avec une pipette, annuler ses mesures ; sinon, sur l'image, effacer les points figés"
           }
         }
       }
@@ -12781,6 +12781,186 @@
           "stringUnit": {
             "state": "translated",
             "value": "Effacer les points figés"
+          }
+        }
+      }
+    },
+    "help.shortcut.navigator": {
+      "comment": "Help, Keyboard Shortcuts page",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show or hide the navigator"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher ou masquer le navigateur"
+          }
+        }
+      }
+    },
+    "navigator.show": {
+      "comment": "Menu item (View menu)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Navigator"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher le navigateur"
+          }
+        }
+      }
+    },
+    "navigator.hide": {
+      "comment": "Menu item (View menu)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide Navigator"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masquer le navigateur"
+          }
+        }
+      }
+    },
+    "navigator.label": {
+      "comment": "VoiceOver: the thumbnail of the image at the top right of the image area",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navigator"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navigateur"
+          }
+        }
+      }
+    },
+    "navigator.help": {
+      "comment": "Tooltip of the navigator",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The whole image, the part shown framed: drag the frame or click elsewhere to move the view."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'image entière, la partie affichée encadrée : faites glisser le cadre ou cliquez ailleurs pour déplacer la vue."
+          }
+        }
+      }
+    },
+    "navigator.value": {
+      "comment": "VoiceOver value of the navigator: the part of the image shown, in percent",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shown: %1$@ to %2$@ across, %3$@ to %4$@ down"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Affiché : de %1$@ à %2$@ en largeur, de %3$@ à %4$@ en hauteur"
+          }
+        }
+      }
+    },
+    "navigator.left": {
+      "comment": "VoiceOver action of the navigator",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move the view left"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplacer la vue vers la gauche"
+          }
+        }
+      }
+    },
+    "navigator.right": {
+      "comment": "VoiceOver action of the navigator",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move the view right"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplacer la vue vers la droite"
+          }
+        }
+      }
+    },
+    "navigator.up": {
+      "comment": "VoiceOver action of the navigator",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move the view up"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplacer la vue vers le haut"
+          }
+        }
+      }
+    },
+    "navigator.down": {
+      "comment": "VoiceOver action of the navigator",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move the view down"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplacer la vue vers le bas"
           }
         }
       }

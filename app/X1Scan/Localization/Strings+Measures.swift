@@ -86,4 +86,39 @@ extension Strings {
         }
         return text
     }
+
+    // MARK: Navigator (lot 3c, step C)
+
+    static var showNavigator: String {
+        String(localized: "navigator.show", defaultValue: "Show Navigator", comment: "Menu item (View menu)")
+    }
+    static var hideNavigator: String {
+        String(localized: "navigator.hide", defaultValue: "Hide Navigator", comment: "Menu item (View menu)")
+    }
+    static var navigatorLabel: String {
+        String(localized: "navigator.label", defaultValue: "Navigator", comment: "VoiceOver: the thumbnail of the image at the top right of the image area")
+    }
+    static func navigatorMove(_ dx: Int, _ dy: Int) -> String {
+        switch (dx, dy) {
+        case (-1, _): String(localized: "navigator.left", defaultValue: "Move the view left", comment: "VoiceOver action of the navigator")
+        case (1, _): String(localized: "navigator.right", defaultValue: "Move the view right", comment: "VoiceOver action of the navigator")
+        case (_, -1): String(localized: "navigator.up", defaultValue: "Move the view up", comment: "VoiceOver action of the navigator")
+        default: String(localized: "navigator.down", defaultValue: "Move the view down", comment: "VoiceOver action of the navigator")
+        }
+    }
+    static var navigatorHelp: String {
+        String(localized: "navigator.help",
+               defaultValue: "The whole image, the part shown framed: drag the frame or click elsewhere to move the view.",
+               comment: "Tooltip of the navigator")
+    }
+    /// VoiceOver value: the part shown, in percent of the image across and down.
+    static func navigatorValue(_ frame: CGRect, thumbnail: CGSize) -> String {
+        guard thumbnail.width > 0, thumbnail.height > 0 else { return "" }
+        let style = FloatingPointFormatStyle<Double>.Percent().precision(.fractionLength(0))
+        func share(_ value: CGFloat, _ total: CGFloat) -> String { Double(value / total).formatted(style) }
+        let left = share(frame.minX, thumbnail.width), right = share(frame.maxX, thumbnail.width)
+        let top = share(frame.minY, thumbnail.height), bottom = share(frame.maxY, thumbnail.height)
+        return String(localized: "navigator.value", defaultValue: "Shown: \(left) to \(right) across, \(top) to \(bottom) down",
+                      comment: "VoiceOver value of the navigator: the part of the image shown, in percent")
+    }
 }

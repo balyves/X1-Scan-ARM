@@ -173,6 +173,8 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
             menuItem.state = !model.panel.layout.isHidden && tab == model.panel.layout.tab ? .on : .off
         case #selector(toggleDiscoveryMode(_:)):
             menuItem.title = model.discoveryMode ? Strings.leaveDiscovery : Strings.enterDiscovery
+        case #selector(toggleNavigator(_:)):
+            menuItem.title = model.showsNavigator ? Strings.hideNavigator : Strings.showNavigator
         case #selector(toggleSettingsPanel(_:)):
             menuItem.title = model.panel.layout.isHidden
                 ? String(localized: "Show Settings Panel", comment: "Menu item")
@@ -360,6 +362,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
     @objc func rotateClockwise(_ sender: Any?) { model.rotateClockwise() }
     @objc func mirrorHorizontally(_ sender: Any?) { model.mirrorHorizontally() }
     @objc func toggleGrid(_ sender: Any?) { model.toggleGrid() }
+    @objc func toggleNavigator(_ sender: Any?) { model.toggleNavigator() }
     @objc func chooseGridKind(_ sender: Any?) {
         if let name = (sender as? NSMenuItem)?.representedObject as? String, let kind = GridKind(rawValue: name) {
             model.showGrid(kind)

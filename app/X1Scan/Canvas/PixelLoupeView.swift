@@ -79,6 +79,8 @@ struct PixelLoupeView: View {
 struct PipetteOverlay: View {
     @Bindable var model: AppModel
     let pointer: CanvasPointer
+    /// The part shown: the banner keeps clear of the navigator (lot 3c).
+    let area: CanvasVisibleArea
     /// The loupe's measured size, to keep it inside the image area.
     @State private var loupeSize = CGSize(width: 150, height: 170)
 
@@ -104,6 +106,9 @@ struct PipetteOverlay: View {
                                 .background(.regularMaterial, in: .capsule)
                         }
                     }
+                    // Centred, clear of the navigator at the top right when it shows (lot 3c).
+                    .padding(.horizontal, Navigator.isNeeded(document: model.viewport.documentSize, visible: area.rect)
+                             && model.showsNavigator ? Navigator.thumbnailSide + 2 * Navigator.margin : 0)
                     .frame(maxWidth: .infinity)
                     .padding(.top, 8)
                     if let location = pointer.location, let pixel = model.pointer,

@@ -128,7 +128,7 @@ struct HelpTests {
     @Test func menuShortcutsKeepTheirKeys() {
         let expected: [AppShortcut: String] = [
             .zoomToFit: "⌘0", .zoomToFill: "⌥⌘0", .actualSize: "⌘1", .zoomIn: "⌘+", .zoomOut: "⌘-",
-            .toggleSettingsPanel: "⌥⌘P", .redo: "⇧⌘Z", .openImage: "⌘O", .scannerInformation: "⌘I", .settings: "⌘,",
+            .toggleSettingsPanel: "⌥⌘P", .toggleNavigator: "⌥⌘N", .redo: "⇧⌘Z", .openImage: "⌘O", .scannerInformation: "⌘I", .settings: "⌘,",
             .help: "⌘?",
         ]
         for shortcut in AppShortcut.menuOnly {

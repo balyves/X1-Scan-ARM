@@ -33,6 +33,7 @@ import X1ScanCore
 ///                                without -X1ScanOpen, the preview once received
 ///   -X1ScanTones <plist>         then these tones, e.g. '{rendering=standard;exposure=0.3;}' (lot 3b)
 ///   -X1ScanMeasurePoints <x,y;…> then freeze these points of Measures (lot 3c), e.g. '600,300;1400,500'
+///   -X1ScanZoom <percent>        then this zoom, e.g. 100 (lot 3c: the navigator)
 ///   -X1ScanPrintTooltips YES     print every tooltip with a shortcut (in the launch's language), quit
 ///   -X1ScanPanelWidth <points>   panel width (bounded to 280-480; saved like a drag)
 ///   -X1ScanAspect <a>            crop proportions: free, original or W:H, e.g. 24:36
@@ -239,6 +240,11 @@ enum DebugSnapshot {
                     try? await Task.sleep(for: .milliseconds(100))
                 }
             }
+            // A zoom once the image is there (lot 3c: the navigator shows when the image overflows).
+            if arguments.double(forKey: "X1ScanZoom") > 0 {
+                model.zoom(to: arguments.double(forKey: "X1ScanZoom") / 100)
+                try? await Task.sleep(for: .milliseconds(500))
+            }
             // Frozen points of Measures (lot 3c), as a ⌥-click with the hand would.
             for pair in (arguments.string(forKey: "X1ScanMeasurePoints") ?? "").split(separator: ";") {
                 let xy = pair.split(separator: ",").compactMap { Int($0) }
@@ -256,6 +262,23 @@ enum DebugSnapshot {
                 curve=\(model.renderingCurve != nil) range=\(String(describing: model.densityClipping))
 
                 """.utf8))
+            // The navigator alone (lot 3c): cacheDisplay does not draw its Canvas. The part
+            // shown is the view's size around the document's centre, as after a zoom.
+            if arguments.double(forKey: "X1ScanZoom") > 0 {
+                let area = CanvasVisibleArea()
+                let document = model.viewport.documentSize
+                let shown = CGSize(width: model.viewSize.width / model.viewport.magnification,
+                                   height: model.viewSize.height / model.viewport.magnification)
+                area.rect = CGRect(x: (document.width - shown.width) / 2, y: (document.height - shown.height) / 2,
+                                   width: shown.width, height: shown.height)
+                let renderer = ImageRenderer(content: NavigatorView(model: model, area: area) { _ in })
+                renderer.scale = 2
+                if let image = renderer.cgImage {
+                    let navigatorRep = NSBitmapImageRep(cgImage: image)
+                    try? navigatorRep.representation(using: .png, properties: [:])?
+                        .write(to: URL(filePath: path.replacingOccurrences(of: ".png", with: "-navigator.png")))
+                }
+            }
             guard let view = window.contentView,
                   let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
             view.cacheDisplay(in: view.bounds, to: rep)

@@ -14,6 +14,8 @@ final class CanvasViewController: NSViewController {
     private var appliedDocumentSize: CGSize = .zero
     /// The pointer for the base pipette's loupe (lot 3a).
     private let pointer = CanvasPointer()
+    /// The part of the document shown, for the navigator (lot 3c).
+    private let visibleArea = CanvasVisibleArea()
 
     init(model: AppModel) {
         self.model = model
@@ -46,10 +48,18 @@ final class CanvasViewController: NSViewController {
 
         // The base pipette's banner and loupe (lot 3a), over the image, never taking a click.
         canvas.pointerLocation = pointer
-        let overlay = PassThroughHostingView(rootView: PipetteOverlay(model: model, pointer: pointer))
+        let overlay = PassThroughHostingView(rootView: PipetteOverlay(model: model, pointer: pointer, area: visibleArea))
         overlay.translatesAutoresizingMaskIntoConstraints = false
         overlay.sizingOptions = []  // sized by the image area only, never by its content
         root.addSubview(overlay)
+
+        // The navigator (lot 3c, step C), top right of the image area, over the loupe's overlay.
+        let navigator = NavigatorHostingView(rootView: NavigatorView(model: model, area: visibleArea) { [weak self] origin in
+            self?.scrollDocument(to: origin)
+        })
+        navigator.translatesAutoresizingMaskIntoConstraints = false
+        navigator.sizingOptions = [.intrinsicContentSize]
+        root.addSubview(navigator)
 
         let status = NSHostingView(rootView: StatusBarView(model: model))
         status.translatesAutoresizingMaskIntoConstraints = false
@@ -71,11 +81,19 @@ final class CanvasViewController: NSViewController {
             overlay.trailingAnchor.constraint(equalTo: scrollView.trailingAnchor),
             overlay.topAnchor.constraint(equalTo: scrollView.topAnchor),
             overlay.bottomAnchor.constraint(equalTo: scrollView.bottomAnchor),
+            navigator.topAnchor.constraint(equalTo: scrollView.topAnchor),
+            // Clear of the vertical scroller, shown or overlaid and widened on hover.
+            navigator.trailingAnchor.constraint(equalTo: scrollView.trailingAnchor,
+                                                constant: -NSScroller.scrollerWidth(for: .regular, scrollerStyle: .legacy)),
         ])
         view = root
 
         NotificationCenter.default.addObserver(self, selector: #selector(liveMagnifyEnded(_:)),
                                                name: NSScrollView.didEndLiveMagnifyNotification, object: scrollView)
+        // The part shown, for the navigator: scrolling, zooming and resizing move it.
+        scrollView.contentView.postsBoundsChangedNotifications = true
+        NotificationCenter.default.addObserver(self, selector: #selector(visibleAreaChanged(_:)),
+                                               name: NSView.boundsDidChangeNotification, object: scrollView.contentView)
         // The image area size, also when it changes without a layout pass of this view
         // (split view resizing, full screen): Fit and Fill depend on it.
         scrollView.postsFrameChangedNotifications = true
@@ -110,6 +128,21 @@ final class CanvasViewController: NSViewController {
 
     @objc private func scrollViewFrameChanged(_ notification: Notification) {
         reportViewSize()
+        reportVisibleArea()
+    }
+
+    @objc private func visibleAreaChanged(_ notification: Notification) { reportVisibleArea() }
+
+    private func reportVisibleArea() {
+        let rect = scrollView.documentVisibleRect
+        if rect != visibleArea.rect { visibleArea.rect = rect }
+    }
+
+    /// The navigator's drag: the part shown starts at `origin` (document points).
+    private func scrollDocument(to origin: CGPoint) {
+        let clip = scrollView.contentView
+        clip.scroll(to: origin)
+        scrollView.reflectScrolledClipView(clip)
     }
 
     private func reportViewSize() {

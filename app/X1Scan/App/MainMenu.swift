@@ -151,6 +151,7 @@ enum MainMenu {
             menu.addItem(tabItem)
         }
         menu.addItem(.separator())
+        menu.addItem(item(Strings.hideNavigator, #selector(MainWindowController.toggleNavigator(_:)), shortcut: .toggleNavigator))
         menu.addItem(item(String(localized: "Hide Settings Panel", comment: "Menu item"),
                           #selector(MainWindowController.toggleSettingsPanel(_:)), shortcut: .toggleSettingsPanel))
         menu.addItem(.separator())

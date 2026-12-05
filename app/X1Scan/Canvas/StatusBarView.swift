@@ -51,7 +51,7 @@ struct StatusBarView: View {
                     .monospacedDigit()
                     .help(Text("Uncompressed size of the file an export would write now", comment: "Tooltip"))
             }
-            if model.currentImage != nil { Densitometer(model: model) }
+            if model.currentImage != nil { Densitometer(model: model).fixedSize() }  // never truncated: the other texts give way
             ZoomComboBox(model: model, magnification: model.viewport.magnification, enabled: model.currentImage != nil)
                 .frame(width: 118)
         }

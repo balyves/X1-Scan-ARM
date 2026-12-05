@@ -430,6 +430,14 @@ final class ImageCanvasView: NSView {
     }
 
     override func mouseMoved(with event: NSEvent) {
+        // Over the navigator (lot 3c): its own cursor, no value under the pointer.
+        if let hit = window?.contentView?.hitTest(event.locationInWindow), !hit.isDescendant(of: self),
+           !(hit is NSScroller), hit !== enclosingScrollView, hit !== enclosingScrollView?.contentView {
+            model.pointer = nil
+            pointerLocation?.location = nil
+            NSCursor.arrow.set()
+            return
+        }
         model.pointer = pixel(for: event)
         updatePointerLocation(event)
         if dragStart == nil { toolCursor.set() }  // whatever views lie over the image
@@ -514,6 +522,10 @@ final class ImageCanvasView: NSView {
             cropDrag = cropDrag(startingAt: point)
         case .straighten:
             model.beginRule(at: point)
+            // The edge scrolling runs for the whole line (lot 3c, step C), not only from
+            // a drag event already in the edge zone.
+            ruleDragLocation = event.locationInWindow
+            startRuleAutoscroll()
         case .basePipette:
             // Lot 3a: the 5 × 5 area under the pointer becomes the measured base.
             if let pixel = pixel(for: event), model.measureBase(at: pixel) { return }
@@ -593,24 +605,34 @@ final class ImageCanvasView: NSView {
         window?.invalidateCursorRects(for: self)
     }
 
-    // MARK: Rule autoscroll (lot 3a+)
+    // MARK: Rule autoscroll (lot 3a+; lot 3c, step C)
 
     /// The pointer of the rule's drag, in window coordinates; nil outside a drag.
     private var ruleDragLocation: NSPoint?
     private var ruleAutoscrollTimer: Timer?
-    /// Width of the zone along the view's edges where the image scrolls, in screen points.
-    static let autoscrollZone: CGFloat = 32
-    /// Fastest scroll, in screen points per tick (at the very edge or beyond).
-    static let autoscrollSpeed: CGFloat = 24
+    /// Consecutive ticks with no button down as the system reports it: a
+    /// release lost (an alert or a sheet opening, another application) stops
+    /// the scrolling after half a second, while a few missed reports do not.
+    private var ruleButtonUpTicks = 0
 
+    /// From the mouse down to the release of the rule, a timer scrolls the
+    /// image while the pointer is near an edge of the image area or beyond
+    /// it, also while the mouse rests (the drag sends no event then).
+    /// Lot 3c, step C (user's tests of lot 3a: no scrolling at a high zoom):
+    /// the timer no longer waits for a drag event inside the edge zone, no
+    /// longer stops at the image's end in one direction (the other keeps
+    /// scrolling) and no longer stops at the first tick where the system says
+    /// no button is down, which a trackpad drag may report [hypothesis]; the
+    /// release stops it, or 15 such ticks in a row (a release that never
+    /// reached the view), or the window losing the key status.
     private func startRuleAutoscroll() {
-        guard ruleAutoscrollTimer == nil, autoscrollOffset() != .zero else { return }
-        // Also while the mouse rests near the edge: the drag sends no event then.
+        guard ruleAutoscrollTimer == nil else { return }
         let timer = Timer(timeInterval: 1.0 / 30, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.ruleAutoscrollTick() }
         }
         RunLoop.main.add(timer, forMode: .common)  // also during event tracking
         ruleAutoscrollTimer = timer
+        ruleButtonUpTicks = 0
     }
 
     override func viewWillMove(toWindow newWindow: NSWindow?) {
@@ -625,38 +647,24 @@ final class ImageCanvasView: NSView {
     }
 
     private func ruleAutoscrollTick() {
-        guard let location = ruleDragLocation, NSEvent.pressedMouseButtons & 1 != 0,
-              actingTool == .straighten, let clip = enclosingScrollView?.contentView else {  // Space acts after the drag
+        ruleButtonUpTicks = NSEvent.pressedMouseButtons & 1 == 0 ? ruleButtonUpTicks + 1 : 0
+        guard let location = ruleDragLocation, drag != nil, actingTool == .straighten, ruleButtonUpTicks < 15,
+              window?.isKeyWindow == true, let scrollView = enclosingScrollView else {  // Space acts after the drag
             stopRuleAutoscroll()
             return
         }
-        let offset = autoscrollOffset()
-        guard offset != .zero else { stopRuleAutoscroll(); return }
+        let clip = scrollView.contentView
+        let offset = EdgeAutoscroll.offset(pointer: clip.convert(location, from: nil), visible: clip.bounds,
+                                           document: bounds.size, magnification: scrollView.magnification)
+        guard offset != .zero else { return }  // away from the edges: wait
         let before = clip.bounds.origin
         clip.scroll(to: NSPoint(x: before.x + offset.width, y: before.y + offset.height))
-        enclosingScrollView?.reflectScrolledClipView(clip)
-        guard clip.bounds.origin != before else { stopRuleAutoscroll(); return }  // the image's end
+        scrollView.reflectScrolledClipView(clip)
+        guard clip.bounds.origin != before else { return }
         // The pointer stays still on screen: the line follows the image under it.
         let point = convert(location, from: nil)
         model.dragRule(to: point)
         model.pointer = model.viewport.pixel(atDocumentPoint: point)
-    }
-
-    /// How far to scroll for the drag's pointer, in document coordinates:
-    /// zero away from the edges; faster closer to an edge, and beyond it.
-    private func autoscrollOffset() -> CGSize {
-        guard let location = ruleDragLocation, let clip = enclosingScrollView?.contentView else { return .zero }
-        let scale = max(enclosingScrollView?.magnification ?? 1, 0.01)
-        let point = clip.convert(location, from: nil)  // clip view coordinates (document units)
-        let visible = clip.bounds
-        let zone = Self.autoscrollZone / scale
-        func speed(_ depth: CGFloat) -> CGFloat {
-            depth <= 0 ? 0 : min(depth / zone, 1) * Self.autoscrollSpeed / scale
-        }
-        let dx = speed(point.x - (visible.maxX - zone)) - speed(visible.minX + zone - point.x)
-        // Point and bounds are in the clip view's own coordinates, flipped or not: the same rule.
-        let dy = speed(point.y - (visible.maxY - zone)) - speed(visible.minY + zone - point.y)
-        return CGSize(width: dx, height: dy)
     }
 
     /// Zoom tool: next step in or out, keeping the clicked point under the pointer.

@@ -668,6 +668,12 @@ public final class AppModel {
     public var showsExposureZones: Bool {
         didSet { defaults.set(showsExposureZones, forKey: Keys.showsExposureZones) }
     }
+    /// The navigator (lot 3c, step C): shown when the image goes beyond the
+    /// image area (`Navigator.isNeeded`); on by default, View › Hide
+    /// Navigator (⌥⌘N) turns it off. Saved.
+    public var showsNavigator: Bool {
+        didSet { defaults.set(showsNavigator, forKey: Keys.showsNavigator) }
+    }
     private var exposureTask: Task<Void, Never>?
     private var measuredRevision = ImageRevision.none
     private var histogramTask: Task<Void, Never>?
@@ -867,6 +873,7 @@ public final class AppModel {
         static let scanSettings = "ScanSettings"
         static let grid = "GridSettings"
         static let showsExposureZones = "ShowExposureZones"
+        static let showsNavigator = "ShowNavigator"
         static let cropGrid = "CropGrid"
         /// Hidden setting, no interface: `defaults write org.x1scanarm.X1Scan EnableRealPreview -bool YES`.
         static let enableRealPreview = "EnableRealPreview"
@@ -952,6 +959,7 @@ public final class AppModel {
         }
         viewport = Viewport(imageWidth: 0, imageHeight: 0, mode: settings.startupZoom == .fit ? .fit : .fixed)
         showsExposureZones = defaults.bool(forKey: Keys.showsExposureZones)
+        showsNavigator = defaults.object(forKey: Keys.showsNavigator) as? Bool ?? true
         let cropGrid = defaults.string(forKey: Keys.cropGrid)
         cropGridKind = cropGrid == "none" ? nil : cropGrid.flatMap(GridKind.init(rawValue:)) ?? .thirds
         grid = defaults.data(forKey: Keys.grid)
@@ -1677,6 +1685,7 @@ public final class AppModel {
         recipe = updated
     }
     public func toggleGrid() { grid.isVisible.toggle() }
+    public func toggleNavigator() { showsNavigator.toggle() }
 
     /// Choosing a kind of grid shows it.
     public func showGrid(_ kind: GridKind) {

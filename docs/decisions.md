@@ -180,6 +180,13 @@ reproduces its captured sequences.
   - Depends on the scanner: a real scan of the target (today only
     FlexColor's captured 2 000 ppi scan session); whether the warm-up
     needs a command not yet captured is to be checked (CLAUDE.md, rule 4).
+  - Scanner track, with lot 2b or the next X1 session (user's decision
+    of 2026-12-04): carry the focus position the scan already reads (page
+    0x20, the target of the 400-line window) up to the master's
+    `x1scan:FocusPosition`, so that Information › Histogram can show it.
+    No new command and no byte changed: the runner hands the value it
+    sent back to the app. It touches code that talks to the scanner
+    (CLAUDE.md, rules 6 and 7).
 - **Lot 3: rendering engine and main corrections** (next after lot 2b).
   A Develop tab, between Scan and Output. Split in three lots (user's
   decision of 2026-11-29):
@@ -2118,7 +2125,11 @@ User's decisions of 2026-11-26 (lot 2 brief and plan):
   window) exists in the writer but is not filled: the app session does not
   keep it, and recording it means touching the session that runs the scan.
   User's decision of 2026-11-26: left out of the master for now; it comes
-  with step 2 of the window calculator. Author and copyright (`dc:creator`,
+  with step 2 of the window calculator. Since lot 3c (2026-12-04) the
+  field is read back when a master is opened, and Information › Histogram
+  shows "focus 16 651" when it is there; no master has it yet. Filling it
+  is a scanner track (user's decision of 2026-12-04, "Roadmap of the
+  application", lot 2b). Author and copyright (`dc:creator`,
   `dc:rights`): written once, from the default metadata template, nothing
   when it is empty (decision 4; the templates come in step E).
 - **Adobe's DNG Specification patent license** (royalty-free, for any

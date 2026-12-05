@@ -30,7 +30,7 @@ extension Strings {
         case .temporaryHand: String(localized: "help.shortcut.temporaryHand", defaultValue: "Hand, while the key is held", comment: "Help, Keyboard Shortcuts page: the space bar")
         case .swapProportions: cropSwap
         case .done: String(localized: "help.shortcut.done", defaultValue: "Done: leave crop mode and keep the changes; with the base pipette, keep its measure", comment: "Help, Keyboard Shortcuts page: Return in crop mode or with the base pipette")
-        case .escape: String(localized: "help.shortcut.escape", defaultValue: "Stop a preview or a scan; in crop mode, cancel the changes; with the base pipette, undo its measures", comment: "Help, Keyboard Shortcuts page: Esc")
+        case .escape: String(localized: "help.shortcut.escape", defaultValue: "Stop a preview or a scan; in crop mode, cancel the changes; with a pipette, undo its measures; otherwise, on the image, clear the frozen points", comment: "Help, Keyboard Shortcuts page: Esc")
         case .angle: String(localized: "help.shortcut.angle", defaultValue: "Fine rotation, to the next whole degree (Crop or Rule)", comment: "Help, Keyboard Shortcuts page: left and right arrows")
         case .angleLarge: String(localized: "help.shortcut.angleLarge", defaultValue: "Fine rotation, to the next multiple of 5° (Crop or Rule)", comment: "Help, Keyboard Shortcuts page: Shift with the arrows")
         case .panelTab(let tab): panelTabMenuItem(tab)
@@ -49,6 +49,7 @@ extension Strings {
         case .actualSize: String(localized: "Actual Size", comment: "Menu item")
         case .zoomIn: String(localized: "Zoom In", comment: "Menu item")
         case .zoomOut: String(localized: "Zoom Out", comment: "Menu item")
+        case .toggleNavigator: String(localized: "help.shortcut.navigator", defaultValue: "Show or hide the navigator", comment: "Help, Keyboard Shortcuts page")
         case .toggleSettingsPanel: String(localized: "help.shortcut.panel", defaultValue: "Show or hide the settings panel", comment: "Help, Keyboard Shortcuts page")
         case .scannerInformation: String(localized: "Scanner Information…", comment: "Menu item")
         case .settings: String(localized: "Settings…", comment: "Menu item")

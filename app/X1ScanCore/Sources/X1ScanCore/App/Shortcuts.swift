@@ -130,6 +130,8 @@ public enum AppShortcut: Sendable, Hashable {
     case zoomIn
     case zoomOut
     case toggleSettingsPanel
+    /// View › Hide Navigator (lot 3c, step C).
+    case toggleNavigator
     case redo
     case scannerInformation
     case settings
@@ -164,6 +166,7 @@ public enum AppShortcut: Sendable, Hashable {
         case .zoomIn: KeyShortcut("+", .command)
         case .zoomOut: KeyShortcut("-", .command)
         case .toggleSettingsPanel: KeyShortcut("p", [.option, .command])
+        case .toggleNavigator: KeyShortcut("n", [.option, .command])
         case .redo: KeyShortcut("z", [.shift, .command])
         case .scannerInformation: KeyShortcut("i", .command)
         case .settings: KeyShortcut(",", .command)
@@ -181,7 +184,7 @@ public enum AppShortcut: Sendable, Hashable {
 
     /// The menu shortcuts without a tooltip (lot A).
     public static let menuOnly: [AppShortcut] = [
-        .zoomToFit, .zoomToFill, .actualSize, .zoomIn, .zoomOut, .toggleSettingsPanel, .redo,
+        .zoomToFit, .zoomToFill, .actualSize, .zoomIn, .zoomOut, .toggleNavigator, .toggleSettingsPanel, .redo,
         .openImage, .scannerInformation, .settings, .help,
     ]
 
@@ -198,7 +201,7 @@ public enum AppShortcut: Sendable, Hashable {
         case .tool, .temporaryHand: .tools
         case .swapProportions, .done, .escape, .angle, .angleLarge, .undo, .redo: .framing
         case .rotateCounterclockwise, .rotateClockwise, .toggleGrid: .image
-        case .zoomToFit, .zoomToFill, .actualSize, .zoomIn, .zoomOut: .view
+        case .zoomToFit, .zoomToFill, .actualSize, .zoomIn, .zoomOut, .toggleNavigator: .view
         case .panelTab, .toggleSettingsPanel: .panel
         case .preview, .scan, .stop: .scanner
         case .export, .openImage, .scannerInformation, .settings, .help: .application
