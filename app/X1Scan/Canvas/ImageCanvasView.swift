@@ -324,8 +324,9 @@ final class ImageCanvasView: NSView {
         if shown, let image {
             beforeLayer.contents = image
             let factor = model.beforeFactor
-            beforeLayer.frame = CGRect(x: 0, y: 0, width: CGFloat(Double(image.width) * factor.x),
-                                       height: CGFloat(Double(image.height) * factor.y) * viewport.pixelAspectRatio)
+            let width: CGFloat = CGFloat(Double(image.width) * factor.x)
+            let height: CGFloat = CGFloat(Double(image.height) * factor.y * viewport.pixelAspectRatio)
+            beforeLayer.frame = CGRect(x: 0, y: 0, width: width, height: height)
             beforeMask.frame = beforeLayer.bounds
             if let split, let visible = enclosingScrollView?.documentVisibleRect {
                 // Left of the separator, in display coordinates, brought back to the source layer's.
@@ -562,7 +563,6 @@ final class ImageCanvasView: NSView {
 
     // MARK: Accessibility
 
-    /// The base pipette's click as a named action (lot 3a): measures under the pointer.
     // VoiceOver reaches the image and its actions (lot 3c): an image, its value the comparison mode.
     override func isAccessibilityElement() -> Bool { true }
     override func accessibilityRole() -> NSAccessibility.Role? { .image }
@@ -591,6 +591,7 @@ final class ImageCanvasView: NSView {
         return (toolAccessibilityActions() ?? []) + compare
     }
 
+    /// The tools' clicks as named actions: the base pipette's (lot 3a) measures under the pointer.
     private func toolAccessibilityActions() -> [NSAccessibilityCustomAction]? {
         if model.tools.selected == .hand {
             // Lot 3c, step B: the ⌥-click of the hand, and Clear, as named actions.

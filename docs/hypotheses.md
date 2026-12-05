@@ -132,6 +132,16 @@ older ones in `docs/protocol.md` §1-§11 are still to be added.
   frames (lamp off or an opaque holder) for the noise floor, an
   over-exposed frame (empty holder, about 58 000) for the clipping level.
 
+## Application (lot 3c)
+
+- A trackpad drag (three-finger drag or drag lock) may not report its
+  button as down in `NSEvent.pressedMouseButtons`, which would have
+  stopped the Straightening Rule's edge scrolling at once (the user's
+  tests of lot 3a at a high zoom; decisions.md, "Lot 3c: measuring and
+  viewing"). Missing: the value read during such a drag. Settle: the user
+  draws the rule with the trackpad at a high zoom near an edge, with a
+  debug trace of `pressedMouseButtons`.
+
 ## Installation check (assistant)
 
 - On Tahoe with ASFireWire, an X1 on and connected but not yet visible

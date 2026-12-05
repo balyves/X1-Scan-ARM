@@ -157,6 +157,16 @@ Symptôme, cause probable, remède. Ces entrées concernent la conversion et ses
 - Cause : en Négatif N&B, l’image est grise par construction ; une dominante vient de la couleur (une balance C/M/J ou une saturation réglées) ou d’un film choisi à tort (Négatif couleur au lieu de Négatif N&B).
 - Remède : vérifiez Film dans [Conversion](develop.md#conversion) ; remettez la couleur à neutre (Réinitialiser, dans le titre de Couleur), ou baissez Saturation à −100 pour un gris strict. Un virage léger se fait avec la balance C/M/J.
 
+### L’histogramme ne bouge pas avec les réglages {#histogram-still}
+
+- Cause : l’histogramme montre l’image analysée (choix « Analysée »), ou l’image n’est pas convertie ; il peut aussi être encore en calcul juste après un aperçu.
+- Remède : choisissez « Rendu » sous l’[histogramme](information.md#histogram) ; convertissez l’image dans [Conversion](develop.md#conversion). Le zoom ne le change jamais : il compte tout le cadre.
+
+### Aucune valeur sous le pointeur {#no-values}
+
+- Cause : la conversion vient de changer et l’image est encore en cours de mesure, ou le pointeur est hors de l’image.
+- Remède : attendez un instant ; les valeurs de [Mesures](information.md#measures) et du densitomètre reviennent dès que la mesure est faite.
+
 ## Image et fichiers {#files}
 
 ### L’image n’a pas pu être décodée {#decoding-failed}

@@ -9756,7 +9756,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zone non uniforme (poussière, grain ou bord) : le clic la mesure quand même ; déplacez-vous sur une partie plus régulière du bord vierge."
+            "value": "Zone non uniforme (poussière, grain ou bord) : le clic mesure quand même ; visez une partie plus régulière du bord vierge."
           }
         }
       }

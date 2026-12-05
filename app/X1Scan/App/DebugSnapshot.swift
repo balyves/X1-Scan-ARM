@@ -33,6 +33,7 @@ import X1ScanCore
 ///                                without -X1ScanOpen, the preview once received
 ///   -X1ScanTones <plist>         then these tones, e.g. '{rendering=standard;exposure=0.3;}' (lot 3b)
 ///   -X1ScanMeasurePoints <x,y;…> then freeze these points of Measures (lot 3c), e.g. '600,300;1400,500'
+///   -X1ScanLoupeSnapshot <path>  write the pipettes' loupe and the grey pipette's messages, quit (lot 3c)
 ///   -X1ScanZoom <percent>        then this zoom, e.g. 100 (lot 3c: the navigator)
 ///   -X1ScanCompare <mode>        then before / after: simple, sideBySide, split (lot 3c); with
 ///                                -X1ScanShowBefore YES (B held), -X1ScanCompareSwap YES,
@@ -70,6 +71,11 @@ import X1ScanCore
 @MainActor
 enum DebugSnapshot {
     static func run(window: NSWindow?, model: AppModel) {
+        if let path = UserDefaults.standard.string(forKey: "X1ScanLoupeSnapshot") {
+            loupeSnapshot(to: path)
+            NSApp.terminate(nil)
+            return
+        }
         let arguments = UserDefaults.standard
         if arguments.bool(forKey: "X1ScanPrintTooltips") {
             for tooltip in ShortcutTooltip.allCases {
@@ -494,6 +500,34 @@ enum DebugSnapshot {
         if let match = view as? T { return match }
         for subview in view.subviews { if let match = firstSubview(of: type, in: subview) { return match } }
         return nil
+    }
+
+    /// The pipettes' loupe with its warnings and the grey pipette's messages
+    /// (lot 3c, step E), each rendered alone: `<path>-base.png`, `-grey.png`, `-failures.png`.
+    private static func loupeSnapshot(to path: String) {
+        // A noisy area: not uniform, so that the warning shows.
+        let side = 40
+        var state: UInt32 = 7
+        var samples: [UInt16] = []
+        for _ in 0..<(side * side * 3) {
+            state = state &* 1_664_525 &+ 1_013_904_223
+            samples.append(UInt16(8_000 + Int(state >> 16) % 30_000))
+        }
+        guard let reading = LoupeReading.read(samples, width: side, height: side, at: PixelCoordinate(x: 20, y: 20)) else { return }
+        func write(_ view: some View, _ suffix: String) {
+            let renderer = ImageRenderer(content: view.padding(10).background(Color.gray))
+            renderer.scale = 2
+            guard let image = renderer.cgImage else { return }
+            try? NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])?
+                .write(to: URL(filePath: path.replacingOccurrences(of: ".png", with: "-\(suffix).png")))
+        }
+        write(PixelLoupeView(reading: reading).fixedSize(), "base")
+        write(PixelLoupeView(reading: reading, printed: true).fixedSize(), "grey")
+        write(VStack(spacing: 6) {
+            ForEach([NeutralPipette.Failure.clipped, .outOfRange, .notMeasured], id: \.self) { failure in
+                GreyPipetteFailureLabel(failure: failure)  // the overlay's own view
+            }
+        }.frame(width: 420), "failures")
     }
 
     private static func render(_ view: AnyView, to path: String) {

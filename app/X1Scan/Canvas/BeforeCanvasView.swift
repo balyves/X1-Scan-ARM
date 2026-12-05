@@ -62,8 +62,9 @@ final class BeforeCanvasView: NSView {
         imageLayer.isHidden = image == nil
         if let image {
             let factor = model.beforeFactor
-            imageLayer.frame = CGRect(x: 0, y: 0, width: CGFloat(Double(image.width) * factor.x),
-                                      height: CGFloat(Double(image.height) * factor.y) * viewport.pixelAspectRatio)
+            let width: CGFloat = CGFloat(Double(image.width) * factor.x)
+            let height: CGFloat = CGFloat(Double(image.height) * factor.y * viewport.pixelAspectRatio)
+            imageLayer.frame = CGRect(x: 0, y: 0, width: width, height: height)
         }
         CATransaction.commit()
     }

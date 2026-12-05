@@ -46,8 +46,9 @@ struct NavigatorView: View {
                 transform = model.viewport.displayTransform.concatenating(transform)
                 let image = thumbnail.image
                 let factor = thumbnail.factor
-                let rows = CGRect(x: 0, y: 0, width: CGFloat(Double(image.width) * factor.x),
-                                  height: CGFloat(Double(image.height) * factor.y) * model.viewport.pixelAspectRatio)
+                let rowsWidth: CGFloat = CGFloat(Double(image.width) * factor.x)
+                let rowsHeight: CGFloat = CGFloat(Double(image.height) * factor.y * model.viewport.pixelAspectRatio)
+                let rows = CGRect(x: 0, y: 0, width: rowsWidth, height: rowsHeight)
                 var drawn = context
                 drawn.concatenate(transform)
                 drawn.draw(Image(decorative: image, scale: 1), in: rows)

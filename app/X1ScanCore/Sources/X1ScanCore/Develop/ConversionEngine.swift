@@ -97,7 +97,8 @@ public struct ConversionParameters: Sendable, Hashable {
     /// The shares of the analysis area's pixels clipped to black and to
     /// white by these levels (lot 3b, step C), the channel most clipped;
     /// with a soft toe or shoulder, only what lies beyond it. Nil when not
-    /// measured.
+    /// measured. Since lot 3c only a reference for the tests: the screen
+    /// shows `RenderClipping`, which counts the tones and the colour too.
     public var clippedShares: (black: Double, white: Double)? {
         guard let histograms, histograms.total > 0, mode != .off else { return nil }
         let soft = ToneParameters.softKnee

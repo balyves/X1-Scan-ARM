@@ -157,6 +157,16 @@ Symptom, probable cause, remedy. These entries concern the conversion and its se
 - Cause: with B&W negative the image is grey by construction; a cast comes from the colour (a C/M/Y balance or a saturation set) or from a wrong film (Colour negative instead of B&W negative).
 - Remedy: check Film in [Conversion](develop.md#conversion); put the colour back to neutral (Reset, in the Colour title row), or lower Saturation to −100 for a strict grey. A slight tint is made with the C/M/Y balance.
 
+### The histogram does not move with the settings {#histogram-still}
+
+- Cause: the histogram shows the image analysed (“Analysed” chosen), or the image is not converted; it may also still be computing right after a preview.
+- Remedy: choose “Rendered” under the [histogram](information.md#histogram); convert the image in [Conversion](develop.md#conversion). The zoom never changes it: it counts the whole frame.
+
+### No values under the pointer {#no-values}
+
+- Cause: the conversion has just changed and the image is still being measured, or the pointer is outside the image.
+- Remedy: wait a moment; the values of [Measures](information.md#measures) and of the densitometer come back as soon as the measure is done.
+
 ## Image and files {#files}
 
 ### The image could not be decoded {#decoding-failed}

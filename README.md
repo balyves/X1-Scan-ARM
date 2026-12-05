@@ -97,8 +97,7 @@ and the scanner track: `docs/decisions.md`, "Roadmap of the application"):
   exports of the positive.
 - **Lot 3a+** (pushed): the rule scrolling the image near
   the edge, a Metadata tool in the tool column.
-- **Lot 3b, tones and colour** (steps A to B pushed on 2026-12-03, steps C
-  to E done, not pushed yet): recipe version 4; Develop › Tones (Auto,
+- **Lot 3b, tones and colour** (pushed on 2026-12-04): recipe version 4; Develop › Tones (Auto,
   exposure, named renderings, density, contrast, highlights, shadows,
   whites, blacks, midtones), the density range with its clipped shares
   and soft toe and shoulder; Develop › Colour (C/M/Y balance global and by
@@ -106,8 +105,11 @@ and the scanner track: `docs/decisions.md`, "Roadmap of the application"):
   tested CPU reference, for the screen and the exports; the gamma of 3F
   files undone at opening; the Scan tab merged into Prepare; the angle to
   the tenth of a degree.
-- **Lot 3c**: histogram with the tone curve, values under the pointer in
-  densities and RGB, densitometer, navigator and before / after.
+- **Lot 3c, measuring and viewing** (done, not pushed yet): histogram of
+  the rendering with the tone curve and the clipped shares, values under
+  the pointer and frozen points (rendered RGB and film densities), a
+  densitometer in the status bar, a navigator, before / after in three
+  modes (Simple, Side by Side, Split).
 - **Lot 4, FlexColor heritage**: FlexColor's colour presets read from the
   user's installation, old .fff files re-opened with their settings.
 - **Lots 5a, 5b, fine adjustments and comparing**: 5a, levels and curves, ring-around,

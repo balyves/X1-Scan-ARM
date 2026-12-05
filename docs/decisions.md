@@ -131,7 +131,8 @@ reproduces its captured sequences.
   ruler…), a discreet banner at the top of the preview says what to do and
   how to cancel ("Click the clear edge of the film · Esc cancels"); it
   goes away when the action ends. An empty panel says how to fill it
-  ("Make a preview to see the histogram").
+  ("Make a preview to see the histogram"; since lot 3c: "Open an image or
+  run a preview to see the histogram.").
 
 ### Application track (no new command to the scanner)
 
@@ -233,14 +234,15 @@ reproduces its captured sequences.
   - Information area: histogram of the rendering (the user's tests of
     2026-12-04: lot 3b's histogram counts the analysed image, the
     negative, not the rendering), with the current tone curve over it; a
-    scan information line (holder, ppi, focus correction); a message when
-    empty; exposure gauge; values under the pointer in densities and RGB;
-    densitometer in the status bar.
+    scan information line (holder, ppi, focus position, never called a
+    "correction"); a message when empty; exposure gauge; values under the
+    pointer in densities and RGB; densitometer in the status bar.
   - Preview: a navigator (thumbnail at the top of the preview) showing the
     original negative while the positive is adjusted, with the zoomed
     area's rectangle; before / after in three modes: single, side by side
     ("Before · negative" / "After · rendering", a button to swap), a
     sliding divider in the same image.
+  - Done 2026-12-04/05 (below, "Lot 3c: measuring and viewing").
 - **Lot 4: FlexColor heritage and presets**: FlexColor's .xml presets
   (colour part only) read in place from the user's FlexColor installation,
   at run time, never copied (rule 1, "Existing 3F files"), in a make → film
@@ -2459,7 +2461,8 @@ User's decisions (lot 3a plan, questions 1-6, and the brief):
   base with its origin and place, margin, profile, percentiles); versions
   1 and 2 still read.
 - **Contextual messages**: an empty panel says what to do (Conversion,
-  histogram: "Run a preview or open an image").
+  histogram: "Run a preview or open an image"; the histogram's became
+  "Open an image or run a preview to see the histogram." in lot 3c).
 
 ## Lot 3a: exports of a converted image (2026-11-29)
 
@@ -2603,6 +2606,9 @@ is never written again.
   per channel, kept with the measures), the pixels beyond the window's
   ends, or beyond the knees when softened; the channel most clipped.
   Exposure's clip and Whites/Blacks are not counted (they act after).
+  Replaced in lot 3c (user's decision of 2026-12-04): the shares count the
+  whole rendering, tones and colour included, the same measure as the
+  histogram's (below, "Lot 3c: measuring and viewing").
 - **Colour, step D1** (2026-12-03): on linear light, after the midtones
   (the order above), in the same kernel and its CPU reference
   (`ColorParameters`). Per channel, points P = global + w_s·shadows +
@@ -2697,3 +2703,76 @@ User's decisions of 2026-11-30, after the measures of step A
   2.4 D, its columns spread as on the B&W 3F, has the band left out at 0.4
   and kept at 0.2 (test `holderEdgeOnALinearMasterIsLeftOut`; user's
   question of 2026-11-30).
+
+## Lot 3c: measuring and viewing (2026-12-04)
+
+Display only: nothing changes in the image calculation, the exports or the
+recipe; no command to the scanner, no master rewritten (the lot's brief).
+No command, guard, sequence, script or transport code changed. One file
+of CLAUDE.md rule 6's list was touched, `AppModel.swift` (it creates the
+transport): outside the run paths, except one line clearing the frozen
+points when a preview or a scan starts (`prepareNewPreview`); the x1-reviewer
+pass of 2026-12-05 checked every block.
+
+- **Rendered histogram** (step A; user's answers to the plan's questions):
+  the frame's pixels as exported, on a regular grid of at most one million
+  pixels (the zoom changes nothing), converted on the GPU with the CPU
+  reference tested against it, counted on the CPU after the display, calls
+  during a measure gathered. Bins on the sRGB-encoded value, as an 8-bit
+  export (the shadows are not crowded). R, G, B, the luminance (Rec. 709 on
+  linear light) as a thin line, the rendering curve of the tones dashed
+  (what they do to a neutral grey, the diagonal without tones). Linear
+  scale with a 99.5 % percentile cut, logarithmic as an option. A choice
+  keeps the histogram of the image analysed (lots 1 to 3b). Folds at first
+  launch: the histogram open, Scan exposure folded.
+- **Clipped shares, one source** (user's request of 2026-12-04: the
+  histogram's and Tones › Range's must agree within 0.1 point):
+  `RenderClipping`, on the pixels Auto measured, rendered with every
+  setting (range, soft ends, tones, colour), read by both. "Clipped" of
+  Tones › Range therefore now counts the tones and the colour too (user's
+  validation of 2026-12-04). With tones that do not reshape the ends, a test
+  keeps it within 0.1 point of lot 3b's range shares (0.03 point measured).
+- **Scan information line**: holder · ppi · "focus 16651" for a master
+  that recorded it, nothing for a 3F or a preview, never "correction"
+  (user's decision). No master records it yet: carrying the focus position
+  is a scanner track ("Roadmap of the application", lot 2b). The name
+  follows the [hypothesis] that the 400-line step is a focus sweep
+  (hypotheses.md, "Scan windows"); the tooltip says "the motor position sent".
+- **Values under the pointer and densitometer** (step B): the grey
+  pipette's area (5 × 5 cells of about 2 screen points; 5 × 5 pixels at a
+  high zoom), its mean transmissions, then the rendering, so that a
+  uniform area reads what the export writes (tested against
+  `ConversionCPU` and the GPU); the film's densities of that mean; the
+  unit of Settings › Display; no value while a conversion is not measured
+  yet. Information › Measures (pointer, then up to 4 frozen points) and
+  the status bar's densitometer (R G B, D and the densities). A point is
+  frozen with ⌥-click of the Hand (⌥ with the Zoom tool keeps zooming
+  out), removed the same way, cleared by Clear, by Esc once nothing else
+  uses it, or by another image; it keeps the cell of the zoom it was frozen
+  at; never in the recipe. The Measures table is in `.caption` with
+  columns measured on their widest text so that it fits at 280 pt (noted in
+  the panel skill, user's agreement).
+- **Navigator** (step C): a thumbnail at the top right of the image area,
+  the image as scanned (the negative; a positive's image analysed; from the
+  pyramid's smallest level), never the rendering (the brief), the part
+  shown framed; drag or click to move the view; shown only when the image
+  overflows the area; View › Hide Navigator (⌥⌘N), saved.
+- **Straightening Rule at a high zoom** (step C; the user's tests of lot
+  3a): the edge scrolling now runs from mouse down to release, keeps
+  scrolling the other way at the image's end, and stops on the release,
+  on the window losing key status, or after half a second without a button
+  reported down. Cause of the user's failure not reproduced (driving the
+  interface is not allowed); a trackpad drag not reporting its button is a
+  [hypothesis].
+- **Before / after** (step D): Simple (B held shows the before), Side by
+  Side (a second pane, zoom and scrolling shared, tools on the after, Swap
+  Sides), Split (a separator dragged with any tool); Y cycles them; View ›
+  Before and After and a status bar menu. The before is the image as
+  scanned by default ("Before · negative", "Before · original" for a
+  positive) or the base conversion (neutral tones and colour), saved; the
+  mode is Simple at launch.
+- **Pipette loupe** (step E; user's tests of 2026-12-04): the loupe has a
+  set width so that "Area not uniform…" wraps inside it and its height
+  counts every line, and it stays inside the image area; the grey
+  pipette's messages wrap in a rounded box.
+

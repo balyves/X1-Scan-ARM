@@ -1568,3 +1568,20 @@ MMEL2). Registry listings read only, kept outside the repository.
 - Carrying it to the master is a scanner track, with lot 2b or the next
   X1 session (user's decision; docs/decisions.md, "Roadmap of the
   application").
+
+## 2026-12-05: lot 3c, measuring and viewing
+
+- Steps A to E (docs/decisions.md, "Lot 3c: measuring and viewing"):
+  rendered histogram and one source for the clipped shares; values under
+  the pointer, frozen points and the status bar densitometer; navigator;
+  before / after in three modes; the help pages (Information, the new View
+  page, Hand, Zoom, Rule, Density range, Shortcuts, Troubleshooting).
+- The navigator first showed the rendering; the brief asked for the
+  negative: fixed in step D (the user's remark).
+- Debug snapshots: `cacheDisplay` does not always draw the SwiftUI views
+  laid over the image (the navigator, the pipette banner): the navigator
+  and the loupe are rendered on their own (`-X1ScanZoom`,
+  `-X1ScanLoupeSnapshot`). A `screencapture -l` of a test window gave a
+  strip of the screen instead of the window: not used again, the image
+  moved aside unopened.
+

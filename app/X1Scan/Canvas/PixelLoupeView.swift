@@ -22,6 +22,11 @@ struct PixelLoupeView: View {
     var pixelSize = CGSize(width: 1, height: 1)
     /// Points of the longer side of a pixel in the grid.
     static let cell: CGFloat = 7
+    /// The loupe's content width (lot 3c, step E: the user's tests of
+    /// 2026-12-04, "Area not uniform" ran out of the loupe at the bottom):
+    /// a set width, so that the warnings wrap inside it and the loupe's
+    /// height counts every line, in French as in English.
+    static let width: CGFloat = 180
 
     var body: some View {
         let n = LoupeReading.gridSide
@@ -48,6 +53,7 @@ struct PixelLoupeView: View {
                 context.stroke(Path(frame), with: .color(.white), lineWidth: 1)
             }
             .frame(width: CGFloat(n) * cellWidth, height: CGFloat(n) * cellHeight)
+            .frame(maxWidth: .infinity, alignment: .center)
             .accessibilityHidden(true)
             Text(Strings.loupeDensities(reading.densities))
                 .font(.caption)
@@ -63,10 +69,10 @@ struct PixelLoupeView: View {
                 Label(printed ? Strings.loupeNotUniformGrey : Strings.loupeNotUniform, systemImage: "exclamationmark.triangle")
                     .font(.caption)
                     .foregroundStyle(.orange)
-                    .frame(maxWidth: 170, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .frame(width: Self.width, alignment: .leading)
         .padding(6)
         .background(.regularMaterial, in: .rect(cornerRadius: 8))
         .accessibilityElement(children: .combine)
@@ -99,11 +105,7 @@ struct PipetteOverlay: View {
                             .padding(.vertical, 4)
                             .background(.regularMaterial, in: .capsule)
                         if grey, let failure = model.greyPipetteFailure {
-                            Label(Strings.greyPipetteFailure(failure), systemImage: "exclamationmark.triangle")
-                                .font(.caption)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 3)
-                                .background(.regularMaterial, in: .capsule)
+                            GreyPipetteFailureLabel(failure: failure)
                         }
                     }
                     // Centred, clear of the navigator at the top right when it shows (lot 3c).
@@ -115,8 +117,11 @@ struct PipetteOverlay: View {
                        let reading = grey ? model.printedLoupeReading(at: pixel) : model.loupeReading(at: pixel) {
                         let size = loupeSize
                         // Below right of the pointer, moved to the other side near the edges.
-                        let x = location.x + 24 + size.width > proxy.size.width ? location.x - 24 - size.width : location.x + 24
-                        let y = location.y + 24 + size.height > proxy.size.height ? location.y - 24 - size.height : location.y + 24
+                        let flippedX = location.x + 24 + size.width > proxy.size.width ? location.x - 24 - size.width : location.x + 24
+                        let flippedY = location.y + 24 + size.height > proxy.size.height ? location.y - 24 - size.height : location.y + 24
+                        // Never out of the image area (lot 3c, step E), whichever side it is on.
+                        let x = min(flippedX, proxy.size.width - size.width - 4)
+                        let y = min(flippedY, proxy.size.height - size.height - 4)
                         PixelLoupeView(reading: reading, printed: grey, orientation: model.recipe.orientation,
                                        pixelSize: RecipeRenderer.orientedPixelSize(pixelAspectRatio: model.viewport.pixelAspectRatio,
                                                                                    orientation: model.recipe.orientation))
@@ -168,3 +173,23 @@ private struct PipetteBannerLabelStyle: LabelStyle {
         }
     }
 }
+
+/// Why the grey pipette's click did nothing, under its banner: the box
+/// hugs a short message and wraps a long one at 360 pt (lot 3c, step E).
+struct GreyPipetteFailureLabel: View {
+    let failure: NeutralPipette.Failure
+
+    var body: some View {
+        let label = Label(Strings.greyPipetteFailure(failure), systemImage: "exclamationmark.triangle")
+            .font(.caption)
+            .multilineTextAlignment(.leading)
+        ViewThatFits(in: .horizontal) {
+            label.fixedSize()
+            label.fixedSize(horizontal: false, vertical: true).frame(width: 360, alignment: .leading)
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 3)
+        .background(.regularMaterial, in: .rect(cornerRadius: 8))
+    }
+}
+
