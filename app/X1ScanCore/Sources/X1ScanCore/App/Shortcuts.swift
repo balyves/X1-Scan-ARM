@@ -115,6 +115,9 @@ public enum AppShortcut: Sendable, Hashable {
     case rotateCounterclockwise
     case rotateClockwise
     case toggleGrid
+    /// Before / after (lot 3c, step D): Y cycles the modes, B held shows the before.
+    case compareMode
+    case showBefore
     case preview
     case scan
     case stop
@@ -154,6 +157,8 @@ public enum AppShortcut: Sendable, Hashable {
         case .rotateCounterclockwise: KeyShortcut("[", .command)
         case .rotateClockwise: KeyShortcut("]", .command)
         case .toggleGrid: KeyShortcut("'", .command)
+        case .compareMode: KeyShortcut("y")
+        case .showBefore: KeyShortcut("b")
         case .preview: KeyShortcut("r", .command)
         case .scan: KeyShortcut("r", [.shift, .command])
         case .stop: KeyShortcut(".", .command)
@@ -179,7 +184,8 @@ public enum AppShortcut: Sendable, Hashable {
         Tool.allCases.map(AppShortcut.tool)
             + [.temporaryHand, .swapProportions, .done, .escape, .angle, .angleLarge]
             + PanelTab.visible.map(AppShortcut.panelTab)
-            + [.rotateCounterclockwise, .rotateClockwise, .toggleGrid, .preview, .scan, .stop, .export, .undo]
+            + [.rotateCounterclockwise, .rotateClockwise, .toggleGrid, .compareMode, .showBefore,
+               .preview, .scan, .stop, .export, .undo]
     }
 
     /// The menu shortcuts without a tooltip (lot A).
@@ -201,7 +207,7 @@ public enum AppShortcut: Sendable, Hashable {
         case .tool, .temporaryHand: .tools
         case .swapProportions, .done, .escape, .angle, .angleLarge, .undo, .redo: .framing
         case .rotateCounterclockwise, .rotateClockwise, .toggleGrid: .image
-        case .zoomToFit, .zoomToFill, .actualSize, .zoomIn, .zoomOut, .toggleNavigator: .view
+        case .zoomToFit, .zoomToFill, .actualSize, .zoomIn, .zoomOut, .toggleNavigator, .compareMode, .showBefore: .view
         case .panelTab, .toggleSettingsPanel: .panel
         case .preview, .scan, .stop: .scanner
         case .export, .openImage, .scannerInformation, .settings, .help: .application
@@ -245,13 +251,14 @@ extension AppShortcut {
     }
 
     /// Single keys the window handles wherever the focus is (except while
-    /// typing in a field): the tools, and X in crop mode.
+    /// typing in a field): the tools, Y and B (before / after, lot 3c), and X in crop mode.
     /// `pipette`: a pipette is active: Return keeps and Esc cancels wherever
     /// the focus is in the window (user's tests of 2026-12-04: with the focus
     /// in the panel, after the Colour title's pipette button, neither reached
     /// the image and the pipette stayed).
     public static func windowKeys(cropping: Bool, pipette: Bool = false) -> [AppShortcut] {
-        Tool.allCases.map(AppShortcut.tool) + (cropping ? [.swapProportions] : []) + (pipette ? [.done, .escape] : [])
+        Tool.allCases.map(AppShortcut.tool) + [.compareMode, .showBefore]
+            + (cropping ? [.swapProportions] : []) + (pipette ? [.done, .escape] : [])
     }
 
     /// Keys the image canvas handles when it has the focus: Esc, and in crop
@@ -279,6 +286,8 @@ public enum ShortcutTooltip: String, Sendable, CaseIterable {
     case rotateCounterclockwise, rotateClockwise, gridButton
     case previewVirtual, previewReal, scanVirtual, scanReal, stopPreview, stopScan, export, reset
     case panelDivider
+    /// The status bar's before / after menu (lot 3c, step D).
+    case compareMenu
 
     public var key: String {
         switch self {
@@ -308,6 +317,7 @@ public enum ShortcutTooltip: String, Sendable, CaseIterable {
         case .export: "Export the image shown, turned, straightened and cropped, with its recipe. A saved scan is never replaced: its versions are named _v1, _v2…"
         case .reset: "Reset the orientation, proportions, angle and frame to the original; Edit › Undo cancels it"
         case .panelDivider: "Drag to resize the settings panel, or to the right to hide it; drag it back to the left to show it again"
+        case .compareMenu: "Before and after mode: Simple (hold %@ to see the before), Side by Side or Split"
         }
     }
 
@@ -334,6 +344,7 @@ public enum ShortcutTooltip: String, Sendable, CaseIterable {
         case .export: [.export]
         case .reset: [.undo]
         case .panelDivider: [.toggleSettingsPanel]
+        case .compareMenu: [.compareMode]
         }
     }
 
@@ -361,7 +372,11 @@ public enum ShortcutTooltip: String, Sendable, CaseIterable {
     /// A shortcut named inside the sentence, at its "%@" (the hand's space
     /// bar: "hold Space to take it for a moment"), from the same source.
     public var inlineShortcut: AppShortcut? {
-        self == .handTool ? .temporaryHand : nil
+        switch self {
+        case .handTool: .temporaryHand
+        case .compareMenu: .showBefore
+        default: nil
+        }
     }
 
     /// The translated sentence (its "%@" replaced by `inlineShortcut`), then

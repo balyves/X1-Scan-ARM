@@ -36,6 +36,8 @@ extension Strings {
         case .panelTab(let tab): panelTabMenuItem(tab)
         case .rotateCounterclockwise: rotateCounterclockwise
         case .rotateClockwise: rotateClockwise
+        case .compareMode: String(localized: "help.shortcut.compareMode", defaultValue: "Before and after: the next mode (Simple, Side by Side, Split)", comment: "Help, Keyboard Shortcuts page: Y")
+        case .showBefore: String(localized: "help.shortcut.showBefore", defaultValue: "Before, while the key is held (Simple mode)", comment: "Help, Keyboard Shortcuts page: B")
         case .toggleGrid: String(localized: "help.shortcut.grid", defaultValue: "Show or hide the grid", comment: "Help, Keyboard Shortcuts page")
         case .preview: String(localized: "Preview…", comment: "Menu item (Scanner menu); the panel's button is Preview")
         case .scan: String(localized: "Scan…", comment: "Menu item (Scanner menu); the panel's button is Scan")

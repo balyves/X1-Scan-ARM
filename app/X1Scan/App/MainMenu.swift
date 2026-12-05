@@ -152,6 +152,23 @@ enum MainMenu {
         }
         menu.addItem(.separator())
         menu.addItem(item(Strings.hideNavigator, #selector(MainWindowController.toggleNavigator(_:)), shortcut: .toggleNavigator))
+        // Before / after (lot 3c, step D). Y and B are handled by the window, not here: a key
+        // equivalent without modifier would steal typing from text fields.
+        let compare = NSMenu(title: Strings.compareMenuTitle)
+        for mode in CompareMode.allCases {
+            let modeItem = item(Strings.compareModeName(mode), #selector(MainWindowController.selectCompareMode(_:)))
+            modeItem.representedObject = mode.rawValue
+            compare.addItem(modeItem)
+        }
+        compare.addItem(.separator())
+        compare.addItem(item(Strings.compareSwap, #selector(MainWindowController.swapCompareSides(_:))))
+        compare.addItem(.separator())
+        for source in BeforeSource.allCases {
+            let sourceItem = item(Strings.beforeSourceName(source), #selector(MainWindowController.selectBeforeSource(_:)))
+            sourceItem.representedObject = source.rawValue
+            compare.addItem(sourceItem)
+        }
+        menu.addItem(submenu(compare))
         menu.addItem(item(String(localized: "Hide Settings Panel", comment: "Menu item"),
                           #selector(MainWindowController.toggleSettingsPanel(_:)), shortcut: .toggleSettingsPanel))
         menu.addItem(.separator())

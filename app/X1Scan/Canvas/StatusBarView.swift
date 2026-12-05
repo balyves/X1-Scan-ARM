@@ -52,6 +52,7 @@ struct StatusBarView: View {
                     .help(Text("Uncompressed size of the file an export would write now", comment: "Tooltip"))
             }
             if model.currentImage != nil { Densitometer(model: model).fixedSize() }  // never truncated: the other texts give way
+            CompareMenu(model: model)
             ZoomComboBox(model: model, magnification: model.viewport.magnification, enabled: model.currentImage != nil)
                 .frame(width: 118)
         }
@@ -169,3 +170,47 @@ private struct Densitometer: View {
         .help(reading.map { Strings.densitometerHelp($0, unit: unit, raw: model.pixelReading?.raw) } ?? "")
     }
 }
+
+/// Before / after (lot 3c, step D), next to the zoom: the mode, Swap Sides
+/// (Side by Side) and what the before shows; the same as View › Before and After.
+private struct CompareMenu: View {
+    @Bindable var model: AppModel
+
+    var body: some View {
+        Menu {
+            Picker(Strings.compareMenuTitle, selection: $model.compareMode) {
+                ForEach(CompareMode.allCases, id: \.self) { Text(Strings.compareModeName($0)).tag($0) }
+            }
+            .pickerStyle(.inline)
+            .labelsHidden()
+            Divider()
+            Toggle(Strings.compareSwap, isOn: $model.compareSwapped)
+                .disabled(model.compareMode != .sideBySide)
+            Divider()
+            // Buttons, not a picker: the check follows what the before shows (without a
+            // conversion, the image as scanned), and the base conversion is disabled there.
+            ForEach(BeforeSource.allCases, id: \.self) { source in
+                Button {
+                    model.beforeSource = source
+                } label: {
+                    if model.beforeShown == source {
+                        Label(Strings.beforeSourceName(source), systemImage: "checkmark")
+                    } else {
+                        Text(Strings.beforeSourceName(source))
+                    }
+                }
+                .disabled(source == .baseConversion && model.activeConversion == nil)
+                .help(source == .baseConversion && model.activeConversion == nil ? Strings.baseConversionNeedsConversion : "")
+            }
+        } label: {
+            Label(Strings.compareModeName(model.compareMode), systemImage: "rectangle.split.2x1")
+        }
+        .menuStyle(.borderlessButton)
+        .fixedSize()
+        .disabled(model.currentImage == nil)
+        .help(Strings.tooltip(.compareMenu))
+        .accessibilityLabel(Strings.compareMenuTitle)
+        .accessibilityValue(Strings.compareModeName(model.compareMode))
+    }
+}
+

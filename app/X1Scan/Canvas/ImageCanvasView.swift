@@ -19,6 +19,15 @@ final class ImageCanvasView: NSView {
     private let sourceLayer = CALayer()
     private let pendingLayer = CALayer()
     private let imageLayer = CALayer()
+    /// Before / after (lot 3c, step D): the before over the rendering, whole
+    /// while B is held, masked to the left of the separator in Split mode.
+    private let beforeLayer = CALayer()
+    private let beforeMask = CAShapeLayer()
+    /// The Split mode's separator, in display coordinates: a white line on a dark edge, a handle.
+    private let separatorEdgeLayer = CAShapeLayer()
+    private let separatorLayer = CAShapeLayer()
+    /// A drag of the separator under way.
+    private var separatorDrag = false
     /// Clipped and near-noise pixels of the preview (lot 1), over the image, turned with it.
     private let zonesLayer = CALayer()
     private let cropLayer = CAShapeLayer()
@@ -108,13 +117,23 @@ final class ImageCanvasView: NSView {
         sourceLayer.anchorPoint = .zero
         sourceLayer.addSublayer(pendingLayer)
         sourceLayer.addSublayer(imageLayer)
+        beforeLayer.contentsGravity = .resize
+        beforeLayer.magnificationFilter = .nearest
+        beforeLayer.minificationFilter = .trilinear
+        beforeLayer.mask = beforeMask
+        sourceLayer.addSublayer(beforeLayer)
+        separatorEdgeLayer.strokeColor = NSColor.black.withAlphaComponent(0.6).cgColor
+        separatorEdgeLayer.fillColor = NSColor.black.withAlphaComponent(0.6).cgColor
+        separatorLayer.strokeColor = NSColor.white.cgColor
+        separatorLayer.fillColor = NSColor.white.cgColor
         zonesLayer.contentsGravity = .resize
         zonesLayer.magnificationFilter = .nearest
         zonesLayer.opacity = 0.75
         sourceLayer.addSublayer(zonesLayer)
         for sublayer in [sourceLayer, pendingLayer, imageLayer, zonesLayer, cropLayer, gridLayer,
                          shadeLayer, handlesLayer, rulerEdgeLayer, rulerLayer, rulerLabel,
-                         pointsEdgeLayer, pointsLayer] + pointLabels {
+                         pointsEdgeLayer, pointsLayer, beforeLayer, beforeMask, separatorEdgeLayer,
+                         separatorLayer] + pointLabels {
             sublayer.actions = ["contents": NSNull(), "bounds": NSNull(), "position": NSNull(), "path": NSNull(),
                                 "transform": NSNull(), "lineWidth": NSNull(), "hidden": NSNull(),
                                 "string": NSNull(), "fontSize": NSNull(), "frame": NSNull()]
@@ -140,6 +159,8 @@ final class ImageCanvasView: NSView {
         layer.addSublayer(rulerEdgeLayer)
         layer.addSublayer(rulerLayer)
         layer.addSublayer(rulerLabel)
+        layer.addSublayer(separatorEdgeLayer)
+        layer.addSublayer(separatorLayer)
         layer.addSublayer(pointsEdgeLayer)
         layer.addSublayer(pointsLayer)
         for label in pointLabels { layer.addSublayer(label) }
@@ -179,6 +200,7 @@ final class ImageCanvasView: NSView {
         updateCrop(viewport)
         updateRuler(viewport)
         updateMeasurePoints(viewport)
+        updateBefore(viewport)
         CATransaction.commit()
     }
 
@@ -270,6 +292,79 @@ final class ImageCanvasView: NSView {
         rulerLabel.frame = CGRect(x: ruler.end.x + 8 * point, y: ruler.end.y - 10 * point,
                                   width: width * point, height: 18 * point)
         rulerLabel.isHidden = false
+    }
+
+    /// The scroll view showed another part of the image: the Split mode's
+    /// separator stays at its place in the view (lot 3c, step D).
+    func visibleAreaChanged() {
+        guard model.compareMode == .split else { return }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        updateBefore(model.viewport)
+        CATransaction.commit()
+    }
+
+    /// The separator's x, in document coordinates: its share of the part shown.
+    private var separatorX: CGFloat? {
+        guard model.compareMode == .split, model.currentImage != nil, let visible = enclosingScrollView?.documentVisibleRect else { return nil }
+        return visible.minX + CGFloat(model.compareSplit) * visible.width
+    }
+
+    /// The before: whole while B is held (Simple), left of the separator
+    /// (Split), not here Side by Side (its own pane).
+    private func updateBefore(_ viewport: Viewport) {
+        let image = model.beforeImage
+        let whole = model.compareMode == .simple && model.showingBefore
+        let split = separatorX
+        let shown = image != nil && model.currentImage != nil && (whole || split != nil)
+        beforeLayer.isHidden = !shown
+        imageLayer.isHidden = shown && whole
+        separatorLayer.isHidden = split == nil
+        separatorEdgeLayer.isHidden = split == nil
+        if shown, let image {
+            beforeLayer.contents = image
+            let factor = model.beforeFactor
+            beforeLayer.frame = CGRect(x: 0, y: 0, width: CGFloat(Double(image.width) * factor.x),
+                                       height: CGFloat(Double(image.height) * factor.y) * viewport.pixelAspectRatio)
+            beforeMask.frame = beforeLayer.bounds
+            if let split, let visible = enclosingScrollView?.documentVisibleRect {
+                // Left of the separator, in display coordinates, brought back to the source layer's.
+                let far = max(viewport.documentSize.width, viewport.documentSize.height) * 4
+                let left = CGRect(x: visible.minX - far, y: visible.minY - far, width: split - visible.minX + far,
+                                  height: visible.height + 2 * far)
+                let inverse = viewport.displayTransform.inverted()
+                let path = CGMutablePath()
+                path.addLines(between: [CGPoint(x: left.minX, y: left.minY), CGPoint(x: left.maxX, y: left.minY),
+                                        CGPoint(x: left.maxX, y: left.maxY), CGPoint(x: left.minX, y: left.maxY)]
+                    .map { $0.applying(inverse) })
+                path.closeSubpath()
+                beforeMask.path = path
+            } else {
+                beforeMask.path = CGPath(rect: CGRect(x: -1e6, y: -1e6, width: 2e6, height: 2e6), transform: nil)
+            }
+        }
+        guard let split, let visible = enclosingScrollView?.documentVisibleRect else { return }
+        let point = screenPoint(viewport)
+        let line = CGMutablePath()
+        line.move(to: CGPoint(x: split, y: visible.minY))
+        line.addLine(to: CGPoint(x: split, y: visible.maxY))
+        // A round handle in the middle, to show it can be dragged.
+        let radius = 7 * point
+        let handle = CGPath(ellipseIn: CGRect(x: split - radius, y: visible.midY - radius, width: 2 * radius, height: 2 * radius),
+                            transform: nil)
+        let edge = CGMutablePath()
+        edge.addPath(line)
+        edge.addPath(handle)
+        separatorEdgeLayer.path = edge
+        separatorEdgeLayer.lineWidth = 4 * point
+        separatorLayer.path = edge
+        separatorLayer.lineWidth = 1.5 * point
+    }
+
+    /// The pointer is on the separator (within 6 screen points).
+    private func onSeparator(_ point: CGPoint) -> Bool {
+        guard let x = separatorX else { return false }
+        return abs(point.x - x) <= 6 * screenPoint(model.viewport)
     }
 
     /// The frozen points: a ring around each pixel and its number above right.
@@ -440,7 +535,11 @@ final class ImageCanvasView: NSView {
         }
         model.pointer = pixel(for: event)
         updatePointerLocation(event)
-        if dragStart == nil { toolCursor.set() }  // whatever views lie over the image
+        if onSeparator(convert(event.locationInWindow, from: nil)) {
+            NSCursor.resizeLeftRight.set()
+        } else if dragStart == nil {
+            toolCursor.set()  // whatever views lie over the image
+        }
     }
 
     override func mouseExited(with event: NSEvent) {
@@ -464,7 +563,35 @@ final class ImageCanvasView: NSView {
     // MARK: Accessibility
 
     /// The base pipette's click as a named action (lot 3a): measures under the pointer.
+    // VoiceOver reaches the image and its actions (lot 3c): an image, its value the comparison mode.
+    override func isAccessibilityElement() -> Bool { true }
+    override func accessibilityRole() -> NSAccessibility.Role? { .image }
+    override func accessibilityLabel() -> String? { Strings.canvasLabel }
+    override func accessibilityValue() -> Any? {
+        model.compareMode == .simple ? nil : Strings.compareModeName(model.compareMode)
+    }
+
     override func accessibilityCustomActions() -> [NSAccessibilityCustomAction]? {
+        // Before / after (lot 3c, step D): Y, and the separator's drag, as named actions.
+        var compare = [NSAccessibilityCustomAction(name: Strings.cycleCompareAction) { [weak self] in
+            guard let self else { return false }
+            self.model.cycleCompareMode()
+            announceCompareMode(self.model.compareMode)
+            return true
+        }]
+        if model.compareMode == .split {
+            for (name, step) in [(Strings.separatorLeft, -0.1), (Strings.separatorRight, 0.1)] {
+                compare.append(NSAccessibilityCustomAction(name: name) { [weak self] in
+                    guard let self else { return false }
+                    self.model.compareSplit = CompareSplit.clamped(self.model.compareSplit + step)
+                    return true
+                })
+            }
+        }
+        return (toolAccessibilityActions() ?? []) + compare
+    }
+
+    private func toolAccessibilityActions() -> [NSAccessibilityCustomAction]? {
         if model.tools.selected == .hand {
             // Lot 3c, step B: the ⌥-click of the hand, and Clear, as named actions.
             var actions = [NSAccessibilityCustomAction(name: Strings.freezePointAction) { [weak self] in
@@ -479,7 +606,7 @@ final class ImageCanvasView: NSView {
             }
             return actions
         }
-        guard model.tools.selected.isPipette else { return super.accessibilityCustomActions() }
+        guard model.tools.selected.isPipette else { return nil }
         let grey = model.tools.selected == .greyPipette
         return [
             NSAccessibilityCustomAction(name: grey ? Strings.measureNeutralAction : Strings.measureBaseAction) { [weak self] in
@@ -503,6 +630,11 @@ final class ImageCanvasView: NSView {
     override func mouseDown(with event: NSEvent) {
         window?.makeFirstResponder(self)
         let point = convert(event.locationInWindow, from: nil)
+        if onSeparator(point) {
+            // Split mode (lot 3c, step D): the separator is dragged, whatever the tool.
+            separatorDrag = true
+            return
+        }
         drag = (model.tools.effective, model.tools.selected)
         switch model.tools.effective {
         case .hand:
@@ -556,6 +688,13 @@ final class ImageCanvasView: NSView {
     private var minimumCropSide: CGFloat { 24 * screenPoint(model.viewport) }
 
     override func mouseDragged(with event: NSEvent) {
+        if separatorDrag {
+            if let visible = enclosingScrollView?.documentVisibleRect, visible.width > 0 {
+                let x = convert(event.locationInWindow, from: nil).x
+                model.compareSplit = CompareSplit.clamped(Double((x - visible.minX) / visible.width))
+            }
+            return
+        }
         model.pointer = pixel(for: event)
         switch actingTool {
         case .hand:
@@ -595,6 +734,11 @@ final class ImageCanvasView: NSView {
     }
 
     override func mouseUp(with event: NSEvent) {
+        if separatorDrag {
+            separatorDrag = false
+            window?.invalidateCursorRects(for: self)
+            return
+        }
         stopRuleAutoscroll()
         dragStart = nil
         cropDrag = nil

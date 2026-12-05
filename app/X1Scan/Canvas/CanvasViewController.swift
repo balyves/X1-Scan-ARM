@@ -16,6 +16,13 @@ final class CanvasViewController: NSViewController {
     private let pointer = CanvasPointer()
     /// The part of the document shown, for the navigator (lot 3c).
     private let visibleArea = CanvasVisibleArea()
+    /// Before / after, Side by Side (lot 3c, step D): the before's pane and the layouts.
+    private let beforeScrollView = NSScrollView()
+    private lazy var beforeCanvas = BeforeCanvasView(model: model)
+    private var single: [NSLayoutConstraint] = []
+    private var sideBySide: [NSLayoutConstraint] = []
+    private var swapped: [NSLayoutConstraint] = []
+    private var appliedCompare: (mode: CompareMode, swapped: Bool) = (.simple, false)
 
     init(model: AppModel) {
         self.model = model
@@ -65,9 +72,59 @@ final class CanvasViewController: NSViewController {
         status.translatesAutoresizingMaskIntoConstraints = false
         root.addSubview(status)
 
-        NSLayoutConstraint.activate([
+        // Before / after, Side by Side (lot 3c, step D): the before's pane, its labels.
+        beforeScrollView.translatesAutoresizingMaskIntoConstraints = false
+        beforeScrollView.contentView = CenteringClipView()
+        beforeScrollView.documentView = beforeCanvas
+        beforeScrollView.hasHorizontalScroller = false
+        beforeScrollView.hasVerticalScroller = false
+        beforeScrollView.allowsMagnification = true
+        beforeScrollView.minMagnification = Viewport.minimumMagnification
+        beforeScrollView.maxMagnification = Viewport.maximumMagnification
+        beforeScrollView.drawsBackground = true
+        beforeScrollView.isHidden = true
+        beforeCanvas.leader = scrollView
+        root.addSubview(beforeScrollView)
+        let beforeLabels = PassThroughHostingView(rootView: CompareLabels(model: model, beforePane: true))
+        beforeLabels.translatesAutoresizingMaskIntoConstraints = false
+        beforeLabels.sizingOptions = []
+        root.addSubview(beforeLabels)
+        let labels = PassThroughHostingView(rootView: CompareLabels(model: model, beforePane: false))
+        labels.translatesAutoresizingMaskIntoConstraints = false
+        labels.sizingOptions = []
+        root.addSubview(labels, positioned: .below, relativeTo: navigator)
+
+        single = [
             scrollView.leadingAnchor.constraint(equalTo: root.leadingAnchor),
             scrollView.trailingAnchor.constraint(equalTo: root.trailingAnchor),
+        ]
+        // The before on the left (or on the right, swapped), 1 point apart, the same width.
+        let gap: CGFloat = 1
+        sideBySide = [
+            beforeScrollView.leadingAnchor.constraint(equalTo: root.leadingAnchor),
+            scrollView.leadingAnchor.constraint(equalTo: beforeScrollView.trailingAnchor, constant: gap),
+            scrollView.trailingAnchor.constraint(equalTo: root.trailingAnchor),
+            beforeScrollView.widthAnchor.constraint(equalTo: scrollView.widthAnchor),
+        ]
+        swapped = [
+            scrollView.leadingAnchor.constraint(equalTo: root.leadingAnchor),
+            beforeScrollView.leadingAnchor.constraint(equalTo: scrollView.trailingAnchor, constant: gap),
+            beforeScrollView.trailingAnchor.constraint(equalTo: root.trailingAnchor),
+            beforeScrollView.widthAnchor.constraint(equalTo: scrollView.widthAnchor),
+        ]
+        NSLayoutConstraint.activate(single + [
+            beforeScrollView.topAnchor.constraint(equalTo: scrollView.topAnchor),
+            beforeScrollView.bottomAnchor.constraint(equalTo: scrollView.bottomAnchor),
+            beforeLabels.leadingAnchor.constraint(equalTo: beforeScrollView.leadingAnchor),
+            beforeLabels.trailingAnchor.constraint(equalTo: beforeScrollView.trailingAnchor),
+            beforeLabels.topAnchor.constraint(equalTo: beforeScrollView.topAnchor),
+            beforeLabels.bottomAnchor.constraint(equalTo: beforeScrollView.bottomAnchor),
+            labels.leadingAnchor.constraint(equalTo: scrollView.leadingAnchor),
+            labels.trailingAnchor.constraint(equalTo: scrollView.trailingAnchor),
+            labels.topAnchor.constraint(equalTo: scrollView.topAnchor),
+            labels.bottomAnchor.constraint(equalTo: scrollView.bottomAnchor),
+        ])
+        NSLayoutConstraint.activate([
             // Below the toolbar, so that Zoom to Fit shows the whole image.
             banner.topAnchor.constraint(equalTo: root.safeAreaLayoutGuide.topAnchor),
             banner.leadingAnchor.constraint(equalTo: root.leadingAnchor),
@@ -104,10 +161,12 @@ final class CanvasViewController: NSViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         observers.append(Observing { [weak self] in self?.applyViewport() })
+        observers.append(Observing { [weak self] in self?.applyCompareLayout() })
         observers.append(Observing { [weak self] in
             guard let self else { return }
             let color = model.settings.canvasBackground.color
             scrollView.backgroundColor = NSColor(srgbRed: color.red, green: color.green, blue: color.blue, alpha: 1)
+            beforeScrollView.backgroundColor = scrollView.backgroundColor  // the before's pane too (lot 3c)
         })
         observers.append(Observing { [weak self] in
             guard let self else { return }
@@ -136,6 +195,32 @@ final class CanvasViewController: NSViewController {
     private func reportVisibleArea() {
         let rect = scrollView.documentVisibleRect
         if rect != visibleArea.rect { visibleArea.rect = rect }
+        canvas.visibleAreaChanged()
+        followCanvas()
+    }
+
+    /// Side by Side: the before's pane shows the same part, at the same zoom.
+    private func followCanvas() {
+        guard !beforeScrollView.isHidden else { return }
+        if abs(beforeScrollView.magnification - scrollView.magnification) > 0.0001 {
+            beforeScrollView.magnification = scrollView.magnification
+        }
+        let clip = beforeScrollView.contentView
+        clip.scroll(to: scrollView.contentView.bounds.origin)
+        beforeScrollView.reflectScrolledClipView(clip)
+    }
+
+    /// The layout of the mode: one pane, or the before's next to the canvas's.
+    private func applyCompareLayout() {
+        let wanted = (mode: model.compareMode, swapped: model.compareSwapped)
+        guard wanted != appliedCompare else { return }
+        appliedCompare = wanted
+        NSLayoutConstraint.deactivate(single + sideBySide + swapped)
+        let side = wanted.mode == .sideBySide
+        NSLayoutConstraint.activate(side ? (wanted.swapped ? swapped : sideBySide) : single)
+        beforeScrollView.isHidden = !side
+        view.layoutSubtreeIfNeeded()
+        followCanvas()
     }
 
     /// The navigator's drag: the part shown starts at `origin` (document points).

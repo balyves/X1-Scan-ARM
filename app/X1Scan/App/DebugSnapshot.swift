@@ -34,6 +34,9 @@ import X1ScanCore
 ///   -X1ScanTones <plist>         then these tones, e.g. '{rendering=standard;exposure=0.3;}' (lot 3b)
 ///   -X1ScanMeasurePoints <x,y;…> then freeze these points of Measures (lot 3c), e.g. '600,300;1400,500'
 ///   -X1ScanZoom <percent>        then this zoom, e.g. 100 (lot 3c: the navigator)
+///   -X1ScanCompare <mode>        then before / after: simple, sideBySide, split (lot 3c); with
+///                                -X1ScanShowBefore YES (B held), -X1ScanCompareSwap YES,
+///                                -X1ScanBeforeSource original or baseConversion (saved, as the menu)
 ///   -X1ScanPrintTooltips YES     print every tooltip with a shortcut (in the launch's language), quit
 ///   -X1ScanPanelWidth <points>   panel width (bounded to 280-480; saved like a drag)
 ///   -X1ScanAspect <a>            crop proportions: free, original or W:H, e.g. 24:36
@@ -243,6 +246,17 @@ enum DebugSnapshot {
             // A zoom once the image is there (lot 3c: the navigator shows when the image overflows).
             if arguments.double(forKey: "X1ScanZoom") > 0 {
                 model.zoom(to: arguments.double(forKey: "X1ScanZoom") / 100)
+                try? await Task.sleep(for: .milliseconds(500))
+            }
+            // Before / after (lot 3c, step D).
+            if let mode = arguments.string(forKey: "X1ScanCompare").flatMap(CompareMode.init(rawValue:)) { model.compareMode = mode }
+            if arguments.bool(forKey: "X1ScanShowBefore") { model.showingBefore = true }
+            if arguments.bool(forKey: "X1ScanCompareSwap") { model.compareSwapped = true }
+            if let source = arguments.string(forKey: "X1ScanBeforeSource").flatMap(BeforeSource.init(rawValue:)) {
+                model.beforeSource = source
+            }
+            if arguments.string(forKey: "X1ScanCompare") != nil || arguments.bool(forKey: "X1ScanShowBefore") {
+                for _ in 0..<100 where model.beforeImage == nil { try? await Task.sleep(for: .milliseconds(100)) }
                 try? await Task.sleep(for: .milliseconds(500))
             }
             // Frozen points of Measures (lot 3c), as a ⌥-click with the hand would.

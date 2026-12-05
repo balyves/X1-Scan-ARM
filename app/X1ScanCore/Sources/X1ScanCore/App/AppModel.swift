@@ -874,6 +874,7 @@ public final class AppModel {
         static let grid = "GridSettings"
         static let showsExposureZones = "ShowExposureZones"
         static let showsNavigator = "ShowNavigator"
+        static let beforeSource = "BeforeSource"
         static let cropGrid = "CropGrid"
         /// Hidden setting, no interface: `defaults write org.x1scanarm.X1Scan EnableRealPreview -bool YES`.
         static let enableRealPreview = "EnableRealPreview"
@@ -960,6 +961,7 @@ public final class AppModel {
         viewport = Viewport(imageWidth: 0, imageHeight: 0, mode: settings.startupZoom == .fit ? .fit : .fixed)
         showsExposureZones = defaults.bool(forKey: Keys.showsExposureZones)
         showsNavigator = defaults.object(forKey: Keys.showsNavigator) as? Bool ?? true
+        beforeSource = defaults.string(forKey: Keys.beforeSource).flatMap(BeforeSource.init(rawValue:)) ?? .original
         let cropGrid = defaults.string(forKey: Keys.cropGrid)
         cropGridKind = cropGrid == "none" ? nil : cropGrid.flatMap(GridKind.init(rawValue:)) ?? .thirds
         grid = defaults.data(forKey: Keys.grid)
@@ -2179,6 +2181,111 @@ public final class AppModel {
         if tools.selected == .greyPipette && !greyPipetteAvailable { tools.selected = pipetteReturnTool }
     }
 
+    // MARK: Before / after (lot 3c, step D)
+
+    /// How the image area compares the rendering with the before (Y cycles); Simple at launch.
+    public var compareMode: CompareMode = .simple {
+        didSet { if compareMode != oldValue { refreshBefore() } }
+    }
+    /// B held in Simple mode: the before instead of the rendering.
+    public var showingBefore = false {
+        didSet { if showingBefore != oldValue { refreshBefore() } }
+    }
+    /// Side by Side: the before on the right instead of the left.
+    public var compareSwapped = false
+    /// Split: the separator, as a share of the image area's width from its left.
+    public var compareSplit = CompareSplit.initial
+    /// What the before shows; saved (Settings-like choice of the View menu).
+    public var beforeSource: BeforeSource {
+        didSet {
+            defaults.set(beforeSource.rawValue, forKey: Keys.beforeSource)
+            if beforeSource != oldValue { refreshBefore() }
+        }
+    }
+    /// Y: the next comparison mode.
+    public func cycleCompareMode() { compareMode = compareMode.next }
+
+    /// The before is on the screen now (a mode other than Simple, or B held).
+    public var showsBefore: Bool { compareMode != .simple || showingBefore }
+    /// What the before is in fact: the base conversion only with a conversion.
+    public var beforeShown: BeforeSource { activeConversion == nil ? .original : beforeSource }
+    /// The before as displayed; `beforeFactor` as `displayFactor`.
+    public private(set) var beforeImage: CGImage?
+    public private(set) var beforeFactor: (x: Double, y: Double) = (1, 1)
+    /// The navigator's thumbnail with a conversion: the image as scanned (the
+    /// negative; a positive's image analysed), from the pyramid's smallest
+    /// level (the brief of lot 3c); nil without a conversion (`displayImage` is that image then).
+    private var navigatorMade: (revision: ImageRevision, image: CGImage, factor: (x: Double, y: Double))?
+    @ObservationIgnored private var navigatorRevision: ImageRevision?
+    /// The navigator's image and its factor (as `displayFactor`): the image
+    /// as scanned, never the rendering; nil while it is being made.
+    public var navigatorThumbnail: (image: CGImage, factor: (x: Double, y: Double))? {
+        guard activeConversion != nil else { return displayImage.map { ($0, displayFactor) } }
+        guard let made = navigatorMade, made.revision == imageRevision else { return nil }
+        return (made.image, made.factor)
+    }
+
+    @ObservationIgnored private var beforeKey: BeforeKey?
+    @ObservationIgnored private var beforeTask: Task<Void, Never>?
+    private struct BeforeKey: Hashable {
+        var revision: ImageRevision
+        var conversion: ConversionSettings?
+        var frame: PixelRect?
+        var level: Int
+    }
+
+    /// Makes `beforeImage` when the before is shown and its image, source
+    /// or pyramid level changed: the image as scanned at full resolution, or
+    /// the base conversion (neutral tones and colour) at the display's level.
+    func refreshBefore() {
+        guard showsBefore, !showingPlaceholder, let image = currentImage else { return }
+        let revision = imageRevision
+        let conversion = beforeShown == .baseConversion ? activeConversion : nil
+        let frame = conversion == nil ? nil : analysisFrame
+        let pyramid = pyramidCache?.revision == revision ? pyramidCache?.pyramid : nil
+        let scale = viewport.magnification * displayScale
+        let level = conversion == nil ? 0 : (pyramid?.levelIndex(forScale: scale) ?? -1)
+        let key = BeforeKey(revision: revision, conversion: conversion, frame: frame, level: level)
+        guard key != beforeKey else { return }
+        // Never the before of another image or of the other source (its label would be wrong);
+        // another pyramid level keeps the one shown until the next is made.
+        if beforeKey?.revision != revision || beforeKey?.conversion != conversion { beforeImage = nil }
+        beforeKey = key
+        beforeTask?.cancel()
+        let cached: ConversionParameters? = conversion.flatMap { conversion in
+            parametersCache.flatMap { cache in
+                cache.key == ParametersKey(revision: revision, conversion: conversion, frame: frame) ? cache.parameters : nil
+            }
+        }
+        beforeTask = Task {
+            let made = await Task.detached(priority: .userInitiated) { () -> (SendableImage?, Double, Double) in
+                guard let conversion else { return (DisplayImage.make(from: image).map(SendableImage.init), 1, 1) }
+                let full = image.exportImage
+                let parameters = cached ?? ConversionAnalysis.parameters(for: full, settings: conversion, frame: frame)
+                let levels = pyramid ?? ImagePyramid(full)
+                let reduced = levels.levels[levels.levelIndex(forScale: scale)]
+                let base = Conversion.render(reduced, parameters: parameters.developed(.neutral, color: .neutral))
+                return (DisplayImage.make(from: base).map(SendableImage.init),
+                        Double(full.width) / Double(reduced.width), Double(full.height) / Double(reduced.height))
+            }.value
+            guard !Task.isCancelled, revision == self.imageRevision else { return }
+            self.beforeImage = made.0?.image
+            self.beforeFactor = (made.1, made.2)
+        }
+    }
+
+    /// The navigator's thumbnail of the image as scanned, once per image, from `levels`.
+    private func refreshNavigatorImage(_ levels: ImagePyramid, revision: ImageRevision, full: (width: Int, height: Int)) {
+        guard navigatorRevision != revision, let smallest = levels.levels.last else { return }
+        navigatorRevision = revision
+        Task {
+            let made = await Task.detached(priority: .utility) { DisplayImage.make(from: smallest).map(SendableImage.init) }.value
+            guard revision == self.imageRevision, let image = made?.image else { return }
+            self.navigatorMade = (revision, image,
+                                  (Double(full.width) / Double(smallest.width), Double(full.height) / Double(smallest.height)))
+        }
+    }
+
     // MARK: Densitometer (lot 3c, step B)
 
     /// What the densitometer reads at `pixel` of the image shown: the values
@@ -2470,7 +2577,10 @@ public final class AppModel {
                                      pyramid: levels, parameters: parameters, level: index)
             }.value
             guard !Task.isCancelled, revision == self.imageRevision else { return }
-            if let levels = rendered.pyramid { self.pyramidCache = (revision, levels) }
+            if let levels = rendered.pyramid {
+                self.pyramidCache = (revision, levels)
+                self.refreshNavigatorImage(levels, revision: revision, full: (image.width, image.height))
+            }
             if let conversion, let parameters = rendered.parameters {
                 self.parametersCache = (ParametersKey(revision: revision, conversion: conversion, frame: frame), parameters)
             }
@@ -2480,6 +2590,7 @@ public final class AppModel {
             self.displayFactor = rendered.factor
             // After the display: the histogram never delays the image.
             self.refreshRenderMeasures()
+            self.refreshBefore()  // the zoom may need another level of the base conversion
         }
     }
 

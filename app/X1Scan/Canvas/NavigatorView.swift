@@ -12,7 +12,8 @@ final class CanvasVisibleArea {
 }
 
 /// The navigator (lot 3c, step C): at the top right of the image area, the
-/// whole image as displayed (turned, mirrored, the rendering shown), the
+/// whole image as scanned (turned and mirrored as displayed; the negative,
+/// or a positive's image analysed, never the rendering), the
 /// part shown framed in the accent colour. Dragging the frame, or clicking
 /// elsewhere in the thumbnail, moves the view. Only when the image goes
 /// beyond the image area (`Navigator.isNeeded`: at Fit it would hide a
@@ -33,7 +34,8 @@ struct NavigatorView: View {
 
     var body: some View {
         let document = model.viewport.documentSize
-        if model.showsNavigator, model.currentImage != nil, let image = model.displayImage,
+        // The image as scanned, never the rendering (the brief of lot 3c): the negative, or a positive's image analysed.
+        if model.showsNavigator, model.currentImage != nil, let thumbnail = model.navigatorThumbnail,
            Navigator.isNeeded(document: document, visible: area.rect) {
             let size = Navigator.thumbnailSize(document: document)
             let frame = Navigator.frame(visible: area.rect, document: document, thumbnail: size)
@@ -42,7 +44,8 @@ struct NavigatorView: View {
                 let scale = size.width / document.width
                 var transform = CGAffineTransform(scaleX: scale, y: scale)
                 transform = model.viewport.displayTransform.concatenating(transform)
-                let factor = model.displayFactor
+                let image = thumbnail.image
+                let factor = thumbnail.factor
                 let rows = CGRect(x: 0, y: 0, width: CGFloat(Double(image.width) * factor.x),
                                   height: CGFloat(Double(image.height) * factor.y) * model.viewport.pixelAspectRatio)
                 var drawn = context

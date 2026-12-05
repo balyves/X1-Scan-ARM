@@ -12964,6 +12964,366 @@
           }
         }
       }
+    },
+    "compare.mode.simple": {
+      "comment": "Before / after mode: the rendering, the before while B is held",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simple"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simple"
+          }
+        }
+      }
+    },
+    "compare.mode.sideBySide": {
+      "comment": "Before / after mode: two images side by side",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Side by Side"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Côte à côte"
+          }
+        }
+      }
+    },
+    "compare.mode.split": {
+      "comment": "Before / after mode: one image, a separator between before and after",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Split"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Séparateur"
+          }
+        }
+      }
+    },
+    "compare.menu": {
+      "comment": "View submenu and status bar menu: before / after modes",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before and After"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avant / après"
+          }
+        }
+      }
+    },
+    "compare.swap": {
+      "comment": "Menu item: Side by Side, the before on the other side",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swap Sides"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inverser les côtés"
+          }
+        }
+      }
+    },
+    "compare.source.original": {
+      "comment": "Menu item: the before shows the image as scanned (the negative)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before: Image as Scanned"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avant : image numérisée"
+          }
+        }
+      }
+    },
+    "compare.source.base": {
+      "comment": "Menu item: the before shows the conversion with neutral tones and colour",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before: Base Conversion"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avant : conversion de base"
+          }
+        }
+      }
+    },
+    "compare.label.base": {
+      "comment": "Label over the before image: the conversion with neutral tones and colour",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before · base conversion"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avant · conversion de base"
+          }
+        }
+      }
+    },
+    "compare.label.negative": {
+      "comment": "Label over the before image of a negative",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before · negative"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avant · négatif"
+          }
+        }
+      }
+    },
+    "compare.label.original": {
+      "comment": "Label over the before image of a positive: the image analysed",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before · original"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avant · original"
+          }
+        }
+      }
+    },
+    "compare.label.after": {
+      "comment": "Label over the after image: the rendering",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After · rendering"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Après · rendu"
+          }
+        }
+      }
+    },
+    "compare.separator.left": {
+      "comment": "VoiceOver action of the image in Split mode",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move the separator left"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplacer le séparateur vers la gauche"
+          }
+        }
+      }
+    },
+    "compare.separator.right": {
+      "comment": "VoiceOver action of the image in Split mode",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move the separator right"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplacer le séparateur vers la droite"
+          }
+        }
+      }
+    },
+    "compare.cycle.action": {
+      "comment": "VoiceOver action of the image: Y",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next before and after mode"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mode avant / après suivant"
+          }
+        }
+      }
+    },
+    "help.shortcut.compareMode": {
+      "comment": "Help, Keyboard Shortcuts page: Y",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before and after: the next mode (Simple, Side by Side, Split)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avant / après : mode suivant (Simple, Côte à côte, Séparateur)"
+          }
+        }
+      }
+    },
+    "help.shortcut.showBefore": {
+      "comment": "Help, Keyboard Shortcuts page: B",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before, while the key is held (Simple mode)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'avant, tant que la touche est enfoncée (mode Simple)"
+          }
+        }
+      }
+    },
+    "Before and after mode: Simple (hold %@ to see the before), Side by Side or Split": {
+      "comment": "Tooltip of the status bar's before / after menu; %@ is the key B, added by the app with the menu's shortcut in parentheses",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before and after mode: Simple (hold %@ to see the before), Side by Side or Split"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mode avant / après : Simple (maintenir %@ pour voir l'avant), Côte à côte ou Séparateur"
+          }
+        }
+      }
+    },
+    "canvas.label": {
+      "comment": "VoiceOver label of the image area",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Image"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Image"
+          }
+        }
+      }
+    },
+    "compare.mode.announce": {
+      "comment": "VoiceOver announcement after Y: the before / after mode now shown",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before and after: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avant / après : %@"
+          }
+        }
+      }
+    },
+    "compare.base.help": {
+      "comment": "Tooltip of the status bar menu's base conversion item without a conversion",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Needs a converted image (Develop › Conversion)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demande une image convertie (Développer › Conversion)."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

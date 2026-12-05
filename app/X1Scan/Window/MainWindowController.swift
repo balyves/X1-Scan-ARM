@@ -45,6 +45,12 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         cropKeyMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp]) { [weak self] event in
             guard let self else { return event }
             if self.pointerKey(event) { return nil }
+            // B released (lot 3c, step D): the rendering again, wherever the focus went.
+            if event.type == .keyUp, self.model.showingBefore,
+               AppShortcut.showBefore.matches(KeyPress(event)) {
+                self.model.showingBefore = false
+                return nil
+            }
             guard event.type == .keyDown, let shortcut = self.windowKey(event) else { return event }
             // Held down: one action only; the repeats are swallowed.
             guard !event.isARepeat else { return nil }
@@ -52,6 +58,12 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
             case .swapProportions: self.model.toggleCropPortrait()
             case .done: self.model.finishPipette()  // a pipette only (windowKeys)
             case .escape: self.model.escape()
+            case .compareMode:
+                self.model.cycleCompareMode()
+                announceCompareMode(self.model.compareMode)
+            case .showBefore:
+                // Held: the before in Simple mode; the other modes show it already.
+                if self.model.compareMode == .simple, self.model.currentImage != nil { self.model.showingBefore = true }
             case .tool(let tool):
                 self.model.tools.selected = tool
                 if self.model.tools.selected != tool { NSSound.beep() }  // the base pipette needs a negative
@@ -114,6 +126,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
     /// The window no longer gets the keys: a space bar held is released.
     func windowDidResignKey(_ notification: Notification) {
         if model.tools.spaceHeld { model.tools.spaceHeld = false }
+        if model.showingBefore { model.showingBefore = false }  // B held, released elsewhere
     }
 
     @available(*, unavailable)
@@ -173,6 +186,16 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
             menuItem.state = !model.panel.layout.isHidden && tab == model.panel.layout.tab ? .on : .off
         case #selector(toggleDiscoveryMode(_:)):
             menuItem.title = model.discoveryMode ? Strings.leaveDiscovery : Strings.enterDiscovery
+        case #selector(selectCompareMode(_:)):
+            menuItem.state = (menuItem.representedObject as? String) == model.compareMode.rawValue ? .on : .off
+        case #selector(swapCompareSides(_:)):
+            menuItem.state = model.compareSwapped ? .on : .off
+            return model.compareMode == .sideBySide
+        case #selector(selectBeforeSource(_:)):
+            // What the before shows: without a conversion, the image as scanned whatever was chosen.
+            menuItem.state = (menuItem.representedObject as? String) == model.beforeShown.rawValue ? .on : .off
+            // The base conversion needs a conversion.
+            return menuItem.representedObject as? String == BeforeSource.original.rawValue || model.activeConversion != nil
         case #selector(toggleNavigator(_:)):
             menuItem.title = model.showsNavigator ? Strings.hideNavigator : Strings.showNavigator
         case #selector(toggleSettingsPanel(_:)):
@@ -363,6 +386,18 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
     @objc func mirrorHorizontally(_ sender: Any?) { model.mirrorHorizontally() }
     @objc func toggleGrid(_ sender: Any?) { model.toggleGrid() }
     @objc func toggleNavigator(_ sender: Any?) { model.toggleNavigator() }
+    @objc func selectCompareMode(_ sender: Any?) {
+        if let mode = ((sender as? NSMenuItem)?.representedObject as? String).flatMap(CompareMode.init(rawValue:)) {
+            model.compareMode = mode
+            announceCompareMode(mode)
+        }
+    }
+    @objc func swapCompareSides(_ sender: Any?) { model.compareSwapped.toggle() }
+    @objc func selectBeforeSource(_ sender: Any?) {
+        if let source = ((sender as? NSMenuItem)?.representedObject as? String).flatMap(BeforeSource.init(rawValue:)) {
+            model.beforeSource = source
+        }
+    }
     @objc func chooseGridKind(_ sender: Any?) {
         if let name = (sender as? NSMenuItem)?.representedObject as? String, let kind = GridKind(rawValue: name) {
             model.showGrid(kind)
