@@ -19,9 +19,22 @@ extension Strings {
     }
     static func beforeSourceName(_ source: BeforeSource) -> String {
         switch source {
-        case .original: String(localized: "compare.source.original", defaultValue: "Before: Image as Scanned", comment: "Menu item: the before shows the image as scanned (the negative)")
+        case .original: String(localized: "compare.source.original", defaultValue: "Before: Raw Negative", comment: "Menu item: the before of a negative shows the image as scanned, not converted")
         case .baseConversion: String(localized: "compare.source.base", defaultValue: "Before: Base Conversion", comment: "Menu item: the before shows the conversion with neutral tones and colour")
         }
+    }
+    /// The menu item of the image as scanned: the raw negative, or for a
+    /// positive or an image not converted, the original.
+    static func beforeOriginalItem(negativeConverted: Bool) -> String {
+        negativeConverted ? beforeSourceName(.original)
+            : String(localized: "compare.source.originalPositive", defaultValue: "Before: Original",
+                     comment: "Menu item: the before of a positive or of an image not converted shows the original")
+    }
+    static func histogramEnds(black: Bool, white: Bool) -> String {
+        var parts: [String] = []
+        if black { parts.append(String(localized: "histogram.ends.black", defaultValue: "bars piled at black", comment: "VoiceOver value of the histogram, after the pixel count: a triangle at the black end")) }
+        if white { parts.append(String(localized: "histogram.ends.white", defaultValue: "bars piled at white", comment: "VoiceOver value of the histogram, after the pixel count: a triangle at the white end")) }
+        return parts.joined(separator: ", ")
     }
     /// The label over the before: what it shows.
     static func beforeLabel(_ source: BeforeSource, negative: Bool) -> String {
@@ -52,7 +65,7 @@ extension Strings {
                       comment: "VoiceOver announcement after Y: the before / after mode now shown")
     }
     static var baseConversionNeedsConversion: String {
-        String(localized: "compare.base.help", defaultValue: "Needs a converted image (Develop › Conversion).",
+        String(localized: "compare.base.help", defaultValue: "Needs a converted negative (Develop › Conversion).",
                comment: "Tooltip of the status bar menu's base conversion item without a conversion")
     }
 }

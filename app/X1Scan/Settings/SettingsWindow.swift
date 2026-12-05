@@ -31,7 +31,7 @@ final class SettingsWindowController: NSWindowController {
             tabs.addTabViewItem(item)
         }
         pane(String(localized: "General", comment: "Settings tab"), "gearshape", height: 230, GeneralSettings(settings: model.settings))
-        pane(String(localized: "Display", comment: "Settings tab"), "display", height: 280, DisplaySettings(settings: model.settings))
+        pane(String(localized: "Display", comment: "Settings tab"), "display", height: 350, DisplaySettings(settings: model.settings))
         pane(Strings.settingsDevelopTab, "camera.filters", height: 230, DevelopSettingsForm(model: model))
         pane(String(localized: "Export", comment: "Palette title"), "square.and.arrow.up", height: 860, ExportSettingsForm(model: model))
         pane(String(localized: "Metadata", comment: "Settings tab"), "text.badge.star", height: 560, MetadataSettings(model: model))
@@ -123,6 +123,22 @@ private struct DisplaySettings: View {
             Picker(String(localized: "RGB values", comment: "Setting: unit of the RGB values in the bottom bar"),
                    selection: $settings.rgbUnit) {
                 ForEach(RGBUnit.allCases, id: \.self) { Text(Strings.rgbUnit($0)).tag($0) }
+            }
+            // Diagnostic (lot 3c): the Straightening Rule's drag, written to a file to send.
+            Toggle(isOn: Binding(get: { settings.ruleTrace }, set: { on in
+                // Emptied each time it is turned on, so that it holds only the gestures to send.
+                if on { RuleTrace.shared.reset() } else { RuleTrace.shared.close() }
+                settings.ruleTrace = on
+            })) {
+                Text(Strings.ruleTraceSetting)
+                Text(Strings.ruleTraceNote).font(.caption).foregroundStyle(.secondary)
+            }
+            HStack {
+                Spacer()
+                Button(Strings.ruleTraceShow) {
+                    RuleTrace.shared.prepare()  // the file exists, empty, before the first line
+                    NSWorkspace.shared.activateFileViewerSelecting([RuleTrace.url])
+                }
             }
         }
         .formStyle(.grouped)

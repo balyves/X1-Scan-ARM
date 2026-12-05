@@ -4,8 +4,9 @@ import X1ScanCore
 
 /// The histogram of the Information area. By default the rendering (lot
 /// 3c, step A): the frame's pixels as exported, on their encoded value,
-/// R, G, B and the luminance, the rendering curve over them, the clipped
-/// shares under them (the same values as Develop › Tones › Range). A
+/// R, G, B and the luminance, the rendering curve over them, a triangle
+/// at an end where the bars pile up, the clipped shares of the analysis
+/// area under them (the same values as Develop › Tones › Range). A
 /// discreet choice shows the image analysed instead (the corrected values
 /// before the conversion, lots 1 to 3b), to judge the scan itself.
 ///
@@ -53,9 +54,11 @@ struct HistogramView: View {
                     context.stroke(line(curve, in: size), with: .color(.secondary),
                                    style: StrokeStyle(lineWidth: 1, lineCap: .round, dash: CompactPanelMetrics.histogramCurveDash))
                 }
-                if let clipping {
-                    if clipping.black >= Self.markerFrom { context.fill(marker(atEnd: false, in: size), with: .color(.primary)) }
-                    if clipping.white >= Self.markerFrom { context.fill(marker(atEnd: true, in: size), with: .color(.primary)) }
+                // The triangles follow the bars at each end (the user's tests of 2026-12-05): a film
+                // edge in the frame shows there, even outside the analysis area of the Clipped line.
+                if rendered, let ends = histogram.endShares {
+                    if ends.black >= Self.markerFrom { context.fill(marker(atEnd: false, in: size), with: .color(.primary)) }
+                    if ends.white >= Self.markerFrom { context.fill(marker(atEnd: true, in: size), with: .color(.primary)) }
                 }
             }
             .frame(height: 90)
@@ -71,7 +74,8 @@ struct HistogramView: View {
             .accessibilityElement()
             .accessibilityLabel(rendered ? Strings.histogramRenderedLabel : Strings.histogramAnalysedLabel)
             .accessibilityValue(histogram.pixelCount == 0 ? Strings.histogramEmpty
-                : Strings.histogramPixels(histogram.pixelCount))
+                : [Strings.histogramPixels(histogram.pixelCount), endsSpoken(rendered ? histogram.endShares : nil)]
+                    .filter { !$0.isEmpty }.joined(separator: ", "))
             .help(rendered ? Strings.histogramRenderedHelp : Strings.histogramHelp)
 
             if let clipping {
@@ -107,13 +111,19 @@ struct HistogramView: View {
         }
     }
 
+    /// The triangles, for VoiceOver: what they show is not said elsewhere.
+    private func endsSpoken(_ ends: (black: Double, white: Double)?) -> String {
+        guard let ends else { return "" }
+        return Strings.histogramEnds(black: ends.black >= Self.markerFrom, white: ends.white >= Self.markerFrom)
+    }
+
     /// Which histogram is shown (saved).
     enum HistogramSource: String {
         case rendered
         case analysed
     }
 
-    /// The smallest share a marker shows: the first the percentage shows (0.01 %).
+    /// The smallest share of the end bin a marker shows: the first the percentage shows (0.01 %).
     static let markerFrom = 0.000_05
 
     /// System red, green and blue: they adapt to light and dark mode, so the

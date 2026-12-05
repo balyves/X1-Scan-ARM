@@ -27,6 +27,8 @@ extension Strings {
     static func shortcutLabel(_ shortcut: AppShortcut) -> String {
         switch shortcut {
         case .tool(let tool): toolName(tool)
+        case .temporaryZoomIn: String(localized: "help.shortcut.temporaryZoomIn", defaultValue: "Zoom in at the click, while the keys are held", comment: "Help, Keyboard Shortcuts page: Command and Space held")
+        case .temporaryZoomOut: String(localized: "help.shortcut.temporaryZoomOut", defaultValue: "Zoom out at the click, while the keys are held", comment: "Help, Keyboard Shortcuts page: Option and Space held")
         case .temporaryHand: String(localized: "help.shortcut.temporaryHand", defaultValue: "Hand, while the key is held", comment: "Help, Keyboard Shortcuts page: the space bar")
         case .swapProportions: cropSwap
         case .done: String(localized: "help.shortcut.done", defaultValue: "Done: leave crop mode and keep the changes; with the base pipette, keep its measure", comment: "Help, Keyboard Shortcuts page: Return in crop mode or with the base pipette")

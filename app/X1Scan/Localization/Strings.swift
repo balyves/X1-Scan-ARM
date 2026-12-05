@@ -550,7 +550,7 @@ enum Strings {
     }
     /// Lot 3c, step A: the histogram of the rendering.
     static var histogramRenderedHelp: String {
-        String(localized: "histogram.rendered.help", defaultValue: "The image as exported (conversion, tones and colour), inside the crop frame if there is one: red, green, blue and the luminance (grey line). Dashed: the rendering curve of the tones. A triangle in a top corner: pixels clipped at that end.",
+        String(localized: "histogram.rendered.help", defaultValue: "The image as exported (conversion, tones and colour), inside the crop frame if there is one: red, green, blue and the luminance (grey line). Dashed: the rendering curve of the tones. A triangle in a top corner: the bars pile up at that end, a film edge included.",
                comment: "Tooltip of the histogram of the rendering")
     }
     static var histogramRenderedLabel: String {

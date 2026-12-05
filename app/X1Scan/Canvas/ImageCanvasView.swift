@@ -649,6 +649,7 @@ final class ImageCanvasView: NSView {
             dragStart = (event.locationInWindow, clip.bounds.origin)
             NSCursor.closedHand.set()
         case .zoom:
+            model.tools.springZoom?.used = true  // Z held then clicked: the tool before comes back on release (lot 3c)
             zoom(at: point, out: event.modifierFlags.contains(.option))
         case .crop:
             guard model.currentImage != nil else { return }
@@ -658,6 +659,12 @@ final class ImageCanvasView: NSView {
             // The edge scrolling runs for the whole line (lot 3c, step C), not only from
             // a drag event already in the edge zone.
             ruleDragLocation = event.locationInWindow
+            if tracing {
+                RuleTrace.shared.begin("rule down at \(RuleTrace.point(point)) magnification \(model.viewport.magnification) "
+                    + "document \(RuleTrace.size(bounds.size)) shown \(RuleTrace.rect(enclosingScrollView?.documentVisibleRect ?? .zero)) "
+                    + "image \(model.currentImage != nil) line \(model.ruleLine != nil) "
+                    + "event \(event.subtype.rawValue) buttons \(NSEvent.pressedMouseButtons)")
+            }
             startRuleAutoscroll()
         case .basePipette:
             // Lot 3a: the 5 × 5 area under the pointer becomes the measured base.
@@ -728,6 +735,14 @@ final class ImageCanvasView: NSView {
             model.dragRule(to: convert(event.locationInWindow, from: nil))
             // Lot 3a+: near the edge of the view, the image scrolls, so that a long line can be drawn.
             ruleDragLocation = event.locationInWindow
+            if tracing, let scrollView = enclosingScrollView {
+                let clip = scrollView.contentView
+                let pointer = clip.convert(event.locationInWindow, from: nil)
+                let offset = EdgeAutoscroll.offset(pointer: pointer, visible: clip.bounds, document: bounds.size,
+                                                   magnification: scrollView.magnification)
+                RuleTrace.shared.log("drag pointer \(RuleTrace.point(pointer)) shown \(RuleTrace.rect(clip.bounds)) "
+                    + "offset \(RuleTrace.size(offset)) timer \(ruleAutoscrollTimer != nil) buttons \(NSEvent.pressedMouseButtons)")
+            }
             startRuleAutoscroll()
         case .zoom, .basePipette, .greyPipette:
             break
@@ -740,6 +755,7 @@ final class ImageCanvasView: NSView {
             window?.invalidateCursorRects(for: self)
             return
         }
+        if tracing, actingTool == .straighten { RuleTrace.shared.log("rule up at \(RuleTrace.point(convert(event.locationInWindow, from: nil)))") }
         stopRuleAutoscroll()
         dragStart = nil
         cropDrag = nil
@@ -759,6 +775,8 @@ final class ImageCanvasView: NSView {
     /// release lost (an alert or a sheet opening, another application) stops
     /// the scrolling after half a second, while a few missed reports do not.
     private var ruleButtonUpTicks = 0
+    /// Settings › Display › the rule's diagnostic journal (`RuleTrace`).
+    private var tracing: Bool { model.settings.ruleTrace }
 
     /// From the mouse down to the release of the rule, a timer scrolls the
     /// image while the pointer is near an edge of the image area or beyond
@@ -778,33 +796,45 @@ final class ImageCanvasView: NSView {
         RunLoop.main.add(timer, forMode: .common)  // also during event tracking
         ruleAutoscrollTimer = timer
         ruleButtonUpTicks = 0
+        if tracing { RuleTrace.shared.log("timer started") }
     }
 
     override func viewWillMove(toWindow newWindow: NSWindow?) {
         super.viewWillMove(toWindow: newWindow)
-        if newWindow == nil { stopRuleAutoscroll() }
+        if newWindow == nil { stopRuleAutoscroll("view left window") }
     }
 
-    private func stopRuleAutoscroll() {
+    private func stopRuleAutoscroll(_ reason: String = "release") {
+        if tracing, ruleAutoscrollTimer != nil { RuleTrace.shared.log("timer stopped: \(reason)") }
         ruleAutoscrollTimer?.invalidate()
         ruleAutoscrollTimer = nil
         ruleDragLocation = nil
     }
 
     private func ruleAutoscrollTick() {
-        ruleButtonUpTicks = NSEvent.pressedMouseButtons & 1 == 0 ? ruleButtonUpTicks + 1 : 0
+        let buttons = NSEvent.pressedMouseButtons
+        ruleButtonUpTicks = buttons & 1 == 0 ? ruleButtonUpTicks + 1 : 0
         guard let location = ruleDragLocation, drag != nil, actingTool == .straighten, ruleButtonUpTicks < 15,
               window?.isKeyWindow == true, let scrollView = enclosingScrollView else {  // Space acts after the drag
-            stopRuleAutoscroll()
+            stopRuleAutoscroll("guard: location \(ruleDragLocation != nil) drag \(drag != nil) tool \(actingTool) "
+                + "button-up ticks \(ruleButtonUpTicks) key \(window?.isKeyWindow == true)")
             return
         }
         let clip = scrollView.contentView
-        let offset = EdgeAutoscroll.offset(pointer: clip.convert(location, from: nil), visible: clip.bounds,
+        let pointer = clip.convert(location, from: nil)
+        let offset = EdgeAutoscroll.offset(pointer: pointer, visible: clip.bounds,
                                            document: bounds.size, magnification: scrollView.magnification)
-        guard offset != .zero else { return }  // away from the edges: wait
+        guard offset != .zero else {  // away from the edges: wait
+            if tracing { RuleTrace.shared.log("tick pointer \(RuleTrace.point(pointer)) shown \(RuleTrace.rect(clip.bounds)) offset 0 buttons \(buttons)") }
+            return
+        }
         let before = clip.bounds.origin
         clip.scroll(to: NSPoint(x: before.x + offset.width, y: before.y + offset.height))
         scrollView.reflectScrolledClipView(clip)
+        if tracing {
+            RuleTrace.shared.log("tick pointer \(RuleTrace.point(pointer)) shown \(RuleTrace.rect(clip.bounds)) "
+                + "offset \(RuleTrace.size(offset)) origin \(RuleTrace.point(before)) → \(RuleTrace.point(clip.bounds.origin)) buttons \(buttons)")
+        }
         guard clip.bounds.origin != before else { return }
         // The pointer stays still on screen: the line follows the image under it.
         let point = convert(location, from: nil)

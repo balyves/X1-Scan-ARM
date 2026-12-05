@@ -6,7 +6,8 @@ La zone Informations est en bas du panneau, dans tous les onglets.
 
 - Par défaut, l’histogramme du rendu : les pixels tels que l’export les écrit (conversion, tons, couleur), en rouge, vert et bleu, avec la luminance en trait gris. L’axe suit les valeurs encodées d’un export 8 bits : les ombres ne sont pas tassées à gauche.
 - La courbe en pointillé montre ce que les tons font à un gris neutre ; sans réglage de tons, c’est la diagonale.
-- Un petit triangle dans un coin du haut signale des pixels écrêtés à ce bout ; la ligne « Écrêtés » donne les parts de noir et de blanc. Les deux portent sur la zone d’analyse, les pixels que mesure l’Auto (sans la marge, ni la lumière à côté du film) : les mêmes valeurs que dans [Dynamique en densité](density-range.md#range). Un bord de film dans le cadre peut donc faire une pile à un bout de l’histogramme sans triangle.
+- Un petit triangle dans un coin du haut signale que les barres s’empilent à ce bout : des pixels du cadre rendus noirs ou blancs, ou presque, bord de film compris.
+- La ligne « Écrêtés » donne les parts de noir et de blanc de la zone d’analyse, les pixels que mesure l’Auto (sans la marge, ni la lumière à côté du film) : les mêmes valeurs que dans [Dynamique en densité](density-range.md#range). Un bord de film dans le cadre peut donc faire un triangle alors qu’« Écrêtés » reste à 0 %.
 - « Rendu » ou « Analysée » : « Analysée » montre l’image analysée, avant la conversion, pour juger le scan lui-même.
 - S’il y a un cadre, seuls les pixels dans le cadre comptent. Le zoom ne change rien à l’histogramme.
 - « Logarithmique » rend visibles les petites quantités à côté des grands pics.
@@ -17,7 +18,7 @@ La zone Informations est en bas du panneau, dans tous les onglets.
 - La ligne « Pointeur » donne, sous le pointeur, les valeurs R, V, B telles que l’export les écrit, puis les densités R, V, B du film.
 - Les valeurs sont dans l’unité de Réglages › Affichage (0–255, pourcentage ou 16 bits). Sans conversion, ce sont les valeurs corrigées du scan.
 - La zone mesurée est celle de la [pipette de gris](tool-grey-pipette.md) : environ 10 points d’écran, le grain moyenné ; à fort zoom, 5 × 5 pixels.
-- Points figés : avec la [Main](tool-hand.md), ⌥-clic sur l’image fige un point, numéroté sur l’image (4 au plus). ⌥-clic sur un point le retire. Leurs valeurs suivent les réglages ; un point garde la zone du zoom auquel il a été figé.
+- Points figés : avec la [Main](tool-hand.md) choisie (H), ⌥-clic sur l’image fige un point, numéroté sur l’image (4 au plus). ⌥-clic sur un point le retire. Leurs valeurs suivent les réglages ; un point garde la zone du zoom auquel il a été figé.
 - Effacer, ou Échap sur l’image quand rien d’autre ne l’utilise, retire les points. Ils disparaissent aussi avec une autre image. Ils ne vont ni dans la recette ni dans l’export.
 
 ## Densitomètre de la barre d’état {#densitometer}

@@ -961,7 +961,8 @@ public final class AppModel {
         viewport = Viewport(imageWidth: 0, imageHeight: 0, mode: settings.startupZoom == .fit ? .fit : .fixed)
         showsExposureZones = defaults.bool(forKey: Keys.showsExposureZones)
         showsNavigator = defaults.object(forKey: Keys.showsNavigator) as? Bool ?? true
-        beforeSource = defaults.string(forKey: Keys.beforeSource).flatMap(BeforeSource.init(rawValue:)) ?? .original
+        // A negative's before is its base conversion by default (user's tests of 2026-12-05).
+        beforeSource = defaults.string(forKey: Keys.beforeSource).flatMap(BeforeSource.init(rawValue:)) ?? .baseConversion
         let cropGrid = defaults.string(forKey: Keys.cropGrid)
         cropGridKind = cropGrid == "none" ? nil : cropGrid.flatMap(GridKind.init(rawValue:)) ?? .thirds
         grid = defaults.data(forKey: Keys.grid)
@@ -2207,8 +2208,11 @@ public final class AppModel {
 
     /// The before is on the screen now (a mode other than Simple, or B held).
     public var showsBefore: Bool { compareMode != .simple || showingBefore }
-    /// What the before is in fact: the base conversion only with a conversion.
-    public var beforeShown: BeforeSource { activeConversion == nil ? .original : beforeSource }
+    /// What the before is in fact: the base conversion only for a converted
+    /// negative (user's tests of 2026-12-05: a positive's before stays the original).
+    public var beforeShown: BeforeSource { baseConversionAvailable ? beforeSource : .original }
+    /// The base conversion can be the before: a converted negative.
+    public var baseConversionAvailable: Bool { activeConversion?.filmType.isNegative == true }
     /// The before as displayed; `beforeFactor` as `displayFactor`.
     public private(set) var beforeImage: CGImage?
     public private(set) var beforeFactor: (x: Double, y: Double) = (1, 1)

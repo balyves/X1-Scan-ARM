@@ -63,6 +63,15 @@ struct RenderMeasuresTests {
         #expect(luminance.reduce(0, +) == 3)
     }
 
+    /// The triangles follow the bars: the end bins, the channel most piled.
+    @Test func endSharesOfTheBars() throws {
+        let samples: [UInt16] = [0, 30_000, 30_000, 30_000, 65_535, 30_000, 30_000, 30_000, 30_000, 0, 0, 65_535]
+        let ends = try #require(RenderedHistogram.make(samples).endShares)
+        #expect(ends.black == 0.5, "red at 0 in 2 pixels of 4")
+        #expect(ends.white == 0.25)
+        #expect(RenderedHistogram.make([]).endShares == nil)
+    }
+
     @Test func luminanceKeepsTheColourScale() {
         // The luminance never sets the top of the scale: R, G and B do.
         var red = [Int](repeating: 0, count: 256), luminance = red

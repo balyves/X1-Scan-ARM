@@ -31,6 +31,29 @@ struct CompareTests {
         #expect(tip == "Before and after mode: Simple (hold B to see the before) (Y)")
         #expect(AppShortcut.compareMode.helpGroup == .view)
     }
+
+    /// Space with ⌘ or ⌥ gives the Zoom; Z held or used gives the tool back
+    /// (the user's request of 2026-12-05).
+    @Test func temporaryZoom() {
+        var tools = ToolState()
+        tools.selected = .crop
+        tools.spaceHeld = true
+        #expect(tools.effective == .hand)
+        tools.spaceZoom = true
+        #expect(tools.effective == .zoom)
+        #expect(AppShortcut.temporaryZoomIn.shortcut?.display() == "⌘Space")
+        #expect(AppShortcut.temporaryZoomOut.shortcut?.display() == "⌥Space")
+        #expect(AppShortcut.pointerKeys.contains(.temporaryZoomIn) && AppShortcut.pointerKeys.contains(.temporaryZoomOut))
+
+        var z = ToolState()
+        z.springZoom = ToolState.SpringZoom(previous: .straighten, pressedAt: 10)
+        #expect(z.returnsAfterZoomKey(at: 10.1) == nil, "a short press keeps the Zoom")
+        #expect(z.returnsAfterZoomKey(at: 10.5) == .straighten, "held: the tool before")
+        z.springZoom?.used = true
+        #expect(z.returnsAfterZoomKey(at: 10.1) == .straighten, "used: the tool before")
+        z.springZoom = nil
+        #expect(z.returnsAfterZoomKey(at: 20) == nil)
+    }
 }
 
 /// The model: the before is made only when shown, from the image as scanned
@@ -44,14 +67,15 @@ struct CompareModelTests {
         let model = AppModel(virtualScanner: { try TestFixtures.scanner() },
                              inspector: ScannerInspector { FakeConnection(responses: [:], openError: TransportError.deviceBusy) },
                              defaults: defaults)
-        #expect(model.beforeSource == .original && model.compareMode == .simple)
+        // A negative's before is its base conversion by default (user's tests of 2026-12-05).
+        #expect(model.beforeSource == .baseConversion && model.compareMode == .simple)
         model.viewSizeChanged(CGSize(width: 800, height: 600))
         model.startPreview()
         await model.session.waitUntilIdle()
         model.refreshImage()
         await model.waitForRendering()
         #expect(!model.showsBefore && model.beforeImage == nil, "not made while not shown")
-        #expect(model.beforeShown == .original)
+        #expect(model.beforeShown == .original, "no conversion: the image as scanned")
 
         // Without a conversion the navigator shows the image shown, the image as scanned.
         #expect(model.displayImage != nil && model.navigatorThumbnail?.image === model.displayImage)
@@ -59,8 +83,7 @@ struct CompareModelTests {
         model.setFilmType(.colorNegative)
         model.refreshImage()
         await model.waitForRendering()
-        model.beforeSource = .baseConversion
-        #expect(model.beforeShown == .baseConversion)
+        #expect(model.beforeShown == .baseConversion && model.baseConversionAvailable)
         model.showingBefore = true
         #expect(model.showsBefore)
         try await waitUntil { model.beforeImage != nil }
@@ -74,5 +97,10 @@ struct CompareModelTests {
         #expect(model.compareMode == .sideBySide && model.showsBefore)
         model.beforeSource = .original
         #expect(defaults.string(forKey: "BeforeSource") == "original", "saved")
+        #expect(model.beforeShown == .original, "the raw negative, chosen")
+        // A positive's before is always its original.
+        model.beforeSource = .baseConversion
+        model.setFilmType(.positive)
+        #expect(!model.baseConversionAvailable && model.beforeShown == .original)
     }
 }

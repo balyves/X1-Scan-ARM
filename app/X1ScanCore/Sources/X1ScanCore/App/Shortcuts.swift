@@ -106,6 +106,9 @@ public enum AppShortcut: Sendable, Hashable {
     case tool(Tool)
     /// The hand while the space bar is held.
     case temporaryHand
+    /// The Zoom while Space and ⌘ (in) or ⌥ (out) are held (lot 3c).
+    case temporaryZoomIn
+    case temporaryZoomOut
     case swapProportions
     case done
     case escape
@@ -145,6 +148,8 @@ public enum AppShortcut: Sendable, Hashable {
         switch self {
         case .tool(let tool): KeyShortcut(tool.key)
         case .temporaryHand: KeyShortcut(.space)
+        case .temporaryZoomIn: KeyShortcut(.space, .command)
+        case .temporaryZoomOut: KeyShortcut(.space, .option)
         case .swapProportions: KeyShortcut("x")
         case .done: KeyShortcut(.returnKey)
         case .escape: KeyShortcut(.escape)
@@ -182,7 +187,7 @@ public enum AppShortcut: Sendable, Hashable {
     /// Every shortcut, the visible tabs only.
     public static var all: [AppShortcut] {
         Tool.allCases.map(AppShortcut.tool)
-            + [.temporaryHand, .swapProportions, .done, .escape, .angle, .angleLarge]
+            + [.temporaryHand, .temporaryZoomIn, .temporaryZoomOut, .swapProportions, .done, .escape, .angle, .angleLarge]
             + PanelTab.visible.map(AppShortcut.panelTab)
             + [.rotateCounterclockwise, .rotateClockwise, .toggleGrid, .compareMode, .showBefore,
                .preview, .scan, .stop, .export, .undo]
@@ -204,7 +209,7 @@ public enum AppShortcut: Sendable, Hashable {
 
     public var helpGroup: HelpGroup {
         switch self {
-        case .tool, .temporaryHand: .tools
+        case .tool, .temporaryHand, .temporaryZoomIn, .temporaryZoomOut: .tools
         case .swapProportions, .done, .escape, .angle, .angleLarge, .undo, .redo: .framing
         case .rotateCounterclockwise, .rotateClockwise, .toggleGrid: .image
         case .zoomToFit, .zoomToFill, .actualSize, .zoomIn, .zoomOut, .toggleNavigator, .compareMode, .showBefore: .view
@@ -272,7 +277,7 @@ extension AppShortcut {
     /// the keyboard focus is (except while typing in a field): the space bar's
     /// temporary hand (user's decision of 2026-11-25). Elsewhere the key does
     /// what macOS does with it (a focused button or checkbox, for example).
-    public static let pointerKeys: [AppShortcut] = [.temporaryHand]
+    public static let pointerKeys: [AppShortcut] = [.temporaryHand, .temporaryZoomIn, .temporaryZoomOut]
 }
 
 /// A tooltip of a function with a shortcut: its sentence (the String
@@ -292,7 +297,7 @@ public enum ShortcutTooltip: String, Sendable, CaseIterable {
     public var key: String {
         switch self {
         case .handTool: "Hand: move the image, ⌥-click to freeze a measure point; hold %@ to use the Hand for a moment"
-        case .zoomTool: "Zoom: click to zoom in, ⌥-click to zoom out"
+        case .zoomTool: "Zoom: click to zoom in, ⌥-click to zoom out; hold %@ to use the Zoom for a moment"
         case .cropTool: "Crop: draw and adjust the frame, in Prepare › Framing"
         case .ruleTool: "Straightening Rule: draw a line along what should be horizontal or vertical"
         case .basePipetteTool: "Base Pipette: click the clear edge of a negative to measure its film base"
@@ -324,7 +329,7 @@ public enum ShortcutTooltip: String, Sendable, CaseIterable {
     public var shortcuts: [AppShortcut] {
         switch self {
         case .handTool: [.tool(.hand)]
-        case .zoomTool: [.tool(.zoom)]
+        case .zoomTool: [.tool(.zoom), .temporaryZoomIn, .temporaryZoomOut]
         case .cropTool: [.tool(.crop)]
         case .ruleTool, .ruleButton, .straightenRow: [.tool(.straighten)]
         case .basePipetteTool: [.tool(.basePipette)]
@@ -374,6 +379,7 @@ public enum ShortcutTooltip: String, Sendable, CaseIterable {
     public var inlineShortcut: AppShortcut? {
         switch self {
         case .handTool: .temporaryHand
+        case .zoomTool: .tool(.zoom)
         case .compareMenu: .showBefore
         default: nil
         }

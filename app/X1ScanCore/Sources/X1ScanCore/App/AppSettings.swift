@@ -131,6 +131,14 @@ public final class AppSettings {
     public var rgbUnit: RGBUnit {
         didSet { defaults.set(rgbUnit.rawValue, forKey: Keys.rgbUnit) }
     }
+    /// Settings › Display (lot 3c, the user's tests of 2026-12-05): a
+    /// diagnostic journal of the Straightening Rule's drag (pointer, edge
+    /// zone, scrolling timer, button state), written to
+    /// ~/Library/Logs/X1 Scan/rule-trace.log. Off by default; also on for
+    /// one launch with the option `-RuleTrace YES` (argument domain).
+    public var ruleTrace: Bool {
+        didSet { defaults.set(ruleTrace, forKey: Keys.ruleTrace) }
+    }
     /// Settings › Develop (lot 3b): the share of the analysis area's pixels
     /// Auto puts under black, per channel (0.1 % by default); kept within
     /// `blackPercentileRange`.
@@ -172,6 +180,7 @@ public final class AppSettings {
         static let startupZoom = "StartupZoom"
         static let startupSource = "StartupSource"
         static let rgbUnit = "RGBUnit"
+        static let ruleTrace = "RuleTrace"
         static let autoBlackPercentile = "AutoBlackPercentile"
         static let autoWhitePercentile = "AutoWhitePercentile"
     }
@@ -186,6 +195,7 @@ public final class AppSettings {
         startupZoom = Self.value(defaults, Keys.startupZoom, StartupZoom.fit)
         startupSource = Self.value(defaults, Keys.startupSource, StartupSource.last)
         rgbUnit = Self.value(defaults, Keys.rgbUnit, RGBUnit.eightBit)
+        ruleTrace = defaults.bool(forKey: Keys.ruleTrace)
         storedBlackPercentile = Self.clampPercentile(
             defaults.object(forKey: Keys.autoBlackPercentile) as? Double ?? ConversionSettings.defaultBlackPercentile,
             Self.blackPercentileRange, ConversionSettings.defaultBlackPercentile)

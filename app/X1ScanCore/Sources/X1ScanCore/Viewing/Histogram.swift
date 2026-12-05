@@ -21,6 +21,19 @@ public struct Histogram: Sendable, Hashable {
     /// The luminance's counts, when the histogram has them.
     public var luminance: [Int]? { bins.count == 4 ? bins[3] : nil }
 
+    /// The shares of the pixels counted in the first and the last bin, each
+    /// the largest of R, G, B: what the histogram's bars pile at each end.
+    /// The clipped triangles follow them (lot 3c, the user's tests of
+    /// 2026-12-05), the Clipped line the analysis area. Nil without a pixel.
+    public var endShares: (black: Double, white: Double)? {
+        guard pixelCount > 0 else { return nil }
+        let colours = bins.prefix(3)
+        let n = Double(pixelCount)
+        let low: Int = colours.map { $0[0] }.max() ?? 0
+        let high: Int = colours.map { $0[Self.binCount - 1] }.max() ?? 0
+        return (Double(low) / n, Double(high) / n)
+    }
+
     public static let empty = Histogram(bins: Array(repeating: Array(repeating: 0, count: binCount), count: 3),
                                         pixelCount: 0)
 

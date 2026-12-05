@@ -193,14 +193,17 @@ private struct CompareMenu: View {
                 Button {
                     model.beforeSource = source
                 } label: {
+                    let name = source == .original
+                        ? Strings.beforeOriginalItem(negativeConverted: model.baseConversionAvailable)
+                        : Strings.beforeSourceName(source)
                     if model.beforeShown == source {
-                        Label(Strings.beforeSourceName(source), systemImage: "checkmark")
+                        Label(name, systemImage: "checkmark")
                     } else {
-                        Text(Strings.beforeSourceName(source))
+                        Text(name)
                     }
                 }
-                .disabled(source == .baseConversion && model.activeConversion == nil)
-                .help(source == .baseConversion && model.activeConversion == nil ? Strings.baseConversionNeedsConversion : "")
+                .disabled(source == .baseConversion && !model.baseConversionAvailable)
+                .help(source == .baseConversion && !model.baseConversionAvailable ? Strings.baseConversionNeedsConversion : "")
             }
         } label: {
             Label(Strings.compareModeName(model.compareMode), systemImage: "rectangle.split.2x1")

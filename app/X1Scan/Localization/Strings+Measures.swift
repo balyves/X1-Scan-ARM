@@ -121,4 +121,20 @@ extension Strings {
         return String(localized: "navigator.value", defaultValue: "Shown: \(left) to \(right) across, \(top) to \(bottom) down",
                       comment: "VoiceOver value of the navigator: the part of the image shown, in percent")
     }
+
+    // MARK: The Straightening Rule's diagnostic journal (lot 3c)
+
+    static var ruleTraceSetting: String {
+        String(localized: "settings.ruleTrace", defaultValue: "Diagnostic journal of the Straightening Rule",
+               comment: "Settings › Display: records the rule's drag (pointer, edge, scrolling) to a file")
+    }
+    static var ruleTraceNote: String {
+        String(localized: "settings.ruleTrace.note",
+               defaultValue: "Records each line drawn with the rule (pointer, edge, scrolling), coordinates only, in rule-trace.log, in the Logs › X1 Scan folder of your Library. Emptied each time it is turned on.",
+               comment: "Settings › Display: under the rule's diagnostic journal switch")
+    }
+    static var ruleTraceShow: String {
+        String(localized: "settings.ruleTrace.show", defaultValue: "Show in Finder",
+               comment: "Settings › Display: button revealing the rule's diagnostic journal")
+    }
 }

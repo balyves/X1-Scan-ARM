@@ -6,7 +6,8 @@ The Information area is at the bottom of the panel, in every tab.
 
 - By default, the histogram of the rendering: the pixels as the export writes them (conversion, tones, colour), in red, green and blue, with the luminance as a grey line. The axis follows the encoded values of an 8-bit export: the shadows are not crowded on the left.
 - The dashed curve shows what the tones do to a neutral grey; without tone settings, it is the diagonal.
-- A small triangle in a top corner means pixels clipped at that end; the “Clipped” line gives the shares of black and white. Both count the analysis area, the pixels Auto measures (without the margin or the light beside the film): the same values as in [Density range](density-range.md#range). A film edge inside the frame can therefore make a pile at one end of the histogram without a triangle.
+- A small triangle in a top corner means the bars pile up at that end: pixels of the frame rendered black or white, or nearly, film edge included.
+- The “Clipped” line gives the shares of black and white of the analysis area, the pixels Auto measures (without the margin or the light beside the film): the same values as in [Density range](density-range.md#range). A film edge inside the frame can therefore make a triangle while “Clipped” stays at 0 %.
 - “Rendered” or “Analysed”: “Analysed” shows the image analysed, before the conversion, to judge the scan itself.
 - With a frame, only the pixels inside it count. The zoom changes nothing in the histogram.
 - “Logarithmic” shows small counts next to large peaks.
@@ -17,7 +18,7 @@ The Information area is at the bottom of the panel, in every tab.
 - The “Pointer” row gives, under the pointer, the R, G, B values as the export writes them, then the film’s R, G, B densities.
 - The values are in the unit of Settings › Display (0–255, percent or 16-bit). Without a conversion, they are the scan’s corrected values.
 - The area measured is the [grey pipette](tool-grey-pipette.md)’s: about 10 screen points, the grain averaged out; at a high zoom, 5 × 5 pixels.
-- Frozen points: with the [Hand](tool-hand.md), ⌥-click on the image freezes a point, numbered on the image (4 at most). ⌥-click on a point removes it. Their values follow the settings; a point keeps the area of the zoom it was frozen at.
+- Frozen points: with the [Hand](tool-hand.md) chosen (H), ⌥-click on the image freezes a point, numbered on the image (4 at most). ⌥-click on a point removes it. Their values follow the settings; a point keeps the area of the zoom it was frozen at.
 - Clear, or Esc on the image when nothing else uses it, removes the points. They also go with another image. They go neither into the recipe nor into the export.
 
 ## Status bar densitometer {#densitometer}

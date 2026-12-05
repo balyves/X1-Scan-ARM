@@ -19,10 +19,11 @@ public enum CompareMode: String, Sendable, Hashable, CaseIterable {
     }
 }
 
-/// What the before shows (user's decision of 2026-12-04): the image as
-/// scanned by default (the negative; for a positive, the image analysed),
-/// or the base conversion: the film converted, with neutral tones and
-/// colour (Linear rendering), to judge what the tones and colour do.
+/// What the before of a negative shows: the base conversion by default
+/// (the film converted, with neutral tones and colour, Linear rendering, to
+/// judge what the tones and colour do; user's tests of 2026-12-05), or the
+/// image as scanned (the raw negative). A positive's before is always its
+/// original, the image analysed.
 public enum BeforeSource: String, Sendable, Hashable, CaseIterable {
     case original
     case baseConversion

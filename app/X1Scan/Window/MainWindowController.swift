@@ -42,9 +42,24 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
             ExportNotifier.shared.post(export)
             model.exportNotified()
         })
-        cropKeyMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp]) { [weak self] event in
+        cropKeyMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp, .flagsChanged]) { [weak self] event in
             guard let self else { return event }
+            if event.type == .flagsChanged {
+                // Space held, then ⌘ or ⌥ (lot 3c): the Zoom, in or out, instead of the Hand.
+                if self.model.tools.spaceHeld {
+                    self.model.tools.spaceZoom = !event.modifierFlags.intersection([.command, .option]).isEmpty
+                }
+                return event
+            }
             if self.pointerKey(event) { return nil }
+            // Z released (lot 3c): after being held, or after a click, the tool before comes back.
+            if event.type == .keyUp, self.model.tools.springZoom != nil, AppShortcut.tool(.zoom).matches(KeyPress(event)) {
+                if let previous = self.model.tools.returnsAfterZoomKey(at: event.timestamp) {
+                    self.model.tools.selected = previous
+                }
+                self.model.tools.springZoom = nil
+                return nil
+            }
             // B released (lot 3c, step D): the rendering again, wherever the focus went.
             if event.type == .keyUp, self.model.showingBefore,
                AppShortcut.showBefore.matches(KeyPress(event)) {
@@ -65,6 +80,10 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
                 // Held: the before in Simple mode; the other modes show it already.
                 if self.model.compareMode == .simple, self.model.currentImage != nil { self.model.showingBefore = true }
             case .tool(let tool):
+                // Z: the Zoom, given back to the tool before when Z is held or used (lot 3c).
+                let before = self.model.tools.selected
+                self.model.tools.springZoom = tool == .zoom && before != .zoom
+                    ? ToolState.SpringZoom(previous: before, pressedAt: event.timestamp) : nil
                 self.model.tools.selected = tool
                 if self.model.tools.selected != tool { NSSound.beep() }  // the base pipette needs a negative
             default: break
@@ -88,7 +107,8 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
                                                                                    pipette: model.tools.selected.isPipette))
     }
 
-    /// The space bar's temporary hand (`AppShortcut.pointerKeys`): pressed
+    /// The space bar's temporary hand, or with ⌘ or ⌥ the temporary Zoom
+    /// (`AppShortcut.pointerKeys`): pressed
     /// while the pointer is over the image, wherever the keyboard focus is,
     /// except while typing in a field or with a sheet open; released anywhere.
     /// Returns true when the event is used.
@@ -98,13 +118,16 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         if event.type == .keyUp {
             guard model.tools.spaceHeld else { return false }
             model.tools.spaceHeld = false
+            model.tools.spaceZoom = false
             return true
         }
         if model.tools.spaceHeld { return true }  // the key's repeats
         // A repeat never starts it: the press went to a control while the pointer was elsewhere.
         guard !event.isARepeat, window.attachedSheet == nil, !(window.firstResponder is NSText),
-              AppShortcut.matching(KeyPress(event), among: AppShortcut.pointerKeys) == .temporaryHand,
+              let shortcut = AppShortcut.matching(KeyPress(event), among: AppShortcut.pointerKeys),
               pointerIsOverImage(in: window) else { return false }
+        // Space alone: the Hand; with ⌘ or ⌥ (lot 3c): the Zoom, in or out (⌥ read at the click).
+        model.tools.spaceZoom = shortcut != .temporaryHand
         model.tools.spaceHeld = true
         return true
     }
@@ -126,6 +149,8 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
     /// The window no longer gets the keys: a space bar held is released.
     func windowDidResignKey(_ notification: Notification) {
         if model.tools.spaceHeld { model.tools.spaceHeld = false }
+        model.tools.spaceZoom = false
+        model.tools.springZoom = nil
         if model.showingBefore { model.showingBefore = false }  // B held, released elsewhere
     }
 
@@ -192,10 +217,13 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
             menuItem.state = model.compareSwapped ? .on : .off
             return model.compareMode == .sideBySide
         case #selector(selectBeforeSource(_:)):
-            // What the before shows: without a conversion, the image as scanned whatever was chosen.
+            // What the before shows: without a converted negative, the original whatever was chosen.
+            if menuItem.representedObject as? String == BeforeSource.original.rawValue {
+                menuItem.title = Strings.beforeOriginalItem(negativeConverted: model.baseConversionAvailable)
+            }
             menuItem.state = (menuItem.representedObject as? String) == model.beforeShown.rawValue ? .on : .off
             // The base conversion needs a conversion.
-            return menuItem.representedObject as? String == BeforeSource.original.rawValue || model.activeConversion != nil
+            return menuItem.representedObject as? String == BeforeSource.original.rawValue || model.baseConversionAvailable
         case #selector(toggleNavigator(_:)):
             menuItem.title = model.showsNavigator ? Strings.hideNavigator : Strings.showNavigator
         case #selector(toggleSettingsPanel(_:)):

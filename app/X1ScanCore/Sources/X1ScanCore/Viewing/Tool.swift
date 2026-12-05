@@ -41,11 +41,40 @@ public enum Tool: String, Sendable, Hashable, CaseIterable, Codable {
 public struct ToolState: Sendable, Hashable {
     public var selected: Tool = .hand
     public var spaceHeld = false
+    /// Space held with ⌘ or ⌥ (lot 3c, the user's request of 2026-12-05): the Zoom instead of the Hand, in with ⌘, out with ⌥
+    /// (the click reads ⌥ as for the Zoom tool).
+    public var spaceZoom = false
+    /// Z held (lot 3c): the tool Z replaced, given back when Z is released
+    /// after being held or used (`returnsAfterZoomKey`); a short press keeps the Zoom.
+    public var springZoom: SpringZoom?
+
+    public struct SpringZoom: Sendable, Hashable {
+        public var previous: Tool
+        /// When Z went down, in the events' clock (seconds).
+        public var pressedAt: Double
+        /// The Zoom clicked meanwhile.
+        public var used = false
+
+        public init(previous: Tool, pressedAt: Double) {
+            self.previous = previous
+            self.pressedAt = pressedAt
+        }
+    }
+
+    /// Held at least this long, Z gives the previous tool back on release.
+    public static let springHold = 0.35
 
     public init() {}
 
     /// The tool that handles the mouse right now.
-    public var effective: Tool { spaceHeld ? .hand : selected }
+    public var effective: Tool { spaceHeld ? (spaceZoom ? .zoom : .hand) : selected }
+
+    /// Z released at `time`: the tool to go back to, nil to keep the Zoom
+    /// (a short press without a click, as a tool key).
+    public func returnsAfterZoomKey(at time: Double) -> Tool? {
+        guard let spring = springZoom, spring.previous != .zoom else { return nil }
+        return spring.used || time - spring.pressedAt >= Self.springHold ? spring.previous : nil
+    }
 
     /// The crop options are shown at the top of the panel.
     public var showsCropOptions: Bool { selected == .crop || selected == .straighten }

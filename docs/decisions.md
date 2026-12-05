@@ -2767,10 +2767,25 @@ pass of 2026-12-05 checked every block.
 - **Before / after** (step D): Simple (B held shows the before), Side by
   Side (a second pane, zoom and scrolling shared, tools on the after, Swap
   Sides), Split (a separator dragged with any tool); Y cycles them; View ›
-  Before and After and a status bar menu. The before is the image as
-  scanned by default ("Before · negative", "Before · original" for a
-  positive) or the base conversion (neutral tones and colour), saved; the
-  mode is Simple at launch.
+  Before and After and a status bar menu. A converted negative's before is
+  its base conversion (neutral tones and colour) by default, the raw
+  negative as an option (user's tests of 2026-12-05; the choice is saved);
+  a positive's before is always its original; the mode is Simple at launch.
+- **Zoom keys** (user's request of 2026-12-05): Space with
+  ⌘ held zooms in at the click, with ⌥ out, from any tool (the pointer over
+  the image); Z held (0.35 s or more, or clicked meanwhile) gives the
+  Zoom for one gesture and the tool before back on release, a short press
+  selects it as before. Spotlight takes Command-Space by default: the help
+  says how to free it. Space with ⌥ is now the Zoom out: freezing a measure
+  point with ⌥-click needs the Hand selected (H), no longer the Space hand.
+- **Clipped triangles** (user's decision of 2026-12-05): they follow the
+  histogram's bars (the end bins, the channel most piled, 0.01 % or more);
+  the Clipped line keeps the analysis area, shared with Tones › Range.
+- **The rule's diagnostic journal** (user's tests of 2026-12-05: still no
+  scrolling at a high zoom, with the trackpad): Settings › Display, or
+  `-RuleTrace YES` at launch; ~/Library/Logs/X1 Scan/rule-trace.log, one
+  line per mouse event and timer tick (coordinates, offset, button
+  state), no image data.
 - **Pipette loupe** (step E; user's tests of 2026-12-04): the loupe has a
   set width so that "Area not uniform…" wraps inside it and its height
   counts every line, and it stays inside the image area; the grey

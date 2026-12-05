@@ -2930,20 +2930,20 @@
         }
       }
     },
-    "Zoom: click to zoom in, ⌥-click to zoom out": {
-      "comment": "Tooltip of the Zoom tool (magnifier); the app adds its shortcut in parentheses",
+    "Zoom: click to zoom in, ⌥-click to zoom out; hold %@ to use the Zoom for a moment": {
+      "comment": "Tooltip of the Zoom tool; %@ is the key Z, added by the app with the tool's shortcuts in parentheses",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zoom: click to zoom in, ⌥-click to zoom out"
+            "value": "Zoom: click to zoom in, ⌥-click to zoom out; hold %@ to use the Zoom for a moment"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Loupe : clic pour agrandir, ⌥-clic pour réduire"
+            "value": "Loupe : clic pour agrandir, ⌥-clic pour réduire ; maintenir %@ pour prendre la Loupe un instant"
           }
         }
       }
@@ -12324,13 +12324,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The image as exported (conversion, tones and colour), inside the crop frame if there is one: red, green, blue and the luminance (grey line). Dashed: the rendering curve of the tones. A triangle in a top corner: pixels clipped at that end."
+            "value": "The image as exported (conversion, tones and colour), inside the crop frame if there is one: red, green, blue and the luminance (grey line). Dashed: the rendering curve of the tones. A triangle in a top corner: the bars pile up at that end, a film edge included."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'image telle qu'exportée (conversion, tons et couleur), dans le cadre s'il y en a un : rouge, vert, bleu et la luminance (trait gris). En pointillé : la courbe de rendu des tons. Un triangle dans un coin du haut : des pixels écrêtés de ce côté."
+            "value": "L'image telle qu'exportée (conversion, tons et couleur), dans le cadre s'il y en a un : rouge, vert, bleu et la luminance (trait gris). En pointillé : la courbe de rendu des tons. Un triangle dans un coin du haut : les barres s'empilent à ce bout, bord de film compris."
           }
         }
       }
@@ -13062,13 +13062,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Before: Image as Scanned"
+            "value": "Before: Raw Negative"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avant : image numérisée"
+            "value": "Avant : négatif brut"
           }
         }
       }
@@ -13314,13 +13314,157 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Needs a converted image (Develop › Conversion)."
+            "value": "Needs a converted negative (Develop › Conversion)."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demande une image convertie (Développer › Conversion)."
+            "value": "Demande un négatif converti (Développer › Conversion)."
+          }
+        }
+      }
+    },
+    "settings.ruleTrace": {
+      "comment": "Settings › Display: records the rule's drag (pointer, edge, scrolling) to a file",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnostic journal of the Straightening Rule"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Journal de diagnostic de la Règle de redressement"
+          }
+        }
+      }
+    },
+    "settings.ruleTrace.note": {
+      "comment": "Settings › Display: under the rule's diagnostic journal switch",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Records each line drawn with the rule (pointer, edge, scrolling), coordinates only, in rule-trace.log, in the Logs › X1 Scan folder of your Library. Emptied each time it is turned on."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistre chaque ligne tracée avec la Règle (pointeur, bord, défilement), des coordonnées seulement, dans rule-trace.log, dossier Logs › X1 Scan de votre Bibliothèque. Vidé à chaque activation."
+          }
+        }
+      }
+    },
+    "settings.ruleTrace.show": {
+      "comment": "Settings › Display: button revealing the rule's diagnostic journal",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show in Finder"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher dans le Finder"
+          }
+        }
+      }
+    },
+    "help.shortcut.temporaryZoomIn": {
+      "comment": "Help, Keyboard Shortcuts page: Command and Space held",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom in at the click, while the keys are held"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agrandir au clic, tant que les touches sont enfoncées"
+          }
+        }
+      }
+    },
+    "help.shortcut.temporaryZoomOut": {
+      "comment": "Help, Keyboard Shortcuts page: Option and Space held",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom out at the click, while the keys are held"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réduire au clic, tant que les touches sont enfoncées"
+          }
+        }
+      }
+    },
+    "histogram.ends.black": {
+      "comment": "VoiceOver value of the histogram, after the pixel count: a triangle at the black end",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bars piled at black"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "barres empilées au noir"
+          }
+        }
+      }
+    },
+    "histogram.ends.white": {
+      "comment": "VoiceOver value of the histogram, after the pixel count: a triangle at the white end",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bars piled at white"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "barres empilées au blanc"
+          }
+        }
+      }
+    },
+    "compare.source.originalPositive": {
+      "comment": "Menu item: the before of a positive or of an image not converted shows the original",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before: Original"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avant : original"
           }
         }
       }
