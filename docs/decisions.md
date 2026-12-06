@@ -2665,6 +2665,9 @@ is never written again.
 
 ## Lot 3b, step B3: gamma of 3F files (2026-11-30)
 
+(Since lot 4, the encoding is the current version's `Gamma` ÷ its
+midtone factor, not the whole `Gamma`: "Lot 4: FlexColor heritage".)
+
 User's decisions of 2026-11-30, after the measures of step A
 (docs/hypotheses.md):
 
@@ -2831,7 +2834,8 @@ rewritten, no .fff ever written.
   the recipe for the record: the CC correction (6 × 6), curves, sharpening,
   FlexTouch, the colour noise filter, Enhanced shadow, Auto % and
   Neutralise (the stored levels are their result), later keys (film
-  curve, EV, temperature, tint, lens), and **Contrast, Brightness and
+  curve, EV, temperature, tint; lens correction and vignetting are not
+  read), and **Contrast, Brightness and
   Lightness: "not applied (scale to measure)"** until reference TIFFs
   give their scale. **Saturation** is taken one for one on −100…100
   **[hypothesis]**.

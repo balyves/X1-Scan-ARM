@@ -249,7 +249,7 @@ public struct FlexColorSettingsBlock: Sendable, Hashable {
 
     /// The current version; the only one when there is one and no index.
     public var current: FlexColorSettings? {
-        if let currentIndex { return versions[currentIndex] }
+        if let currentIndex { return versions.indices.contains(currentIndex) ? versions[currentIndex] : nil }
         return versions.count == 1 ? versions[0] : nil
     }
 

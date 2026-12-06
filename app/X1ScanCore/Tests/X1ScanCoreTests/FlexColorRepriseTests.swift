@@ -188,6 +188,16 @@ struct FlexColorRepriseTests {
         #expect(abs(frame.minY) < 1e-12 && abs(frame.height - 0.5) < 1e-12)
     }
 
+    /// Levels are read on the film type's encoding: none, and none listed, without it.
+    @Test func noLevelsWithoutAFilmType() {
+        var settings = Self.settings()
+        settings.filmType = 7
+        let reprise = FlexColorReprise(settings, width: 100, height: 100)
+        #expect(reprise.filmType == nil && reprise.levels == nil)
+        #expect(!reprise.taken.contains(.levels))
+        #expect(reprise.applied(to: Recipe()).conversion == nil)
+    }
+
     @Test func histogramOffTakesNoLevels() {
         var settings = Self.settings()
         settings.applyHistogram = false

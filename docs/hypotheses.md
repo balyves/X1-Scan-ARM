@@ -335,8 +335,11 @@ screenshots that would settle them are listed in docs/journal.md
   128, and a value of Gray FlexColor itself shows next to a Gamma.
   Settle: screenshots of the Histogram and Gradation tools with Gamma
   2.2, then with Gray 110 and 145.
-- The encoding of the pixels is 2.0 whatever the version (the versions of
-  one file share its pixels, which is **[confirmed]**). Missing: a file
+- The encoding of the pixels is 2.0 whatever the version, and the pixels
+  do not depend on the settings of the version active at the scan (that
+  the versions of one file share its pixels, one IFD 0, is
+  **[confirmed]**). Missing: a 3F re-saved after a change of Gamma or
+  levels, its IFD 0 compared before and after; and a file
   whose Gamma ÷ factor is not 2. Settle: the reference TIFFs of a version
   with Gray at 110, compared with X1 Scan's rendering of the same version.
 - A midtone factor above 1 (Gray under 128) brightens the midtones, as
@@ -357,6 +360,17 @@ screenshots that would settle them are listed in docs/journal.md
   a gamma of 2 (value p = 255 × (1 − √T)); for a positive p = 255 × √T.
   Missing: a measurement. Settle: a negative's reference TIFF with set
   levels against its 3F's quantiles.
+- The full scale of `Shadow` and `Highlight` is 255 × 64 (values up to
+  16 382 seen would fit 256 × 64 as well; X1 Scan clamps at 255).
+  Settle: a screenshot of the Histogram tool with a white at 16 382.
+- `ApplyCC` governs `Saturation` as well as `ColorCorr` (FlexColor's
+  Color Corrections preset holds both); X1 Scan takes Saturation only
+  when `ApplyCC` is not false. Settle: a version with ApplyCC off and a
+  Saturation, its reference TIFF.
+- With `ApplyHistogram` false, the master Gray still leaves the encoding
+  (Gamma ÷ f) but is not taken as Midtones; if FlexColor then encoded
+  with the whole Gamma, the image is off by f. Settle: a version with
+  the Histogram tool off and Gray not 128, its reference TIFF.
 - `Mode`: 0 RGB, 1 RGB "+" (16-bit?), 2 and 5 grey, 4 CMYK. Settle: a
   screenshot of FlexColor's mode menu for each.
 - The scales of `Contrast`, `Brightness`, `Lightness` (not reproduced
@@ -367,6 +381,9 @@ screenshots that would settle them are listed in docs/journal.md
 - `Rotation` 90 turns the image clockwise; `Mirror` is horizontal, before
   the rotation. Settle: the user's tests of lot 4, step B (three files
   turned 90°, 180°, 270°).
+- The crop's origin is the 3F's top-left corner (sizes alone do not tell
+  it from a bottom-left one). Settle: FlexColor's TIFF of a partly
+  cropped version compared pixel for pixel with that region of the 3F.
 - `Zoom` does not enter the crop (one version at 57 %). Settle: a
   reference TIFF of a zoomed version.
 - IPTC text without a coded character set is Mac OS Roman. Settle: a 3F

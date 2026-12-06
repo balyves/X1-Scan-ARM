@@ -597,8 +597,12 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
             MainActor.assumeIsolated {
                 guard let self else { return }
                 self.askingFlexColor = false
-                // Another file opened meanwhile: this answer is not its.
-                guard self.model.pendingFlexColorReprise == shown else { return }
+                // Another 3F opened meanwhile: this answer is not its; its own question now
+                // (x1-reviewer, 2026-12-06: it stayed pending, unasked).
+                guard self.model.pendingFlexColorReprise == shown else {
+                    if let next = self.model.pendingFlexColorReprise { self.askFlexColorReprise(next) }
+                    return
+                }
                 if response == .alertFirstButtonReturn {
                     self.model.acceptFlexColorReprise()
                 } else {

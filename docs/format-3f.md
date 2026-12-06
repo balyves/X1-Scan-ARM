@@ -33,8 +33,8 @@ Readable with `tifffile` (Python).
   also carries the midtone setting, and that a 3F holds several versions
   of its settings over one set of pixels (below): the encoding is `Gamma`
   ÷ the midtone factor, 2.0 in every version of the user's archive
-  **[hypothesis]**. Until lot 4's step B, the app still opens a 3F as lot
-  3b did.
+  **[hypothesis]**. Since lot 4's step B, the app linearises a 3F with
+  this encoding (docs/decisions.md, "Lot 4: FlexColor heritage").
 
 ## Settings block (tag 50457)
 
@@ -46,14 +46,17 @@ rule 1).
 - Root dictionary: `CurrentIx` (integer) and `ImageSettings` (array, 1 to
   5 entries in the user's files) **[confirmed]**. Each entry is one
   *version* of the settings: FlexColor keeps the preset the scan started
-  from and each version saved since. All the versions of a file share
-  one set of pixels **[confirmed]**: the pixels do not depend on a
-  version's settings.
+  from and each version saved since. A file has one IFD 0, so all its
+  versions share one set of pixels **[confirmed]**; that these pixels do
+  not depend on a version's settings (for example the Gamma of the
+  version active at the scan) is a **[hypothesis]** (docs/hypotheses.md).
 - `CurrentIx` names the current version **[hypothesis]**: in the 8 files
   with several versions it is the last one, and its `Name` is a file name
   (the preset's name when there is only one version). The version FlexColor's own
   TIFF of the strip of slides was made with is the one `CurrentIx` names (its
-  crop is that TIFF's size) **[confirmed]**, one file.
+  crop is that TIFF's size) **[confirmed]**, one file; in the user's files
+  `CurrentIx` is always the last version, so "current" and "last" are not
+  told apart yet.
 - Each version: `Name` (string), `Info` (empty string), `Flags` (0),
   `Created` / `Modified` (dictionaries of date fields, all 0),
   `ImageCorrection`, `ImageDescription`.
@@ -66,8 +69,11 @@ rule 1).
   **[hypothesis]**: 4 is in every CMYK preset, 2 in the B&W presets, 1 in
   versions named "RGB standard+".
 - `Shadow`, `Highlight`: 4 integers, [master, R, G, B] **[hypothesis]**
-  for the order, in 1/64 of an 8-bit level: 16 320 = 255 × 64 is the
-  default highlight **[confirmed]**; values up to 16 382 seen.
+  for the order, in 1/64 of an 8-bit level **[confirmed]** (16 320 = 255 ×
+  64 is the presets' default highlight). The full scale is a
+  **[hypothesis]**: values up to 16 382 (255.97) are seen, which fits a
+  scale of 0…256 as well as 0…255; X1 Scan takes 255 and clamps above
+  (docs/hypotheses.md).
   - The master looks like the envelope of the channels: the lowest
     shadow, the highest highlight **[hypothesis]** (true in every file and
     preset seen).
@@ -103,7 +109,11 @@ rule 1).
   (0…255) and `DY`. `ApplyCurves`, `ApplyHistogram`, `ApplySliders`,
   `ApplyCC`, `ApplyUSM`, `ApplyDust`, `ApplyCNFilter`: booleans, whether
   each tool is applied (a version with a 5-point master curve and
-  `ApplyCurves` false exists).
+  `ApplyCurves` false exists). Which keys each switch governs is a
+  **[hypothesis]** taken from FlexColor's per-tool presets: the Color
+  Corrections tool's preset holds `ColorCorr` and `Saturation` (so
+  `ApplyCC` governs Saturation too), the Gradation Sliders tool's
+  `Brightness`, `Contrast`, `Gamma` and `Lightness`.
 - Unsharp mask: `USMAmount`, `USMRadius`, `USMNoiseLimit`, `USMDarkLimit`,
   `USMColFactor` (3 integers). `DustLevel` (FlexTouch), `ColorNoiseRadius`,
   `NoiseFilterBias`, `Threshold`, `DotColor` (14 integers), `EndPoints`.
@@ -116,8 +126,9 @@ rule 1).
 ### `ImageDescription`
 
 - `CropLeft`, `CropTop`, `CropRight`, `CropBottom`: reals, in
-  **centimetres at `Resolution`**, from the 3F's top-left corner, in its
-  own coordinates before rotation **[confirmed]**: on the strip of slides, 58.268
+  **centimetres at `Resolution`**, in the 3F's own coordinates before
+  rotation **[confirmed]**, from its top-left corner **[hypothesis]** (a
+  bottom-left origin gives the same sizes: docs/hypotheses.md): on the strip of slides, 58.268
   × 60 cm at 300 ppi are the 6 882 × 7 087 px of FlexColor's TIFF of that
   version; on three others, a crop equal to the whole 3F is its size at
   300 ppi (to 1 px) with the file turned 90°, 180° or 270°. Right and

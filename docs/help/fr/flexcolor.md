@@ -8,13 +8,13 @@ Un ancien fichier 3F (.fff, .3f) garde les réglages que FlexColor y a enregistr
 - Reprendre les réglages : les réglages repris remplissent la recette ; tout reste modifiable. Édition › Annuler (⌘Z) revient à l’image sans eux.
 - Ne pas reprendre : l’image s’ouvre telle que numérisée, comme avant.
 - Réglages › Développer › Fichiers FlexColor choisit une fois pour toutes : Toujours, Demander (par défaut) ou Jamais.
-- Un 3F garde parfois plusieurs versions de ses réglages : X1 Scan reprend la version en cours, celle que FlexColor affichait.
+- Un 3F garde parfois plusieurs versions de ses réglages : X1 Scan reprend celle que le fichier marque comme en cours (en pratique, la dernière enregistrée).
 
 ## Ce qui est repris {#taken}
 
 - Type de film : positif, négatif couleur, négatif noir et blanc ([Développer › Conversion](develop.md)).
 - Rotation et cadrage du 3F ([Préparer › Cadrage](prepare.md#framing)).
-- Niveaux : noir, blanc et gris de chaque canal, appliqués comme dans FlexColor (voir [Niveaux FlexColor](#levels)).
+- Niveaux : noir, blanc et gris de chaque canal, appliqués au plus près de FlexColor (voir [Niveaux FlexColor](#levels)).
 - Gamma : la part qui dépasse 2 devient les Tons moyens ([Tons](tones.md#settings)) ; par exemple, un gamma de 2,27 donne Tons moyens +18.
 - Saturation, telle quelle ([Couleur](color.md#saturation)).
 - Signature, copyright et légende, écrits à l’export (Auteur, Copyright, Légende), par-dessus le modèle de métadonnées par défaut. Un fichier .xmp du même nom à côté du 3F passe en premier.
@@ -31,7 +31,7 @@ Ces réglages n’ont pas d’équivalent dans X1 Scan. Ils sont listés sous le
 
 ## Niveaux FlexColor {#levels}
 
-- Dans Développer › Conversion : la ligne FlexColor, avec la case Niveaux, les points Noir/Blanc et Gris de chaque canal (rouge·vert·bleu, de 0 à 255, comme FlexColor les affiche).
+- Dans Développer › Conversion : la ligne FlexColor, avec la case Niveaux, les points Noir/Blanc et Gris de chaque canal (rouge·vert·bleu, sur l’échelle de 0 à 255 de FlexColor).
 - Activés, ils remplacent les points noir et blanc d’Auto et la [Dynamique en densité](density-range.md) : Tons › Dynamique indique « Niveaux FlexColor » et Densité et Auto sont inactifs. Les autres tons et la couleur s’appliquent par-dessus.
 - Désactivés, Auto revient ; les valeurs restent dans la recette.
 - Le bouton Réinitialiser de la ligne retire les niveaux (⌘Z les remet).

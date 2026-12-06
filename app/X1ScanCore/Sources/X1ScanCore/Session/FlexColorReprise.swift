@@ -115,7 +115,9 @@ public struct FlexColorReprise: Sendable, Hashable {
         if settings.applyHistogram == false {
             notes.append(FlexColorNote(.levelsOff, "ApplyHistogram false"))
         } else {
-            levels = FlexColorLevels(settings)
+            // The levels are read on the film type's encoding (√T or 1 − √T):
+            // none without a known film type (x1-reviewer, 2026-12-06).
+            if filmType != nil { levels = FlexColorLevels(settings) }
             let factor = settings.midtoneFactor
             if factor != 1 { midtones = FlexColorSettings.midtonesSetting(factor: factor) }
         }
@@ -140,9 +142,13 @@ public struct FlexColorReprise: Sendable, Hashable {
             add(.colorCorrection, cc.map(String.init).joined(separator: " "))
         }
         if settings.applyCurves != false, let curves = settings.curves, curves.contains(where: { !Self.isStraight($0) }) {
-            let shaped = curves.enumerated().filter { !Self.isStraight($0.element) }
-            add(.curves, shaped.map { "\($0.offset): " + $0.element.map { "\($0.x),\($0.y)" }.joined(separator: " ") }
-                .joined(separator: "; "))
+            // Typed steps: the CI's older type checker (CLAUDE.md, rule 8).
+            var parts: [String] = []
+            for (index, curve) in curves.enumerated() where !Self.isStraight(curve) {
+                let points: [String] = curve.map { (point: FlexColorSettings.CurvePoint) -> String in "\(point.x),\(point.y)" }
+                parts.append("\(index): " + points.joined(separator: " "))
+            }
+            add(.curves, parts.joined(separator: "; "))
         }
         if settings.applySharpening != false, let amount = settings.sharpeningAmount, amount != 0 {
             let parts: [Int?] = [amount, settings.sharpeningRadius, settings.sharpeningNoiseLimit, settings.sharpeningDarkLimit]

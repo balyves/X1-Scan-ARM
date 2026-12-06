@@ -123,7 +123,12 @@ Scope: **Flextight X1 only**. Other Flextight / Imacon models are out of scope.
    the required state of the **X1 (on / off)** and of **FlexColor
    (open / closed)**. Only one program can open the scanner at a time.
 6. **Git**: never force-push. Show `git status` and a summary of the diff
-   with every push. Who decides the push (user's decision of 2026-11-19):
+   with every push. The shared scheme
+   `app/X1Scan.xcodeproj/xcshareddata/xcschemes/X1Scan.xcscheme` carries
+   the user's local changes (user's decision of 2026-12-06): leave it
+   modified in the working tree, never stage, commit or restore it (stage
+   files by name, never `git add -A` or `commit -a`), and do not ask about
+   it. Who decides the push (user's decision of 2026-11-19):
    - documentation (`docs/`, `README.md`), the journal and fixtures
      (`tests/fixtures/`): push without waiting, once an `x1-reviewer` pass
      has no "Bloquant" item; except the fixtures the app replays on the

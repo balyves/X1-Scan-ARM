@@ -1601,7 +1601,8 @@ MMEL2). Registry listings read only, kept outside the repository.
 
 - The settings block of a 3F (tag 50457) holds an array of *versions*
   (`ImageSettings`, 1 to 5 in the user's fifteen files) and `CurrentIx`;
-  every version of a file shares its pixels [confirmed]. Lot 3b's step B3
+  every version of a file shares its pixels (one IFD 0) [confirmed]; that
+  they do not depend on a version's settings is a [hypothesis]. Lot 3b's step B3
   read the first `Gamma`, not the current version's: three files read 2.0
   where their current version holds 2.11 to 2.27.
 - `Gamma` = 2 × a midtone factor of the master `Gray`, exactly, on the
@@ -1611,7 +1612,9 @@ MMEL2). Registry listings read only, kept outside the repository.
   "Lot 4: FlexColor heritage").
 - The crop is in centimetres at the version's output resolution, in the
   3F's unturned coordinates [confirmed on the strip of slides: FlexColor's TIFF of
-  that version is 6 882 × 7 087 px, the crop's size at 300 ppi]. IFD 0
+  that version is 6 882 × 7 087 px, the crop's size at 300 ppi]; its
+  origin at the top-left corner is a [hypothesis] (x1-reviewer: sizes
+  alone do not tell it from a bottom-left origin). IFD 0
   states 72 ppi in every file.
 - Signature, Copyright and Caption are IPTC datasets (tag 33723, a copy in
   34152), not settings. The approval level is in none of the files, nor in
@@ -1677,3 +1680,23 @@ Adobe RGB (1998) embedded, no sharpening:
   settings are taken (user's decision of 2026-12-06).
 - Checked on a synthetic 3F only (debug snapshots, virtual X1): the
   user's tests on the archive follow.
+
+## 2026-12-06: lot 4, steps A and B, review
+
+- The user's tests of step B passed. The shared Xcode scheme keeps the
+  user's local changes and is never committed (CLAUDE.md, rule 6).
+- x1-reviewer on steps A and B: test levels and names had been copied
+  from presets of the local collection (rule 1), and greys and crops from
+  the user's 3F files. The two local commits were rewritten before any
+  push with invented values, checked against the presets and the archive
+  (no array of values matches; a branch `lot4-before-review-fix` keeps
+  the old commits locally).
+- Narrowed to what the evidence shows: one IFD 0 per 3F [confirmed], its
+  pixels independent of the settings [hypothesis]; the levels in 1/64 of
+  a level [confirmed], their full scale 255 [hypothesis]; the crop's unit
+  and unturned frame [confirmed], its top-left origin [hypothesis];
+  `ApplyCC` governing Saturation [hypothesis, from FlexColor's per-tool
+  presets]. The help no longer states these as facts.
+- Fixed: no levels taken (nor announced) without a known film type; the
+  question asked again for a 3F opened while it was shown; a typed
+  closure for the CI; `.gitignore` covers `Standard Negative` folders.

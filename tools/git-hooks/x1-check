@@ -18,7 +18,10 @@
 #   - FlexColor settings (presets, the settings block of a 3F): a property
 #     list key ImageSetting, ImageSettings, ImageCorrection or
 #     ImageDescription written as <key>...</key>, in any file (tests build
-#     their property lists from dictionaries, never from XML text);
+#     their property lists from dictionaries, never from XML text). Not
+#     detected: binary property lists, UTF-16 text, keys written with
+#     spaces inside <key>, and values copied without their keys (checked
+#     by hand: tests use invented values);
 #   - files larger than 2 MiB.
 # Not detected: hex bytes split across two lines, UTF-16 text, hex glued to a
 # preceding letter or digit. Known false positive: decimal byte lists such as
