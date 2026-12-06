@@ -5,7 +5,9 @@ import Testing
 import X1Image
 
 /// Lot 3a, step 4: the GPU kernel against its CPU reference, the pyramid,
-/// and the screen against the export.
+/// and the screen against the export. One test at a time: on the CI's
+/// virtual GPU, conversions in parallel only queue on the engine's lock (2026-12-06).
+@Suite(.serialized)
 struct RenderEngineTests {
     static func noise(width: Int, height: Int, seed: UInt32 = 7) -> RGB16Image {
         var state = seed
