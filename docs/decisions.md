@@ -2763,9 +2763,17 @@ pass of 2026-12-05 checked every block.
   3a): the edge scrolling now runs from mouse down to release, keeps
   scrolling the other way at the image's end, and stops on the release,
   on the window losing key status, or after half a second without a button
-  reported down. Cause of the user's failure not reproduced (driving the
-  interface is not allowed); a trackpad drag not reporting its button is a
-  [hypothesis].
+  reported down. That was not enough (user's retests of 2026-12-05). The
+  diagnostic journal (Settings › Display) showed on 2026-12-06
+  [confirmed]: the timer did run and move the clip view's origin 12 points
+  a tick at 200 %, the button reported down throughout, with the trackpad
+  and the mouse, while the user saw a still image. With the Core Animation
+  transaction committed at each tick (`CATransaction.flush`), the user saw
+  the same gesture scroll (one gesture with the trackpad, one with the
+  mouse, 200 %). The flush is kept (user's decision of 2026-12-06, no A/B
+  trial); that it is the cause stays a [hypothesis] (hypotheses.md). The
+  trackpad drag made reported its button down; which trackpad drag mode it
+  was is not recorded.
 - **Before / after** (step D): Simple (B held shows the before), Side by
   Side (a second pane, zoom and scrolling shared, tools on the after, Swap
   Sides), Split (a separator dragged with any tool); Y cycles them; View ›

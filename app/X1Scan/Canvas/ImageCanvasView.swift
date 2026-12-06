@@ -784,10 +784,12 @@ final class ImageCanvasView: NSView {
     /// Lot 3c, step C (user's tests of lot 3a: no scrolling at a high zoom):
     /// the timer no longer waits for a drag event inside the edge zone, no
     /// longer stops at the image's end in one direction (the other keeps
-    /// scrolling) and no longer stops at the first tick where the system says
-    /// no button is down, which a trackpad drag may report [hypothesis]; the
-    /// release stops it, or 15 such ticks in a row (a release that never
-    /// reached the view), or the window losing the key status.
+    /// scrolling); the release stops it, or 15 ticks in a row without the
+    /// button reported down (a release that never reached the view), or the
+    /// window losing the key status. The trackpad drag the user made reported
+    /// its button down at every tick (the second journal of 2026-12-06:
+    /// 3 979 lines with the button down, none up) [confirmed]; which trackpad
+    /// drag mode it was is not recorded.
     private func startRuleAutoscroll() {
         guard ruleAutoscrollTimer == nil else { return }
         let timer = Timer(timeInterval: 1.0 / 30, repeats: true) { [weak self] _ in
@@ -832,11 +834,11 @@ final class ImageCanvasView: NSView {
         let before = clip.bounds.origin
         clip.scroll(to: NSPoint(x: before.x + offset.width, y: before.y + offset.height))
         scrollView.reflectScrolledClipView(clip)
-        // The user's journal of 2026-12-06: the clip view's origin moved by 12 points a tick at
-        // 200 % while the screen stayed still, with the trackpad and the mouse. That the timer's
-        // scroll was not committed to the screen is a [hypothesis] (Core Animation commits at
-        // the end of the run loop's turn in principle): committed at once, harmless; the journal
-        // says whether it changes anything.
+        // The user's journals of 2026-12-06 [confirmed]: before this line, the timer moved the
+        // clip view's origin 12 points a tick at 200 % while the user saw a still image, with the
+        // trackpad and the mouse; with it, the user saw the image scroll (one gesture of each,
+        // this Mac, 200 %). Kept (user's decision of 2026-12-06, no A/B trial); that this flush is
+        // what made the difference, and why, stay a [hypothesis] (hypotheses.md).
         CATransaction.flush()
         if tracing {
             // Where the layers are, for the next journal: the clip view's layer bounds, the

@@ -134,13 +134,14 @@ older ones in `docs/protocol.md` §1-§11 are still to be added.
 
 ## Application (lot 3c)
 
-- A trackpad drag (three-finger drag or drag lock) may not report its
-  button as down in `NSEvent.pressedMouseButtons`, which would have
-  stopped the Straightening Rule's edge scrolling at once (the user's
-  tests of lot 3a at a high zoom; decisions.md, "Lot 3c: measuring and
-  viewing"). Missing: the value read during such a drag. Settle: the user
-  draws the rule with the trackpad at a high zoom near an edge, with a
-  debug trace of `pressedMouseButtons`.
+- Flushing the Core Animation transaction at each tick is what makes the
+  Straightening Rule's edge scrolling visible: without it the timer moved
+  the clip view while the screen stayed still (decisions.md, "Lot 3c:
+  measuring and viewing"). Missing: the same build tried with and without
+  it (one gesture per build so far), then why the run loop's own commit
+  did not show it. Settle: a build without the flush, the same gesture at
+  200 % with the journal on. Not planned: the flush is kept (user's
+  decision of 2026-12-06).
 
 ## Installation check (assistant)
 

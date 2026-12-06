@@ -1585,3 +1585,14 @@ MMEL2). Registry listings read only, kept outside the repository.
   strip of the screen instead of the window: not used again, the image
   moved aside unopened.
 
+## 2026-12-06: the Straightening Rule's edge scrolling
+
+- The user's tests of lot 3a and 3c: at a high zoom the image did not
+  scroll when the rule's end rested near the edge. A diagnostic journal of
+  the drag (Settings › Display, lot 3c) showed, with the trackpad and the
+  mouse, the timer moving the clip view 12 points a tick at 200 %, the
+  button reported down throughout, while the user saw a still image
+  [confirmed]. With the Core Animation transaction flushed at each tick,
+  the user saw the same gesture scroll (one gesture of each). The flush is
+  kept without an A/B trial (user's decision); that it is the cause stays a
+  [hypothesis] (hypotheses.md). The diagnostic journal stays.
