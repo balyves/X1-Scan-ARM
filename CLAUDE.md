@@ -160,6 +160,12 @@ Scope: **Flextight X1 only**. Other Flextight / Imacon models are out of scope.
    arrays, literals mixing conversions and arithmetic), with typed
    intermediate variables and typed closure parameters.
 
+   X1ScanCore's suite runs optimised by default, locally as in the CI
+   (user's decision of 2026-12-06): `swift test -c release -Xswiftc
+   -enable-testing` in `app/X1ScanCore` (about 20 s, plus about 2 minutes
+   to build). `swift test` in Debug (about 10 minutes, the model's tests
+   rendering on the CPU) only when needed, e.g. to debug a test.
+
 ## Reports to the user
 
 Every report has a fixed form:
