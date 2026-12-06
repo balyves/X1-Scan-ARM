@@ -21,6 +21,13 @@ FlexColor.app/
 /local/
 **/flexcolor-setups/
 **/Film\ Setups/
+# FlexColor presets (.xml) and preset collections (lot 4; tools/git-hooks/x1-check
+# also refuses their content). Not "presets/" anywhere: core.ignorecase would
+# hide a source folder named Presets.
+/presets/
+**/*flexcolor*setups*/
+**/Film\ Specific/
+**/FlexFrame/
 
 # Scan files
 *.fff

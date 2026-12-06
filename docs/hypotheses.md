@@ -250,11 +250,12 @@ older ones in `docs/protocol.md` §1-§11 are still to be added.
 
 ## Opening files and conversion (lot 3a)
 
-- The pixels of a FlexColor 3F (IFD 0) are encoded with the 3F's
-  `Gamma` setting as a pure power: a value v holds a transmission of
-  v^Gamma, without a linear part (that the setting exists, and its values,
-  are **[confirmed]**: docs/format-3f.md). X1 Scan undoes it so at opening
-  (lot 3b, step B3). Measured on 2026-11-30 (read only, outside the
+- The pixels of a FlexColor 3F (IFD 0) are encoded with a pure power: a
+  value v holds a transmission of v^g, without a linear part. Lot 3b
+  (step B3) took g to be the 3F's `Gamma` setting and undoes it at
+  opening; lot 4 (step A) found that `Gamma` also carries the midtone
+  setting, g being `Gamma` ÷ the midtone factor, 2.0 in every version of
+  the archive (section "FlexColor heritage (lot 4)" below). Measured on 2026-11-30 (read only, outside the
   repository, on the user's copies: eight colour negatives, one B&W
   negative, one slide, one strip of slides), before the correction:
   - each 3F's settings block holds `Gamma`: 2, and 2.27 in one file;
@@ -322,6 +323,58 @@ older ones in `docs/protocol.md` §1-§11 are still to be added.
   the tones of lot 3b. Settle: the user's tests of lot 3b (stop after
   step B2).
 
+## FlexColor heritage (lot 4)
+
+Found on the user's fifteen 3F files and 186 presets, read only
+(docs/format-3f.md, "Settings block"; 2026-12-06). The reference TIFFs and
+screenshots that would settle them are listed in docs/journal.md
+(2026-12-06).
+
+- `Gamma` = 2 × f(master `Gray`), f = (254 − Gray) / 127 under 128,
+  (384 − Gray) / 256 above, 1 at 128. Missing: more than one point above
+  128, and a value of Gray FlexColor itself shows next to a Gamma.
+  Settle: screenshots of the Histogram and Gradation tools with Gamma
+  2.2, then with Gray 110 and 145.
+- The encoding of the pixels is 2.0 whatever the version (the versions of
+  one file share its pixels, which is **[confirmed]**). Missing: a file
+  whose Gamma ÷ factor is not 2. Settle: the reference TIFFs of a version
+  with Gray at 110, compared with X1 Scan's rendering of the same version.
+- A midtone factor above 1 (Gray under 128) brightens the midtones, as
+  the grey slider of a levels tool. Missing: a rendering. Settle: the
+  reference TIFF with Gray 110 against Gray 128.
+- FlexColor 4.5's midtone 1.20 for an old gamma of 2.2 (the user's note)
+  comes from a base of 1.8 (2.2 / 1.8 ≈ 1.22), while the 3F's Gamma / 2
+  gives 1.10. Missing: the Addendum's sentence. Settle: the Addendum, or
+  FlexColor's midtone field next to a Gamma of 2.2.
+- `CurrentIx` names the version FlexColor shows and renders. Missing: a
+  file whose current version is not the last. Settle: a 3F re-opened in
+  FlexColor, an older version chosen and saved.
+- `Shadow`, `Highlight`, `Gray` are [master, R, G, B]; the master is the
+  envelope of the channels (lowest shadow, highest highlight). Missing:
+  FlexColor's display. Settle: a screenshot of the Histogram tool with
+  per-channel values.
+- For a negative, the levels are set on the inverted image, encoded with
+  a gamma of 2 (value p = 255 × (1 − √T)); for a positive p = 255 × √T.
+  Missing: a measurement. Settle: a negative's reference TIFF with set
+  levels against its 3F's quantiles.
+- `Mode`: 0 RGB, 1 RGB "+" (16-bit?), 2 and 5 grey, 4 CMYK. Settle: a
+  screenshot of FlexColor's mode menu for each.
+- The scales of `Contrast`, `Brightness`, `Lightness` (not reproduced
+  until measured), and `Saturation` taken one for one on X1 Scan's
+  −100…100. Settle: reference TIFFs with each at ±30, one at a time.
+- `ColorCorr` is the 6 × 6 CC correction, row by row. Settle: a
+  screenshot of the CC tool next to a preset's values.
+- `Rotation` 90 turns the image clockwise; `Mirror` is horizontal, before
+  the rotation. Settle: the user's tests of lot 4, step B (three files
+  turned 90°, 180°, 270°).
+- `Zoom` does not enter the crop (one version at 57 %). Settle: a
+  reference TIFF of a zoomed version.
+- IPTC text without a coded character set is Mac OS Roman. Settle: a 3F
+  whose Signature or Caption has an accent.
+- The approval level is kept outside the 3F (or was never set on these
+  files). Settle: a 3F given a badge in FlexColor, then its folder and
+  the file compared before and after.
+
 ## Metadata (lot 3a+)
 
 - The device fields of a TIFF export disappeared in the user's
@@ -332,7 +385,6 @@ older ones in `docs/protocol.md` §1-§11 are still to be added.
 
 ## Roadmap (decisions.md, "Roadmap of the application")
 
-- FlexColor's gamma 2.2 corresponds to midtone 1.20, and FlexColor 4.5's
-  film profiles are calibrated for midtone 1.00 (the user's note). Missing:
-  the source, or a measurement. Settle: the same .fff rendered by
-  FlexColor at gamma 2.2 and at midtone 1.20, compared.
+- FlexColor 4.5's film profiles are calibrated for midtone 1.00 (the
+  user's note). Missing: the source. Settle: the Addendum. (The gamma 2.2
+  = midtone 1.20 part: section "FlexColor heritage (lot 4)".)

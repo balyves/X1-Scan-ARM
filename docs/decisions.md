@@ -244,8 +244,9 @@ reproduces its captured sequences.
     sliding divider in the same image.
   - Done 2026-12-04/05 (below, "Lot 3c: measuring and viewing").
 - **Lot 4: FlexColor heritage and presets**: FlexColor's .xml presets
-  (colour part only) read in place from the user's FlexColor installation,
-  at run time, never copied (rule 1, "Existing 3F files"), in a make → film
+  (colour part only) imported by the user into the app's own folder in
+  Application Support, on their Mac only (user's decision of 2026-12-06,
+  "Lot 4: FlexColor heritage"; never in the repository), in a make → film
   → black point × white point menu with ‹ › arrows; re-opening old .fff
   files with their settings (tag 50457) and export to DNG/TIFF; a setting
   that needs a Hasselblad film profile is reported, never emulated
@@ -2801,3 +2802,60 @@ pass of 2026-12-05 checked every block.
   counts every line, and it stays inside the image area; the grey
   pipette's messages wrap in a rounded box.
 
+## Lot 4: FlexColor heritage (2026-12-06)
+
+Plan validated by the user on 2026-12-06: re-open old 3F files with their
+settings, import FlexColor's film presets, batch export. No command to
+the scanner, no file that talks to the scanner touched, masters never
+rewritten, no .fff ever written.
+
+- **Settings read** (step A): the whole settings block (tag 50457,
+  docs/format-3f.md), every version, and the **current version**
+  (`CurrentIx`), not the first; the IPTC fields (Signature, Copyright,
+  Caption). Nothing is applied before step B.
+- **Gamma** (step B): the pixels are linearised with `Gamma` ÷ the midtone
+  factor of the master `Gray` (2.0 in every file of the archive), and the
+  factor goes to Midtones (100 · log2 f), instead of linearising with the
+  whole `Gamma` (lot 3b, step B3). The changed look of the one file
+  affected so far (Gamma 2.27 in its only version) is accepted. The
+  factor's link to Gray, and that the encoding is 2.0, stay
+  **[hypothesis]** (docs/hypotheses.md). Gamma / 2 is kept against the
+  user's note "gamma 2.2 = midtone 1.20" until a screenshot from the Mac
+  Pro or the Addendum's sentence settles it.
+- **Levels** (option B of the plan): a "FlexColor levels" step in recipe
+  version 5: black, white and grey per channel (master, R, G, B), applied
+  as FlexColor's histogram does, on values encoded with a gamma of 2; it
+  replaces Auto while it is on. No editor in lot 4: a summary, a switch
+  and Reset in Develop; lot 5a's levels window edits it.
+- **Not reproduced**, listed in a message ("Not applied: …") and kept in
+  the recipe for the record: the CC correction (6 × 6), curves, sharpening,
+  FlexTouch, the colour noise filter, Enhanced shadow, Auto % and
+  Neutralise (the stored levels are their result), later keys (film
+  curve, EV, temperature, tint, lens), and **Contrast, Brightness and
+  Lightness: "not applied (scale to measure)"** until reference TIFFs
+  give their scale. **Saturation** is taken one for one on −100…100
+  **[hypothesis]**.
+- **Metadata**: a `.xmp` next to the 3F is read first; otherwise the
+  IPTC Signature → Creator, Copyright, Caption. The approval level is
+  searched in the Finder label, the resource fork and the `.xmp`; it was
+  found in none of the archive's files, so the recipe's field stays empty
+  until its place is known.
+- **Presets**: imported (File › Import FlexColor Presets…) by **copy**
+  into `~/Library/Application Support/X1 Scan/Presets/`, on the user's
+  Mac, since FlexColor no longer runs on current macOS; this replaces the
+  roadmap's "read in place, never copied" for presets (film *profiles*
+  stay as "Existing 3F files" says: read in place, never copied). Only the colour
+  and tone part is used (crop, rotation, frame ignored). They never enter
+  the repository, the app bundle or the tests (CLAUDE.md, rule 1).
+- **Film stock in XMP**: the preset's name is written at export under the
+  project's own namespace, prefix `x1scan:`, until the full film fields
+  (lot 2, complement).
+- **Safeguards**: `x1-check` refuses FlexColor settings keys written as
+  XML keys in any file; `.gitignore` names the preset folders; rule 1 of
+  CLAUDE.md says so. Pushed with the rest of the lot, after the user's
+  tests.
+- **Fidelity**: a comparison script (`tools/decode/compare_flexcolor.py`)
+  whose results stay outside the repository; reference TIFFs to make on
+  the Mac Pro are listed in docs/journal.md (2026-12-06).
+- **Reviews**: one `x1-ui` pass per interface step, one `x1-reviewer`
+  pass at the end of the lot (the user's brief for lot 4).

@@ -25,6 +25,13 @@ Scope: **Flextight X1 only**. Other Flextight / Imacon models are out of scope.
 1. **No Hasselblad material in the repository**: no FlexColor binary,
    firmware, FPGA bitstream, film profile, setup file or excerpt of their code.
    Describing behaviour observed in captures or static analysis is fine.
+   FlexColor presets (.xml) and 3F settings blocks (tag 50457) never enter
+   the repository, not even as test fixtures or excerpts: tests build their
+   property lists from dictionaries written in the test code (lot 4;
+   `x1-check` refuses the keys `ImageSetting`, `ImageSettings`,
+   `ImageCorrection` and `ImageDescription` written as XML keys, in any
+   file). Key names
+   and value ranges may be described in `docs/format-3f.md`.
 2. **No personal data**: no scanner serial number (use `FX1xxxxxxx`), no
    client or studio names, no IPTC credits from scan files, no capture logs or
    raw image files (one exception: the eight holder code lines of

@@ -1596,3 +1596,59 @@ MMEL2). Registry listings read only, kept outside the repository.
   the user saw the same gesture scroll (one gesture of each). The flush is
   kept without an A/B trial (user's decision); that it is the cause stays a
   [hypothesis] (hypotheses.md). The diagnostic journal stays.
+
+## 2026-12-06: lot 4, step A, FlexColor's settings read
+
+- The settings block of a 3F (tag 50457) holds an array of *versions*
+  (`ImageSettings`, 1 to 5 in the user's fifteen files) and `CurrentIx`;
+  every version of a file shares its pixels [confirmed]. Lot 3b's step B3
+  read the first `Gamma`, not the current version's: three files read 2.0
+  where their current version holds 2.11 to 2.27.
+- `Gamma` = 2 × a midtone factor of the master `Gray`, exactly, on the
+  four versions where it is not 2 (Gray 110, 115, 120, 129) [hypothesis];
+  so the encoding stays 2.0 and the rest is the user's midtone setting
+  (docs/format-3f.md; user's decision for step B: docs/decisions.md,
+  "Lot 4: FlexColor heritage").
+- The crop is in centimetres at the version's output resolution, in the
+  3F's unturned coordinates [confirmed on the strip of slides: FlexColor's TIFF of
+  that version is 6 882 × 7 087 px, the crop's size at 300 ppi]. IFD 0
+  states 72 ppi in every file.
+- Signature, Copyright and Caption are IPTC datasets (tag 33723, a copy in
+  34152), not settings. The approval level is in none of the files, nor in
+  their Finder label, resource fork or `.xmp`.
+- The user's local presets (186 .xml, `~/X1-captures/presets/`, never in
+  the repository) sorted read only: 98 film presets of 8 makes (one exact
+  duplicate), 5 standard negative and 8 standard positive presets (the
+  CMYK ones repeat the RGB tones), a collection of 60 colour negative
+  grids (shadow × highlight, holes in the grid), 3 FlexFrame settings
+  (neutral, profile only) and 12 tool presets, ignored.
+- Step A adds the reader (`FlexColorSettings`, `IPTCRecords`), their tests
+  on synthetic property lists, and the safeguards (x1-check refuses
+  FlexColor settings keys; `.gitignore`; CLAUDE.md, rule 1). Nothing is
+  applied yet: opening a 3F looks as before.
+
+### To make on the Mac Pro (X1 off; FlexColor open on Mojave, offline)
+
+Reference TIFFs and screenshots, written outside the repository
+(`~/X1-captures/lot4-references/<date>/`), each from an existing 3F, one
+setting changed at a time from the version as it is, TIFF RGB 16-bit,
+Adobe RGB (1998) embedded, no sharpening:
+
+1. One positive (a slide), one colour negative, one B&W negative: each as
+   it is (the reference), then:
+   - levels per channel moved (shadow and highlight of R only);
+   - master Gray at 110, then at 145;
+   - Contrast at +30 and −30; Brightness at +30 and −30; Lightness at +30
+     and −30 (if the tool shows it);
+   - Saturation at 0, then at 30 (colour only);
+   - one version with Zoom at 50 % and a crop.
+2. Screenshots of FlexColor's windows only (not the whole screen):
+   - Histogram tool with Gamma set to 2.2: the Gray and midtone fields it
+     shows; then with Gray at 110 and 145;
+   - Gradation tool (its sliders and their ranges);
+   - the CC tool next to a preset whose CC values are known;
+   - the mode menu (the Mode numbers);
+   - a thumbnail with an approval badge, then the folder listed
+     (`ls -la@`) before and after setting it.
+3. If available: the FlexColor 4.5 Addendum's sentence on gamma 2.2 and
+   midtone 1.20.

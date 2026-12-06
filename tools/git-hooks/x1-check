@@ -15,6 +15,10 @@
 #     hexdump -C spacing), in file contents, file names and commit messages;
 #   - scan, image, raw or Hasselblad files, in any case: *.fff, *.3f, *.3fr, *.raw,
 #     *.tif, *.tiff, *.bit, *.dtp, *.a3, MICROCOD*, oscode*, osloader*;
+#   - FlexColor settings (presets, the settings block of a 3F): a property
+#     list key ImageSetting, ImageSettings, ImageCorrection or
+#     ImageDescription written as <key>...</key>, in any file (tests build
+#     their property lists from dictionaries, never from XML text);
 #   - files larger than 2 MiB.
 # Not detected: hex bytes split across two lines, UTF-16 text, hex glued to a
 # preceding letter or digit. Known false positive: decimal byte lists such as
@@ -31,6 +35,7 @@ separator='[^0-9A-Za-z]{0,4}'
 prefix='(0[xX]|\\[xX])?'
 serial_hex="(^|[^0-9A-Za-z])${prefix}46${separator}${prefix}58${separator}${prefix}31(${separator}${prefix}3[0-9]){7}"
 serial_any="${serial_text}|${serial_hex}"
+flexcolor_settings='<key>(ImageSettings?|ImageCorrection|ImageDescription)</key>'
 
 problems=0
 
@@ -125,6 +130,23 @@ check_files() {
     while IFS= read -r -d '' path; do
         [ "$source" = --cached ] || path=${path#"$source:"}
         report "possible scanner serial number in: $path$label"
+    done < "$work/hits"
+
+    # 4. FlexColor settings (rule 1 of CLAUDE.md), case-sensitive like XML.
+    if [ "$source" = --cached ]; then
+        xargs -0 git grep --cached -a -l -z -E -e "$flexcolor_settings" -- \
+            < "$work/paths" > "$work/hits" 2> "$work/errors"
+    else
+        xargs -0 git grep -a -l -z -E -e "$flexcolor_settings" "$source" -- \
+            < "$work/paths" > "$work/hits" 2> "$work/errors"
+    fi
+    if [ -s "$work/errors" ]; then
+        cat "$work/errors" >&2
+        fail "cannot search the files"
+    fi
+    while IFS= read -r -d '' path; do
+        [ "$source" = --cached ] || path=${path#"$source:"}
+        report "FlexColor settings (preset or 3F settings block) in: $path$label"
     done < "$work/hits"
 }
 
@@ -234,7 +256,7 @@ esac
 
 if [ "$problems" -gt 0 ]; then
     echo "x1-check: $problems problem(s). Use FX1xxxxxxx for serial numbers;" >&2
-    echo "x1-check: keep scans, captures and firmware outside the repository." >&2
+    echo "x1-check: keep scans, captures, firmware and FlexColor presets outside the repository." >&2
     exit 1
 fi
 exit 0
