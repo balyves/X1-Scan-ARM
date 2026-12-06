@@ -65,6 +65,13 @@ public final class RenderEngine: @unchecked Sendable {
         var shadowPoints = SIMD4<Float>(repeating: 0)
         var midtonePoints = SIMD4<Float>(repeating: 0)
         var highlightPoints = SIMD4<Float>(repeating: 0)
+        /// FlexColor's levels (lot 4): 1 when used; per channel, the exponent
+        /// from the stretched value to linear light.
+        var flexLevels: Int32 = 0
+        var pad2: Int32 = 0
+        var pad3: Int32 = 0
+        var pad4: Int32 = 0
+        var levelExponents = SIMD4<Float>(repeating: 1)
     }
 
     /// `samples` (RGB 16-bit, interleaved) converted; nil if the GPU could not
@@ -100,6 +107,11 @@ public final class RenderEngine: @unchecked Sendable {
         uniforms.shadowPoints = vector(color.shadows)
         uniforms.midtonePoints = vector(color.midtones)
         uniforms.highlightPoints = vector(color.highlights)
+        if let exponents = parameters.levelExponents {
+            guard exponents.count == 3 else { return nil }
+            uniforms.flexLevels = 1
+            uniforms.levelExponents = vector(exponents)
+        }
         encoder.setComputePipelineState(pipeline)
         encoder.setBuffer(input, offset: 0, index: 0)
         encoder.setBuffer(output, offset: 0, index: 1)
@@ -149,6 +161,11 @@ public final class RenderEngine: @unchecked Sendable {
         float4 shadowPoints;
         float4 midtonePoints;
         float4 highlightPoints;
+        int flexLevels;    // lot 4: FlexColor's levels
+        int pad2;
+        int pad3;
+        int pad4;
+        float4 levelExponents;  // per channel, stretched value to linear light
     };
 
     constant int curveSize = 4096;
@@ -172,12 +189,14 @@ public final class RenderEngine: @unchecked Sendable {
         return table[i] + (table[i + 1] - table[i]) * f;
     }
 
-    // One channel's stretched value n (0...1) to linear light (ConversionParameters.toned).
-    static float toned(float n, bool positive, constant X1ConvertParams &p, device const float *table) {
-        float linear = positive ? n : srgbDecode(n);
+    // One channel's stretched value n (0...1) to linear light (ConversionParameters.toned):
+    // FlexColor's levels raise it to the channel's exponent (lot 4).
+    static float toned(float n, bool positive, float exponent, constant X1ConvertParams &p, device const float *table) {
+        bool flex = p.flexLevels != 0;
+        float linear = flex ? pow(max(n, 0.0f), exponent) : (positive ? n : srgbDecode(n));
         if (p.toned == 0) { return linear; }
         float light = linear;
-        float encoded = positive ? srgbEncode(n) : n;
+        float encoded = flex ? srgbEncode(linear) : (positive ? srgbEncode(n) : n);
         if (p.exposureGain != 1.0f) {
             light = min(light * p.exposureGain, 1.0f);
             encoded = srgbEncode(light);
@@ -230,7 +249,12 @@ public final class RenderEngine: @unchecked Sendable {
         uint i = index * 3;
         float3 t = float3(input[i], input[i + 1], input[i + 2]) / 65535.0f;
         float3 w;
-        if (p.mode == 1) {
+        if (p.flexLevels != 0) {
+            // FlexColor's encoded value (ConversionParameters.flexColorWorking).
+            float3 value = p.mode == 3 ? float3((t.r + t.g + t.b) / 3.0f) : t;
+            float3 root = sqrt(clamp(value, 0.0f, 1.0f));
+            w = p.mode == 1 ? root : 1.0f - root;
+        } else if (p.mode == 1) {
             w = t;
         } else if (p.mode == 2) {
             w = log10(p.base.rgb / max(t, minimumTransmission));
@@ -243,8 +267,9 @@ public final class RenderEngine: @unchecked Sendable {
         float3 n = clamp(float3(softened((w.r - p.low.r) / span.r, p), softened((w.g - p.low.g) / span.g, p),
                                 softened((w.b - p.low.b) / span.b, p)), 0.0f, 1.0f);
         bool positive = p.mode == 1;
-        float3 v = colored(float3(toned(n.r, positive, p, table), toned(n.g, positive, p, table),
-                                  toned(n.b, positive, p, table)), p);
+        float3 v = colored(float3(toned(n.r, positive, p.levelExponents.r, p, table),
+                                  toned(n.g, positive, p.levelExponents.g, p, table),
+                                  toned(n.b, positive, p.levelExponents.b, p, table)), p);
         output[i] = ushort(rint(v.r * 65535.0f));
         output[i + 1] = ushort(rint(v.g * 65535.0f));
         output[i + 2] = ushort(rint(v.b * 65535.0f));

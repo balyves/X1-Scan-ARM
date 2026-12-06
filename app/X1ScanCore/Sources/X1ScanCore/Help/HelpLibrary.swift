@@ -27,7 +27,7 @@ public struct HelpLibrary: Sendable {
     /// Every page, in both languages, with the same file name (tests check it).
     /// The first one is the home page.
     public static let pageIDs: [String] = [
-        "index", "first-scan", "hardware", "prepare", "develop", "tones", "density-range", "color", "output", "export", "master", "open", "journal", "metadata", "information", "view",
+        "index", "first-scan", "hardware", "prepare", "develop", "tones", "density-range", "color", "output", "export", "master", "open", "flexcolor", "journal", "metadata", "information", "view",
         "tool-hand", "tool-zoom", "tool-crop", "tool-rule", "tool-base-pipette", "tool-grey-pipette", "tool-grid", "tool-exposure-zones", "tool-metadata",
         "shortcuts", "troubleshooting", "discovery", "about",
     ]

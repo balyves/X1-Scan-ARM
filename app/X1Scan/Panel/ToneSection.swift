@@ -31,7 +31,8 @@ struct ToneSection: View {
                        help: Strings.toneExposureHelp)
                 RenderingRow(model: model, rendering: tones.rendering)
                 slider(\.density, format: Self.densityFormat, label: Strings.toneDensity, unit: "D",
-                       help: Strings.toneDensityHelp)
+                       help: model.usesFlexColorLevels ? Strings.flexColorRangeHelp : Strings.toneDensityHelp)
+                    .disabled(model.usesFlexColorLevels)
                 slider(\.contrast, format: Self.sliderFormat, label: Strings.toneContrast, unit: "",
                        help: Strings.toneContrastHelp)
                 slider(\.highlights, format: Self.sliderFormat, label: Strings.toneHighlights, unit: "",
@@ -81,6 +82,16 @@ private struct DensityRangeRows: View {
                                                    step: 0.01, fractionDigits: 2)
 
     var body: some View {
+        if model.usesFlexColorLevels {
+            // FlexColor's levels set the black and white (lot 4): no range to drag.
+            CompactInfoRow(Strings.toneRange, value: Strings.flexColorRangeValue, help: Strings.flexColorRangeHelp)
+        } else {
+            rangeRow
+        }
+        clippingRows
+    }
+
+    @ViewBuilder private var rangeRow: some View {
         let label = Strings.toneRange
         let action = Strings.toneChangeAction(label)
         let shown = model.densityWindowShown
@@ -106,6 +117,9 @@ private struct DensityRangeRows: View {
                 tones.window = nil
                 model.setTones(tones, actionName: action)
             })
+    }
+
+    @ViewBuilder private var clippingRows: some View {
         CompactInfoRow(Strings.toneClipped, value: Strings.toneClippedValue(model.densityClipping),
                        help: Strings.toneClippedHelp)
         CompactControlRow(Strings.toneSoften, help: Strings.toneSoftenHelp) {
@@ -177,8 +191,8 @@ struct ToneHeaderButtons: View {
     var body: some View {
         Button(Strings.toneAuto) { model.autoTones(actionName: Strings.toneAutoAction) }
             .buttonStyle(.bordered)
-            .disabled(model.activeConversion == nil)
-            .help(Strings.toneAutoHelp)
+            .disabled(model.activeConversion == nil || model.usesFlexColorLevels)
+            .help(model.usesFlexColorLevels ? Strings.flexColorAutoHelp : Strings.toneAutoHelp)
         Button { model.setTones(.neutral, actionName: Strings.toneResetAction) } label: { Image(AppIcon.reset) }
             .buttonStyle(.bordered)
             .disabled(model.toneSettings.isNeutral || model.activeConversion == nil)

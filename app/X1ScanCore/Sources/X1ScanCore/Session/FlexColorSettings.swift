@@ -56,6 +56,8 @@ public struct FlexColorSettings: Sendable, Hashable {
     public var applySliders: Bool?
     public var applyColorCorrection: Bool?
     public var applySharpening: Bool?
+    public var applyDust: Bool?
+    public var applyColorNoiseFilter: Bool?
     /// Unsharp mask: amount, radius, noise limit, dark limit.
     public var sharpeningAmount: Int?
     public var sharpeningRadius: Int?
@@ -117,6 +119,8 @@ public struct FlexColorSettings: Sendable, Hashable {
         applySliders = read.bool("ApplySliders")
         applyColorCorrection = read.bool("ApplyCC")
         applySharpening = read.bool("ApplyUSM")
+        applyDust = read.bool("ApplyDust")
+        applyColorNoiseFilter = read.bool("ApplyCNFilter")
         sharpeningAmount = read.int("USMAmount")
         sharpeningRadius = read.int("USMRadius")
         sharpeningNoiseLimit = read.int("USMNoiseLimit")
@@ -170,10 +174,12 @@ extension FlexColorSettings {
 
     /// The gamma the 3F's pixels are encoded with: `Gamma` ÷ the midtone
     /// factor (2.0 in every file of the user's archive) [hypothesis]; the
-    /// rest of `Gamma` is the midtone setting. Nil without `Gamma`.
+    /// rest of `Gamma` is the midtone setting. Nil without `Gamma`. To four
+    /// decimals: FlexColor stores `Gamma` as a 32-bit float (2.267 716 6…
+    /// ÷ 144/127 is 2.000 000 1).
     public var encodingGamma: Double? {
         guard let gamma, gamma.isFinite, gamma > 0 else { return nil }
-        return gamma / midtoneFactor
+        return (gamma / midtoneFactor * 10_000).rounded() / 10_000
     }
 
     /// The recipe's Midtones (−100...100, γ = 2^(m/100)) for a midtone

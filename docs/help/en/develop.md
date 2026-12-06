@@ -10,11 +10,13 @@ The Develop tab (⌥⌘2) turns the image shown into a positive, then sets its [
 - A negative is converted in densities: the density of each channel, minus that of the film base, then inverted. A B&W negative uses the mean of its three channels.
 - Base: the clear film base removed. Measured with the [base pipette](tool-base-pipette.md) (I) on the clear edge: the row shows “Measured”. Until then it is estimated from the brightest part of the film, the clear edge when it is in the image; light passing beside the film, perforations and the holder’s slits are left out when they come close to saturation: the row shows “Estimated”. Then come the base’s densities R, G, B.
 - Profile: “Neutral (no profile)”. No scanner profile and no film interpretation yet: the scanner’s values are converted as they are. The scanner profile comes in a later version.
+- FlexColor: shown when FlexColor settings were taken from a 3F. The Levels checkbox, the Black/White and Grey points of each channel, and the list of settings not taken. See [Re-opening a FlexColor archive](flexcolor.md#levels).
 - Undo Conversion shows the image as scanned again, a negative as a negative. The film and the base stay in the recipe: Apply Conversion brings the positive back.
 
 ## Black and white points (Auto) {#levels}
 
 - Each channel is stretched between its black and white points, measured by Auto: 0.1 % of the pixels below black, 0.1 % above white, by default (Settings › Develop). The [Tones](tones.md) section then sets the light and contrast.
+- With FlexColor levels on, they set the black and white instead of Auto ([FlexColor levels](flexcolor.md#levels)).
 - These points are measured inside the frame (the whole image on a scan, or without a frame), minus the bands outside the film and the analysis margin on each side ([Margin](#margin)), so that the film edge does not count.
 - A slide is stretched the same way, on its own values.
 - Because each channel is stretched on its own, the base does not change the positive: its densities are a constant per channel, which the stretch takes away. Anchoring black on the base was tried and left out: on real negatives it made the shadows less neutral.

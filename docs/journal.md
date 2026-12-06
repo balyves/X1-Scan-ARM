@@ -1652,3 +1652,28 @@ Adobe RGB (1998) embedded, no sharpening:
      (`ls -la@`) before and after setting it.
 3. If available: the FlexColor 4.5 Addendum's sentence on gamma 2.2 and
    midtone 1.20.
+
+## 2026-12-06: lot 4, step B, FlexColor's settings taken at opening
+
+- A 3F opened without a recipe of its own: its current version's
+  settings are taken, offered or left (Settings › Develop › FlexColor
+  Files: Always, Ask by default, Never). Taken in one Undo step: film type,
+  rotation and crop, FlexColor's levels (recipe version 5, in the
+  conversion), Midtones from the master grey, Saturation one for one, and
+  the creator, copyright and caption (a `.xmp` next to the file first)
+  over the default template at export. The rest is listed under the
+  levels ("Not applied: …") and kept in the recipe.
+- FlexColor's levels are a mode of the conversion (CPU reference and GPU
+  kernel): the working value is √T (1 − √T for a negative, on the mean
+  for a B&W negative), stretched per channel between FlexColor's black
+  and white, then raised to 2 / f(grey) [hypothesis, docs/hypotheses.md].
+  Neutral levels on a positive give the transmission back exactly (a
+  test). While they are on, the density window and Density do not apply
+  (Tones › Range says so, Density is inactive) and no base is used.
+- The encoding gamma is now the current version's Gamma ÷ the master
+  grey's factor, to four decimals (FlexColor stores Gamma as a 32-bit
+  float: 2.267 716 6 ÷ 144/127 gives 2.000 000 1). The file whose only
+  version holds 2.27 is linearised with 2.0 and gets Midtones +18 when its
+  settings are taken (user's decision of 2026-12-06).
+- Checked on a synthetic 3F only (debug snapshots, virtual X1): the
+  user's tests on the archive follow.

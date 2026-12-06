@@ -5,7 +5,7 @@ Fichier › Ouvrir… (⌘O) affiche une image enregistrée, sans le scanner : l
 ## Ce qui peut être ouvert {#types}
 
 - Un master DNG écrit par X1 Scan. Sa recette (orientation, angle, recadrage), enregistrée à côté, est reprise. Sans recette, l’image s’ouvre telle que numérisée. Si la recette ne peut pas être lue (écrite par une version plus récente, ou endommagée), la barre d’état le signale et l’image s’ouvre telle que numérisée.
-- Un ancien fichier 3F de FlexColor (.fff, .3f) : ses pixels, et un seul de ses réglages, le gamma. FlexColor enregistre les pixels d’un 3F avec ce gamma (2 en général) ; X1 Scan le retire à l’ouverture, pour que la conversion travaille sur des valeurs linéaires, comme sur un master. Sans ce réglage, le fichier est pris tel quel (linéaire). Le gamma lu s’affiche dans Informations › [Exposition au scan](information.md#exposure) et va dans la recette de l’export. Les autres réglages FlexColor ne sont pas lus ; une version ultérieure les lira.
+- Un ancien fichier 3F de FlexColor (.fff, .3f) : ses pixels et ses réglages. FlexColor enregistre les pixels d’un 3F avec un gamma (2 en général) ; X1 Scan le retire à l’ouverture, pour que la conversion travaille sur des valeurs linéaires, comme sur un master. Sans ce réglage, le fichier est pris tel quel (linéaire). Le gamma retiré s’affiche dans Informations › [Exposition au scan](information.md#exposure) et va dans la recette de l’export. Les réglages FlexColor (type de film, cadrage, niveaux…) peuvent être repris : voir [Reprendre une archive FlexColor](flexcolor.md).
 - Le sélecteur ne propose que les fichiers .dng, .fff et .3f. Un DNG que X1 Scan ne lit pas (d’un appareil photo, par exemple) ou un 3F compressé est refusé avec un message.
 
 ## Lecture seule {#read-only}

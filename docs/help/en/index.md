@@ -37,6 +37,7 @@ This help describes the application as it is today.
 - [Export](export.md)
 - [Master DNG](master.md)
 - [Open an image](open.md)
+- [Re-opening a FlexColor archive](flexcolor.md)
 - [Scan journal](journal.md)
 - [Metadata](metadata.md)
 
@@ -81,6 +82,8 @@ This help describes the application as it is today.
 - [Exposure Zones](tool-exposure-zones.md)
 - [File name](output.md#name)
 - [Film](prepare.md#film)
+- [FlexColor archive (re-opening)](flexcolor.md)
+- [FlexColor levels](flexcolor.md#levels)
 - [Format](output.md#format)
 - [Framing](prepare.md#framing)
 - [Frozen points](information.md#measures)

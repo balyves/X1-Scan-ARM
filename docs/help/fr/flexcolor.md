@@ -1,0 +1,44 @@
+# Reprendre une archive FlexColor
+
+Un ancien fichier 3F (.fff, .3f) garde les réglages que FlexColor y a enregistrés. X1 Scan peut les reprendre à l’ouverture, pour retrouver l’image telle que réglée dans FlexColor. Le fichier n’est jamais modifié ; le X1 peut rester éteint.
+
+## À l’ouverture {#ask}
+
+- Fichier › [Ouvrir…](open.md) (⌘O) un 3F sans recette X1 Scan à côté de lui : X1 Scan demande « Reprendre les réglages FlexColor ? » et dit ce qui sera repris et ce qui ne le sera pas.
+- Reprendre les réglages : les réglages repris remplissent la recette ; tout reste modifiable. Édition › Annuler (⌘Z) revient à l’image sans eux.
+- Ne pas reprendre : l’image s’ouvre telle que numérisée, comme avant.
+- Réglages › Développer › Fichiers FlexColor choisit une fois pour toutes : Toujours, Demander (par défaut) ou Jamais.
+- Un 3F garde parfois plusieurs versions de ses réglages : X1 Scan reprend la version en cours, celle que FlexColor affichait.
+
+## Ce qui est repris {#taken}
+
+- Type de film : positif, négatif couleur, négatif noir et blanc ([Développer › Conversion](develop.md)).
+- Rotation et cadrage du 3F ([Préparer › Cadrage](prepare.md#framing)).
+- Niveaux : noir, blanc et gris de chaque canal, appliqués comme dans FlexColor (voir [Niveaux FlexColor](#levels)).
+- Gamma : la part qui dépasse 2 devient les Tons moyens ([Tons](tones.md#settings)) ; par exemple, un gamma de 2,27 donne Tons moyens +18.
+- Saturation, telle quelle ([Couleur](color.md#saturation)).
+- Signature, copyright et légende, écrits à l’export (Auteur, Copyright, Légende), par-dessus le modèle de métadonnées par défaut. Un fichier .xmp du même nom à côté du 3F passe en premier.
+
+## Ce qui n’est pas repris {#not-taken}
+
+Ces réglages n’ont pas d’équivalent dans X1 Scan. Ils sont listés sous les niveaux, dans Développer › Conversion (« Non repris : … »), et gardés dans la recette :
+
+- correction CC, courbes, accentuation, FlexTouch, filtre de bruit couleur, détail ombre ;
+- contraste, luminosité et Lightness : leur échelle chez FlexColor n’est pas encore mesurée ;
+- Auto % et neutralisation : les niveaux repris en sont déjà le résultat ;
+- courbe de film, IL, température et teinte, mode de sortie gris ou CMJN ;
+- les niveaux quand l’histogramme de FlexColor était désactivé.
+
+## Niveaux FlexColor {#levels}
+
+- Dans Développer › Conversion : la ligne FlexColor, avec la case Niveaux, les points Noir/Blanc et Gris de chaque canal (rouge·vert·bleu, de 0 à 255, comme FlexColor les affiche).
+- Activés, ils remplacent les points noir et blanc d’Auto et la [Dynamique en densité](density-range.md) : Tons › Dynamique indique « Niveaux FlexColor » et Densité et Auto sont inactifs. Les autres tons et la couleur s’appliquent par-dessus.
+- Désactivés, Auto revient ; les valeurs restent dans la recette.
+- Le bouton Réinitialiser de la ligne retire les niveaux (⌘Z les remet).
+- Pour revenir à l’image sans aucun réglage : Réinitialiser dans Cadrage, Tons et Couleur, et dans la ligne FlexColor ; ou annuler la reprise juste après l’ouverture.
+- On ne peut pas encore modifier les niveaux un par un : un éditeur viendra plus tard.
+
+## Différences avec FlexColor {#differences}
+
+- FlexColor appliquait aussi un profil d’entrée et, pour les négatifs couleur, une courbe de film. X1 Scan ne les reproduit pas : un négatif couleur peut différer davantage qu’un positif ou un noir et blanc.
+- Voir le [Dépannage](troubleshooting.md#flexcolor).

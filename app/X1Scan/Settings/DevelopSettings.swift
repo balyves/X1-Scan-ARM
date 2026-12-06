@@ -48,6 +48,24 @@ struct DevelopSettingsForm: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            // Lot 4: an old 3F's FlexColor settings, taken when it is opened.
+            Section {
+                Picker(Strings.settingsFlexColorReprise, selection: Binding {
+                    model.settings.flexColorReprise
+                } set: { model.settings.flexColorReprise = $0 }) {
+                    ForEach(FlexColorRepriseSetting.allCases, id: \.self) { choice in
+                        Text(Strings.settingsFlexColorChoice(choice)).tag(choice)
+                    }
+                }
+                .help(Strings.settingsFlexColorNote)
+            } header: {
+                Text(Strings.settingsFlexColorSection)
+            } footer: {
+                Text(Strings.settingsFlexColorNote)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .formStyle(.grouped)
     }

@@ -2859,3 +2859,14 @@ rewritten, no .fff ever written.
   the Mac Pro are listed in docs/journal.md (2026-12-06).
 - **Reviews**: one `x1-ui` pass per interface step, one `x1-reviewer`
   pass at the end of the lot (the user's brief for lot 4).
+- **Step B, as built** (2026-12-06): FlexColor's levels live in the
+  conversion (`ConversionSettings.flexColorLevels`, recipe version 5),
+  so that the cached measures and the export follow them; the record
+  (origin, version, settings not applied, metadata, approval, film stock)
+  in `Recipe.flexColor`. The settings are offered only for a 3F without a
+  recipe next to it (a recipe already says how to render the file). The
+  switch keeps the values; Reset removes them (one Undo step); the base
+  row and the roll button are hidden while the levels are on (no base is
+  used). The master's black and white (the envelope of the channels) are
+  kept but not applied; the master grey goes to Midtones.
+

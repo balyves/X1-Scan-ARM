@@ -13,6 +13,8 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
     private let model: AppModel
     private let splitController: MainSplitViewController
     private var observers: [Observing] = []
+    /// The FlexColor question is on screen (lot 4).
+    private var askingFlexColor = false
     private var lastAlertedState: PreviewSession.State?
     private var lastDetection: AppModel.Detection?
     /// Key X in crop mode, wherever the keyboard focus is in the window.
@@ -35,7 +37,13 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         window.delegate = self
         model.undoManager = window.undoManager  // Reset of the Framing section, undone by ⌘Z
         model.greyPipetteActionName = Strings.greyPipetteAction
+        model.flexColorRepriseActionName = Strings.flexColorRepriseAction
         observers.append(Observing { [weak self] in self?.modelChanged() })
+        // A 3F opened with FlexColor settings, Settings › Develop on Ask (lot 4): the question.
+        observers.append(Observing { [weak self] in
+            guard let self, let reprise = model.pendingFlexColorReprise else { return }
+            askFlexColorReprise(reprise)
+        })
         // A long export ended: a macOS notification (user's tests of 2026-12-04).
         observers.append(Observing { [weak self] in
             guard let self, let export = model.exportToNotify else { return }
@@ -571,6 +579,33 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
             }
         }
         return advice
+    }
+
+    /// The 3F just opened holds FlexColor settings: take them or not (lot 4, step B).
+    /// One question per file; the answer goes to the model.
+    private func askFlexColorReprise(_ reprise: FlexColorReprise) {
+        guard let window, !askingFlexColor else { return }
+        askingFlexColor = true
+        let alert = NSAlert()
+        alert.messageText = Strings.flexColorAskTitle
+        alert.informativeText = Strings.flexColorAskMessage(file: model.openedImage?.url.lastPathComponent ?? "",
+                                                            reprise: reprise)
+        alert.addButton(withTitle: Strings.flexColorAskTake)
+        alert.addButton(withTitle: Strings.flexColorAskLeave)
+        let shown = model.pendingFlexColorReprise
+        alert.beginSheetModal(for: window) { [weak self] response in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.askingFlexColor = false
+                // Another file opened meanwhile: this answer is not its.
+                guard self.model.pendingFlexColorReprise == shown else { return }
+                if response == .alertFirstButtonReturn {
+                    self.model.acceptFlexColorReprise()
+                } else {
+                    self.model.declineFlexColorReprise()
+                }
+            }
+        }
     }
 
     /// A message as a sheet of the main window.

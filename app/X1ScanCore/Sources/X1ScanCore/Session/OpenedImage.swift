@@ -9,9 +9,9 @@ public struct OpenedImage: Sendable, Equatable {
     public enum Format: String, Sendable, Hashable {
         /// A master DNG written by X1 Scan (lot 2).
         case masterDNG
-        /// A FlexColor 3F file (.fff, .3f): its pixels, and of its settings
-        /// only the gamma, undone at opening (lot 3b; docs/decisions.md,
-        /// "Existing 3F files"); the others are not read (lot 4).
+        /// A FlexColor 3F file (.fff, .3f): its pixels, linearised at opening
+        /// (lot 3b), and its settings, taken on request (lot 4;
+        /// docs/decisions.md, "Lot 4: FlexColor heritage").
         case flexColor3F
     }
 
@@ -38,6 +38,11 @@ public struct OpenedImage: Sendable, Equatable {
     /// The gamma a 3F declares, undone when it was read (`FlexColorGamma`);
     /// nil for a DNG, or a 3F without it (taken as linear).
     public var sourceGamma: Double? = nil
+    /// A 3F's settings (tag 50457, lot 4); nil for a DNG or without them.
+    public var flexColorSettings: FlexColorSettingsBlock? = nil
+    /// A 3F's creator, copyright and caption: from a `.xmp` next to it,
+    /// otherwise from its IPTC fields (lot 4); nil when it has none.
+    public var flexColorMetadata: MetadataTemplate? = nil
 
     public static func format(of url: URL) -> Format? {
         switch url.pathExtension.lowercased() {
@@ -58,6 +63,8 @@ public struct OpenedImage: Sendable, Equatable {
         }
         let decoded: DecodedImage
         var gamma: Double?
+        var settings: FlexColorSettingsBlock?
+        var iptc: IPTCRecords?
         do {
             switch format {
             case .masterDNG:
@@ -65,7 +72,9 @@ public struct OpenedImage: Sendable, Equatable {
             case .flexColor3F:
                 let file = try TIFFFile(data)
                 decoded = try TIFFImageReader.read(file)
-                gamma = FlexColorGamma.gamma(in: file)
+                settings = FlexColorSettingsBlock.read(file)
+                gamma = FlexColorGamma.encodingGamma(in: file, settings: settings)
+                iptc = IPTCRecords.read(file)
             }
         } catch {
             throw .format(error)
@@ -87,8 +96,33 @@ public struct OpenedImage: Sendable, Equatable {
         }
         // The file decides what was undone; the recipe records it (user's decision of 2026-11-30).
         opened.sourceGamma = gamma
-        if format == .flexColor3F { opened.recipe.sourceGamma = gamma }
+        if format == .flexColor3F {
+            opened.recipe.sourceGamma = gamma
+            opened.flexColorSettings = settings
+            opened.flexColorMetadata = flexColorMetadata(sidecar: url.deletingPathExtension().appendingPathExtension("xmp"),
+                                                         iptc: iptc)
+        }
         return opened
+    }
+
+    /// The creator, copyright and caption of a 3F: those of the `.xmp` at
+    /// `sidecar` when it holds any (edited later, in Bridge or Lightroom),
+    /// otherwise the IPTC fields; nil when neither has one.
+    static func flexColorMetadata(sidecar: URL, iptc: IPTCRecords?) -> MetadataTemplate? {
+        if let data = try? Data(contentsOf: sidecar) {
+            let read = XMPFields.read(data)
+            var fields = MetadataTemplate(id: "flexcolor", name: "FlexColor")
+            fields.creator = read.creator
+            fields.copyright = read.copyright
+            fields.caption = read.caption
+            if !fields.isEmpty { return fields }
+        }
+        guard let iptc, !iptc.isEmpty else { return nil }
+        var fields = MetadataTemplate(id: "flexcolor", name: "FlexColor")
+        fields.creator = iptc.byline ?? ""
+        fields.copyright = iptc.copyright ?? ""
+        fields.caption = iptc.caption ?? ""
+        return fields
     }
 
     /// A reduced copy of a 3F, read in a moment (one whole row in N), shown
@@ -102,7 +136,9 @@ public struct OpenedImage: Sendable, Equatable {
         // Whole rows, one in `step`: fast to read; shown stretched to the image's height.
         let step = max(1, (height + longSide - 1) / longSide)
         guard step > 1, let reduced = try? TIFFImageReader.readRows(file, rowStep: step) else { return nil }
-        guard let gamma = FlexColorGamma.gamma(in: file) else { return (reduced.image, width, height) }
+        guard let gamma = FlexColorGamma.encodingGamma(in: file, settings: FlexColorSettingsBlock.read(file)) else {
+            return (reduced.image, width, height)
+        }
         let image = RGB16Image(width: reduced.image.width, height: reduced.image.height,
                                samples: FlexColorGamma.linearized(reduced.image.samples, gamma: gamma))
         return (image, width, height)

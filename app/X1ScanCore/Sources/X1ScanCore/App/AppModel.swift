@@ -496,7 +496,7 @@ public final class AppModel {
     }
 
     /// The recipe changed by Reset, Undo or Redo: the opposite change is registered.
-    private func setRecipeUndoably(_ new: Recipe, actionName: String?) {
+    func setRecipeUndoably(_ new: Recipe, actionName: String?) {
         let old = recipe
         applyingUndoableChange = true
         recipe = new
@@ -817,11 +817,13 @@ public final class AppModel {
         } else {
             openedScanInfo = ScanInfoLine(resolution: opened.statedResolution)
         }
+        offerFlexColorReprise(opened)
     }
 
     /// Back to the session's image (a run starts, or the file is closed).
     public func closeOpenedImage() {
         guard openedImage != nil else { return }
+        pendingFlexColorReprise = nil
         leavePipetteForAnotherImage()
         measurePoints = []  // they measured the previous image (lot 3c)
         openedImage = nil
@@ -1604,7 +1606,7 @@ public final class AppModel {
         let conversion = conversionParameters()
         // A DNG holds the positive when the conversion is active, unless Output asks for the negative (lot 3a).
         let dngConversion: ConversionParameters = settings.dngContent == .negative ? .off : conversion
-        let template = metadataTemplates.defaultTemplate
+        let template = exportTemplate
         let software = info.software  // "X1 Scan <version> by <publisher>", as in the master
         isExporting = true
         let started = ContinuousClock.now
@@ -2382,6 +2384,11 @@ public final class AppModel {
     public private(set) var greyPipetteFailures = 0
     /// Set by the application: the Edit › Undo name of the pipette's changes.
     @ObservationIgnored public var greyPipetteActionName: String?
+    /// The FlexColor settings of the 3F just opened, waiting for the user's
+    /// answer (Settings › Develop: Ask; lot 4); nil otherwise.
+    public internal(set) var pendingFlexColorReprise: FlexColorReprise?
+    /// Edit › Undo's name for taking FlexColor's settings, set by the window (localised).
+    @ObservationIgnored public var flexColorRepriseActionName: String?
 
     /// The click of the grey pipette: Develop › Colour's global points set so
     /// that the 5 × 5 area at `pixel` prints grey, the ranges and the
@@ -2599,7 +2606,8 @@ public final class AppModel {
                 self.parametersCache = (ParametersKey(revision: revision, conversion: conversion, frame: frame), parameters)
             }
             self.displayedKey?.level = rendered.level
-            self.resolvedBase = conversion?.filmType.isNegative == true ? rendered.parameters?.base : nil
+            self.resolvedBase = conversion?.filmType.isNegative == true && conversion?.activeFlexColorLevels == nil
+                ? rendered.parameters?.base : nil
             self.displayImage = rendered.image?.image
             self.displayFactor = rendered.factor
             // After the display: the histogram never delays the image.

@@ -213,3 +213,10 @@ Symptôme, cause probable, remède. Ces entrées concernent la conversion et ses
 
 - Un cas que X1 Scan ne connaît pas encore.
 - Le volet « Détails » contient tout ce qui est utile pour un rapport de bug.
+
+### Archive FlexColor : image différente de FlexColor {#flexcolor}
+
+- Aucune question à l’ouverture d’un 3F : une recette X1 Scan existe déjà à côté du fichier (elle décide), le 3F n’a pas de réglages, ou Réglages › Développer › Fichiers FlexColor est sur Jamais.
+- Plus clair ou plus sombre que dans FlexColor : le contraste, la luminosité et Lightness de FlexColor ne sont pas encore repris (« Non repris » dans Développer › Conversion) ; réglez Tons à la main.
+- Couleurs différentes sur un négatif couleur : FlexColor appliquait aussi une courbe de film et une correction CC, non reprises ([Reprendre une archive FlexColor](flexcolor.md#differences)).
+- Dynamique et Densité sans effet : les niveaux FlexColor sont actifs ; désactivez-les dans Développer › Conversion.

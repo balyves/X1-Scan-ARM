@@ -29,6 +29,14 @@ public struct ConversionParameters: Sendable, Hashable {
     /// The working values Auto measured them on (lot 3b, step C): the clipped
     /// shares of a density window are read from them. Nil: not measured.
     public var histograms: LevelHistograms?
+    /// FlexColor's levels (lot 4, `FlexColorLevels`): per channel, the
+    /// exponent from the stretched value to linear light. Set: the working
+    /// value is FlexColor's (√T, or 1 − √T for a negative), `low` and `high`
+    /// its black and white, and neither the density window nor Density apply.
+    public var levelExponents: [Double]?
+
+    /// FlexColor's levels are in use.
+    public var usesFlexColorLevels: Bool { levelExponents != nil }
 
     public init(mode: Mode, base: [Double] = [1, 1, 1], low: [Double] = [0, 0, 0], high: [Double] = [1, 1, 1],
                 tones: ToneParameters = .identity) {
@@ -43,8 +51,9 @@ public struct ConversionParameters: Sendable, Hashable {
     /// chosen (step C), then moved by Density, the tones' parameters set.
     public func developed(_ tones: ToneSettings, color: ColorSettings = .neutral) -> ConversionParameters {
         guard mode != .off else { return self }
-        let windowed = tones.window.map { self.windowed($0) } ?? self
-        var developed = windowed.shifted(density: tones.density)
+        // FlexColor's levels set the black and white themselves: no window, no Density (lot 4).
+        let windowed = usesFlexColorLevels ? self : tones.window.map { self.windowed($0) } ?? self
+        var developed = usesFlexColorLevels ? windowed : windowed.shifted(density: tones.density)
         developed.tones = ToneParameters(tones)
         developed.color = ColorParameters(color)
         return developed
@@ -55,6 +64,7 @@ public struct ConversionParameters: Sendable, Hashable {
     /// negative, in densities of the film for a positive (its white at the
     /// lower density). Nil without a conversion.
     public var densityWindow: DensityWindow? {
+        guard !usesFlexColorLevels else { return nil }
         switch mode {
         case .off:
             return nil
@@ -146,6 +156,7 @@ public struct ConversionParameters: Sendable, Hashable {
     /// The working value of channel `c` of a pixel of transmissions `t` (0...1).
     @inline(__always)
     public func working(_ t: (Double, Double, Double), channel c: Int) -> Double {
+        if usesFlexColorLevels { return flexColorWorking(t, channel: c) }
         switch mode {
         case .off, .positive:
             return c == 0 ? t.0 : c == 1 ? t.1 : t.2
@@ -157,6 +168,18 @@ public struct ConversionParameters: Sendable, Hashable {
             let baseMean = (base[0] + base[1] + base[2]) / 3
             return log10(baseMean / FilmMath.clampTransmission(mean))
         }
+    }
+
+    /// FlexColor's encoded value (lot 4): √T for a positive, 1 − √T for a
+    /// negative, on the mean of the channels for a B&W negative.
+    @inline(__always)
+    func flexColorWorking(_ t: (Double, Double, Double), channel c: Int) -> Double {
+        let value: Double = switch mode {
+        case .blackAndWhiteNegative: (t.0 + t.1 + t.2) / 3
+        default: c == 0 ? t.0 : c == 1 ? t.1 : t.2
+        }
+        let root = min(max(value, 0), 1).squareRoot()
+        return mode == .positive || mode == .off ? root : 1 - root
     }
 
     /// The converted pixel, linear 0...1 (CPU reference of the GPU kernel).
@@ -171,7 +194,7 @@ public struct ConversionParameters: Sendable, Hashable {
         for c in 0..<3 {
             let span = max(high[c] - low[c], 1e-6)
             let n = min(max(tones.softened((working(t, channel: c) - low[c]) / span), 0), 1)
-            let value = toned(n)
+            let value = toned(n, channel: c)
             switch c {
             case 0: out.0 = value
             case 1: out.1 = value
@@ -182,14 +205,26 @@ public struct ConversionParameters: Sendable, Hashable {
     }
 
     /// One channel's stretched value `n` (0…1) to linear light: lot 3a's
-    /// rendering, then exposure (a gain on linear light), the curve (on the
-    /// encoded value), the midtones (a strict gamma on linear light).
+    /// rendering (or FlexColor's levels, n^exponent, lot 4), then exposure (a
+    /// gain on linear light), the curve (on the encoded value), the midtones
+    /// (a strict gamma on linear light).
     @inline(__always)
-    func toned(_ n: Double) -> Double {
+    func toned(_ n: Double, channel c: Int = 0) -> Double {
+        if let levelExponents {
+            let linear = pow(max(n, 0), levelExponents[c])
+            return tonedLight(linear, encoded: FilmMath.srgbEncode(linear))
+        }
         let linear = mode == .positive ? n : FilmMath.srgbDecode(n)
+        return tonedLight(linear, encoded: mode == .positive ? FilmMath.srgbEncode(n) : n)
+    }
+
+    /// The tones on the identity rendering's linear light `linear`, whose
+    /// sRGB-encoded value is `encoded`.
+    @inline(__always)
+    func tonedLight(_ linear: Double, encoded identityEncoded: Double) -> Double {
         guard !tones.isIdentity else { return linear }
         var light = linear
-        var encoded = mode == .positive ? FilmMath.srgbEncode(n) : n
+        var encoded = identityEncoded
         if tones.exposureGain != 1 {
             light = min(light * tones.exposureGain, 1)
             encoded = FilmMath.srgbEncode(light)
@@ -297,7 +332,11 @@ public enum ConversionAnalysis {
         case .blackAndWhiteNegative: .blackAndWhiteNegative
         }
         var parameters = ConversionParameters(mode: mode)
-        if settings.filmType.isNegative {
+        if let levels = settings.activeFlexColorLevels {
+            // FlexColor's levels (lot 4): no base, no Auto; the pixels are still counted
+            // for the clipped shares of the rendering.
+            parameters.levelExponents = (0..<3).map { levels.exponent(channel: $0) }
+        } else if settings.filmType.isNegative {
             parameters.base = settings.base?.transmission ?? estimateBase(image) ?? [1, 1, 1]
         }
         // Bands outside the film along the edges (the holder's mask, light beside the
@@ -307,8 +346,14 @@ public enum ConversionAnalysis {
                                     margin: settings.analysisMargin)
         let levels = measure(image, parameters: parameters, region: region,
                              black: settings.blackPercentile, white: settings.whitePercentile)
-        parameters.low = levels.low
-        parameters.high = levels.high
+        if let flexColor = settings.activeFlexColorLevels {
+            let bounds = (0..<3).map { flexColor.bounds(channel: $0) }
+            parameters.low = bounds.map(\.black)
+            parameters.high = bounds.map(\.white)
+        } else {
+            parameters.low = levels.low
+            parameters.high = levels.high
+        }
         parameters.histograms = levels.histograms
         return parameters
     }
@@ -403,6 +448,11 @@ public enum ConversionAnalysis {
         mode == .positive || mode == .off ? 0...1 : -1...5
     }
 
+    /// The range of `parameters`' working value: FlexColor's encoded value is 0…1.
+    static func range(_ parameters: ConversionParameters) -> ClosedRange<Double> {
+        parameters.usesFlexColorLevels ? 0...1 : range(parameters.mode)
+    }
+
     /// Per channel, the working values at the `black` and `white` percentiles of `region`.
     static func levels(_ image: RGB16Image, parameters: ConversionParameters, region: PixelRect,
                        black: Double, white: Double) -> (low: [Double], high: [Double]) {
@@ -413,7 +463,7 @@ public enum ConversionAnalysis {
     /// The levels and the histograms they come from (lot 3b, step C: the clipped shares).
     static func measure(_ image: RGB16Image, parameters: ConversionParameters, region: PixelRect,
                         black: Double, white: Double) -> (low: [Double], high: [Double], histograms: LevelHistograms?) {
-        let range = range(parameters.mode)
+        let range = range(parameters)
         let width = range.upperBound - range.lowerBound
         var histograms = [[Int]](repeating: [Int](repeating: 0, count: bins), count: 3)
         let step = step(for: region)

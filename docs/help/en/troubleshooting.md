@@ -213,3 +213,10 @@ Symptom, probable cause, remedy. These entries concern the conversion and its se
 
 - A case X1 Scan does not know yet.
 - The “Details” part holds everything useful for a bug report.
+
+### FlexColor archive: the image differs from FlexColor {#flexcolor}
+
+- No question when opening a 3F: an X1 Scan recipe already lies next to the file (it decides), the 3F has no settings, or Settings › Develop › FlexColor Files is on Never.
+- Lighter or darker than in FlexColor: FlexColor’s contrast, brightness and lightness are not taken yet (“Not applied” in Develop › Conversion); set Tones by hand.
+- Different colours on a colour negative: FlexColor also applied a film curve and a CC correction, not taken ([Re-opening a FlexColor archive](flexcolor.md#differences)).
+- Range and Density have no effect: FlexColor’s levels are on; switch them off in Develop › Conversion.

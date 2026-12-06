@@ -6,8 +6,9 @@ import X1Image
 /// of 2026-11-30). A 3F's pixels are stored encoded with that gamma
 /// (docs/hypotheses.md: a value v holds a transmission of about v^gamma);
 /// X1 Scan undoes it when the file is opened, so that the conversion works
-/// on linear transmissions, as on a master. Only this one setting is read:
-/// the others stay unread (docs/decisions.md, "Existing 3F files").
+/// on linear transmissions, as on a master. Since lot 4 the whole settings
+/// block is read (`FlexColorSettings`) and the encoding is the current
+/// version's `Gamma` ÷ its midtone factor (`encodingGamma(in:settings:)`).
 public enum FlexColorGamma {
     /// The private tag holding FlexColor's settings: an XML property list
     /// after a few bytes.
@@ -25,6 +26,19 @@ public enum FlexColorGamma {
         let end = min(start + min(entry.count, readLimit), file.count)
         guard start >= 0, end > start else { return nil }
         return gamma(inSettings: file.data.subdata(in: (file.data.startIndex + start)..<(file.data.startIndex + end)))
+    }
+
+    /// The gamma the pixels of the 3F `file` are encoded with (lot 4,
+    /// step B; docs/decisions.md, "Lot 4: FlexColor heritage"): the current
+    /// version's `Gamma` ÷ its midtone factor (2.0 in every file of the
+    /// user's archive) when `settings` has a current version; otherwise
+    /// lot 3b's reading, the first `Gamma` of the tag. Nil outside
+    /// `accepted`: the file is then taken as linear.
+    public static func encodingGamma(in file: TIFFFile, settings: FlexColorSettingsBlock?) -> Double? {
+        if let current = settings?.current {
+            return current.encodingGamma.flatMap { $0.isFinite && accepted.contains($0) ? $0 : nil }
+        }
+        return gamma(in: file)
     }
 
     /// The first `<key>Gamma</key>` of the property list in `settings`,

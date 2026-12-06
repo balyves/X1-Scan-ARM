@@ -13486,6 +13486,924 @@
           }
         }
       }
+    },
+    "flexcolor.label": {
+      "comment": "Develop › Conversion label: the FlexColor levels taken from a 3F (a product name, the same in every language)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FlexColor"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FlexColor"
+          }
+        }
+      }
+    },
+    "flexcolor.levels": {
+      "comment": "Develop › Conversion › FlexColor: the switch of FlexColor's levels",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Levels"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niveaux"
+          }
+        }
+      }
+    },
+    "flexcolor.levels.name": {
+      "comment": "VoiceOver name of the switch of FlexColor's levels, Develop › Conversion",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FlexColor Levels"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niveaux FlexColor"
+          }
+        }
+      }
+    },
+    "flexcolor.levels.help": {
+      "comment": "Tooltip of the FlexColor levels switch, Develop › Conversion",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FlexColor’s levels taken from the file: black, white and grey per channel. On, they replace Auto and the density range."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niveaux FlexColor repris du fichier : noir, blanc et gris par canal. Activés, ils remplacent Auto et la plage de densités."
+          }
+        }
+      }
+    },
+    "flexcolor.reset": {
+      "comment": "VoiceOver label and Edit › Undo name of the reset button of the FlexColor levels",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset FlexColor Levels"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réinitialiser les niveaux FlexColor"
+          }
+        }
+      }
+    },
+    "flexcolor.reset.help": {
+      "comment": "Tooltip of the reset button of the FlexColor levels, Develop › Conversion",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove FlexColor’s levels: Auto’s levels again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer les niveaux FlexColor : les niveaux d’Auto à nouveau."
+          }
+        }
+      }
+    },
+    "flexcolor.blackWhite": {
+      "comment": "Develop › Conversion label: FlexColor's black and white points of R, G, B",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Black/White"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noir/Blanc"
+          }
+        }
+      }
+    },
+    "flexcolor.grey": {
+      "comment": "Develop › Conversion label: FlexColor's grey (midtone) points of R, G, B",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grey"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gris"
+          }
+        }
+      }
+    },
+    "flexcolor.points.help": {
+      "comment": "Tooltip of the FlexColor Black/White and Grey rows, Develop › Conversion",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FlexColor’s points of red, green and blue, as it shows them (0–255)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Points de FlexColor pour le rouge, le vert et le bleu, comme il les affiche (0–255)."
+          }
+        }
+      }
+    },
+    "flexcolor.points.help.origin": {
+      "comment": "End of the tooltip of the FlexColor rows: the version or preset the levels come from, e.g. “Kodak Gold 200”",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From “%@”."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repris de « %@ »."
+          }
+        }
+      }
+    },
+    "flexcolor.notApplied": {
+      "comment": "Develop › Conversion, under the FlexColor rows: the FlexColor settings X1 Scan does not reproduce, e.g. “contrast, CC correction”",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not applied: %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non repris : %@."
+          }
+        }
+      }
+    },
+    "flexcolor.notApplied.help": {
+      "comment": "Tooltip of the “Not applied” line, Develop › Conversion; followed by the list of settings and values",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings of FlexColor without an equivalent here; their values are kept in the recipe:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages de FlexColor sans équivalent ici ; leurs valeurs sont gardées dans la recette :"
+          }
+        }
+      }
+    },
+    "flexcolor.setting.cc": {
+      "comment": "A FlexColor setting not reproduced: the 6 × 6 colour correction",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CC correction"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "correction CC"
+          }
+        }
+      }
+    },
+    "flexcolor.setting.curves": {
+      "comment": "A FlexColor setting not reproduced: the gradation curves",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "curves"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "courbes"
+          }
+        }
+      }
+    },
+    "flexcolor.setting.sharpening": {
+      "comment": "A FlexColor setting not reproduced: unsharp mask",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sharpening"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "accentuation"
+          }
+        }
+      }
+    },
+    "flexcolor.setting.dust": {
+      "comment": "A FlexColor setting not reproduced: dust removal (a product name)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FlexTouch"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FlexTouch"
+          }
+        }
+      }
+    },
+    "flexcolor.setting.colorNoise": {
+      "comment": "A FlexColor setting not reproduced",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "colour noise filter"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "filtre de bruit couleur"
+          }
+        }
+      }
+    },
+    "flexcolor.setting.enhancedShadow": {
+      "comment": "A FlexColor setting not reproduced",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "enhanced shadow detail"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "détail ombre"
+          }
+        }
+      }
+    },
+    "flexcolor.setting.contrast": {
+      "comment": "A FlexColor setting not reproduced until its scale is measured",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "contrast (scale to measure)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "contraste (échelle à mesurer)"
+          }
+        }
+      }
+    },
+    "flexcolor.setting.brightness": {
+      "comment": "A FlexColor setting not reproduced until its scale is measured",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "brightness (scale to measure)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "luminosité (échelle à mesurer)"
+          }
+        }
+      }
+    },
+    "flexcolor.setting.lightness": {
+      "comment": "A FlexColor setting not reproduced until its scale is measured",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lightness (scale to measure)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Lightness » (échelle à mesurer)"
+          }
+        }
+      }
+    },
+    "flexcolor.setting.auto": {
+      "comment": "A FlexColor setting not reproduced: the share clipped by its automatic levels",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto %"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto %"
+          }
+        }
+      }
+    },
+    "flexcolor.setting.neutralize": {
+      "comment": "A FlexColor setting not reproduced: remove the cast in shadows and highlights",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neutralisation"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neutralisation"
+          }
+        }
+      }
+    },
+    "flexcolor.setting.filmCurve": {
+      "comment": "A FlexColor setting not reproduced",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "film curve"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "courbe de film"
+          }
+        }
+      }
+    },
+    "flexcolor.setting.ev": {
+      "comment": "A FlexColor setting not reproduced: exposure value",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EV"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IL"
+          }
+        }
+      }
+    },
+    "flexcolor.setting.temperature": {
+      "comment": "A FlexColor setting not reproduced",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "temperature and tint"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "température et teinte"
+          }
+        }
+      }
+    },
+    "flexcolor.setting.mode": {
+      "comment": "A FlexColor setting not reproduced: X1 Scan writes RGB",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "output mode (grey or CMYK)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mode de sortie (gris ou CMJN)"
+          }
+        }
+      }
+    },
+    "flexcolor.setting.levelsOff": {
+      "comment": "A FlexColor setting not reproduced: its histogram tool was off, so its levels are not taken",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "levels (histogram off)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "niveaux (histogramme désactivé)"
+          }
+        }
+      }
+    },
+    "flexcolor.range.value": {
+      "comment": "Develop › Tones › Range, while FlexColor's levels set the black and white",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FlexColor levels"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niveaux FlexColor"
+          }
+        }
+      }
+    },
+    "flexcolor.range.help": {
+      "comment": "Tooltip of Develop › Tones › Range while FlexColor's levels are on",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FlexColor’s levels set the black and white; switch them off in Develop › Conversion to use the Range and Density."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les niveaux FlexColor fixent le noir et le blanc ; désactivez-les dans Développer › Conversion pour utiliser Dynamique et Densité."
+          }
+        }
+      }
+    },
+    "flexcolor.ask.title": {
+      "comment": "Alert title after opening a 3F that holds FlexColor settings",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take FlexColor’s settings?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reprendre les réglages FlexColor ?"
+          }
+        }
+      }
+    },
+    "flexcolor.ask.nothing": {
+      "comment": "Alert after opening a 3F: nothing to take",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nothing"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rien"
+          }
+        }
+      }
+    },
+    "flexcolor.ask.message": {
+      "comment": "Alert after opening a 3F: the file's name and what will be taken, e.g. “film type, crop, levels”",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$@” holds the settings FlexColor saved with it. Taken: %2$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %1$@ » contient les réglages que FlexColor y a enregistrés. Repris : %2$@."
+          }
+        }
+      }
+    },
+    "flexcolor.ask.undo": {
+      "comment": "Alert after opening a 3F: last line",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything stays editable; Edit › Undo gives the image without them back."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout reste modifiable ; Édition › Annuler revient à l’image sans eux."
+          }
+        }
+      }
+    },
+    "flexcolor.ask.take": {
+      "comment": "Alert button after opening a 3F: take FlexColor's settings",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take Settings"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reprendre les réglages"
+          }
+        }
+      }
+    },
+    "flexcolor.ask.leave": {
+      "comment": "Alert button after opening a 3F: leave FlexColor's settings",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don’t Take"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne pas reprendre"
+          }
+        }
+      }
+    },
+    "flexcolor.action": {
+      "comment": "Edit › Undo name: FlexColor's settings taken into the recipe",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take FlexColor Settings"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reprise des réglages FlexColor"
+          }
+        }
+      }
+    },
+    "flexcolor.taken.film": {
+      "comment": "A FlexColor setting taken, in a list",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "film type"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "type de film"
+          }
+        }
+      }
+    },
+    "flexcolor.taken.rotation": {
+      "comment": "A FlexColor setting taken, in a list",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rotation"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rotation"
+          }
+        }
+      }
+    },
+    "flexcolor.taken.crop": {
+      "comment": "A FlexColor setting taken, in a list",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "crop"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cadrage"
+          }
+        }
+      }
+    },
+    "flexcolor.taken.levels": {
+      "comment": "A FlexColor setting taken, in a list",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "levels"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "niveaux"
+          }
+        }
+      }
+    },
+    "flexcolor.taken.midtones": {
+      "comment": "A FlexColor setting taken, in a list",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "midtones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tons moyens"
+          }
+        }
+      }
+    },
+    "flexcolor.taken.saturation": {
+      "comment": "A FlexColor setting taken, in a list",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "saturation"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "saturation"
+          }
+        }
+      }
+    },
+    "flexcolor.taken.metadata": {
+      "comment": "FlexColor metadata taken, in a list",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "signature, copyright and caption"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "signature, copyright et légende"
+          }
+        }
+      }
+    },
+    "settings.flexcolor.section": {
+      "comment": "Settings › Develop: section title for opening old FlexColor 3F files",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FlexColor Files"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fichiers FlexColor"
+          }
+        }
+      }
+    },
+    "settings.flexcolor.reprise": {
+      "comment": "Settings › Develop: menu label, when a 3F is opened",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take FlexColor’s settings"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reprendre les réglages FlexColor"
+          }
+        }
+      }
+    },
+    "settings.flexcolor.always": {
+      "comment": "Settings › Develop › Take FlexColor's settings: always",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Always"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toujours"
+          }
+        }
+      }
+    },
+    "settings.flexcolor.ask": {
+      "comment": "Settings › Develop › Take FlexColor's settings: ask each time",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demander"
+          }
+        }
+      }
+    },
+    "settings.flexcolor.never": {
+      "comment": "Settings › Develop › Take FlexColor's settings: never",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Never"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jamais"
+          }
+        }
+      }
+    },
+    "settings.flexcolor.note": {
+      "comment": "Settings › Develop: note under the FlexColor menu",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When a 3F without a recipe of its own is opened. Settings without an equivalent are listed, not taken."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À l’ouverture d’un 3F sans recette propre. Les réglages sans équivalent sont listés, non repris."
+          }
+        }
+      }
+    },
+    "flexcolor.auto.help": {
+      "comment": "Tooltip of Develop › Tones › Auto, disabled while FlexColor's levels are on",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FlexColor’s levels set the black and white; switch them off in Develop › Conversion to use Auto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les niveaux FlexColor fixent le noir et le blanc ; désactivez-les dans Développer › Conversion pour utiliser Auto."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

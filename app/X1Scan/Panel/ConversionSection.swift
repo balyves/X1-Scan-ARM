@@ -37,7 +37,8 @@ struct ConversionSection: View {
                              selection: Binding { model.filmType } set: { model.setFilmType($0) },
                              items: FilmType.allCases.map { .init(Strings.filmType($0), $0) })
             }
-            if model.filmType.isNegative {
+            // FlexColor's levels use no base (lot 4): its row and the roll's button hidden then.
+            if model.filmType.isNegative && !model.usesFlexColorLevels {
                 CompactInfoRow(String(localized: "conversion.base", defaultValue: "Base", comment: "Develop panel label: the clear film base of a negative"),
                                value: Strings.conversionBase(settings.base?.origin, resolved: model.resolvedBase,
                                                              applied: model.activeConversion != nil),
@@ -48,6 +49,7 @@ struct ConversionSection: View {
                         .help(rollHelp)  // also on a disabled button: why it is disabled
                 }
             }
+            FlexColorRows(model: model)
             CompactSliderRow(
                 value: Binding { settings.analysisMargin * 100 } set: { model.setAnalysisMargin($0 / 100) },
                 format: Self.marginFormat,
@@ -62,6 +64,43 @@ struct ConversionSection: View {
                 }
                 .help(settings.enabled && model.recipe.conversion != nil ? Strings.undoConversionHelp : Strings.applyConversionHelp)
                 .disabled(model.currentImage == nil)
+            }
+        }
+    }
+}
+
+/// Develop › Conversion › FlexColor (lot 4, step B): the levels taken from a
+/// 3F, their switch and Reset, and the settings not reproduced. Shown only
+/// when the recipe holds something from FlexColor.
+private struct FlexColorRows: View {
+    @Bindable var model: AppModel
+
+    var body: some View {
+        let heritage = model.flexColorHeritage
+        if let levels = model.flexColorLevels {
+            CompactControlRow(Strings.flexColorLabel, help: Strings.flexColorLevelsHelp) {
+                HStack(spacing: CompactPanelMetrics.columnSpacing) {
+                    Toggle(Strings.flexColorLevels, isOn: Binding { levels.enabled } set: { model.setFlexColorLevelsEnabled($0) })
+                        .help(Strings.flexColorLevelsHelp)
+                        .accessibilityLabel(Strings.flexColorLevelsName)
+                    Spacer(minLength: 0)
+                    Button { model.resetFlexColorLevels(actionName: Strings.flexColorReset) } label: { Image(AppIcon.reset) }
+                        .buttonStyle(.bordered)
+                        .help(Strings.flexColorResetHelp)
+                        .accessibilityLabel(Strings.flexColorReset)
+                }
+            }
+            let help = Strings.flexColorPointsHelp(heritage?.name)
+            CompactInfoRow(Strings.flexColorBlackWhite, value: Strings.flexColorBlackWhiteValue(levels), help: help)
+            CompactInfoRow(Strings.flexColorGrey, value: Strings.flexColorGreyValue(levels), help: help)
+        }
+        if let notes = heritage?.notApplied, !notes.isEmpty {
+            CompactDetailRow {
+                Text(Strings.flexColorNotApplied(notes))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .help(Strings.flexColorNotAppliedHelp(notes))
             }
         }
     }

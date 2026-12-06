@@ -96,6 +96,13 @@ public enum StartupSource: String, Sendable, Hashable, CaseIterable {
     case last
 }
 
+/// Opening an old 3F (lot 4): whether its FlexColor settings are taken.
+public enum FlexColorRepriseSetting: String, Sendable, Hashable, CaseIterable {
+    case always
+    case ask
+    case never
+}
+
 /// Settings window (⌘,), saved in UserDefaults. The export settings are in
 /// `AppModel.exportSettings`, shared with the Output section of the settings panel.
 @MainActor
@@ -158,6 +165,11 @@ public final class AppSettings {
             defaults.set(storedWhitePercentile, forKey: Keys.autoWhitePercentile)
         }
     }
+    /// Settings › Develop (lot 4): take a 3F's FlexColor settings when it
+    /// is opened without a recipe of its own; ask by default.
+    public var flexColorReprise: FlexColorRepriseSetting {
+        didSet { defaults.set(flexColorReprise.rawValue, forKey: Keys.flexColorReprise) }
+    }
     private var storedBlackPercentile: Double
     private var storedWhitePercentile: Double
     /// Bounds of Auto's percentiles, as fractions: 0 to 2 %, 98 to 100 %.
@@ -183,6 +195,7 @@ public final class AppSettings {
         static let ruleTrace = "RuleTrace"
         static let autoBlackPercentile = "AutoBlackPercentile"
         static let autoWhitePercentile = "AutoWhitePercentile"
+        static let flexColorReprise = "FlexColorReprise"
     }
 
     public init(defaults: UserDefaults = .standard) {
@@ -196,6 +209,7 @@ public final class AppSettings {
         startupSource = Self.value(defaults, Keys.startupSource, StartupSource.last)
         rgbUnit = Self.value(defaults, Keys.rgbUnit, RGBUnit.eightBit)
         ruleTrace = defaults.bool(forKey: Keys.ruleTrace)
+        flexColorReprise = Self.value(defaults, Keys.flexColorReprise, FlexColorRepriseSetting.ask)
         storedBlackPercentile = Self.clampPercentile(
             defaults.object(forKey: Keys.autoBlackPercentile) as? Double ?? ConversionSettings.defaultBlackPercentile,
             Self.blackPercentileRange, ConversionSettings.defaultBlackPercentile)

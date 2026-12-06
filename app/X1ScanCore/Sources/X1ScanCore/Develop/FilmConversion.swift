@@ -91,6 +91,12 @@ public struct ConversionSettings: Sendable, Hashable, Codable {
     /// same later.
     public var blackPercentile: Double = ConversionSettings.defaultBlackPercentile
     public var whitePercentile: Double = ConversionSettings.defaultWhitePercentile
+    /// FlexColor's levels taken from a 3F or a preset (lot 4); while on, they
+    /// replace Auto's levels and the density window. Nil: none.
+    public var flexColorLevels: FlexColorLevels?
+
+    /// The FlexColor levels in use: set and on.
+    public var activeFlexColorLevels: FlexColorLevels? { flexColorLevels.flatMap { $0.enabled ? $0 : nil } }
 
     public static let defaultMargin = 0.03
     public static let marginRange: ClosedRange<Double> = 0...0.10
@@ -109,7 +115,7 @@ public struct ConversionSettings: Sendable, Hashable, Codable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case filmType, enabled, base, analysisMargin, profile, blackPercentile, whitePercentile
+        case filmType, enabled, base, analysisMargin, profile, blackPercentile, whitePercentile, flexColorLevels
     }
 
     public init(from decoder: any Decoder) throws {
@@ -123,6 +129,7 @@ public struct ConversionSettings: Sendable, Hashable, Codable {
         profile = try c.decodeIfPresent(InputProfile.self, forKey: .profile) ?? .neutral
         blackPercentile = try c.decodeIfPresent(Double.self, forKey: .blackPercentile) ?? Self.defaultBlackPercentile
         whitePercentile = try c.decodeIfPresent(Double.self, forKey: .whitePercentile) ?? Self.defaultWhitePercentile
+        flexColorLevels = try c.decodeIfPresent(FlexColorLevels.self, forKey: .flexColorLevels)
     }
 }
 

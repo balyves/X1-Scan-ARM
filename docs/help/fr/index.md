@@ -37,6 +37,7 @@ Cette aide décrit l’application telle qu’elle est aujourd’hui.
 - [Export](export.md)
 - [Master DNG](master.md)
 - [Ouvrir une image](open.md)
+- [Reprendre une archive FlexColor](flexcolor.md)
 - [Journal des numérisations](journal.md)
 - [Métadonnées](metadata.md)
 
@@ -95,6 +96,7 @@ Cette aide décrit l’application telle qu’elle est aujourd’hui.
 - [Mode découverte](discovery.md)
 - [Modifier les métadonnées de fichiers…](metadata.md#files)
 - [Navigateur](view.md#navigator)
+- [Niveaux FlexColor](flexcolor.md#levels)
 - [Nom de fichier](output.md#name)
 - [Numériser](prepare.md#scan-button)
 - [Orientation](prepare.md#orientation)
@@ -114,6 +116,7 @@ Cette aide décrit l’application telle qu’elle est aujourd’hui.
 - [Règle de redressement](tool-rule.md)
 - [Réinitialiser le cadrage](prepare.md#reset)
 - [Rendu des tons](tones.md#settings)
+- [Reprendre une archive FlexColor](flexcolor.md)
 - [Résolution](prepare.md#resolution)
 - [Saturation](color.md#saturation)
 - [Sous-dossier par lot](output.md#batch)
