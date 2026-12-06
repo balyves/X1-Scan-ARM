@@ -225,7 +225,7 @@ final class MetadataAppTests {
         let scanner = try TestFixtures.scanner()
         let model = AppModel(virtualScanner: { scanner }, inspector: ScannerInspector {
             FakeConnection(responses: [:], openError: TransportError.deviceBusy)
-        }, defaults: UserDefaults(suiteName: suite)!)
+        }, defaults: UserDefaults(suiteName: suite)!, renderEngine: nil)
         model.exportSettings = ExportSettings(folder: folder, nameTemplate: "M-{n}")
         model.locksMasters = false
         var templates = MetadataTemplates(templates: [MetadataTests.template()])
@@ -247,7 +247,7 @@ final class MetadataAppTests {
         // Saved with the preferences.
         let again = AppModel(virtualScanner: { scanner }, inspector: ScannerInspector {
             FakeConnection(responses: [:], openError: TransportError.deviceBusy)
-        }, defaults: UserDefaults(suiteName: suite)!)
+        }, defaults: UserDefaults(suiteName: suite)!, renderEngine: nil)
         #expect(again.metadataTemplates == templates)
     }
 }

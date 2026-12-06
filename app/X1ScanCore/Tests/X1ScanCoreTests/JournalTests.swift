@@ -120,7 +120,7 @@ final class JournalAppTests {
         let scanner = try TestFixtures.scanner()
         let model = AppModel(virtualScanner: { scanner }, inspector: ScannerInspector {
             FakeConnection(responses: [:], openError: TransportError.deviceBusy)
-        }, defaults: UserDefaults(suiteName: suite)!)
+        }, defaults: UserDefaults(suiteName: suite)!, renderEngine: nil)
         model.exportSettings = ExportSettings(folder: folder, nameTemplate: "J-{n}")
         model.locksMasters = false
         return model
@@ -158,7 +158,7 @@ final class JournalAppTests {
         let scanner = try TestFixtures.scanner(pausedAt: 5, gate: gate)
         let model = AppModel(virtualScanner: { scanner }, inspector: ScannerInspector {
             FakeConnection(responses: [:], openError: TransportError.deviceBusy)
-        }, defaults: UserDefaults(suiteName: suite)!)
+        }, defaults: UserDefaults(suiteName: suite)!, renderEngine: nil)
         model.exportSettings = ExportSettings(folder: folder, nameTemplate: "J-{n}")
         model.startScan()
         await gate.waitUntilPaused()

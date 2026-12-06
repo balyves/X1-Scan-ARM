@@ -216,7 +216,7 @@ final class AppModelTests {
         let defaults = defaults ?? temporaryDefaults()
         return AppModel(virtualScanner: { try TestFixtures.scanner(pacing: pacing) },
                  inspector: Self.failingInspector,
-                 defaults: defaults)
+                 defaults: defaults, renderEngine: nil)
     }
 
     @Test func virtualByDefaultAndPreviewRuns() async {
@@ -252,7 +252,7 @@ final class AppModelTests {
 
     private func model(pausedAt index: Int, gate: PreviewGate) -> AppModel {
         AppModel(virtualScanner: { try TestFixtures.scanner(pausedAt: index, gate: gate) },
-                 inspector: Self.failingInspector, defaults: temporaryDefaults())
+                 inspector: Self.failingInspector, defaults: temporaryDefaults(), renderEngine: nil)
     }
 
     /// While a preview runs, every new slice keeps the histogram of the crop
@@ -423,7 +423,7 @@ final class AppModelTests {
         await model.readRealScanner()
         #expect(model.statusLine == ScannerStatusLine(source: .real, detail: .failed))
         let unavailable = AppModel(virtualScanner: { throw TimeoutError() }, inspector: Self.failingInspector,
-                                   defaults: temporaryDefaults())
+                                   defaults: temporaryDefaults(), renderEngine: nil)
         #expect(unavailable.statusLine == ScannerStatusLine(source: .virtual, detail: .unavailable))
     }
 
@@ -493,7 +493,7 @@ final class AppModelTests {
 
     @Test func missingFixturesDisableTheVirtualScanner() {
         let model = AppModel(virtualScanner: { throw TimeoutError() }, inspector: Self.failingInspector,
-                             defaults: temporaryDefaults())
+                             defaults: temporaryDefaults(), renderEngine: nil)
         #expect(model.virtualScannerError != nil)
         #expect(model.toolbar.previewBlock == .virtualScannerUnavailable)
     }
@@ -613,7 +613,7 @@ struct RollValidationTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         let model = AppModel(virtualScanner: { try TestFixtures.scanner() }, inspector: ScannerInspector {
             FakeConnection(responses: [:], openError: TransportError.deviceBusy)
-        }, defaults: UserDefaults(suiteName: "X1ScanCoreTests-\(UUID().uuidString)")!)
+        }, defaults: UserDefaults(suiteName: "X1ScanCoreTests-\(UUID().uuidString)")!, renderEngine: nil)
         model.startPreview()
         await model.session.waitUntilIdle()
         model.exportSettings = ExportSettings(folder: folder, nameTemplate: "{roll}_{frame}")

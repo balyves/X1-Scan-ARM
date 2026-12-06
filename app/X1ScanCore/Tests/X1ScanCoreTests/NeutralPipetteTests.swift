@@ -77,7 +77,7 @@ struct GreyPipetteModelTests {
         defer { defaults.removePersistentDomain(forName: suite) }
         let model = AppModel(virtualScanner: { try TestFixtures.scanner() },
                              inspector: ScannerInspector { FakeConnection(responses: [:], openError: TransportError.deviceBusy) },
-                             defaults: defaults)
+                             defaults: defaults, renderEngine: nil)
         let undo = UndoManager()
         undo.groupsByEvent = false
         model.undoManager = undo

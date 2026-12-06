@@ -123,7 +123,7 @@ struct DensitometerModelTests {
         defer { defaults.removePersistentDomain(forName: suite) }
         let model = AppModel(virtualScanner: { try TestFixtures.scanner() },
                              inspector: ScannerInspector { FakeConnection(responses: [:], openError: TransportError.deviceBusy) },
-                             defaults: defaults)
+                             defaults: defaults, renderEngine: nil)
         #expect(!model.toggleMeasurePoint(at: PixelCoordinate(x: 1, y: 1)), "no image")
         model.startPreview()
         await model.session.waitUntilIdle()

@@ -24,7 +24,7 @@ struct OpenImageTests {
         let defaults = UserDefaults(suiteName: "X1ScanOpen-\(UUID().uuidString)")!
         return AppModel(virtualScanner: { try TestFixtures.scanner() },
                         inspector: ScannerInspector { FakeConnection(responses: [:], openError: TransportError.deviceBusy) },
-                        defaults: defaults)
+                        defaults: defaults, renderEngine: nil)
     }
 
     static let metadata = DNGMetadata(software: "X1 Scan test", date: Date(timeIntervalSince1970: 1_795_000_000),

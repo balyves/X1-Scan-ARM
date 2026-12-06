@@ -199,7 +199,7 @@ struct InstallationLaunchTests {
         }, defaults: defaults, captureFolder: try temporaryDirectory(), presence: { present }, installation: {
             _ = reads.next()
             return installation
-        })
+        }, renderEngine: nil)
     }
 
     /// At launch (user's decisions of 2026-11-25): the assistant when the adapter

@@ -94,7 +94,7 @@ final class ExportDNGTests {
         let scanner: VirtualScanner = try given ?? TestFixtures.scanner()
         let model = AppModel(virtualScanner: { scanner }, inspector: ScannerInspector {
             FakeConnection(responses: [:], openError: TransportError.deviceBusy)
-        }, defaults: UserDefaults(suiteName: suite)!)
+        }, defaults: UserDefaults(suiteName: suite)!, renderEngine: nil)
         model.exportSettings = ExportSettings(folder: folder, nameTemplate: "D-{n}")
         model.locksMasters = false
         return (model, folder)
@@ -170,11 +170,11 @@ final class ExportDNGTests {
         let defaults = try #require(UserDefaults(suiteName: suite))
         let first = AppModel(virtualScanner: { throw TimeoutError() }, inspector: ScannerInspector {
             FakeConnection(responses: [:], openError: TransportError.deviceBusy)
-        }, defaults: defaults)
+        }, defaults: defaults, renderEngine: nil)
         first.exportSettings.scannerOwner = "Atelier Exemple"
         let again = AppModel(virtualScanner: { throw TimeoutError() }, inspector: ScannerInspector {
             FakeConnection(responses: [:], openError: TransportError.deviceBusy)
-        }, defaults: defaults)
+        }, defaults: defaults, renderEngine: nil)
         #expect(again.exportSettings.scannerOwner == "Atelier Exemple")
     }
 

@@ -70,7 +70,7 @@ struct VirtualExposurePatchTests {
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let inspector = ScannerInspector { FakeConnection(responses: [:], openError: TransportError.deviceBusy) }
-        let model = AppModel(virtualScanner: { try TestFixtures.scanner() }, inspector: inspector, defaults: defaults)
+        let model = AppModel(virtualScanner: { try TestFixtures.scanner() }, inspector: inspector, defaults: defaults, renderEngine: nil)
         model.startPreview()
         await model.session.waitUntilIdle()
         model.viewSizeChanged(CGSize(width: 800, height: 600))

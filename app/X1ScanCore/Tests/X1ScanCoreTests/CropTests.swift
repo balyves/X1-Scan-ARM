@@ -239,7 +239,7 @@ struct RecipeCropTests {
 struct CropModelTests {
     private func model(_ defaults: UserDefaults) -> AppModel {
         let inspector = ScannerInspector { FakeConnection(responses: [:], openError: TransportError.deviceBusy) }
-        return AppModel(virtualScanner: { try TestFixtures.scanner() }, inspector: inspector, defaults: defaults)
+        return AppModel(virtualScanner: { try TestFixtures.scanner() }, inspector: inspector, defaults: defaults, renderEngine: nil)
     }
 
     @Test func cropAPIOnAPreview() async throws {
@@ -376,7 +376,7 @@ struct CropFollowsOrientationModelTests {
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let inspector = ScannerInspector { FakeConnection(responses: [:], openError: TransportError.deviceBusy) }
-        let model = AppModel(virtualScanner: { try TestFixtures.scanner() }, inspector: inspector, defaults: defaults)
+        let model = AppModel(virtualScanner: { try TestFixtures.scanner() }, inspector: inspector, defaults: defaults, renderEngine: nil)
         model.startPreview()
         await model.session.waitUntilIdle()
         model.refreshImage()
@@ -411,7 +411,7 @@ struct CropFollowsOrientationModelTests {
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let inspector = ScannerInspector { FakeConnection(responses: [:], openError: TransportError.deviceBusy) }
-        let model = AppModel(virtualScanner: { try TestFixtures.scanner() }, inspector: inspector, defaults: defaults)
+        let model = AppModel(virtualScanner: { try TestFixtures.scanner() }, inspector: inspector, defaults: defaults, renderEngine: nil)
         model.startPreview()
         await model.session.waitUntilIdle()
         model.refreshImage()
@@ -539,7 +539,7 @@ struct CropResizeTests {
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let inspector = ScannerInspector { FakeConnection(responses: [:], openError: TransportError.deviceBusy) }
-        let model = AppModel(virtualScanner: { try TestFixtures.scanner() }, inspector: inspector, defaults: defaults)
+        let model = AppModel(virtualScanner: { try TestFixtures.scanner() }, inspector: inspector, defaults: defaults, renderEngine: nil)
         model.startPreview()
         await model.session.waitUntilIdle()
         model.refreshImage()
@@ -587,7 +587,7 @@ struct CropModeTests {
         let suite = "X1ScanCoreTests-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         let inspector = ScannerInspector { FakeConnection(responses: [:], openError: TransportError.deviceBusy) }
-        return (AppModel(virtualScanner: { try TestFixtures.scanner() }, inspector: inspector, defaults: defaults),
+        return (AppModel(virtualScanner: { try TestFixtures.scanner() }, inspector: inspector, defaults: defaults, renderEngine: nil),
                 defaults, suite)
     }
 
@@ -684,7 +684,7 @@ struct CropModeTests {
         let gate = PreviewGate()
         let inspector = ScannerInspector { FakeConnection(responses: [:], openError: TransportError.deviceBusy) }
         let model = AppModel(virtualScanner: { try TestFixtures.scanner(pausedAt: 60, gate: gate) },
-                             inspector: inspector, defaults: defaults)
+                             inspector: inspector, defaults: defaults, renderEngine: nil)
         model.tools.selected = .crop
         model.setCropAngle(2)
         let before = model.recipe

@@ -92,7 +92,7 @@ final class RealPreviewTests {
                                                         positionShift: positionShift)
             box.set(connection)
             return connection
-        }, captureFolder: folder)
+        }, captureFolder: folder, renderEngine: nil)
         self.box = box
         return model
     }

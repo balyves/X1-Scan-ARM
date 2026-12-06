@@ -301,11 +301,11 @@ struct HolderTests {
                       forKey: "ScanSettings")
             let model = AppModel(virtualScanner: { throw TimeoutError() }, inspector: ScannerInspector {
                 FakeConnection(responses: [:], openError: TransportError.deviceBusy)
-            }, defaults: store)
+            }, defaults: store, renderEngine: nil)
             #expect(model.selectedHolder?.format == "My glass carrier" && model.selectedHolder?.isCustom == true)
             let again = AppModel(virtualScanner: { throw TimeoutError() }, inspector: ScannerInspector {
                 FakeConnection(responses: [:], openError: TransportError.deviceBusy)
-            }, defaults: store)
+            }, defaults: store, renderEngine: nil)
             #expect(again.holders.custom.count == 1, "converted once")
             again.scanSettings.holderID = "50200403"
             #expect(again.selectedHolder == nil, "not owned: shown as not specified")

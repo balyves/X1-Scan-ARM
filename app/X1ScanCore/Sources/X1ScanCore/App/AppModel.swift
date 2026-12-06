@@ -910,6 +910,12 @@ public final class AppModel {
     private var previewLog: CaptureLog?
     /// The log of the last real preview missed writes (disk full…).
     public var lastPreviewLogIsIncomplete: Bool { previewLog?.isIncomplete ?? false }
+    /// The GPU the display, the before and the measures of the rendering use
+    /// (the shared one; nil: the CPU reference). The tests of the model pass
+    /// nil (2026-12-06: the CI's virtual GPU queued every test's conversions);
+    /// the exports always use the shared one.
+    @ObservationIgnored let renderEngine: RenderEngine?
+
     /// The session shows a preview on the real X1 (until the source changes).
     public private(set) var realPreviewActive = false
     /// The last preview started was on the real X1. Kept when the source
@@ -924,8 +930,10 @@ public final class AppModel {
                 },
                 captureFolder: URL = FileManager.default.homeDirectoryForCurrentUser.appending(path: "X1-captures"),
                 presence: @escaping @Sendable () -> Bool = { ScannerPresence.isScannerPresent },
-                installation: @escaping @Sendable () -> InstallationSnapshot = { InstallationRegistry.snapshot() }) {
+                installation: @escaping @Sendable () -> InstallationSnapshot = { InstallationRegistry.snapshot() },
+                renderEngine: RenderEngine? = RenderEngine.shared) {
         self.defaults = defaults
+        self.renderEngine = renderEngine
         self.presence = presence
         self.installation = installation
         self.inspector = inspector
@@ -2262,13 +2270,14 @@ public final class AppModel {
             }
         }
         beforeTask = Task {
+            let engine = renderEngine
             let made = await Task.detached(priority: .userInitiated) { () -> (SendableImage?, Double, Double) in
                 guard let conversion else { return (DisplayImage.make(from: image).map(SendableImage.init), 1, 1) }
                 let full = image.exportImage
                 let parameters = cached ?? ConversionAnalysis.parameters(for: full, settings: conversion, frame: frame)
                 let levels = pyramid ?? ImagePyramid(full)
                 let reduced = levels.levels[levels.levelIndex(forScale: scale)]
-                let base = Conversion.render(reduced, parameters: parameters.developed(.neutral, color: .neutral))
+                let base = Conversion.render(reduced, parameters: parameters.developed(.neutral, color: .neutral), engine: engine)
                 return (DisplayImage.make(from: base).map(SendableImage.init),
                         Double(full.width) / Double(reduced.width), Double(full.height) / Double(reduced.height))
             }.value
@@ -2565,6 +2574,7 @@ public final class AppModel {
             // Moves of a frame or of the zoom come in bursts: only where they rest is rendered.
             if conversion != nil, cached == nil || pyramid == nil { try? await Task.sleep(for: .milliseconds(30)) }
             guard !Task.isCancelled else { return }
+            let engine = renderEngine
             let rendered = await Task.detached(priority: .userInitiated) { () -> DisplayRender in
                 guard let conversion else {
                     return DisplayRender(image: DisplayImage.make(from: image).map(SendableImage.init),
@@ -2575,7 +2585,7 @@ public final class AppModel {
                 let levels = pyramid ?? ImagePyramid(full)
                 let index = levels.levelIndex(forScale: scale)
                 let level = levels.levels[index]
-                let converted = Conversion.render(level, parameters: parameters.developed(tones, color: color))
+                let converted = Conversion.render(level, parameters: parameters.developed(tones, color: color), engine: engine)
                 let factor = (Double(full.width) / Double(level.width), Double(full.height) / Double(level.height))
                 return DisplayRender(image: DisplayImage.make(from: converted).map(SendableImage.init), factor: factor,
                                      pyramid: levels, parameters: parameters, level: index)
@@ -2647,9 +2657,10 @@ public final class AppModel {
         let key = RenderMeasuresKey(revision: revision, region: region, parameters: parameters)
         if key == renderMeasuredKey { return }
         let cached = renderSampleCache.flatMap { $0.revision == revision && $0.region == region ? $0.sample : nil }
+        let engine = renderEngine
         let result = await Task.detached(priority: .userInitiated) {
             let sample = cached ?? RenderSample.extract(image.corrected, width: image.width, region: region)
-            let measured = RenderMeasures.measure(sample: sample, parameters: parameters)
+            let measured = RenderMeasures.measure(sample: sample, parameters: parameters, engine: engine)
             return (sample, measured.histogram, measured.clipping)
         }.value
         guard revision == imageRevision, region == histogramRegion else {

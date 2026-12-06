@@ -79,7 +79,7 @@ struct DevelopUndoTests {
         let suite = "X1ScanCoreTests-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         let inspector = ScannerInspector { FakeConnection(responses: [:], openError: TransportError.deviceBusy) }
-        return (AppModel(virtualScanner: { try TestFixtures.scanner() }, inspector: inspector, defaults: defaults),
+        return (AppModel(virtualScanner: { try TestFixtures.scanner() }, inspector: inspector, defaults: defaults, renderEngine: nil),
                 defaults, suite)
     }
 

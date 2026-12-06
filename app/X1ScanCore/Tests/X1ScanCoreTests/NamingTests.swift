@@ -87,7 +87,7 @@ final class BatchFolderTests {
         let scanner = try TestFixtures.scanner()
         let model = AppModel(virtualScanner: { scanner }, inspector: ScannerInspector {
             FakeConnection(responses: [:], openError: TransportError.deviceBusy)
-        }, defaults: UserDefaults(suiteName: suite)!)
+        }, defaults: UserDefaults(suiteName: suite)!, renderEngine: nil)
         model.exportSettings = ExportSettings(folder: folder, nameTemplate: "Scan-{ppi}-{n}")
         model.locksMasters = false
         return model

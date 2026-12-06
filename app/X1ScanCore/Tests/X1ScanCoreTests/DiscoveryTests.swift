@@ -50,7 +50,7 @@ final class DiscoveryTests {
         }, installation: {
             // Invented: never this Mac's registry in tests.
             InstallationSnapshot(system: .init(major: 26, minor: 1, patch: 0), controllers: spy.controllers, scannerDescription: nil)
-        })
+        }, renderEngine: nil)
         if let folder { model.exportSettings.folder = folder }
         return model
     }
@@ -106,7 +106,7 @@ final class DiscoveryTests {
             spy.hit("presence")
             gate?.wait()
             return spy.present
-        })
+        }, renderEngine: nil)
         model.exportSettings = ExportSettings(folder: try temporaryDirectory(), nameTemplate: "Scan-{n}")
         return model
     }

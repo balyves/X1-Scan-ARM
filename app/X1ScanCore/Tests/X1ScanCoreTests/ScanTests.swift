@@ -39,7 +39,7 @@ final class ScanTests {
                 return connection
             }
             return GuardedSimulatedConnection(sequence: sequence, scanner: scanner)
-        }, captureFolder: captures)
+        }, captureFolder: captures, renderEngine: nil)
         model.exportSettings = ExportSettings(folder: export, nameTemplate: "Scan-{n}")
         model.locksMasters = false  // the temporary folders are removed (MasterTests checks the lock)
         return model

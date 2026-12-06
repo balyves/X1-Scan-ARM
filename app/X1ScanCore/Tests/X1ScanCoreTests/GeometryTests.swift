@@ -254,12 +254,12 @@ struct GridModelTests {
     @Test func gridIsSavedAndRestored() throws {
         try withTemporaryDefaults { defaults in
             let inspector = ScannerInspector { FakeConnection(responses: [:], openError: TransportError.deviceBusy) }
-            let model = AppModel(virtualScanner: { try TestFixtures.scanner() }, inspector: inspector, defaults: defaults)
+            let model = AppModel(virtualScanner: { try TestFixtures.scanner() }, inspector: inspector, defaults: defaults, renderEngine: nil)
             model.showGrid(.centre)
             model.toggleGrid()
             #expect(!model.grid.isVisible && model.grid.kind == .centre)
             model.toggleGrid()
-            let reloaded = AppModel(virtualScanner: { try TestFixtures.scanner() }, inspector: inspector, defaults: defaults)
+            let reloaded = AppModel(virtualScanner: { try TestFixtures.scanner() }, inspector: inspector, defaults: defaults, renderEngine: nil)
             #expect(reloaded.grid.isVisible && reloaded.grid.kind == .centre)
         }
     }
@@ -352,7 +352,7 @@ struct SquarePixelExportTests {
         let gate = PreviewGate()
         let inspector = ScannerInspector { FakeConnection(responses: [:], openError: TransportError.deviceBusy) }
         let model = AppModel(virtualScanner: { try TestFixtures.scanner(pausedAt: afterImage, gate: gate) },
-                             inspector: inspector, defaults: defaults)
+                             inspector: inspector, defaults: defaults, renderEngine: nil)
         model.exportSettings = ExportSettings(folder: folder, nameTemplate: "X1-{n}")
         model.startPreview()
         await gate.waitUntilPaused()
@@ -380,7 +380,7 @@ struct SquarePixelExportTests {
         let folder = try temporaryDirectory()
         defer { try? FileManager.default.removeItem(at: folder) }
         let inspector = ScannerInspector { FakeConnection(responses: [:], openError: TransportError.deviceBusy) }
-        let model = AppModel(virtualScanner: { try TestFixtures.scanner() }, inspector: inspector, defaults: defaults)
+        let model = AppModel(virtualScanner: { try TestFixtures.scanner() }, inspector: inspector, defaults: defaults, renderEngine: nil)
         model.exportSettings = ExportSettings(folder: folder, nameTemplate: "X1-{n}")
         model.startPreview()
         await model.session.waitUntilIdle()

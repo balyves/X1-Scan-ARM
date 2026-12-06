@@ -66,7 +66,7 @@ struct CompareModelTests {
         defer { defaults.removePersistentDomain(forName: suite) }
         let model = AppModel(virtualScanner: { try TestFixtures.scanner() },
                              inspector: ScannerInspector { FakeConnection(responses: [:], openError: TransportError.deviceBusy) },
-                             defaults: defaults)
+                             defaults: defaults, renderEngine: nil)
         // A negative's before is its base conversion by default (user's tests of 2026-12-05).
         #expect(model.beforeSource == .baseConversion && model.compareMode == .simple)
         model.viewSizeChanged(CGSize(width: 800, height: 600))
@@ -104,3 +104,19 @@ struct CompareModelTests {
         #expect(!model.baseConversionAvailable && model.beforeShown == .original)
     }
 }
+
+/// The app's model renders on the shared GPU by default; only the tests pass nil.
+@MainActor
+struct RenderEngineDefaultTests {
+    @Test(.enabled(if: RenderEngine.shared != nil, "no Metal device"))
+    func theAppRendersOnTheSharedEngine() throws {
+        let suite = "X1ScanCoreTests-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let model = AppModel(virtualScanner: { try TestFixtures.scanner() },
+                             inspector: ScannerInspector { FakeConnection(responses: [:], openError: TransportError.deviceBusy) },
+                             defaults: defaults)
+        #expect(model.renderEngine === RenderEngine.shared)
+    }
+}
+
