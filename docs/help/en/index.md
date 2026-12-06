@@ -84,6 +84,7 @@ This help describes the application as it is today.
 - [Film](prepare.md#film)
 - [FlexColor archive (re-opening)](flexcolor.md)
 - [FlexColor levels](flexcolor.md#levels)
+- [FlexColor presets](flexcolor.md#presets)
 - [Format](output.md#format)
 - [Framing](prepare.md#framing)
 - [Frozen points](information.md#measures)

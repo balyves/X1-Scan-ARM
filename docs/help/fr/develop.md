@@ -11,6 +11,7 @@ L’onglet Développer (⌥⌘2) transforme l’image affichée en positif, puis
 - Base : la base vierge du film, retirée. Mesurée à la [pipette de base](tool-base-pipette.md) (I) sur le bord vierge : la ligne affiche « Mesurée ». En attendant, elle est estimée sur la partie la plus claire du film, le bord vierge quand il est dans l’image ; la lumière qui passe à côté du film, les perforations et les fentes du porte-film sont écartées quand elles approchent la saturation : la ligne affiche « Estimée ». Suivent les densités R, V, B de la base.
 - Profil : « Neutre (sans profil) ». Pas encore de profil du scanner ni d’interprétation de film : les valeurs du scanner sont converties telles quelles. Le profil du scanner viendra dans une version ultérieure.
 - FlexColor : présente quand des réglages FlexColor ont été repris d’un 3F. La case Niveaux, les points Noir/Blanc et Gris de chaque canal, et la liste des réglages non repris. Voir [Reprendre une archive FlexColor](flexcolor.md#levels).
+- Préréglage : un préréglage de film FlexColor importé (Fichier › Importer des préréglages FlexColor…), par marque puis par film ; Aucun rend les réglages d’avant. Points : les points noir et blanc d’un film qui a plusieurs préréglages, avec ‹ ›. Voir [Préréglages de films](flexcolor.md#presets).
 - Annuler la conversion réaffiche l’image telle que numérisée, un négatif en négatif. Le film et la base restent dans la recette : Appliquer la conversion ramène le positif.
 
 ## Points noir et blanc (Auto) {#levels}

@@ -1602,7 +1602,8 @@ public final class AppModel {
         if exportNeedsSavedScan { return .failure(.noImage) }
         // The master's own metadata (holder, owner as they were at the scan), or
         // for a preview those frozen when it completed.
-        let info = openedImage.map(openedInfo) ?? scanMasterInfo ?? previewDeviceInfo ?? scanInfo(date: scanSavedAt ?? date)
+        var info = openedImage.map(openedInfo) ?? scanMasterInfo ?? previewDeviceInfo ?? scanInfo(date: scanSavedAt ?? date)
+        info.filmStock = recipe.flexColor?.filmStock  // a FlexColor preset's film (lot 4, step C)
         let conversion = conversionParameters()
         // A DNG holds the positive when the conversion is active, unless Output asks for the negative (lot 3a).
         let dngConversion: ConversionParameters = settings.dngContent == .negative ? .off : conversion
@@ -1632,7 +1633,7 @@ public final class AppModel {
                 }
                 // The scan's device fields (make, model, holder, owner), as in the master.
                 let xmp = XMPPacket.export(software: software, date: date, template: template,
-                                           device: info)  // a 3F: X1 Scan and the Flextight X1 only (user's decision of 2026-11-29)
+                                           device: info, filmStock: info.filmStock)  // a 3F: X1 Scan and the Flextight X1 only (user's decision of 2026-11-29)
                 return try ExportService.exportFile(image, settings: settings, date: date, resolution: resolution,
                                                     recipe: recipe, applyRecipe: true, pixelAspectRatio: aspect,
                                                     versionOf: master, sample: sample, context: context,
@@ -2389,6 +2390,13 @@ public final class AppModel {
     public internal(set) var pendingFlexColorReprise: FlexColorReprise?
     /// Edit › Undo's name for taking FlexColor's settings, set by the window (localised).
     @ObservationIgnored public var flexColorRepriseActionName: String?
+    /// The FlexColor presets imported (lot 4, step C), read by
+    /// `reloadFlexColorPresets()` from `flexColorPresetsFolder`.
+    public internal(set) var flexColorPresets = FlexColorPresetLibrary()
+    /// Where imported presets are copied (Application Support; a test's own folder).
+    @ObservationIgnored public var flexColorPresetsFolder = FlexColorPresetLibrary.defaultFolder
+    /// Edit › Undo's name for a preset chosen, set by the window (localised).
+    @ObservationIgnored public var flexColorPresetActionName: String?
 
     /// The click of the grey pipette: Develop › Colour's global points set so
     /// that the 5 × 5 area at `pixel` prints grey, the ranges and the

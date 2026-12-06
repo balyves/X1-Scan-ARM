@@ -38,6 +38,15 @@ Ces réglages n’ont pas d’équivalent dans X1 Scan. Ils sont listés sous le
 - Pour revenir à l’image sans aucun réglage : Réinitialiser dans Cadrage, Tons et Couleur, et dans la ligne FlexColor ; ou annuler la reprise juste après l’ouverture.
 - On ne peut pas encore modifier les niveaux un par un : un éditeur viendra plus tard.
 
+## Préréglages de films {#presets}
+
+- Fichier › Importer des préréglages FlexColor… copie les préréglages de films de FlexColor (fichiers .xml, ou dossiers entiers) dans X1 Scan (dans votre Bibliothèque, Application Support › X1 Scan › Presets). Les fichiers choisis ne sont pas modifiés. Les préréglages d’un seul outil (netteté, courbes…) sont laissés de côté ; le compte rendu dit combien ont été copiés.
+- Développer › Conversion › Préréglage : un menu par marque (le dossier d’où viennent les préréglages), puis par film. En choisir un règle le type de film, les [niveaux FlexColor](#levels), les Tons moyens et la Saturation ; son cadrage et sa rotation sont ignorés. Édition › Annuler (⌘Z) le retire.
+- Aucun rend les réglages d’avant le premier préréglage ; les changements faits depuis aux autres réglages restent.
+- Un film qui a plusieurs préréglages ne différant que par leurs points noir et blanc (un nom terminé par « 06-231 », le point noir puis le point blanc) : la ligne Points (noir, puis blanc) propose les paires importées, et ‹ › les parcourent dans l’ordre.
+- Le nom du film est écrit dans le XMP des fichiers exportés, dans un champ propre à X1 Scan (x1scan:FilmStock), en attendant des champs argentiques complets. Lightroom n’affiche pas ce champ ; ExifTool, si.
+- Ce qu’un préréglage contient et que X1 Scan ne reproduit pas (une correction CC, une courbe) est listé sous les niveaux, comme pour un 3F.
+
 ## Différences avec FlexColor {#differences}
 
 - FlexColor appliquait aussi un profil d’entrée et, pour les négatifs couleur, une courbe de film. X1 Scan ne les reproduit pas : un négatif couleur peut différer davantage qu’un positif ou un noir et blanc.

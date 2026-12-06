@@ -81,6 +81,8 @@ enum MainMenu {
         let menu = NSMenu(title: String(localized: "File", comment: "Menu"))
         // Lot 3a: a master DNG or a FlexColor 3F, read only.
         menu.addItem(item(Strings.openImageMenuItem, #selector(MainWindowController.openImage(_:)), shortcut: .openImage))
+        // Lot 4, step C: FlexColor film presets, copied into Application Support.
+        menu.addItem(item(Strings.flexColorPresetImport, #selector(MainWindowController.importFlexColorPresets(_:))))
         menu.addItem(.separator())
         menu.addItem(item(String(localized: "Export…", comment: "Menu item"),
                           #selector(MainWindowController.exportImage(_:)), shortcut: .export))

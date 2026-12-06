@@ -11,6 +11,7 @@ The Develop tab (⌥⌘2) turns the image shown into a positive, then sets its [
 - Base: the clear film base removed. Measured with the [base pipette](tool-base-pipette.md) (I) on the clear edge: the row shows “Measured”. Until then it is estimated from the brightest part of the film, the clear edge when it is in the image; light passing beside the film, perforations and the holder’s slits are left out when they come close to saturation: the row shows “Estimated”. Then come the base’s densities R, G, B.
 - Profile: “Neutral (no profile)”. No scanner profile and no film interpretation yet: the scanner’s values are converted as they are. The scanner profile comes in a later version.
 - FlexColor: shown when FlexColor settings were taken from a 3F. The Levels checkbox, the Black/White and Grey points of each channel, and the list of settings not taken. See [Re-opening a FlexColor archive](flexcolor.md#levels).
+- Preset: a FlexColor film preset imported (File › Import FlexColor Presets…), by brand then film; None gives back the settings from before. Points: the black and white points of a film that has several presets, with ‹ ›. See [Film presets](flexcolor.md#presets).
 - Undo Conversion shows the image as scanned again, a negative as a negative. The film and the base stay in the recipe: Apply Conversion brings the positive back.
 
 ## Black and white points (Auto) {#levels}

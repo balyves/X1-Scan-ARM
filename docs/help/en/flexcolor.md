@@ -38,6 +38,15 @@ These settings have no equivalent in X1 Scan. They are listed under the levels, 
 - To go back to the image without any setting: Reset in Framing, Tones and Colour, and in the FlexColor row; or undo the reprise right after opening.
 - The levels cannot be edited one by one yet: an editor will come later.
 
+## Film presets {#presets}
+
+- File › Import FlexColor Presets… copies FlexColor’s film presets (.xml files, or whole folders) into X1 Scan (in your Library, Application Support › X1 Scan › Presets). The files chosen are not changed. Presets of a single tool (sharpness, curves…) are left out; the report says how many were copied.
+- Develop › Conversion › Preset: a menu by brand (the folder the presets came from), then film. Choosing one sets the film type, the [FlexColor levels](#levels), Midtones and Saturation from it; its crop and rotation are ignored. Edit › Undo (⌘Z) takes it back.
+- None gives back the settings from before the first preset; changes made since to other settings stay.
+- A film with several presets that differ only by their black and white points (a name ending in “06-231”, the black then the white point): the Points row (black, then white) offers the pairs imported, and ‹ › go through them in order.
+- The film’s name is written in the exported files’ XMP, in X1 Scan’s own field (x1scan:FilmStock), waiting for complete film fields. Lightroom does not show this field; ExifTool does.
+- What a preset holds and X1 Scan does not reproduce (a CC correction, a curve) is listed under the levels, as for a 3F.
+
 ## Differences with FlexColor {#differences}
 
 - FlexColor also applied an input profile and, for colour negatives, a film curve. X1 Scan does not reproduce them: a colour negative may differ more than a positive or a black and white one.

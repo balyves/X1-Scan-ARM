@@ -60,6 +60,9 @@ public struct MasterInfo: Sendable, Hashable {
     /// 2026-11-26); nil or empty: nothing written.
     public var creator: String?
     public var rights: String?
+    /// The film stock of an export (a FlexColor preset's film, lot 4, step
+    /// C): x1scan:FilmStock; nil for a master.
+    public var filmStock: String?
 
     public init(source: Source, resolution: Int, appVersion: String, date: Date, sample: Bool = false) {
         self.source = source
@@ -179,6 +182,7 @@ public enum XMPPacket {
         add("FocusPosition", info.focusPosition.map(String.init))
         add("AppVersion", info.appVersion)
         if info.sample { add("Sample", "True") }
+        add("FilmStock", info.filmStock)
 
         if let develop {
             properties.append("   <tiff:Orientation>\(develop.orientation)</tiff:Orientation>")

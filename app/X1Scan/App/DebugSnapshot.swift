@@ -29,6 +29,9 @@ import X1ScanCore
 ///                                with the panel layout, as -X1ScanTab)
 ///   -X1ScanTab <tab>             show a panel tab: prepare, develop, output (lot 1b, 3a; Scan in Prepare since 2026-12-02)
 ///   -X1ScanOpen <path>           open a master DNG or a 3F first, read only (lot 3a)
+///   -X1ScanPresetsFolder <path>  read the FlexColor presets of this folder instead of
+///                                Application Support (lot 4, step C; with -X1ScanOpen)
+///   -X1ScanPreset <id>           then choose this preset, e.g. 'BRAND/Film 06-231.xml'
 ///   -X1ScanFilm <type>           then convert it: positive, colorNegative, blackAndWhiteNegative (lot 3a);
 ///                                without -X1ScanOpen, the preview once received
 ///   -X1ScanTones <plist>         then these tones, e.g. '{rendering=standard;exposure=0.3;}' (lot 3b)
@@ -196,6 +199,18 @@ enum DebugSnapshot {
                     FileHandle.standardError.write(Data("X1ScanOpen: \(error)\n".utf8))
                 }
                 if let film = arguments.string(forKey: "X1ScanFilm").flatMap(FilmType.init(rawValue:)) { model.setFilmType(film) }
+                // Lot 4, step C: presets from a folder of the test's own, then one chosen.
+                if let folder = arguments.string(forKey: "X1ScanPresetsFolder") {
+                    model.flexColorPresetsFolder = URL(filePath: folder, directoryHint: .isDirectory)
+                    model.reloadFlexColorPresets()
+                }
+                if let id = arguments.string(forKey: "X1ScanPreset") {
+                    if let preset = model.flexColorPresets.preset(id: id) {
+                        model.chooseFlexColorPreset(preset)
+                    } else {
+                        FileHandle.standardError.write(Data("X1ScanPreset: \(id) not found\n".utf8))
+                    }
+                }
             }
             try? await Task.sleep(for: .seconds(arguments.bool(forKey: "X1ScanAutoPreview") ? 7 : 2))
             if arguments.string(forKey: "X1ScanOpen") == nil,

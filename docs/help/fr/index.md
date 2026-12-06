@@ -108,6 +108,7 @@ Cette aide décrit l’application telle qu’elle est aujourd’hui.
 - [Points figés](information.md#measures)
 - [Points noir et blanc (Auto)](develop.md#levels)
 - [Porte-film](prepare.md#holder)
+- [Préréglages FlexColor](flexcolor.md#presets)
 - [Proportions](prepare.md#proportions)
 - [Propriétaire du scanner](master.md#master)
 - [Raccourcis clavier](shortcuts.md)

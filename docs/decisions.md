@@ -2874,3 +2874,21 @@ rewritten, no .fff ever written.
   used). The master's black and white (the envelope of the channels) are
   kept but not applied; the master grey goes to Midtones.
 
+- **Step C, as built** (2026-12-06): File › Import FlexColor Presets…
+  takes .xml files or folders; a file whose root holds one
+  `ImageSetting` with black and white points is a film preset and is
+  copied as it is into `~/Library/Application Support/X1 Scan/Presets/<folder
+  it came from>/` (FlexColor sorts its film presets by brand); tool
+  presets and other files are left, and counted. Develop › Conversion ›
+  Preset: brand › film, None, and Import at the end. Presets whose names
+  end in "<black>-<white>" (two to three digits each) are one film with a
+  grid: Points (black, then white) offers the pairs that exist, ‹ › go through them
+  round the film. A preset sets the film type, FlexColor's levels,
+  Midtones (master grey) and Saturation, as a 3F's settings are taken; its
+  geometry is ignored; the metadata taken from a 3F stay. The recipe keeps
+  the preset (`Recipe.flexColorPreset`, still version 5, never pushed
+  before) with the values it replaced: None gives them back and keeps the
+  changes made since to anything else. The film's name (the preset's name
+  without its grid point) is written as `x1scan:FilmStock` in the XMP of
+  TIFF and DNG exports; an export with only that field is still an
+  export's packet, not a master's (`x1scan:Source` marks those).

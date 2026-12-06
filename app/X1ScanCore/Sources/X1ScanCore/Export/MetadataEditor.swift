@@ -269,10 +269,16 @@ extension XMPPacket {
     /// holder as the lens, the scanner's owner; user's tests of 2026-11-28),
     /// and the template's fields. Always written, so that its metadata can be
     /// edited later inside the file (`MetadataEditor`). Never X1 Scan's own
-    /// scan fields: a packet with them is a master's (`isMasterPacket`).
+    /// scan fields: a packet with them is a master's (`isMasterPacket`);
+    /// `filmStock` only (x1scan:FilmStock, lot 4).
     public static func export(software: String, date: Date, template: MetadataTemplate?,
-                              device: MasterInfo? = nil) -> Data {
+                              device: MasterInfo? = nil, filmStock: String? = nil) -> Data {
         var attributes = "    xmp:CreatorTool=\"\(escaped(software))\"\n    xmp:CreateDate=\"\(isoDate(date, .current))\"\n"
+        // The film stock (lot 4, step C) in X1 Scan's namespace; never x1scan:Source,
+        // which marks a master's packet (`isMasterPacket`).
+        if let stock = filmStock?.trimmingCharacters(in: .whitespacesAndNewlines), !stock.isEmpty {
+            attributes += "    xmlns:x1scan=\"\(namespace)\"\n    x1scan:FilmStock=\"\(escaped(stock))\"\n"
+        }
         if let device {
             attributes += deviceNamespaces.map { "    xmlns:\($0.prefix)=\"\($0.uri)\"\n" }.joined()
             for (name, value) in deviceFields(device) { attributes += "    \(name)=\"\(escaped(value))\"\n" }

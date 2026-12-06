@@ -1700,3 +1700,17 @@ Adobe RGB (1998) embedded, no sharpening:
 - Fixed: no levels taken (nor announced) without a known film type; the
   question asked again for a 3F opened while it was shown; a typed
   closure for the CI; `.gitignore` covers `Standard Negative` folders.
+
+## 2026-12-06: lot 4, step C, FlexColor film presets
+
+- File › Import FlexColor Presets… copies film presets (a root with one
+  `ImageSetting` and black and white points) into Application Support,
+  by the folder they came from; Develop › Conversion › Preset chooses
+  them by brand and film, with a black × white grid (the Points row) and ‹ › for a film
+  whose presets differ by their points only (docs/decisions.md, "Lot 4:
+  FlexColor heritage", step C). One Undo step per choice; None gives
+  back the values from before the first preset.
+- The film's name goes into exports as `x1scan:FilmStock` (TIFF and DNG).
+- Checked with synthetic presets and a synthetic 3F (debug snapshots,
+  English light and French dark); the user's collection was not read by
+  the app nor copied.

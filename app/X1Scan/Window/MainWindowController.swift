@@ -38,6 +38,8 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         model.undoManager = window.undoManager  // Reset of the Framing section, undone by ⌘Z
         model.greyPipetteActionName = Strings.greyPipetteAction
         model.flexColorRepriseActionName = Strings.flexColorRepriseAction
+        model.flexColorPresetActionName = Strings.flexColorPresetAction
+        model.reloadFlexColorPresets()
         observers.append(Observing { [weak self] in self?.modelChanged() })
         // A 3F opened with FlexColor settings, Settings › Develop on Ask (lot 4): the question.
         observers.append(Observing { [weak self] in
@@ -387,6 +389,31 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
             if case .failure(let error) = await model.openImage(at: url) {
                 showIssue(UserIssue(.fileUnreadable, context: Strings.openFailed,
                                     details: "\(url.lastPathComponent): \(error)"))
+            }
+        }
+    }
+
+    /// File › Import FlexColor Presets… (lot 4, step C): .xml files or
+    /// folders; the film presets are copied into Application Support, then
+    /// what was done is reported.
+    @objc func importFlexColorPresets(_ sender: Any?) {
+        guard let window else { return }
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.xml]
+        panel.allowsMultipleSelection = true
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = true
+        panel.message = Strings.flexColorImportMessage
+        panel.beginSheetModal(for: window) { [weak self] response in
+            guard response == .OK else { return }
+            let urls = panel.urls
+            MainActor.assumeIsolated {
+                guard let self, let window = self.window else { return }
+                let report = self.model.importFlexColorPresets(from: urls)
+                let alert = NSAlert()
+                alert.messageText = Strings.flexColorImportTitle
+                alert.informativeText = Strings.flexColorImportReport(report)
+                alert.beginSheetModal(for: window)
             }
         }
     }

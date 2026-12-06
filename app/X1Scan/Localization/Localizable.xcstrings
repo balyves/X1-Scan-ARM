@@ -13638,13 +13638,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "FlexColor’s points of red, green and blue, as it shows them (0–255)."
+            "value": "FlexColor’s points of red, green and blue, on its scale of 0–255."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Points de FlexColor pour le rouge, le vert et le bleu, comme il les affiche (0–255)."
+            "value": "Points de FlexColor pour le rouge, le vert et le bleu, sur son échelle de 0 à 255."
           }
         }
       }
@@ -14401,6 +14401,402 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les niveaux FlexColor fixent le noir et le blanc ; désactivez-les dans Développer › Conversion pour utiliser Auto."
+          }
+        }
+      }
+    },
+    "flexcolor.preset": {
+      "comment": "Develop › Conversion label: the FlexColor film preset applied",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preset"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Préréglage"
+          }
+        }
+      }
+    },
+    "flexcolor.preset.help": {
+      "comment": "Tooltip of the FlexColor preset menu, Develop › Conversion",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A FlexColor film preset, by brand: its film type, levels, midtones and saturation replace the current ones. None gives back the settings from before."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un préréglage de film FlexColor, par marque : son type de film, ses niveaux, ses tons moyens et sa saturation remplacent ceux en cours. Aucun rend les réglages d’avant."
+          }
+        }
+      }
+    },
+    "flexcolor.preset.none": {
+      "comment": "FlexColor preset menu, Develop › Conversion: no preset (the settings before it)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun"
+          }
+        }
+      }
+    },
+    "flexcolor.preset.noBrand": {
+      "comment": "FlexColor preset menu: submenu of the presets imported without a brand folder",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autres"
+          }
+        }
+      }
+    },
+    "flexcolor.preset.missing": {
+      "comment": "FlexColor preset menu title: the recipe's preset, not in this Mac's presets, e.g. “Film 100 (not imported)”",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (not imported)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (non importé)"
+          }
+        }
+      }
+    },
+    "flexcolor.preset.import": {
+      "comment": "Menu item (File menu, and the end of the FlexColor preset menu): copy FlexColor .xml presets into X1 Scan",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import FlexColor Presets…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importer des préréglages FlexColor…"
+          }
+        }
+      }
+    },
+    "flexcolor.preset.action": {
+      "comment": "Edit › Undo name: a FlexColor preset chosen, or None",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FlexColor Preset"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Préréglage FlexColor"
+          }
+        }
+      }
+    },
+    "flexcolor.grid": {
+      "comment": "Develop › Conversion label: the black and white points of a film's presets, as a grid (two menus, black then white)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Points"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Points"
+          }
+        }
+      }
+    },
+    "flexcolor.grid.help": {
+      "comment": "Tooltip of the Points row (black and white) of the FlexColor presets, Develop › Conversion",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The black and white points of this film’s presets (0–255), black then white; only the pairs imported are offered."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les points noir et blanc des préréglages de ce film (0–255), le noir puis le blanc ; seules les paires importées sont proposées."
+          }
+        }
+      }
+    },
+    "flexcolor.grid.black": {
+      "comment": "VoiceOver label of the black point menu of a film's presets",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Black point"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Point noir"
+          }
+        }
+      }
+    },
+    "flexcolor.grid.white": {
+      "comment": "VoiceOver label of the white point menu of a film's presets",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "White point"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Point blanc"
+          }
+        }
+      }
+    },
+    "flexcolor.grid.previous": {
+      "comment": "VoiceOver label of ‹ next to the black and white points",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previous Preset of the Film"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Préréglage précédent du film"
+          }
+        }
+      }
+    },
+    "flexcolor.grid.next": {
+      "comment": "VoiceOver label of › next to the black and white points",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next Preset of the Film"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Préréglage suivant du film"
+          }
+        }
+      }
+    },
+    "flexcolor.grid.previous.help": {
+      "comment": "Tooltip of ‹ next to the black and white points of a film's presets",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The film’s previous preset, by black then white point."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le préréglage précédent du film, par point noir puis point blanc."
+          }
+        }
+      }
+    },
+    "flexcolor.grid.next.help": {
+      "comment": "Tooltip of › next to the black and white points of a film's presets",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The film’s next preset, by black then white point."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le préréglage suivant du film, par point noir puis point blanc."
+          }
+        }
+      }
+    },
+    "flexcolor.import.message": {
+      "comment": "Open panel message of File › Import FlexColor Presets…",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose FlexColor presets (.xml) or their folders. The film presets are copied into X1 Scan; the files chosen are not changed."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez des préréglages FlexColor (.xml) ou leurs dossiers. Les préréglages de films sont copiés dans X1 Scan ; les fichiers choisis ne sont pas modifiés."
+          }
+        }
+      }
+    },
+    "flexcolor.import.title": {
+      "comment": "Alert title after File › Import FlexColor Presets…",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FlexColor Presets"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Préréglages FlexColor"
+          }
+        }
+      }
+    },
+    "flexcolor.import.copied": {
+      "comment": "Import report of FlexColor presets: number of presets copied, new or replaced",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copied: %lld."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiés : %lld."
+          }
+        }
+      }
+    },
+    "flexcolor.import.unchanged": {
+      "comment": "Import report of FlexColor presets: number already imported, identical",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Already there: %lld."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déjà là : %lld."
+          }
+        }
+      }
+    },
+    "flexcolor.import.ignored": {
+      "comment": "Import report of FlexColor presets: files that are not film presets (a tool's preset, another file)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skipped, not film presets: %lld."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignorés (pas des préréglages de films) : %lld."
+          }
+        }
+      }
+    },
+    "flexcolor.import.failed": {
+      "comment": "Import report of FlexColor presets: files that could not be read or copied (at most five names)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not be read: %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Illisibles : %@."
+          }
+        }
+      }
+    },
+    "flexcolor.import.where": {
+      "comment": "Import report of FlexColor presets: last line",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose them in Develop › Conversion › Preset."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez-les dans Développer › Conversion › Préréglage."
           }
         }
       }
