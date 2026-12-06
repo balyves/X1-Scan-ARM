@@ -80,6 +80,10 @@ extension Strings {
             let names = report.failed.count > 5 ? shown + ", … (\(report.failed.count))" : shown
             lines.append(String(localized: "flexcolor.import.failed", defaultValue: "Could not be read: \(names).", comment: "Import report of FlexColor presets: files that could not be read or copied (at most five names)"))
         }
+        if !report.clashing.isEmpty {
+            let names = report.clashing.prefix(5).joined(separator: ", ") + (report.clashing.count > 5 ? ", …" : "")
+            lines.append(String(localized: "flexcolor.import.clashing", defaultValue: "Not copied, same folder and name as another file chosen: \(names).", comment: "Import report of FlexColor presets: files whose folder and file names are those of another file of the same import (at most five, e.g. “Standard/RGB.xml”)"))
+        }
         if copied > 0 || !report.unchanged.isEmpty {
             lines.append(String(localized: "flexcolor.import.where", defaultValue: "Choose them in Develop › Conversion › Preset.", comment: "Import report of FlexColor presets: last line"))
         }

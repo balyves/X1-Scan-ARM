@@ -220,3 +220,7 @@ Symptom, probable cause, remedy. These entries concern the conversion and its se
 - Lighter or darker than in FlexColor: FlexColor’s contrast, brightness and lightness are not taken yet (“Not applied” in Develop › Conversion); set Tones by hand.
 - Different colours on a colour negative: FlexColor also applied a film curve and a CC correction, not taken ([Re-opening a FlexColor archive](flexcolor.md#differences)).
 - Range and Density have no effect: FlexColor’s levels are on; switch them off in Develop › Conversion.
+- The Preset menu is empty: no preset imported yet (File › Import FlexColor Presets…), or the files chosen were presets of a single tool (the import report says “Skipped”).
+- A preset seems to have no effect: its levels are close to the image’s own, or the FlexColor Levels checkbox is off. Its CC correction and curves are not applied (“Not applied” under the levels).
+- A preset’s name shows “(not imported)”: the recipe comes from another Mac; import the same presets here to choose its neighbours.
+- A file is missing after Export FlexColor Files…: it is listed in the report (“Not exported”) with the reason; a 3F that cannot be read opens neither with File › Open….

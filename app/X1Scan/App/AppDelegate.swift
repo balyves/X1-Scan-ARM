@@ -216,6 +216,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             model.stopFlexColorBatch()
             Task { @MainActor in
                 while model.flexColorBatch != nil { try? await Task.sleep(for: .milliseconds(200)) }
+                // Never quit around a run: its stop sequence first, as below.
+                if model.isBusy { await model.stopAndWait() }
                 NSApp.reply(toApplicationShouldTerminate: true)
             }
             return .terminateLater

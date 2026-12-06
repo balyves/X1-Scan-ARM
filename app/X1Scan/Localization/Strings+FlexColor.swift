@@ -33,7 +33,7 @@ extension Strings {
     static func flexColorPointsHelp(_ origin: String?) -> String {
         let base = String(localized: "flexcolor.points.help", defaultValue: "FlexColor’s points of red, green and blue, on its scale of 0–255.", comment: "Tooltip of the FlexColor Black/White and Grey rows, Develop › Conversion")
         guard let origin, !origin.isEmpty else { return base }
-        let from = String(localized: "flexcolor.points.help.origin", defaultValue: "From “\(origin)”.", comment: "End of the tooltip of the FlexColor rows: the version or preset the levels come from, e.g. “Kodak Gold 200”")
+        let from = String(localized: "flexcolor.points.help.origin", defaultValue: "From “\(origin)”.", comment: "End of the tooltip of the FlexColor rows: the version or preset the levels come from, e.g. “Film 200”")
         return base + " " + from
     }
     /// "7·68·138 / 238·173·224": the channels' blacks, then whites.

@@ -36,7 +36,7 @@ struct FlexColorPresetTests {
         let parsed = try #require(FlexColorPreset.gridName("Stock 100 06-231"))
         #expect(parsed.film == "Stock 100")
         #expect(parsed.point == FlexColorPreset.GridPoint(black: 6, white: 231))
-        #expect(FlexColorPreset.gridName("Super HG 1600") == nil)
+        #expect(FlexColorPreset.gridName("Stock XY 1600") == nil)
         #expect(FlexColorPreset.gridName("Film 231-06") == nil, "the white above the black")
         #expect(FlexColorPreset.gridName("Film 4-2560") == nil, "three digits at most")
         #expect(FlexColorPreset.gridName("06-231") == nil, "a film's name first")
@@ -80,6 +80,13 @@ struct FlexColorPresetTests {
         #expect(one.replaced == ["Other.xml"])
         let missing = FlexColorPresetLibrary.importPresets(from: [source.appending(path: "none")], into: library)
         #expect(missing.failed == ["none"])
+
+        // Two folders of the same name in one import: the second file of the same name is not copied over the first.
+        let twins = try OpenImageTests.folder()
+        try Self.write(Self.presetData(name: "Same", saturation: 3), to: twins.appending(path: "A/KIT/Same.xml"))
+        try Self.write(Self.presetData(name: "Same", saturation: 9), to: twins.appending(path: "B/KIT/Same.xml"))
+        let clash = FlexColorPresetLibrary.importPresets(from: [twins], into: try OpenImageTests.folder())
+        #expect(clash.added == ["Same.xml"] && clash.clashing == ["KIT/Same.xml"])
     }
 
     // MARK: Library
@@ -228,6 +235,21 @@ struct FlexColorPresetTests {
     }
 
     // MARK: Metadata
+
+    /// The film stock reaches a real export, which stays an export (not a protected master).
+    @Test func filmStockInATIFFExport() async throws {
+        let (model, _) = try await FlexColorRepriseTests.open(.never)
+        model.undoManager = nil
+        let (_, folder) = try Self.library([("LOCAL/Film 06-231.xml", (6, 231))])
+        model.flexColorPresetsFolder = folder
+        model.reloadFlexColorPresets()
+        model.chooseFlexColorPreset(try #require(model.flexColorPresets.presets.first))
+        model.exportSettings = ExportSettings(folder: try OpenImageTests.folder())
+        let url = try await model.export().get()
+        let packet = try #require(TIFFXMP.packet(in: Data(contentsOf: url)))
+        #expect(String(decoding: packet, as: UTF8.self).contains(#"x1scan:FilmStock="Film""#))
+        #expect(!MetadataEditor.isMasterPacket(packet))
+    }
 
     @Test func filmStockInTheExportsXMP() throws {
         let packet = XMPPacket.export(software: "X1 Scan test", date: Date(timeIntervalSince1970: 0), template: nil,

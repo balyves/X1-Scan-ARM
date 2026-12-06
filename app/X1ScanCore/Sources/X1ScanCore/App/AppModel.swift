@@ -1020,6 +1020,12 @@ public final class AppModel {
             state.previewBlock = .busy
             state.scanBlock = .busy
         }
+        // A batch of FlexColor files (lot 4, step D): no preview nor scan meanwhile
+        // (x1-reviewer, 2026-12-06: quitting must never leave a scan without its stop).
+        if flexColorBatch != nil {
+            state.previewBlock = .busy
+            state.scanBlock = .busy
+        }
         return state
     }
 

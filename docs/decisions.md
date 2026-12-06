@@ -2881,7 +2881,7 @@ rewritten, no .fff ever written.
   it came from>/` (FlexColor sorts its film presets by brand); tool
   presets and other files are left, and counted. Develop › Conversion ›
   Preset: brand › film, None, and Import at the end. Presets whose names
-  end in "<black>-<white>" (two to three digits each) are one film with a
+  end in "<black>-<white>" (one to three digits each) are one film with a
   grid: Points (black, then white) offers the pairs that exist, ‹ › go through them
   round the film. A preset sets the film type, FlexColor's levels,
   Midtones (master grey) and Saturation, as a 3F's settings are taken; its
@@ -2910,3 +2910,11 @@ rewritten, no .fff ever written.
   start (x1-ui: a change meanwhile would have sent the rest elsewhere);
   quitting during a batch waits for the file being written; Stop is
   greyed once asked.
+- **Step E** (2026-12-06): `tools/decode/compare_flexcolor.py` compares
+  an X1 Scan export with FlexColor's TIFF of the same version (mean and
+  RMS differences per channel, share of pixels more than 5 % apart, an
+  optional difference image); the files and its results stay outside the
+  repository (user's decision of 2026-12-06). The help's FlexColor page
+  holds the presets and the batch export as sections (#presets, #batch)
+  rather than pages of their own; Troubleshooting covers presets without
+  effect and files missing after a batch.

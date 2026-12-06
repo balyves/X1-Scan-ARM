@@ -296,6 +296,9 @@ public struct FlexColorPresetLibrary: Sendable, Hashable {
         public var ignored: [String] = []
         /// Could not be read or copied.
         public var failed: [String] = []
+        /// Same folder name and file name as another file of this import, with
+        /// other content: not copied, the first one kept (x1-reviewer, 2026-12-06).
+        public var clashing: [String] = []
 
         public init() {}
 
@@ -318,8 +321,18 @@ public struct FlexColorPresetLibrary: Sendable, Hashable {
             }
             files += isFolder.boolValue ? xmlFiles(in: url, fileManager: fileManager) : [url]
         }
+        var written: Set<String> = []
         for file in files {
             let name = file.lastPathComponent
+            // FlexColor's presets are a few kB: a large file is not read whole.
+            guard let size = (try? file.resourceValues(forKeys: [.fileSizeKey]))?.fileSize else {
+                report.failed.append(name)
+                continue
+            }
+            guard size <= FlexColorPresetLibrary.largestFile else {
+                report.ignored.append(name)
+                continue
+            }
             guard let data = try? Data(contentsOf: file) else {
                 report.failed.append(name)
                 continue
@@ -331,13 +344,21 @@ public struct FlexColorPresetLibrary: Sendable, Hashable {
             let brand = file.deletingLastPathComponent().lastPathComponent
             let destination = folder.appending(path: brand, directoryHint: .isDirectory).appending(path: name)
             let existing = try? Data(contentsOf: destination)
+            // Lowercase: the Mac's volumes usually ignore case.
+            let key = destination.standardizedFileURL.path.lowercased()
+            if written.contains(key), existing != data {
+                report.clashing.append(brand + "/" + name)
+                continue
+            }
             if existing == data {
+                written.insert(key)
                 report.unchanged.append(name)
                 continue
             }
             do {
                 try fileManager.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
                 try data.write(to: destination, options: .atomic)
+                written.insert(key)
                 if existing == nil { report.added.append(name) } else { report.replaced.append(name) }
             } catch {
                 report.failed.append(name)

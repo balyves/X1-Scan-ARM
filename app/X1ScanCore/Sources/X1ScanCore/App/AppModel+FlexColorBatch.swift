@@ -103,7 +103,9 @@ extension AppModel {
     }
 
     /// A batch can start: no export, no run, no file being read.
-    public var canExportFlexColorBatch: Bool { !isExporting && !session.isBusy && !isOpening }
+    public var canExportFlexColorBatch: Bool {
+        !isExporting && !session.isBusy && !isOpening && realStatus != .reading
+    }
 
     /// File › Stop the FlexColor export: the file being written ends, the next ones are left.
     public func stopFlexColorBatch() {

@@ -220,3 +220,7 @@ Symptôme, cause probable, remède. Ces entrées concernent la conversion et ses
 - Plus clair ou plus sombre que dans FlexColor : le contraste, la luminosité et Lightness de FlexColor ne sont pas encore repris (« Non repris » dans Développer › Conversion) ; réglez Tons à la main.
 - Couleurs différentes sur un négatif couleur : FlexColor appliquait aussi une courbe de film et une correction CC, non reprises ([Reprendre une archive FlexColor](flexcolor.md#differences)).
 - Dynamique et Densité sans effet : les niveaux FlexColor sont actifs ; désactivez-les dans Développer › Conversion.
+- Le menu Préréglage est vide : aucun préréglage importé (Fichier › Importer des préréglages FlexColor…), ou les fichiers choisis étaient des préréglages d’un seul outil (le compte rendu dit « Ignorés »).
+- Un préréglage semble sans effet : ses niveaux sont proches de ceux de l’image, ou la case Niveaux FlexColor est décochée. Sa correction CC et ses courbes ne sont pas appliquées (« Non repris » sous les niveaux).
+- Le nom d’un préréglage affiche « (non importé) » : la recette vient d’un autre Mac ; importez ici les mêmes préréglages pour choisir ses voisins.
+- Un fichier manque après Exporter des fichiers FlexColor… : il figure dans le compte rendu (« Non exportés ») avec la raison ; un 3F illisible ne s’ouvre pas non plus avec Fichier › Ouvrir….

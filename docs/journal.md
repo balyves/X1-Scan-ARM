@@ -1724,3 +1724,18 @@ Adobe RGB (1998) embedded, no sharpening:
   4: FlexColor heritage", step D).
 - Checked on synthetic 3F files (tests; a debug run, `-X1ScanBatch`, in
   English and French: two exported, one unreadable listed).
+
+## 2026-12-06: lot 4, step E, help, comparison script, review
+
+- Troubleshooting: empty Preset menu, a preset without effect, a preset
+  "(not imported)", a file missing after a batch.
+- `tools/decode/compare_flexcolor.py`: X1 Scan's export against
+  FlexColor's TIFF, per channel. Not run yet: numpy and tifffile are not
+  installed on the development Mac; to run on the user's TIFFs (results
+  outside the repository).
+- Final review (x1-reviewer, two passes): during a batch, preview and
+  scan are now refused (the toolbar's state), and quitting after a batch
+  still goes through `stopAndWait` when a run or a read of the X1 is in
+  progress; an import holding two folders of the same name no longer
+  overwrites one preset with another (reported as not copied); the film
+  stock is checked in a real TIFF export.

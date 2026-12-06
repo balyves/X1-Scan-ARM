@@ -89,8 +89,10 @@ struct FlexColorBatchTests {
         model.exportSettings = ExportSettings(folder: try OpenImageTests.folder())
         model.stopFlexColorBatch()
         #expect(!model.flexColorBatchStopping, "no batch: nothing to stop")
+        #expect(model.toolbar.canPreview && model.toolbar.canScan, "allowed before the batch")
         let batch = Task { await model.exportFlexColorBatch([source]) }
         while model.flexColorBatch == nil { await Task.yield() }
+        #expect(!model.toolbar.canPreview && !model.toolbar.canScan, "no run during a batch")
         model.stopFlexColorBatch()
         #expect(model.flexColorBatchStopping)
         let report = await batch.value

@@ -13650,7 +13650,7 @@
       }
     },
     "flexcolor.points.help.origin": {
-      "comment": "End of the tooltip of the FlexColor rows: the version or preset the levels come from, e.g. “Kodak Gold 200”",
+      "comment": "End of the tooltip of the FlexColor rows: the version or preset the levels come from, e.g. “Film 200”",
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -15133,6 +15133,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Un export, un aperçu ou une numérisation est en cours : réessayez une fois terminé."
+          }
+        }
+      }
+    },
+    "flexcolor.import.clashing": {
+      "comment": "Import report of FlexColor presets: files whose folder and file names are those of another file of the same import (at most five, e.g. “Standard/RGB.xml”)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not copied, same folder and name as another file chosen: %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non copiés, même dossier et même nom qu’un autre fichier choisi : %@."
           }
         }
       }
