@@ -15210,19 +15210,19 @@
       }
     },
     "flexcolor.import.duplicates": {
-      "comment": "Import report of FlexColor presets: presets not copied because another one has the same settings; then up to three examples",
+      "comment": "Import report of FlexColor presets: presets not copied because one of the same name and content is there; then up to three names",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Set aside, the same content as another preset under another name: %1$lld (%2$@)."
+            "value": "Set aside, copies of a preset already there (same name, same content): %1$lld (%2$@)."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Écartés, même contenu qu’un autre préréglage sous un autre nom : %1$lld (%2$@)."
+            "value": "Écartés, copies d’un préréglage déjà présent (même nom, même contenu) : %1$lld (%2$@)."
           }
         }
       }
@@ -15241,24 +15241,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Écartés, versions CMJN d’un préréglage RVB aux mêmes tons : %lld."
-          }
-        }
-      }
-    },
-    "flexcolor.import.repeat": {
-      "comment": "Import report of FlexColor presets: a file set aside and the preset it repeats",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ = %2$@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ = %2$@"
           }
         }
       }
@@ -15295,6 +15277,168 @@
           "stringUnit": {
             "state": "translated",
             "value": " ; "
+          }
+        }
+      }
+    },
+    "flexcolor.import.flexFrame": {
+      "comment": "Import report of FlexColor presets: presets of a FlexFrame folder, never copied",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set aside, FlexFrame presets (for the FlexFrame camera back, not the X1): %lld."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écartés, préréglages FlexFrame (pour le dos FlexFrame, pas pour le X1) : %lld."
+          }
+        }
+      }
+    },
+    "flexcolor.import.removed": {
+      "comment": "Import report of FlexColor presets: FlexFrame presets copied by an earlier import, now removed from X1 Scan's own copies",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Removed from X1 Scan’s presets, imported before: %lld."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirés des préréglages de X1 Scan, importés auparavant : %lld."
+          }
+        }
+      }
+    },
+    "assistant.presets.title": {
+      "comment": "Check Installation window: title of the optional step importing FlexColor film presets",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FlexColor Presets (optional)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Préréglages FlexColor (facultatif)"
+          }
+        }
+      }
+    },
+    "assistant.presets.none": {
+      "comment": "Check Installation window: the optional step, no preset imported yet",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No preset comes with X1 Scan. If you used FlexColor, import its film presets: Develop › Conversion › Preset then offers them by film type."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun préréglage n’est livré avec X1 Scan. Si vous utilisiez FlexColor, importez ses préréglages de films : Développer › Conversion › Préréglage les propose ensuite par type de film."
+          }
+        }
+      }
+    },
+    "assistant.presets.count": {
+      "comment": "Check Installation window: the optional step, the number of presets already imported",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FlexColor presets in X1 Scan: %lld. Importing again adds the new ones."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Préréglages FlexColor dans X1 Scan : %lld. Importer à nouveau ajoute les nouveaux."
+          }
+        }
+      }
+    },
+    "assistant.presets.fromFlexColor": {
+      "comment": "Check Installation window: button importing the presets of the FlexColor installation found on this Mac",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import from FlexColor"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importer depuis FlexColor"
+          }
+        }
+      }
+    },
+    "assistant.presets.fromFlexColor.help": {
+      "comment": "Tooltip of Import from FlexColor: the settings folder found",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import the presets of FlexColor’s folder “%@”."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importer les préréglages du dossier de FlexColor « %@ »."
+          }
+        }
+      }
+    },
+    "assistant.presets.choose": {
+      "comment": "Check Installation window: button to choose FlexColor preset files or folders to import",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose Presets…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir des préréglages…"
+          }
+        }
+      }
+    },
+    "assistant.presets.choose.help": {
+      "comment": "Tooltip of Choose Presets… in the Check Installation window",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose FlexColor preset files (.xml) or folders to import, as File › Import FlexColor Presets… does."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir des fichiers (.xml) ou des dossiers de préréglages FlexColor à importer, comme le fait Fichier › Importer des préréglages FlexColor…"
           }
         }
       }

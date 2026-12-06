@@ -159,33 +159,35 @@ struct FlexColorPresetTests {
     @Test func repeatsAndCMYKVersionsAreSetAside() throws {
         let (library, _) = try Self.typedLibrary([
             ("BRAND/Colour 100.xml", (5, 240), 1, 10, 0),
-            ("BRAND/Colour 100 again.xml", (5, 240), 1, 10, 0),   // the same settings, another name
+            ("OTHER/Colour 100.xml", (5, 240), 1, 10, 0),         // a copy: same name, same content
+            ("BRAND/Colour 100 again.xml", (5, 240), 1, 10, 0),   // another name: a film of its own, kept
             ("Standard/Base CMYK.xml", (5, 240), 1, 10, 4),        // the CMYK version of Colour 100
             ("Standard/Alone CMYK.xml", (6, 238), 1, 10, 4),       // CMYK without an RGB twin: kept
             ("BRAND/Colour 100 plus.xml", (5, 240), 1, 10, 1),     // another mode, RGB "+": kept
         ])
-        #expect(library.presets.map(\.name).sorted() == ["Alone CMYK", "Colour 100", "Colour 100 plus"])
-        let aside = library.setAside.map { "\($0.preset.name) \($0.reason) \($0.of)" }.sorted()
-        #expect(aside == ["Base CMYK cmykVariant Colour 100", "Colour 100 again duplicate Colour 100"])
+        #expect(library.presets.map(\.name).sorted() == ["Alone CMYK", "Colour 100", "Colour 100 again", "Colour 100 plus"])
+        let aside = library.setAside.map { "\($0.preset.id) \($0.reason) \($0.of)" }.sorted()
+        #expect(aside == ["OTHER/Colour 100.xml duplicate Colour 100", "Standard/Base CMYK.xml cmykVariant Colour 100"])
     }
 
     @Test func importReportsByTypeAndSetsRepeatsAside() throws {
         let source = try OpenImageTests.folder()
         let library = try OpenImageTests.folder().appending(path: "Presets")
         try Self.write(Self.presetData(name: "Colour 100", point: (5, 240), filmType: 1), to: source.appending(path: "BRAND/Colour 100.xml"))
+        try Self.write(Self.presetData(name: "Colour 100", point: (5, 240), filmType: 1), to: source.appending(path: "COPY/Colour 100.xml"))
         try Self.write(Self.presetData(name: "Twin", point: (5, 240), filmType: 1), to: source.appending(path: "BRAND/Twin.xml"))
         try Self.write(Self.presetData(name: "A CMYK", point: (5, 240), filmType: 1, mode: 4), to: source.appending(path: "BRAND/A CMYK.xml"))
         try Self.write(Self.presetData(name: "Slide", point: (1, 252), filmType: 0), to: source.appending(path: "BRAND/Slide.xml"))
         try Self.write(Self.presetData(name: "Mono", point: (4, 245), filmType: 2), to: source.appending(path: "BRAND/Mono.xml"))
         let report = FlexColorPresetLibrary.importPresets(from: [source], into: library)
-        #expect(report.copiedByType == [.colorNegative: 1, .positive: 1, .blackAndWhiteNegative: 1])
-        #expect(report.duplicates == [.init(name: "Twin", of: "Colour 100")])
+        #expect(report.copiedByType == [.colorNegative: 2, .positive: 1, .blackAndWhiteNegative: 1], "Twin: its own name, kept")
+        #expect(report.duplicates == [.init(name: "Colour 100", of: "Colour 100")])
         #expect(report.cmykVariants == [.init(name: "A CMYK", of: "Colour 100")], "found although listed first")
-        #expect(!FileManager.default.fileExists(atPath: library.appending(path: "BRAND/Twin.xml").path(percentEncoded: false)))
+        #expect(!FileManager.default.fileExists(atPath: library.appending(path: "COPY/Colour 100.xml").path(percentEncoded: false)))
 
         // A later import: a preset repeating one already imported is set aside too.
         let later = try OpenImageTests.folder()
-        try Self.write(Self.presetData(name: "Copy", point: (5, 240), filmType: 1), to: later.appending(path: "OTHER/Copy.xml"))
+        try Self.write(Self.presetData(name: "Colour 100", point: (5, 240), filmType: 1), to: later.appending(path: "OTHER/Colour 100.xml"))
         let again = FlexColorPresetLibrary.importPresets(from: [later], into: library)
         #expect(again.duplicates.map(\.of) == ["Colour 100"] && again.copied == 0)
     }
@@ -206,8 +208,60 @@ struct FlexColorPresetTests {
 
     @Test func aChoiceSetAsideKeepsItsName() throws {
         let (library, _) = try Self.typedLibrary([("BRAND/Colour 100.xml", (5, 240), 1, 10, 0),
-                                                  ("BRAND/Colour 200.xml", (5, 240), 1, 10, 0)])
-        #expect(library.isSetAside("BRAND/Colour 200.xml") && !library.isSetAside("BRAND/Colour 100.xml"))
+                                                  ("OTHER/Colour 100.xml", (5, 240), 1, 10, 0)])
+        #expect(library.isSetAside("OTHER/Colour 100.xml") && !library.isSetAside("BRAND/Colour 100.xml"))
+    }
+
+    // MARK: Brands and FlexFrame (user's decisions of 2026-12-06)
+
+    @Test func brandsFromTheFilmsName() {
+        let cases: [(String, String?)] = [
+            ("Gold100 06-231", "KODAK"), ("Ektar 06-231", "KODAK"), ("Portra160 06-231", "KODAK"),
+            ("Tri-X 400", "KODAK"), ("T-Max P3200", "KODAK"), ("Pro Image 100", "KODAK"),
+            ("Superia 200", "FUJI"), ("Pro 400H", "FUJI"), ("Acros 100 II", "FUJI"), ("Fuji Film 100", "FUJI"),
+            ("HP5 Plus", "ILFORD"), ("Pan F 50", "ILFORD"), ("Delta 3200", "ILFORD"), ("XP2 Super", "ILFORD"),
+            ("Phoenix 200", "HARMAN"), ("CineStill 800T", "CINESTILL"), ("Kentmere 400", "KENTMERE"),
+            ("Fomapan 100", "FOMA"), ("RPX 25", "ROLLEI"), ("Agfa Film 100", "AGFA"),
+            ("Film 06-231", nil), ("RGB standard", nil), ("Portrait 06-231", nil), ("Golden hour", nil),
+        ]
+        for (name, brand) in cases { #expect(FilmBrands.brand(of: name) == brand, "\(name)") }
+    }
+
+    @Test func aCollectionGoesUnderItsFilmsBrand() throws {
+        let (library, _) = try Self.typedLibrary([
+            ("local setups/Gold100 06-231.xml", (6, 231), 1, 10, 0), ("local setups/Gold100 06-236.xml", (6, 236), 1, 10, 0),
+            ("KODAK/Kodak Film 200.xml", (4, 240), 1, 10, 0), ("Standard Negative/Gold base.xml", (3, 248), 1, 0, 0),
+        ])
+        let negative = library.group(.colorNegative)
+        #expect(negative.brands.map(\.name) == ["KODAK"], "the collection's folder is not a brand")
+        #expect(negative.brands.first?.films.map(\.name) == ["Gold100", "Kodak Film 200"])
+        #expect(negative.standard.map(\.name) == ["Gold base"], "a standard preset stays standard")
+        #expect(library.presets.first { $0.name == "Gold100 06-231" }?.folder == "local setups")
+    }
+
+    @Test func flexFramePresetsAreLeftOut() throws {
+        let source = try OpenImageTests.folder()
+        let library = try OpenImageTests.folder().appending(path: "Presets")
+        let frame = try Self.presetData(name: "Base back", point: (2, 250), filmType: 0)
+        try Self.write(frame, to: source.appending(path: "Settings/FlexFrame/Standard/Base back.xml"))
+        try Self.write(Self.presetData(name: "Base", point: (3, 249), filmType: 0),
+                       to: source.appending(path: "Settings/Flextight/Standard/Base.xml"))
+        // A copy left by an import made before this rule.
+        try Self.write(frame, to: library.appending(path: "Standard/Base back.xml"))
+        let report = FlexColorPresetLibrary.importPresets(from: [source], into: library)
+        #expect(report.flexFrame == ["Base back"] && report.removed == ["Base back"])
+        #expect(report.added == ["Base.xml"])
+        #expect(FlexColorPresetLibrary.load(from: library).presets.map(\.name) == ["Base"])
+    }
+
+    @Test func aFlexColorInstallationIsFound() throws {
+        let root = try OpenImageTests.folder()
+        try FileManager.default.createDirectory(at: root.appending(path: "FlexColor 4.8/Settings/Flextight/Film Specific"),
+                                                withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: root.appending(path: "Other/Settings/Flextight"), withIntermediateDirectories: true)
+        let found = FlexColorPresetLibrary.flexColorInstallations(roots: [root])
+        #expect(found.map { $0.deletingLastPathComponent().lastPathComponent } == ["FlexColor 4.8"], "no other folder entered")
+        #expect(FilmBrands.canonical(folder: "Kodak") == "KODAK" && FilmBrands.canonical(folder: "local setups") == "local setups")
     }
 
     // MARK: Recipe

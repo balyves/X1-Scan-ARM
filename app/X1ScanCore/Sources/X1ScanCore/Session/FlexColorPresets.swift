@@ -9,9 +9,13 @@ import Foundation
 public struct FlexColorPreset: Sendable, Hashable, Identifiable {
     /// The file's path relative to the presets folder ("BRAND/Film 200.xml").
     public var id: String
+    /// The brand: from the film's name when `FilmBrands` knows it (user's
+    /// decision of 2026-12-06), otherwise the folder; a standard preset keeps
+    /// its folder.
+    public var brand: String
     /// The folder it was imported from (FlexColor sorts its film presets by
     /// brand); empty for a file at the top of the presets folder.
-    public var brand: String
+    public var folder: String
     /// The file's name without its extension.
     public var name: String
     /// The film: the name without its grid point ("Film 06-231" → "Film").
@@ -31,7 +35,7 @@ public struct FlexColorPreset: Sendable, Hashable, Identifiable {
     /// One of FlexColor's base settings of a film type, not a film's: a
     /// preset from a folder whose name begins with "Standard" ("Standard",
     /// "Standard Negative" in FlexColor's own layout).
-    public var isStandard: Bool { brand.lowercased().hasPrefix("standard") }
+    public var isStandard: Bool { folder.lowercased().hasPrefix("standard") }
 
     /// What a preset does to the image, its name, geometry and profiles
     /// aside: two presets with the same key give the same result here.
@@ -75,9 +79,12 @@ public struct FlexColorPreset: Sendable, Hashable, Identifiable {
         }
     }
 
-    public init(id: String, brand: String, name: String, settings: FlexColorSettings, content: String? = nil) {
+    /// `brand`: the folder the file comes from (`folder`); `brand` is resolved from the name.
+    public init(id: String, brand folder: String, name: String, settings: FlexColorSettings, content: String? = nil) {
         self.id = id
-        self.brand = brand
+        self.folder = folder
+        self.brand = folder.lowercased().hasPrefix("standard") ? folder
+            : (FilmBrands.brand(of: name) ?? FilmBrands.canonical(folder: folder))
         self.name = name
         self.settings = settings
         self.content = content
@@ -134,7 +141,12 @@ public struct FlexColorPreset: Sendable, Hashable, Identifiable {
     }
 
     /// The key of exact repeats: the content when read, the tones otherwise (tests).
-    var exactKey: AnyHashable { content.map(AnyHashable.init) ?? AnyHashable(toneKey(ignoringMode: false)) }
+    /// Exact repeats have the same name too (user's decision of 2026-12-06:
+    /// a film under its own name is never set aside).
+    var exactKey: AnyHashable {
+        let body: AnyHashable = content.map(AnyHashable.init) ?? AnyHashable(toneKey(ignoringMode: false))
+        return AnyHashable([AnyHashable(name.lowercased()), body])
+    }
 
     /// The preset in `data`, a property list with one `ImageSetting` that has
     /// black and white points; nil for anything else (a tool's fragment, a
@@ -461,6 +473,51 @@ public struct FlexColorPresetLibrary: Sendable, Hashable {
         return files.sorted { $0.path < $1.path }
     }
 
+    /// Where FlexColor's own presets may be on this Mac: folders named
+    /// "Settings" holding a "Flextight" folder (FlexColor's layout, as the
+    /// user's copy shows), inside a folder whose name begins with FlexColor,
+    /// Hasselblad or Imacon at the top of the usual places, at most three
+    /// levels down [hypothesis: FlexColor's installation folder not observed
+    /// on a Mac]. Only those folders are listed: no other folder is entered
+    /// (x1-ui, 2026-12-06: Application Support holds protected folders).
+    public static func flexColorInstallations(roots: [URL]? = nil, fileManager: FileManager = .default) -> [URL] {
+        let home = fileManager.homeDirectoryForCurrentUser
+        let places = roots ?? [URL(filePath: "/Applications"), URL(filePath: "/Library/Application Support"),
+                               home.appending(path: "Library/Application Support"), home.appending(path: "Library/Preferences")]
+        let prefixes = ["flexcolor", "hasselblad", "imacon"]
+        var found: [URL] = []
+        func subfolders(_ folder: URL) -> [URL] {
+            let children = (try? fileManager.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.isDirectoryKey, .isPackageKey],
+                                                                 options: [.skipsHiddenFiles])) ?? []
+            return children.filter { (child: URL) -> Bool in
+                let values = try? child.resourceValues(forKeys: [.isDirectoryKey, .isPackageKey])
+                return values?.isDirectory == true && values?.isPackage != true
+            }
+        }
+        func visit(_ folder: URL, depth: Int) {
+            guard depth <= 3 else { return }
+            for child in subfolders(folder) {
+                if child.lastPathComponent == "Settings",
+                   fileManager.fileExists(atPath: child.appending(path: "Flextight").path(percentEncoded: false)) {
+                    found.append(child)
+                } else {
+                    visit(child, depth: depth + 1)
+                }
+            }
+        }
+        for place in places {
+            for top in subfolders(place) where prefixes.contains(where: { top.lastPathComponent.lowercased().hasPrefix($0) }) {
+                visit(top, depth: 1)
+            }
+        }
+        return found.sorted { $0.path < $1.path }
+    }
+
+    /// A FlexFrame preset: FlexColor keeps them under a "FlexFrame" folder.
+    static func isFlexFrame(_ file: URL) -> Bool {
+        file.pathComponents.contains { $0.lowercased() == "flexframe" }
+    }
+
     /// What File › Import FlexColor Presets… did, file names only.
     public struct ImportReport: Sendable, Hashable {
         /// Copied, new.
@@ -481,6 +538,10 @@ public struct FlexColorPresetLibrary: Sendable, Hashable {
         public var duplicates: [Repeat] = []
         /// Not copied: the CMYK version of an RGB preset with the same tones.
         public var cmykVariants: [Repeat] = []
+        /// FlexFrame presets (a path with a "FlexFrame" folder): not copied.
+        public var flexFrame: [String] = []
+        /// Of those, copies imported before and removed from the library.
+        public var removed: [String] = []
         /// The presets copied (new or replaced), by the film type they set;
         /// nil: an unknown type.
         public var copiedByType: [FilmType?: Int] = [:]
@@ -520,6 +581,7 @@ public struct FlexColorPresetLibrary: Sendable, Hashable {
             if !preset.isCMYK, tones[preset.toneKey(ignoringMode: true)] == nil { tones[preset.toneKey(ignoringMode: true)] = preset.name }
         }
         var candidates: [(file: URL, data: Data, preset: FlexColorPreset)] = []
+        var frameCopies: [URL] = []
         for file in files {
             let name = file.lastPathComponent
             // FlexColor's presets are a few kB: a large file is not read whole.
@@ -540,6 +602,14 @@ public struct FlexColorPresetLibrary: Sendable, Hashable {
                 continue
             }
             let brand = file.deletingLastPathComponent().lastPathComponent
+            // FlexFrame's presets (a camera back) are not the X1's (user's decision of 2026-12-06).
+            if Self.isFlexFrame(file) {
+                report.flexFrame.append(file.deletingPathExtension().lastPathComponent)
+                // A copy imported before (byte for byte the same) leaves the library, at the end.
+                let copy = folder.appending(path: brand, directoryHint: .isDirectory).appending(path: name)
+                if let existing = try? Data(contentsOf: copy), existing == data { frameCopies.append(copy) }
+                continue
+            }
             let preset = FlexColorPreset(id: brand + "/" + name, brand: brand, name: file.deletingPathExtension().lastPathComponent,
                                          settings: settings, content: FlexColorPreset.content(in: data))
             candidates.append((file, data, preset))
@@ -547,14 +617,14 @@ public struct FlexColorPresetLibrary: Sendable, Hashable {
         // The Finder's order, as the library keeps the first of repeated presets;
         // RGB first, so that a CMYK twin finds its RGB preset whatever the order.
         candidates.sort { (a, b) -> Bool in
-            if a.preset.brand != b.preset.brand { return a.preset.brand.localizedStandardCompare(b.preset.brand) == .orderedAscending }
+            if a.preset.folder != b.preset.folder { return a.preset.folder.localizedStandardCompare(b.preset.folder) == .orderedAscending }
             return a.preset.name.localizedStandardCompare(b.preset.name) == .orderedAscending
         }
         let ordered = candidates.filter { !$0.preset.isCMYK } + candidates.filter { $0.preset.isCMYK }
         var written: Set<String> = []
         for (file, data, preset) in ordered {
             let name = file.lastPathComponent
-            let brand = preset.brand
+            let brand = preset.folder
             let destination = folder.appending(path: brand, directoryHint: .isDirectory).appending(path: name)
             let existing = try? Data(contentsOf: destination)
             // Lowercase: the Mac's volumes usually ignore case.
@@ -589,6 +659,12 @@ public struct FlexColorPresetLibrary: Sendable, Hashable {
                 if existing == nil { report.added.append(name) } else { report.replaced.append(name) }
             } catch {
                 report.failed.append(name)
+            }
+        }
+        // FlexFrame copies left by an earlier import, unless this import wrote the same path.
+        for copy in frameCopies where !written.contains(copy.standardizedFileURL.path.lowercased()) {
+            if (try? fileManager.removeItem(at: copy)) != nil {
+                report.removed.append(copy.deletingPathExtension().lastPathComponent)
             }
         }
         return report

@@ -11,9 +11,9 @@ import X1ScanCore
 final class InstallationCheckWindowController: NSWindowController, NSWindowDelegate {
     let monitor: InstallationMonitor
 
-    init(monitor: InstallationMonitor = InstallationMonitor()) {
+    init(monitor: InstallationMonitor = InstallationMonitor(), model: AppModel? = nil) {
         self.monitor = monitor
-        let hosting = NSHostingController(rootView: InstallationCheckView(monitor: monitor))
+        let hosting = NSHostingController(rootView: InstallationCheckView(monitor: monitor, model: model))
         hosting.sizingOptions = [.preferredContentSize]
         let window = NSWindow(contentViewController: hosting)
         window.title = Strings.installationTitle
@@ -44,6 +44,10 @@ final class InstallationCheckWindowController: NSWindowController, NSWindowDeleg
 /// and, for the driver, its links.
 struct InstallationCheckView: View {
     let monitor: InstallationMonitor
+    /// For the optional step: FlexColor presets (lot 4, step C); nil in snapshots of the check alone.
+    var model: AppModel?
+    /// FlexColor's settings folders found on this Mac, read once when shown.
+    @State private var installations: [URL] = []
 
     /// ASFireWire, a third-party project (docs/help/*/hardware.md).
     private static let gitHub = URL(string: "https://github.com/mrmidi/ASFireWire")!
@@ -64,6 +68,10 @@ struct InstallationCheckView: View {
                     row(line)
                 }
             }
+            if let model {
+                Divider()
+                presetsStep(model)
+            }
             Divider()
             Text(Strings.installationLimits)
                 .font(.caption)
@@ -83,6 +91,40 @@ struct InstallationCheckView: View {
         }
         .padding(20)
         .frame(width: 460, alignment: .leading)
+    }
+
+    /// Optional: import FlexColor presets, from an installation found or a
+    /// folder (user's decision of 2026-12-06; none comes with the app).
+    private func presetsStep(_ model: AppModel) -> some View {
+        let count = model.flexColorPresets.presets.count
+        return VStack(alignment: .leading, spacing: 6) {
+            Text(Strings.assistantPresetsTitle)
+                .fontWeight(.semibold)
+                .accessibilityAddTraits(.isHeader)
+            Text(count == 0 ? Strings.assistantPresetsNone : Strings.assistantPresetsCount(count))
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 12) {
+                if let found = installations.first {
+                    Button(Strings.assistantPresetsFromFlexColor) {
+                        guard let window = NSApp.keyWindow else { return }
+                        FlexColorPresetImport.run([found], window: window, model: model)
+                    }
+                    .help(Strings.assistantPresetsFromFlexColorHelp(found.path(percentEncoded: false)))
+                }
+                Button(Strings.assistantPresetsChoose) {
+                    guard let window = NSApp.keyWindow else { return }
+                    FlexColorPresetImport.choose(for: window, model: model)
+                }
+                .help(Strings.assistantPresetsChooseHelp)
+            }
+            .font(.callout)
+        }
+        .task {
+            // Off the main thread: a few folders' names read (x1-ui, 2026-12-06).
+            installations = await Task.detached(priority: .utility) { FlexColorPresetLibrary.flexColorInstallations() }.value
+        }
     }
 
     private func row(_ line: InstallationCheck.Line) -> some View {

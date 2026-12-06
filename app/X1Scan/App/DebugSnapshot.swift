@@ -108,7 +108,7 @@ enum DebugSnapshot {
             return
         }
         if let path = arguments.string(forKey: "X1ScanInstallationSnapshot") {
-            installationSnapshot(to: path, case: arguments.string(forKey: "X1ScanInstallationCase") ?? "none")
+            installationSnapshot(to: path, case: arguments.string(forKey: "X1ScanInstallationCase") ?? "none", model: model)
             return
         }
         if let path = arguments.string(forKey: "X1ScanHelpSnapshot") {
@@ -507,13 +507,13 @@ enum DebugSnapshot {
     /// The installation check's view on an invented registry (none: nothing
     /// plugged in; nodriver: the adapter without a driver; ok: everything),
     /// or this Mac's (real, read only), then quit.
-    private static func installationSnapshot(to path: String, case name: String) {
+    private static func installationSnapshot(to path: String, case name: String, model: AppModel) {
         Task { @MainActor in
             if UserDefaults.standard.bool(forKey: "X1ScanDark") { NSApp.appearance = NSAppearance(named: .darkAqua) }
             let invented: InstallationSnapshot? = inventedRegistry(name)
             let monitor = invented.map { snapshot in InstallationMonitor(read: { snapshot }) } ?? InstallationMonitor()
             await monitor.refresh()
-            render(AnyView(InstallationCheckView(monitor: monitor).background(Color(nsColor: .windowBackgroundColor))), to: path)
+            render(AnyView(InstallationCheckView(monitor: monitor, model: model).background(Color(nsColor: .windowBackgroundColor))), to: path)
             NSApp.terminate(nil)
         }
     }

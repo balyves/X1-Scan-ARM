@@ -2932,3 +2932,22 @@ rewritten, no .fff ever written.
   differ keep both), and a CMYK preset (`Mode` 4) whose tones equal an RGB
   preset's. A recipe whose preset was set aside since keeps its name. The import report gives the presets copied
   by film type and those set aside, and why.
+- **Step C, brands and copies** (user's decisions of 2026-12-06, after
+  the tests): a preset's brand comes from its film's name when
+  `FilmBrands` knows it (a short table of public film names: a collection
+  of Ektar, Gold or Portra presets goes under KODAK), otherwise from its
+  folder; standard presets keep theirs. Only copies are set aside: the
+  same name and the same content (a film under its own name, though
+  identical to another, stays). FlexFrame presets (a path with a
+  "FlexFrame" folder) are never copied; a byte-identical copy left by an
+  earlier import is removed from X1 Scan's own presets, and the report
+  says so. No preset comes with the app: Help › Check Installation…
+  offers an optional step, Import from FlexColor when a FlexColor
+  "Settings" folder holding "Flextight" is found under /Applications or
+  Application Support [hypothesis: the installation folder was not
+  observed], or Choose Presets….
+- **Step E, comparison** (2026-12-06): X1 Scan writes linear TIFFs,
+  FlexColor Adobe RGB ones (a gamma of about 2.2):
+  `compare_flexcolor.py --encode 2.2` matches the encodings. Its
+  dependencies are in `tools/decode/README.md`, installed outside the
+  repository.

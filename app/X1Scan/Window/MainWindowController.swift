@@ -403,24 +403,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
     /// what was done is reported.
     @objc func importFlexColorPresets(_ sender: Any?) {
         guard let window else { return }
-        let panel = NSOpenPanel()
-        panel.allowedContentTypes = [.xml]
-        panel.allowsMultipleSelection = true
-        panel.canChooseDirectories = true
-        panel.canChooseFiles = true
-        panel.message = Strings.flexColorImportMessage
-        panel.beginSheetModal(for: window) { [weak self] response in
-            guard response == .OK else { return }
-            let urls = panel.urls
-            MainActor.assumeIsolated {
-                guard let self, let window = self.window else { return }
-                let report = self.model.importFlexColorPresets(from: urls)
-                let alert = NSAlert()
-                alert.messageText = Strings.flexColorImportTitle
-                alert.informativeText = Strings.flexColorImportReport(report)
-                alert.beginSheetModal(for: window, completionHandler: nil)
-            }
-        }
+        FlexColorPresetImport.choose(for: window, model: model)
     }
 
     /// File › Export FlexColor Files… (lot 4, step D): 3F files or folders,

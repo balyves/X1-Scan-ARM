@@ -1753,3 +1753,17 @@ Adobe RGB (1998) embedded, no sharpening:
   presets left out. A first version compared the tones only and also set
   aside a FlexFrame preset that differs by its profile (x1-ui). The FlexFrame "Std RGB" presets come
   under the positives' standard settings when their folder is imported.
+
+## 2026-12-06: lot 4, after the user's tests of steps C and D
+
+- Brands from the film's name (`FilmBrands`), copies only set aside (the
+  same name and content), FlexFrame presets never copied (an earlier
+  copy removed), an optional presets step in Check Installation.
+- The strip of slides exported by X1 Scan with its settings taken
+  (6 882 × 7 087 px, the same size as FlexColor's TIFF), compared with
+  FlexColor's TIFF of that version, X1 Scan's linear file encoded with
+  2.2: mean differences +0.2 % red, −2.3 % green, +0.9 % blue, RMS 2 to
+  3 %, 0.3 to 3.4 % of the pixels more than 5 % apart [measured on one
+  file; FlexColor's input profile and Adobe RGB conversion are not
+  reproduced]. Without the encoding the X1 Scan file reads 16 % darker:
+  it is linear.

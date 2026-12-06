@@ -186,7 +186,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     /// message: a "No X1 found" sheet still open is closed first.
     @objc func showInstallationCheck(_ sender: Any?) {
         windowController?.closeNoScannerMessage()
-        if installationController == nil { installationController = InstallationCheckWindowController() }
+        if installationController == nil { installationController = InstallationCheckWindowController(model: model) }
         installationController?.showWindow(nil)
     }
 

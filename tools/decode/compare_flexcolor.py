@@ -9,11 +9,13 @@ image of the differences (×4). The files and the results stay outside
 the repository (CLAUDE.md, rule 2; docs/decisions.md, "Lot 4: FlexColor
 heritage").
 
-FlexColor's TIFF is usually in Adobe RGB with its input profile applied;
-X1 Scan's has neither: expect differences in saturation and in the
-colour of negatives (docs/help, "Differences with FlexColor").
+FlexColor's TIFF is usually in Adobe RGB (a gamma of about 2.2) with its
+input profile applied; X1 Scan's is linear, without either: --encode 2.2
+raises X1 Scan's values to 1/2.2 before comparing, so that the encodings
+match. Expect differences in saturation and in the colour of negatives
+(docs/help, "Differences with FlexColor").
 
-Usage: compare_flexcolor.py x1scan.tif flexcolor.tif [--diff out.tif]
+Usage: compare_flexcolor.py x1scan.tif flexcolor.tif [--encode 2.2] [--diff out.tif]
 Needs numpy and tifffile.
 """
 import argparse
@@ -38,12 +40,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("x1scan")
     parser.add_argument("flexcolor")
+    parser.add_argument("--encode", type=float, default=1.0,
+                        help="raise X1 Scan's values to 1/ENCODE first (2.2 against an Adobe RGB TIFF)")
     parser.add_argument("--diff", help="write |difference| × 4 as a 16-bit TIFF here")
     args = parser.parse_args()
     a, b = load(args.x1scan), load(args.flexcolor)
+    if args.encode != 1.0:
+        a = a ** (1.0 / args.encode)
     if a.shape != b.shape:
         sys.exit(f"sizes differ: {a.shape[1]} × {a.shape[0]} and {b.shape[1]} × {b.shape[0]}")
-    print(f"size {a.shape[1]} × {a.shape[0]}")
+    print(f"size {a.shape[1]} × {a.shape[0]}, X1 Scan encoded with {args.encode:g}")
+    for index, name in enumerate("RGB"):
+        print(f"{name}: X1 Scan mean {a[..., index].mean():.4f}, FlexColor mean {b[..., index].mean():.4f}")
     difference = a - b
     for index, name in enumerate("RGB"):
         d = difference[..., index]

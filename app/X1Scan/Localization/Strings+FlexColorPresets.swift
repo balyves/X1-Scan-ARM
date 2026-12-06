@@ -74,12 +74,6 @@ extension Strings {
     static var flexColorImportTitle: String {
         String(localized: "flexcolor.import.title", defaultValue: "FlexColor Presets", comment: "Alert title after File › Import FlexColor Presets…")
     }
-    /// "Film B.xml = Film A".
-    static func flexColorImportRepeat(_ item: FlexColorPresetLibrary.ImportReport.Repeat) -> String {
-        let name = item.name, of = item.of
-        return String(localized: "flexcolor.import.repeat", defaultValue: "\(name) = \(of)", comment: "Import report of FlexColor presets: a file set aside and the preset it repeats")
-    }
-
     static func flexColorImportReport(_ report: FlexColorPresetLibrary.ImportReport) -> String {
         var lines: [String] = []
         let copied = report.copied
@@ -94,9 +88,17 @@ extension Strings {
         if !report.duplicates.isEmpty {
             let count = report.duplicates.count
             let separator = String(localized: "flexcolor.import.separator", defaultValue: "; ", comment: "Between two examples of the import report of FlexColor presets (French: a space before the semicolon)")
-            let examples = report.duplicates.prefix(3).map { flexColorImportRepeat($0) }.joined(separator: separator)
+            let examples = report.duplicates.prefix(3).map(\.name).joined(separator: separator)
                 + (count > 3 ? separator + "…" : "")
-            lines.append(String(localized: "flexcolor.import.duplicates", defaultValue: "Set aside, the same content as another preset under another name: \(count) (\(examples)).", comment: "Import report of FlexColor presets: presets not copied because another one has the same settings; then up to three examples"))
+            lines.append(String(localized: "flexcolor.import.duplicates", defaultValue: "Set aside, copies of a preset already there (same name, same content): \(count) (\(examples)).", comment: "Import report of FlexColor presets: presets not copied because one of the same name and content is there; then up to three names"))
+        }
+        if !report.flexFrame.isEmpty {
+            let count = report.flexFrame.count
+            lines.append(String(localized: "flexcolor.import.flexFrame", defaultValue: "Set aside, FlexFrame presets (for the FlexFrame camera back, not the X1): \(count).", comment: "Import report of FlexColor presets: presets of a FlexFrame folder, never copied"))
+            if !report.removed.isEmpty {
+                let removed = report.removed.count
+                lines.append(String(localized: "flexcolor.import.removed", defaultValue: "Removed from X1 Scan’s presets, imported before: \(removed).", comment: "Import report of FlexColor presets: FlexFrame presets copied by an earlier import, now removed from X1 Scan's own copies"))
+            }
         }
         if !report.cmykVariants.isEmpty {
             let count = report.cmykVariants.count
@@ -123,6 +125,31 @@ extension Strings {
             lines.append(String(localized: "flexcolor.import.where", defaultValue: "Choose them in Develop › Conversion › Preset.", comment: "Import report of FlexColor presets: last line"))
         }
         return lines.joined(separator: "\n")
+    }
+}
+
+/// The assistant's optional step: FlexColor presets.
+extension Strings {
+    static var assistantPresetsTitle: String {
+        String(localized: "assistant.presets.title", defaultValue: "FlexColor Presets (optional)", comment: "Check Installation window: title of the optional step importing FlexColor film presets")
+    }
+    static var assistantPresetsNone: String {
+        String(localized: "assistant.presets.none", defaultValue: "No preset comes with X1 Scan. If you used FlexColor, import its film presets: Develop › Conversion › Preset then offers them by film type.", comment: "Check Installation window: the optional step, no preset imported yet")
+    }
+    static func assistantPresetsCount(_ count: Int) -> String {
+        String(localized: "assistant.presets.count", defaultValue: "FlexColor presets in X1 Scan: \(count). Importing again adds the new ones.", comment: "Check Installation window: the optional step, the number of presets already imported")
+    }
+    static var assistantPresetsFromFlexColor: String {
+        String(localized: "assistant.presets.fromFlexColor", defaultValue: "Import from FlexColor", comment: "Check Installation window: button importing the presets of the FlexColor installation found on this Mac")
+    }
+    static func assistantPresetsFromFlexColorHelp(_ path: String) -> String {
+        String(localized: "assistant.presets.fromFlexColor.help", defaultValue: "Import the presets of FlexColor’s folder “\(path)”.", comment: "Tooltip of Import from FlexColor: the settings folder found")
+    }
+    static var assistantPresetsChoose: String {
+        String(localized: "assistant.presets.choose", defaultValue: "Choose Presets…", comment: "Check Installation window: button to choose FlexColor preset files or folders to import")
+    }
+    static var assistantPresetsChooseHelp: String {
+        String(localized: "assistant.presets.choose.help", defaultValue: "Choose FlexColor preset files (.xml) or folders to import, as File › Import FlexColor Presets… does.", comment: "Tooltip of Choose Presets… in the Check Installation window")
     }
 }
 
