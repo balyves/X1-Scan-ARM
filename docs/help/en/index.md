@@ -83,6 +83,7 @@ This help describes the application as it is today.
 - [File name](output.md#name)
 - [Film](prepare.md#film)
 - [FlexColor archive (re-opening)](flexcolor.md)
+- [FlexColor files, exporting in a batch](flexcolor.md#batch)
 - [FlexColor levels](flexcolor.md#levels)
 - [FlexColor presets](flexcolor.md#presets)
 - [Format](output.md#format)

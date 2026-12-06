@@ -83,6 +83,8 @@ enum MainMenu {
         menu.addItem(item(Strings.openImageMenuItem, #selector(MainWindowController.openImage(_:)), shortcut: .openImage))
         // Lot 4, step C: FlexColor film presets, copied into Application Support.
         menu.addItem(item(Strings.flexColorPresetImport, #selector(MainWindowController.importFlexColorPresets(_:))))
+        // Lot 4, step D: 3F files exported in a batch; Stop while it runs (validateMenuItem).
+        menu.addItem(item(Strings.flexColorBatchMenu, #selector(MainWindowController.exportFlexColorFiles(_:))))
         menu.addItem(.separator())
         menu.addItem(item(String(localized: "Export…", comment: "Menu item"),
                           #selector(MainWindowController.exportImage(_:)), shortcut: .export))

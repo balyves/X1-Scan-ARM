@@ -47,6 +47,15 @@ Ces réglages n’ont pas d’équivalent dans X1 Scan. Ils sont listés sous le
 - Le nom du film est écrit dans le XMP des fichiers exportés, dans un champ propre à X1 Scan (x1scan:FilmStock), en attendant des champs argentiques complets. Lightroom n’affiche pas ce champ ; ExifTool, si.
 - Ce qu’un préréglage contient et que X1 Scan ne reproduit pas (une correction CC, une courbe) est listé sous les niveaux, comme pour un 3F.
 
+## Exporter toute une archive {#batch}
+
+- Fichier › Exporter des fichiers FlexColor… : choisissez des fichiers 3F, ou des dossiers (parcourus avec leurs sous-dossiers). Chaque fichier est lu, reçoit ses réglages FlexColor, et est exporté comme le dit [Sortie](output.md) (TIFF ou DNG, dossier), sans être affiché. L’image à l’écran ne change pas.
+- Chaque export porte le nom de son 3F (« ancien 001.tif ») ; un nom déjà pris reçoit « -2 ».
+- Un 3F avec une recette X1 Scan à côté de lui est exporté avec cette recette ; Réglages › Développer › Fichiers FlexColor ne s’applique pas ici : les réglages sont toujours repris.
+- La barre d’état montre le fichier en cours et l’avancement (« 2/12 »). La même commande devient Arrêter l’export des fichiers FlexColor : le fichier en cours se termine, les autres sont laissés. Quitter X1 Scan attend aussi la fin du fichier en cours.
+- Les réglages de Sortie sont ceux du départ : les changer pendant l’export vaut pour les exports suivants.
+- À la fin, un compte rendu : combien de fichiers ont été exportés, ceux qui n’ont pas pu être lus ou écrits, et pour chaque fichier les réglages non repris. Un long export se termine aussi par une notification.
+
 ## Différences avec FlexColor {#differences}
 
 - FlexColor appliquait aussi un profil d’entrée et, pour les négatifs couleur, une courbe de film. X1 Scan ne les reproduit pas : un négatif couleur peut différer davantage qu’un positif ou un noir et blanc.

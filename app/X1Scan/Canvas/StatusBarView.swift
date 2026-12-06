@@ -74,13 +74,13 @@ struct StatusBarView: View {
     @ViewBuilder private var exportStatus: some View {
         if let progress = model.exportProgress {
             HStack(spacing: 6) {
-                Text(Strings.exportingStatus(progress.fileName))
+                Text(Strings.exportingStatus(Strings.flexColorBatchFile(progress.fileName, model.flexColorBatch)))
                     .lineLimit(1)
                     .truncationMode(.middle)
                     .accessibilityHidden(true)  // the bar carries it, with its value
                 ProgressView(value: progress.fraction)
                     .frame(width: 120)
-                    .accessibilityLabel(Strings.exportingStatus(progress.fileName))
+                    .accessibilityLabel(Strings.exportingStatus(Strings.flexColorBatchFile(progress.fileName, model.flexColorBatch)))
             }
             .layoutPriority(-1)
         } else if let done = model.exportDone {

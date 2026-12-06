@@ -845,7 +845,7 @@ public final class AppModel {
     /// What an export of the opened file says about it: the file's
     /// resolution and date, the app; a master: its scan's fields from its
     /// XMP (holder, owner, source); a 3F: no holder, no owner.
-    private func openedInfo(_ opened: OpenedImage) -> MasterInfo {
+    func openedInfo(_ opened: OpenedImage) -> MasterInfo {
         let modified = (try? opened.url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
         var info = MasterInfo(source: .real, resolution: opened.resolution, appVersion: appVersion,
                               date: modified ?? Date(), sample: opened.recipe.sample)
@@ -1375,7 +1375,7 @@ public final class AppModel {
     }
 
     /// Into `folder` if it exists, else the export folder if it exists; nowhere otherwise.
-    private func writeJournal(_ entry: JournalEntry, preferring folder: URL?) {
+    func writeJournal(_ entry: JournalEntry, preferring folder: URL?) {
         let manager = FileManager.default
         var isDirectory: ObjCBool = false
         let target = [folder, exportSettings.folder].compactMap { $0 }.first {
@@ -1437,7 +1437,7 @@ public final class AppModel {
         return (counters[folder.resolvingSymlinksInPath().standardizedFileURL.path] ?? -1) + 1
     }
 
-    private func remember(_ counter: Int?, in folder: URL) {
+    func remember(_ counter: Int?, in folder: URL) {
         guard let counter else { return }
         var counters = defaults.dictionary(forKey: Keys.exportCounters) as? [String: Int] ?? [:]
         let key = folder.resolvingSymlinksInPath().standardizedFileURL.path
@@ -1549,23 +1549,23 @@ public final class AppModel {
     }
 
     /// An export is being rendered and written (Export is disabled meanwhile).
-    public private(set) var isExporting = false
+    public internal(set) var isExporting = false
 
     /// The export in progress, for the status bar (lot 3a+): the file's name and how far it is (0...1).
     public struct ExportProgress: Sendable, Equatable {
         public var fileName: String
         public var fraction: Double
     }
-    public private(set) var exportProgress: ExportProgress?
+    public internal(set) var exportProgress: ExportProgress?
     /// The file just exported, shown for a few seconds ("Export done", Show in Finder); nil afterwards.
-    public private(set) var exportDone: URL?
+    public internal(set) var exportDone: URL?
     /// An export that lasted at least `exportNotificationThreshold`, for a
     /// macOS notification (user's tests of 2026-12-04); nil once posted.
     public struct FinishedExport: Sendable, Equatable {
         public var url: URL
         public var duration: Duration
     }
-    public private(set) var exportToNotify: FinishedExport?
+    public internal(set) var exportToNotify: FinishedExport?
     /// Shorter exports are seen in the status bar: no notification.
     public var exportNotificationThreshold: Duration = .seconds(5)
     /// The application has posted the notification.
@@ -1573,7 +1573,7 @@ public final class AppModel {
 
     /// How long "Export done" stays in the status bar.
     public static let exportDoneDuration: Duration = .seconds(6)
-    @ObservationIgnored private var exportDoneTask: Task<Void, Never>?
+    @ObservationIgnored var exportDoneTask: Task<Void, Never>?
 
     /// Called from the export's background task with its progress; it only grows.
     func reportExportProgress(_ fraction: Double) {
@@ -2397,6 +2397,10 @@ public final class AppModel {
     @ObservationIgnored public var flexColorPresetsFolder = FlexColorPresetLibrary.defaultFolder
     /// Edit › Undo's name for a preset chosen, set by the window (localised).
     @ObservationIgnored public var flexColorPresetActionName: String?
+    /// The FlexColor batch export in progress (lot 4, step D); nil otherwise.
+    public internal(set) var flexColorBatch: FlexColorBatchProgress?
+    /// File › Stop: the batch ends after the file being written.
+    @ObservationIgnored var flexColorBatchStopRequested = false
 
     /// The click of the grey pipette: Develop › Colour's global points set so
     /// that the 5 × 5 area at `pixel` prints grey, the ranges and the

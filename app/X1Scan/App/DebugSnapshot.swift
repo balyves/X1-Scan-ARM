@@ -29,6 +29,9 @@ import X1ScanCore
 ///                                with the panel layout, as -X1ScanTab)
 ///   -X1ScanTab <tab>             show a panel tab: prepare, develop, output (lot 1b, 3a; Scan in Prepare since 2026-12-02)
 ///   -X1ScanOpen <path>           open a master DNG or a 3F first, read only (lot 3a)
+///   -X1ScanBatch <folder>        export the 3F files of this folder as Output says, print the
+///                                report, quit (lot 4, step D); -X1ScanBatchOutput <folder> exports
+///                                there (saved as Output's folder)
 ///   -X1ScanPresetsFolder <path>  read the FlexColor presets of this folder instead of
 ///                                Application Support (lot 4, step C; with -X1ScanOpen)
 ///   -X1ScanPreset <id>           then choose this preset, e.g. 'BRAND/Film 06-231.xml'
@@ -108,6 +111,19 @@ enum DebugSnapshot {
         }
         if let path = arguments.string(forKey: "X1ScanHelpSnapshot") {
             helpSnapshot(to: path, arguments: arguments)
+            return
+        }
+        // Lot 4, step D: a batch of 3F files exported as Output says; its report printed, quit.
+        if let folder = arguments.string(forKey: "X1ScanBatch") {
+            // Into this folder (saved like a choice in Output: save the preferences first).
+            if let output = arguments.string(forKey: "X1ScanBatchOutput") {
+                model.exportSettings.folder = URL(filePath: output, directoryHint: .isDirectory)
+            }
+            Task { @MainActor in
+                let report = await model.exportFlexColorBatch([URL(filePath: folder)])
+                FileHandle.standardError.write(Data("BATCH \(Strings.flexColorBatchTitle)\n\(Strings.flexColorBatchReport(report))\n".utf8))
+                NSApp.terminate(nil)
+            }
             return
         }
         if arguments.bool(forKey: "X1ScanDiscovery") { model.enterDiscovery(sampleSuffix: Strings.discoverySuffix) }

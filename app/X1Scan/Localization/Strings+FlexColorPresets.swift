@@ -86,3 +86,84 @@ extension Strings {
         return lines.joined(separator: "\n")
     }
 }
+
+/// Texts of lot 4, step D: FlexColor 3F files exported in a batch.
+extension Strings {
+    static var flexColorBatchMenu: String {
+        String(localized: "flexcolor.batch.menu", defaultValue: "Export FlexColor Files…", comment: "Menu item (File menu): export 3F files in a batch with their FlexColor settings")
+    }
+    static var flexColorBatchStop: String {
+        String(localized: "flexcolor.batch.stop", defaultValue: "Stop Exporting FlexColor Files", comment: "Menu item (File menu) while a batch of 3F files is exported: stop after the file being written")
+    }
+    static var flexColorBatchMessage: String {
+        String(localized: "flexcolor.batch.message", defaultValue: "Choose 3F files or their folders. Each is exported with its FlexColor settings (or the recipe next to it) as Output says, named after itself; the files chosen are not changed.", comment: "Open panel message of File › Export FlexColor Files…")
+    }
+    static var flexColorBatchTitle: String {
+        String(localized: "flexcolor.batch.title", defaultValue: "FlexColor Files Exported", comment: "Alert title at the end of File › Export FlexColor Files…")
+    }
+    static var flexColorBatchOK: String {
+        String(localized: "flexcolor.batch.ok", defaultValue: "OK", comment: "Button of the alert at the end of a batch export of 3F files")
+    }
+
+    /// "old 001.fff: …", with the language's colon.
+    static func flexColorBatchItem(_ file: String, _ text: String) -> String {
+        String(localized: "flexcolor.batch.item", defaultValue: "\(file): \(text)", comment: "End of a batch export of 3F files: one line, the file's name then what happened to it")
+    }
+    static func flexColorBatchReason(_ reason: AppModel.FlexColorBatchReport.Failed.Reason) -> String {
+        switch reason {
+        case .unreadable(let detail):
+            String(localized: "flexcolor.batch.unreadable", defaultValue: "not readable as a 3F (\(detail))", comment: "End of a batch export of 3F files: why a file was not exported; the detail in parentheses stays in English")
+        case .export(let error): exportError(error)
+        }
+    }
+
+    static var flexColorBatchNoneTitle: String {
+        String(localized: "flexcolor.batch.noneTitle", defaultValue: "No FlexColor File Exported", comment: "Alert title at the end of File › Export FlexColor Files… when no file was written")
+    }
+
+    /// The status bar's file during a batch: "old 001.fff · 2 of 12"; the name alone otherwise.
+    static func flexColorBatchFile(_ name: String, _ batch: FlexColorBatchProgress?) -> String {
+        guard let batch else { return name }
+        let index = batch.index + 1, count = batch.count
+        return String(localized: "flexcolor.batch.progress", defaultValue: "\(name) · \(index) of \(count)", comment: "Status bar during a batch export of 3F files: the file being written, then its place in the batch, e.g. “old 001.fff · 2 of 12”")
+    }
+
+    /// The end of a batch: how many, then each problem by file (at most ten lines each).
+    static func flexColorBatchReport(_ report: AppModel.FlexColorBatchReport) -> String {
+        switch report.notStarted {
+        case .noFiles:
+            return String(localized: "flexcolor.batch.noFiles", defaultValue: "There is no 3F file (.fff, .3f) in what was chosen.", comment: "End of File › Export FlexColor Files…: the selection holds no 3F file")
+        case .busy:
+            return String(localized: "flexcolor.batch.busy", defaultValue: "An export, a preview or a scan is in progress: try again once it ends.", comment: "End of File › Export FlexColor Files…: the batch could not start")
+        case nil: break
+        }
+        var lines: [String] = []
+        let count = report.exported.count
+        lines.append(String(localized: "flexcolor.batch.exported", defaultValue: "Exported: \(count).", comment: "End of a batch export of 3F files: number of files written"))
+        if report.stopped {
+            let skipped = report.skipped
+            lines.append(String(localized: "flexcolor.batch.stopped", defaultValue: "Stopped: \(skipped) not exported.", comment: "End of a batch export of 3F files stopped by the user: number of files left"))
+        }
+        if !report.failed.isEmpty {
+            lines.append("")
+            lines.append(String(localized: "flexcolor.batch.failed", defaultValue: "Not exported:", comment: "End of a batch export of 3F files: heading of the files that failed, one per line below"))
+            lines += report.failed.prefix(10).map { "• " + flexColorBatchItem($0.source, flexColorBatchReason($0.reason)) }
+            if report.failed.count > 10 { lines.append("…") }
+        }
+        let notes = report.exported.filter { !$0.notApplied.isEmpty }
+        if !notes.isEmpty {
+            lines.append("")
+            lines.append(String(localized: "flexcolor.batch.notApplied", defaultValue: "Settings not applied:", comment: "End of a batch export of 3F files: heading of the FlexColor settings not reproduced, one file per line below"))
+            lines += notes.prefix(10).map { item in
+                "• " + flexColorBatchItem(item.source, item.notApplied.map { settingName($0.setting) }.joined(separator: ", "))
+            }
+            if notes.count > 10 { lines.append("…") }
+        }
+        let untaken = report.exported.filter { !$0.settingsTaken }.count
+        if untaken > 0 {
+            lines.append("")
+            lines.append(String(localized: "flexcolor.batch.untaken", defaultValue: "Without FlexColor settings taken (a recipe next to the file, or none in it): \(untaken).", comment: "End of a batch export of 3F files: number of files exported without FlexColor settings taken"))
+        }
+        return lines.joined(separator: "\n")
+    }
+}

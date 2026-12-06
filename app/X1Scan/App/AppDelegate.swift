@@ -208,6 +208,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     /// then 0xDF = 00 00) must complete before the app quits. A read of the
     /// real X1 in progress is also left to finish (the device is then closed).
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        // A batch of FlexColor files (lot 4, step D): it ends after the file being
+        // written, so that no file is left half written, then the app quits.
+        if let model, model.flexColorBatch != nil {
+            guard !quitting else { return .terminateLater }
+            quitting = true
+            model.stopFlexColorBatch()
+            Task { @MainActor in
+                while model.flexColorBatch != nil { try? await Task.sleep(for: .milliseconds(200)) }
+                NSApp.reply(toApplicationShouldTerminate: true)
+            }
+            return .terminateLater
+        }
         guard let model, model.isBusy else { return .terminateNow }
         guard !quitting else { return .terminateLater }
         quitting = true

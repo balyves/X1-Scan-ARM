@@ -240,6 +240,8 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
             menuItem.title = model.panel.layout.isHidden
                 ? String(localized: "Show Settings Panel", comment: "Menu item")
                 : String(localized: "Hide Settings Panel", comment: "Menu item")
+        case #selector(exportFlexColorFiles(_:)):
+            menuItem.title = model.flexColorBatch == nil ? Strings.flexColorBatchMenu : Strings.flexColorBatchStop
         case #selector(exportImage(_:)):
             // Incomplete image: disabled, and the item says why (user's decision of 2026-11-25).
             menuItem.toolTip = model.toolbar.exportNeedsCompleteImage ? Strings.exportIncomplete : nil
@@ -257,6 +259,9 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         case #selector(exportImage(_:)): return toolbar.canExport
         case #selector(toggleDiscoveryMode(_:)): return !model.isBusy
         case #selector(openImage(_:)): return model.canOpenImage
+        case #selector(exportFlexColorFiles(_:)):
+            // Stop once: greyed until the file being written ends.
+            return model.flexColorBatch != nil ? !model.flexColorBatchStopping : model.canExportFlexColorBatch
         case #selector(zoomIn(_:)): return model.currentImage != nil && model.viewport.canZoomIn
         case #selector(zoomOut(_:)): return model.currentImage != nil && model.viewport.canZoomOut
         case #selector(zoomToFit(_:)), #selector(zoomToFill(_:)), #selector(zoomToActualSize(_:)),
@@ -413,7 +418,47 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
                 let alert = NSAlert()
                 alert.messageText = Strings.flexColorImportTitle
                 alert.informativeText = Strings.flexColorImportReport(report)
-                alert.beginSheetModal(for: window)
+                alert.beginSheetModal(for: window, completionHandler: nil)
+            }
+        }
+    }
+
+    /// File › Export FlexColor Files… (lot 4, step D): 3F files or folders,
+    /// each exported with its settings as Output says; Stop while it runs.
+    @objc func exportFlexColorFiles(_ sender: Any?) {
+        if model.flexColorBatch != nil {
+            model.stopFlexColorBatch()
+            return
+        }
+        guard let window, model.canExportFlexColorBatch else { return }
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = ["fff", "3f"].compactMap { UTType(filenameExtension: $0) }
+        panel.allowsMultipleSelection = true
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = true
+        panel.message = Strings.flexColorBatchMessage
+        panel.beginSheetModal(for: window) { [weak self] response in
+            guard response == .OK else { return }
+            let urls = panel.urls
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                Task { @MainActor in
+                    let report = await self.model.exportFlexColorBatch(urls)
+                    guard let window = self.window else { return }
+                    let alert = NSAlert()
+                    alert.messageText = report.exported.isEmpty ? Strings.flexColorBatchNoneTitle : Strings.flexColorBatchTitle
+                    alert.informativeText = Strings.flexColorBatchReport(report)
+                    let files = report.exported.map(\.file)
+                    if !files.isEmpty {
+                        alert.addButton(withTitle: Strings.flexColorBatchOK)
+                        alert.addButton(withTitle: Strings.showInFinder)
+                        alert.beginSheetModal(for: window) { response in
+                            if response == .alertSecondButtonReturn { NSWorkspace.shared.activateFileViewerSelecting(files) }
+                        }
+                    } else {
+                        alert.beginSheetModal(for: window, completionHandler: nil)
+                    }
+                }
             }
         }
     }

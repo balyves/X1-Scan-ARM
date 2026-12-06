@@ -1714,3 +1714,13 @@ Adobe RGB (1998) embedded, no sharpening:
 - Checked with synthetic presets and a synthetic 3F (debug snapshots,
   English light and French dark); the user's collection was not read by
   the app nor copied.
+
+## 2026-12-06: lot 4, step D, FlexColor files exported in a batch
+
+- File › Export FlexColor Files… exports 3F files or folders one after
+  the other with their settings taken (or the recipe next to them), as
+  Output says, named after each 3F, without showing them; Stop, progress
+  in the status bar, a notification and a report (docs/decisions.md, "Lot
+  4: FlexColor heritage", step D).
+- Checked on synthetic 3F files (tests; a debug run, `-X1ScanBatch`, in
+  English and French: two exported, one unreadable listed).

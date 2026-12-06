@@ -14800,6 +14800,342 @@
           }
         }
       }
+    },
+    "flexcolor.batch.menu": {
+      "comment": "Menu item (File menu): export 3F files in a batch with their FlexColor settings",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export FlexColor Files…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exporter des fichiers FlexColor…"
+          }
+        }
+      }
+    },
+    "flexcolor.batch.stop": {
+      "comment": "Menu item (File menu) while a batch of 3F files is exported: stop after the file being written",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop Exporting FlexColor Files"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêter l’export des fichiers FlexColor"
+          }
+        }
+      }
+    },
+    "flexcolor.batch.message": {
+      "comment": "Open panel message of File › Export FlexColor Files…",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose 3F files or their folders. Each is exported with its FlexColor settings (or the recipe next to it) as Output says, named after itself; the files chosen are not changed."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez des fichiers 3F ou leurs dossiers. Chacun est exporté avec ses réglages FlexColor (ou la recette posée à côté) comme le dit Sortie, sous son propre nom ; les fichiers choisis ne sont pas modifiés."
+          }
+        }
+      }
+    },
+    "flexcolor.batch.title": {
+      "comment": "Alert title at the end of File › Export FlexColor Files…",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FlexColor Files Exported"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fichiers FlexColor exportés"
+          }
+        }
+      }
+    },
+    "flexcolor.batch.ok": {
+      "comment": "Button of the alert at the end of a batch export of 3F files",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "flexcolor.batch.exported": {
+      "comment": "End of a batch export of 3F files: number of files written",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Exported: %lld."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Exported: %lld."
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Exporté : %lld."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Exportés : %lld."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "flexcolor.batch.stopped": {
+      "comment": "End of a batch export of 3F files stopped by the user: number of files left",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Stopped: %lld not exported."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Stopped: %lld not exported."
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Arrêté : %lld non exporté."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Arrêté : %lld non exportés."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "flexcolor.batch.failed": {
+      "comment": "End of a batch export of 3F files: heading of the files that failed, one per line below",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not exported:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non exportés :"
+          }
+        }
+      }
+    },
+    "flexcolor.batch.notApplied": {
+      "comment": "End of a batch export of 3F files: heading of the FlexColor settings not reproduced, one file per line below",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings not applied:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages non repris :"
+          }
+        }
+      }
+    },
+    "flexcolor.batch.untaken": {
+      "comment": "End of a batch export of 3F files: number of files exported without FlexColor settings taken",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Without FlexColor settings taken (a recipe next to the file, or none in it): %lld."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sans réglages FlexColor repris (une recette à côté du fichier, ou aucun réglage dedans) : %lld."
+          }
+        }
+      }
+    },
+    "flexcolor.batch.item": {
+      "comment": "End of a batch export of 3F files: one line, the file's name then what happened to it",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ : %2$@"
+          }
+        }
+      }
+    },
+    "flexcolor.batch.unreadable": {
+      "comment": "End of a batch export of 3F files: why a file was not exported; the detail in parentheses stays in English",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "not readable as a 3F (%@)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "illisible comme 3F (%@)"
+          }
+        }
+      }
+    },
+    "flexcolor.batch.noneTitle": {
+      "comment": "Alert title at the end of File › Export FlexColor Files… when no file was written",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No FlexColor File Exported"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun fichier FlexColor exporté"
+          }
+        }
+      }
+    },
+    "flexcolor.batch.progress": {
+      "comment": "Status bar during a batch export of 3F files: the file being written, then its place in the batch, e.g. “old 001.fff · 2 of 12”",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$lld of %3$lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$lld sur %3$lld"
+          }
+        }
+      }
+    },
+    "flexcolor.batch.noFiles": {
+      "comment": "End of File › Export FlexColor Files…: the selection holds no 3F file",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There is no 3F file (.fff, .3f) in what was chosen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il n’y a aucun fichier 3F (.fff, .3f) dans la sélection."
+          }
+        }
+      }
+    },
+    "flexcolor.batch.busy": {
+      "comment": "End of File › Export FlexColor Files…: the batch could not start",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An export, a preview or a scan is in progress: try again once it ends."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un export, un aperçu ou une numérisation est en cours : réessayez une fois terminé."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

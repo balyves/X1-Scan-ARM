@@ -76,6 +76,7 @@ Cette aide décrit l’application telle qu’elle est aujourd’hui.
 - [Dynamique en densité](density-range.md)
 - [Échelle](prepare.md#scale)
 - [Exporter](export.md#export)
+- [Exporter des fichiers FlexColor](flexcolor.md#batch)
 - [Exposition (tons)](tones.md#settings)
 - [Exposition au scan](information.md#exposure)
 - [Film](prepare.md#film)

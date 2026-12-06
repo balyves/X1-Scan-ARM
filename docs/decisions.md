@@ -2892,3 +2892,21 @@ rewritten, no .fff ever written.
   without its grid point) is written as `x1scan:FilmStock` in the XMP of
   TIFF and DNG exports; an export with only that field is still an
   export's packet, not a master's (`x1scan:Source` marks those).
+- **Step D, as built** (2026-12-06): File › Export FlexColor Files…
+  takes 3F files or folders (searched recursively). Each file is read,
+  rendered and written one after the other off the main actor, as Output
+  says (type, folder, DNG content, the metadata template), without being
+  shown: the image on screen and its recipe do not change. A recipe next
+  to the 3F decides; otherwise its FlexColor settings are always taken
+  (the setting Always / Ask / Never is for opening one file). Auto
+  measures the crop turned back to the source, as the panel's analysis
+  frame. Each export is named after its 3F (a literal name template; the
+  folder's counter adds "-2" when taken), its recipe written next to it, a
+  journal line per file. The status bar shows "<file> · i/n"; the menu
+  item becomes Stop (after the file being written); a notification ends
+  a batch longer than the threshold; the report lists the files exported,
+  those not read or not written, and the settings not applied per file.
+  Output's settings and the default template are taken once, at the
+  start (x1-ui: a change meanwhile would have sent the rest elsewhere);
+  quitting during a batch waits for the file being written; Stop is
+  greyed once asked.
