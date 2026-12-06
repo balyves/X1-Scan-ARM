@@ -11,7 +11,8 @@ struct FlexColorPresetTests {
     /// A synthetic preset: one `ImageSetting`, black and white points at
     /// `point` (8-bit levels, stored × 64 as FlexColor does).
     static func presetData(name: String, point: (Int, Int) = (6, 231), gray: [Int] = [112, 120, 126, 117],
-                           filmType: Int = 1, saturation: Int = 15) throws -> Data {
+                           filmType: Int = 1, saturation: Int = 15, mode: Int = 0,
+                           extra: [String: Any] = [:]) throws -> Data {
         var version = FlexColorSettingsTests.version(name: name, gray: gray, crop: [1, 1, 5, 5], rotation: 90)
         var correction = version["ImageCorrection"] as? [String: Any] ?? [:]
         let black: Int = point.0 * 64
@@ -20,6 +21,8 @@ struct FlexColorPresetTests {
         correction["Highlight"] = [white, white - 128, white - 64, white]
         correction["FilmType"] = filmType
         correction["Saturation"] = saturation
+        correction["Mode"] = mode
+        for (key, value) in extra { correction[key] = value }
         version["ImageCorrection"] = correction
         let root: [String: Any] = ["ImageSetting": version]
         return try PropertyListSerialization.data(fromPropertyList: root, format: .xml, options: 0)
@@ -60,7 +63,7 @@ struct FlexColorPresetTests {
         let source = try OpenImageTests.folder()
         let library = try OpenImageTests.folder().appending(path: "Presets")
         try Self.write(Self.presetData(name: "Film 06-231"), to: source.appending(path: "BRAND/Film 06-231.xml"))
-        try Self.write(Self.presetData(name: "Other"), to: source.appending(path: "BRAND/Other.xml"))
+        try Self.write(Self.presetData(name: "Other", point: (9, 233)), to: source.appending(path: "BRAND/Other.xml"))
         let fragment = try PropertyListSerialization.data(fromPropertyList: ["DustLevel": 2], format: .xml, options: 0)
         try Self.write(fragment, to: source.appending(path: "BRAND/Tool/Dust.xml"))
         try Self.write(Data("x".utf8), to: source.appending(path: "BRAND/notes.txt"))
@@ -75,7 +78,7 @@ struct FlexColorPresetTests {
         #expect(again.unchanged.count == 2 && again.copied == 0)
 
         // A changed file replaces its copy; a file chosen alone takes its folder's name.
-        try Self.write(Self.presetData(name: "Other", saturation: 7), to: source.appending(path: "BRAND/Other.xml"))
+        try Self.write(Self.presetData(name: "Other", point: (9, 233), saturation: 7), to: source.appending(path: "BRAND/Other.xml"))
         let one = FlexColorPresetLibrary.importPresets(from: [source.appending(path: "BRAND/Other.xml")], into: library)
         #expect(one.replaced == ["Other.xml"])
         let missing = FlexColorPresetLibrary.importPresets(from: [source.appending(path: "none")], into: library)
@@ -103,7 +106,7 @@ struct FlexColorPresetTests {
     @Test func filmsAndTheirGrid() throws {
         let (library, _) = try Self.library([
             ("LOCAL/Film 11-231.xml", (11, 231)), ("LOCAL/Film 06-236.xml", (6, 236)),
-            ("LOCAL/Film 06-231.xml", (6, 231)), ("BRAND/Plain 200.xml", (0, 255)),
+            ("LOCAL/Film 06-231.xml", (6, 231)), ("BRAND/Plain 200.xml", (1, 254)),
             ("Loose.xml", (0, 255)),
         ])
         #expect(library.presets.count == 5)
@@ -119,6 +122,92 @@ struct FlexColorPresetTests {
         let plain = try #require(library.films(brand: "BRAND").first)
         #expect(plain.name == "Plain 200" && !plain.isGrid)
         #expect(library.film(containing: "Loose.xml")?.brand == "")
+    }
+
+    // MARK: Film types, repeats (user's request of 2026-12-06)
+
+    /// A library read from files written by the test: (path, point, film type, saturation, mode).
+    static func typedLibrary(_ files: [(String, (Int, Int), Int, Int, Int)]) throws -> (FlexColorPresetLibrary, URL) {
+        let folder = try OpenImageTests.folder().appending(path: "Presets")
+        for (path, point, type, saturation, mode) in files {
+            let name = (path as NSString).lastPathComponent.replacingOccurrences(of: ".xml", with: "")
+            try Self.write(Self.presetData(name: name, point: point, filmType: type, saturation: saturation, mode: mode),
+                           to: folder.appending(path: path))
+        }
+        return (FlexColorPresetLibrary.load(from: folder), folder)
+    }
+
+    @Test func presetsByFilmTypeStandardFirst() throws {
+        let (library, _) = try Self.typedLibrary([
+            ("Standard/Base positive.xml", (2, 250), 0, 0, 0),
+            ("Standard Negative/Base negative.xml", (3, 248), 1, 0, 0),
+            ("BRAND/Colour 100.xml", (5, 240), 1, 10, 0),
+            ("OTHERCO/Colour 400.xml", (8, 236), 1, 12, 0),
+            ("BRAND/Mono 400.xml", (4, 245), 2, 0, 0),
+            ("BRAND/Slide 50.xml", (1, 252), 0, 5, 0),
+        ])
+        let negative = library.group(.colorNegative)
+        #expect(negative.standard.map(\.name) == ["Base negative"], "the type's standard settings first")
+        #expect(negative.brands.map(\.name) == ["BRAND", "OTHERCO"])
+        #expect(negative.brands.first?.films.map(\.name) == ["Colour 100"], "only this type's films")
+        #expect(library.group(.positive).standard.map(\.name) == ["Base positive"])
+        #expect(library.group(.blackAndWhiteNegative).brands.first?.films.map(\.name) == ["Mono 400"])
+        #expect(library.groups.map(\.filmType) == [.positive, .colorNegative, .blackAndWhiteNegative])
+        #expect(library.group(nil).isEmpty)
+    }
+
+    @Test func repeatsAndCMYKVersionsAreSetAside() throws {
+        let (library, _) = try Self.typedLibrary([
+            ("BRAND/Colour 100.xml", (5, 240), 1, 10, 0),
+            ("BRAND/Colour 100 again.xml", (5, 240), 1, 10, 0),   // the same settings, another name
+            ("Standard/Base CMYK.xml", (5, 240), 1, 10, 4),        // the CMYK version of Colour 100
+            ("Standard/Alone CMYK.xml", (6, 238), 1, 10, 4),       // CMYK without an RGB twin: kept
+            ("BRAND/Colour 100 plus.xml", (5, 240), 1, 10, 1),     // another mode, RGB "+": kept
+        ])
+        #expect(library.presets.map(\.name).sorted() == ["Alone CMYK", "Colour 100", "Colour 100 plus"])
+        let aside = library.setAside.map { "\($0.preset.name) \($0.reason) \($0.of)" }.sorted()
+        #expect(aside == ["Base CMYK cmykVariant Colour 100", "Colour 100 again duplicate Colour 100"])
+    }
+
+    @Test func importReportsByTypeAndSetsRepeatsAside() throws {
+        let source = try OpenImageTests.folder()
+        let library = try OpenImageTests.folder().appending(path: "Presets")
+        try Self.write(Self.presetData(name: "Colour 100", point: (5, 240), filmType: 1), to: source.appending(path: "BRAND/Colour 100.xml"))
+        try Self.write(Self.presetData(name: "Twin", point: (5, 240), filmType: 1), to: source.appending(path: "BRAND/Twin.xml"))
+        try Self.write(Self.presetData(name: "A CMYK", point: (5, 240), filmType: 1, mode: 4), to: source.appending(path: "BRAND/A CMYK.xml"))
+        try Self.write(Self.presetData(name: "Slide", point: (1, 252), filmType: 0), to: source.appending(path: "BRAND/Slide.xml"))
+        try Self.write(Self.presetData(name: "Mono", point: (4, 245), filmType: 2), to: source.appending(path: "BRAND/Mono.xml"))
+        let report = FlexColorPresetLibrary.importPresets(from: [source], into: library)
+        #expect(report.copiedByType == [.colorNegative: 1, .positive: 1, .blackAndWhiteNegative: 1])
+        #expect(report.duplicates == [.init(name: "Twin", of: "Colour 100")])
+        #expect(report.cmykVariants == [.init(name: "A CMYK", of: "Colour 100")], "found although listed first")
+        #expect(!FileManager.default.fileExists(atPath: library.appending(path: "BRAND/Twin.xml").path(percentEncoded: false)))
+
+        // A later import: a preset repeating one already imported is set aside too.
+        let later = try OpenImageTests.folder()
+        try Self.write(Self.presetData(name: "Copy", point: (5, 240), filmType: 1), to: later.appending(path: "OTHER/Copy.xml"))
+        let again = FlexColorPresetLibrary.importPresets(from: [later], into: library)
+        #expect(again.duplicates.map(\.of) == ["Colour 100"] && again.copied == 0)
+    }
+
+    /// An exact repeat only: a preset whose sharpening differs is kept (x1-ui, 2026-12-06).
+    @Test func onlyExactRepeatsAreSetAside() throws {
+        let source = try OpenImageTests.folder()
+        try Self.write(Self.presetData(name: "Sharp", point: (5, 240)), to: source.appending(path: "BRAND/Sharp.xml"))
+        try Self.write(Self.presetData(name: "Soft", point: (5, 240), extra: ["USMAmount": 40]),
+                       to: source.appending(path: "BRAND/Soft.xml"))
+        try Self.write(Self.presetData(name: "Sliders off", point: (5, 240), extra: ["ApplySliders": false]),
+                       to: source.appending(path: "BRAND/Sliders off.xml"))
+        let library = FlexColorPresetLibrary.load(from: source)
+        #expect(library.presets.count == 3 && library.setAside.isEmpty)
+        #expect(FlexColorPreset.content(in: try Self.presetData(name: "A")) == FlexColorPreset.content(in: try Self.presetData(name: "B")),
+                "the name aside")
+    }
+
+    @Test func aChoiceSetAsideKeepsItsName() throws {
+        let (library, _) = try Self.typedLibrary([("BRAND/Colour 100.xml", (5, 240), 1, 10, 0),
+                                                  ("BRAND/Colour 200.xml", (5, 240), 1, 10, 0)])
+        #expect(library.isSetAside("BRAND/Colour 200.xml") && !library.isSetAside("BRAND/Colour 100.xml"))
     }
 
     // MARK: Recipe

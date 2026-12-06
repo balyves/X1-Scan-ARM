@@ -170,6 +170,11 @@ public final class AppSettings {
     public var flexColorReprise: FlexColorRepriseSetting {
         didSet { defaults.set(flexColorReprise.rawValue, forKey: Keys.flexColorReprise) }
     }
+    /// Develop › Conversion › Preset: every film type's presets, not only
+    /// the image's (user's request of 2026-12-06); off by default.
+    public var flexColorPresetsAllTypes: Bool {
+        didSet { defaults.set(flexColorPresetsAllTypes, forKey: Keys.flexColorPresetsAllTypes) }
+    }
     private var storedBlackPercentile: Double
     private var storedWhitePercentile: Double
     /// Bounds of Auto's percentiles, as fractions: 0 to 2 %, 98 to 100 %.
@@ -196,6 +201,7 @@ public final class AppSettings {
         static let autoBlackPercentile = "AutoBlackPercentile"
         static let autoWhitePercentile = "AutoWhitePercentile"
         static let flexColorReprise = "FlexColorReprise"
+        static let flexColorPresetsAllTypes = "FlexColorPresetsAllTypes"
     }
 
     public init(defaults: UserDefaults = .standard) {
@@ -210,6 +216,7 @@ public final class AppSettings {
         rgbUnit = Self.value(defaults, Keys.rgbUnit, RGBUnit.eightBit)
         ruleTrace = defaults.bool(forKey: Keys.ruleTrace)
         flexColorReprise = Self.value(defaults, Keys.flexColorReprise, FlexColorRepriseSetting.ask)
+        flexColorPresetsAllTypes = defaults.bool(forKey: Keys.flexColorPresetsAllTypes)
         storedBlackPercentile = Self.clampPercentile(
             defaults.object(forKey: Keys.autoBlackPercentile) as? Double ?? ConversionSettings.defaultBlackPercentile,
             Self.blackPercentileRange, ConversionSettings.defaultBlackPercentile)

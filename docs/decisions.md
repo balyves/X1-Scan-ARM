@@ -2918,3 +2918,17 @@ rewritten, no .fff ever written.
   holds the presets and the batch export as sections (#presets, #batch)
   rather than pages of their own; Troubleshooting covers presets without
   effect and files missing after a batch.
+- **Step C, film types** (user's request of 2026-12-06, before the push):
+  presets are sorted by the `FilmType` they hold, every time the library
+  is read (so presets imported before are sorted again at launch,
+  nothing moved on disk). Develop › Conversion › Preset offers the image's
+  type only: the type's standard settings first (presets of a folder
+  whose name begins with "Standard", FlexColor's layout), then brand ›
+  film; Show All Film Types (remembered, `FlexColorPresetsAllTypes`)
+  shows each type in a submenu. Set aside, at import (not copied) and
+  when the library is read (not offered, files kept): a preset whose whole
+  content, its name and dates aside, equals another's (an exact repeat;
+  the first in the Finder's order is kept; sharpening or a profile that
+  differ keep both), and a CMYK preset (`Mode` 4) whose tones equal an RGB
+  preset's. A recipe whose preset was set aside since keeps its name. The import report gives the presets copied
+  by film type and those set aside, and why.

@@ -23,6 +23,13 @@ struct CompactMenuPopUpTests {
         #expect(Menu.signature(of: Self.entries, selection: "a") == a, "the same: kept")
     }
 
+    @Test func aToggleTickedRebuildsTheMenu() {
+        let off: [Menu.Entry] = [.toggle("All", false) {}]
+        let on: [Menu.Entry] = [.toggle("All", true) {}]
+        #expect(Menu.signature(of: off, selection: nil) == ["!All"])
+        #expect(Menu.signature(of: on, selection: nil) == ["!✓All"])
+    }
+
     @Test func aSubmenuHoldingTheChoiceIsFound() {
         let brand: [Menu.Entry] = [.item("Film A", "a"), .submenu("Inner", [.item("Film Z", "z")])]
         #expect(Menu.contains("a", in: brand))

@@ -15,6 +15,8 @@ public struct CompactMenuPopUp<Value: Hashable>: NSViewRepresentable {
         case separator
         /// An item that runs `action` instead of choosing a value.
         case action(String, @MainActor () -> Void)
+        /// An action shown with a tick when `on` (an option of the menu).
+        case toggle(String, Bool, @MainActor () -> Void)
     }
 
     let label: String
@@ -45,6 +47,7 @@ public struct CompactMenuPopUp<Value: Hashable>: NSViewRepresentable {
             case .submenu(let title, let children): out.append(">" + title); out += signature(of: children, selection: selection); out.append("<")
             case .separator: out.append(nil)
             case .action(let title, _): out.append("!" + title)
+            case .toggle(let title, let on, _): out.append((on ? "!✓" : "!") + title)
             }
         }
         return out
@@ -144,6 +147,13 @@ public struct CompactMenuPopUp<Value: Hashable>: NSViewRepresentable {
                     let item = NSMenuItem(title: title, action: #selector(acted(_:)), keyEquivalent: "")
                     item.target = self
                     item.tag = actions.count
+                    actions.append(action)
+                    return item
+                case .toggle(let title, let on, let action):
+                    let item = NSMenuItem(title: title, action: #selector(acted(_:)), keyEquivalent: "")
+                    item.target = self
+                    item.tag = actions.count
+                    item.state = on ? .on : .off
                     actions.append(action)
                     return item
                 }

@@ -122,21 +122,48 @@ private struct FlexColorPresetRows: View {
         if let film = model.flexColorPresetFilm {
             return film.isGrid ? film.name : model.flexColorPresetChoice?.name ?? film.name
         }
-        if let choice = model.flexColorPresetChoice { return Strings.flexColorPresetMissing(choice.name) }
+        if let choice = model.flexColorPresetChoice {
+            // A repeat set aside since it was chosen: its file is there, its name stays.
+            return model.flexColorPresets.isSetAside(choice.id) ? choice.name : Strings.flexColorPresetMissing(choice.name)
+        }
         return Strings.flexColorPresetNone
     }
 
+    /// One type's presets: FlexColor's base settings of the type first, then brand › film.
+    private func typeEntries(_ group: FlexColorPresetLibrary.TypeGroup) -> [CompactMenuPopUp<String>.Entry] {
+        var list: [CompactMenuPopUp<String>.Entry] = group.standard.map { .item($0.name, $0.id) }
+        if !group.standard.isEmpty && !group.brands.isEmpty { list.append(.separator) }
+        for brand in group.brands {
+            let films: [CompactMenuPopUp<String>.Entry] = brand.films.map { (film: FlexColorFilm) in .item(film.name, film.id) }
+            list.append(.submenu(brand.name.isEmpty ? Strings.flexColorPresetNoBrand : brand.name, films))
+        }
+        return list
+    }
+
+    /// None; the presets of the image's film type (or every type, by type);
+    /// the option to show every type; Import.
     private var entries: [CompactMenuPopUp<String>.Entry] {
         let library = model.flexColorPresets
+        let allTypes = model.settings.flexColorPresetsAllTypes
         var list: [CompactMenuPopUp<String>.Entry] = [.item(Strings.flexColorPresetNone, Self.none)]
-        if !library.isEmpty { list.append(.separator) }
-        for brand in library.brands {
-            let films: [CompactMenuPopUp<String>.Entry] = library.films(brand: brand).map { (film: FlexColorFilm) in
-                .item(film.name, film.id)
+        if allTypes {
+            let groups = library.groups
+            if !groups.isEmpty { list.append(.separator) }
+            for group in groups {
+                let title = group.filmType.map(Strings.filmType) ?? Strings.flexColorPresetOtherType
+                list.append(.submenu(title, typeEntries(group)))
             }
-            list.append(.submenu(brand.isEmpty ? Strings.flexColorPresetNoBrand : brand, films))
+        } else {
+            let group = library.group(model.filmType)
+            if !group.isEmpty { list.append(.separator) }
+            list += typeEntries(group)
         }
         list.append(.separator)
+        if !library.isEmpty {
+            list.append(.toggle(Strings.flexColorPresetAllTypes, allTypes) {
+                model.settings.flexColorPresetsAllTypes.toggle()
+            })
+        }
         list.append(.action(Strings.flexColorPresetImport) {
             NSApp.sendAction(#selector(MainWindowController.importFlexColorPresets(_:)), to: nil, from: nil)
         })
@@ -145,8 +172,9 @@ private struct FlexColorPresetRows: View {
 
     var body: some View {
         let label = Strings.flexColorPreset
-        CompactControlRow(label, help: Strings.flexColorPresetHelp) {
-            CompactMenuPopUp(label, help: Strings.flexColorPresetHelp, title: title, entries: entries,
+        let help = model.settings.flexColorPresetsAllTypes ? Strings.flexColorPresetAllTypesHelp : Strings.flexColorPresetHelp(model.filmType)
+        CompactControlRow(label, help: help) {
+            CompactMenuPopUp(label, help: help, title: title, entries: entries,
                              selection: model.flexColorPresetFilm?.id ?? (model.flexColorPresetChoice == nil ? Self.none : nil)) { value in
                 choose(film: value)
             }

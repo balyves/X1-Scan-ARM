@@ -1739,3 +1739,17 @@ Adobe RGB (1998) embedded, no sharpening:
   progress; an import holding two folders of the same name no longer
   overwrites one preset with another (reported as not copied); the film
   stock is checked in a real TIFF export.
+
+## 2026-12-06: lot 4, step C, presets by film type
+
+- At the user's request before the push: presets sorted by film type,
+  the image's type only in the menu (standard settings first, then brand
+  › film), Show All Film Types; repeats and CMYK versions of RGB presets
+  set aside at import and when read; the report by film type.
+- The user's collection imported into a scratch folder (debug run, never
+  the repository nor Application Support): 166 copied (6 positive, 147
+  colour negative, 13 B&W negative), 1 exact repeat (one film's preset
+  under another film's name) and 7 CMYK versions set aside, 12 tool
+  presets left out. A first version compared the tones only and also set
+  aside a FlexFrame preset that differs by its profile (x1-ui). The FlexFrame "Std RGB" presets come
+  under the positives' standard settings when their folder is imported.

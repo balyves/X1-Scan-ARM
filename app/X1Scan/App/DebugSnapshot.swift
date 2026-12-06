@@ -32,6 +32,8 @@ import X1ScanCore
 ///   -X1ScanBatch <folder>        export the 3F files of this folder as Output says, print the
 ///                                report, quit (lot 4, step D); -X1ScanBatchOutput <folder> exports
 ///                                there (saved as Output's folder)
+///   -X1ScanImportPresets <path> import these presets into -X1ScanPresetsFolder, print the report
+///                                and the menu's groups, quit (lot 4, step C)
 ///   -X1ScanPresetsFolder <path>  read the FlexColor presets of this folder instead of
 ///                                Application Support (lot 4, step C; with -X1ScanOpen)
 ///   -X1ScanPreset <id>           then choose this preset, e.g. 'BRAND/Film 06-231.xml'
@@ -111,6 +113,20 @@ enum DebugSnapshot {
         }
         if let path = arguments.string(forKey: "X1ScanHelpSnapshot") {
             helpSnapshot(to: path, arguments: arguments)
+            return
+        }
+        // Lot 4, step C: presets imported into -X1ScanPresetsFolder (never the user's own), report printed, quit.
+        if let source = arguments.string(forKey: "X1ScanImportPresets"), let folder = arguments.string(forKey: "X1ScanPresetsFolder") {
+            model.flexColorPresetsFolder = URL(filePath: folder, directoryHint: .isDirectory)
+            let report = model.importFlexColorPresets(from: [URL(filePath: source)])
+            var text = "IMPORT \(Strings.flexColorImportReport(report))\n"
+            for group in model.flexColorPresets.groups {
+                let brands = group.brands.map { "\($0.name) \($0.films.count)" }.joined(separator: ", ")
+                text += "TYPE \(group.filmType.map(Strings.filmType) ?? "?"): standard \(group.standard.map(\.name)); \(brands)\n"
+            }
+            text += "ASIDE \(model.flexColorPresets.setAside.count)\n"
+            FileHandle.standardError.write(Data(text.utf8))
+            NSApp.terminate(nil)
             return
         }
         // Lot 4, step D: a batch of 3F files exported as Output says; its report printed, quit.

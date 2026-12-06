@@ -20,6 +20,45 @@ public struct FlexColorPreset: Sendable, Hashable, Identifiable {
     /// (FlexColor's levels / 64, whole 8-bit levels); nil otherwise.
     public var point: GridPoint?
     public var settings: FlexColorSettings
+    /// The whole `ImageSetting` but its name and dates, in a canonical text:
+    /// two presets with the same content are exact repeats (user's request of
+    /// 2026-12-06); nil when not read from a file.
+    public var content: String?
+
+    /// The film type the preset sets (its `FilmType`); nil for an unknown value.
+    public var filmType: FilmType? { settings.film }
+
+    /// One of FlexColor's base settings of a film type, not a film's: a
+    /// preset from a folder whose name begins with "Standard" ("Standard",
+    /// "Standard Negative" in FlexColor's own layout).
+    public var isStandard: Bool { brand.lowercased().hasPrefix("standard") }
+
+    /// What a preset does to the image, its name, geometry and profiles
+    /// aside: two presets with the same key give the same result here.
+    /// `ignoringMode`: also the output mode aside (a CMYK twin of an RGB preset).
+    func toneKey(ignoringMode: Bool) -> ToneKey {
+        let s = settings
+        return ToneKey(filmType: s.filmType, mode: ignoringMode ? nil : s.mode, gamma: s.gamma, shadow: s.shadow,
+                       highlight: s.highlight, gray: s.gray, contrast: s.contrast, brightness: s.brightness,
+                       lightness: s.lightness, saturation: s.saturation, enhancedShadow: s.enhancedShadow,
+                       autoShadow: s.autoShadow, autoHighlight: s.autoHighlight, removeCastShadow: s.removeCastShadow,
+                       removeCastHighlight: s.removeCastHighlight, colorCorrection: s.colorCorrection, curves: s.curves,
+                       applyCurves: s.applyCurves, applyHistogram: s.applyHistogram, applyColorCorrection: s.applyColorCorrection,
+                       filmCurve: s.filmCurve, exposureValue: s.exposureValue, colorTemperature: s.colorTemperature, tint: s.tint)
+    }
+
+    struct ToneKey: Hashable {
+        var filmType: Int?, mode: Int?, gamma: Double?
+        var shadow: [Int]?, highlight: [Int]?, gray: [Int]?
+        var contrast: Int?, brightness: Int?, lightness: Int?, saturation: Int?, enhancedShadow: Bool?
+        var autoShadow: Int?, autoHighlight: Int?, removeCastShadow: Bool?, removeCastHighlight: Bool?
+        var colorCorrection: [Int]?, curves: [[FlexColorSettings.CurvePoint]]?
+        var applyCurves: Bool?, applyHistogram: Bool?, applyColorCorrection: Bool?
+        var filmCurve: Int?, exposureValue: Double?, colorTemperature: Double?, tint: Double?
+    }
+
+    /// CMYK output (`Mode` 4).
+    var isCMYK: Bool { settings.mode == 4 }
 
     /// A point of a film's grid: black × white, in 8-bit levels.
     public struct GridPoint: Sendable, Hashable, Comparable {
@@ -36,11 +75,12 @@ public struct FlexColorPreset: Sendable, Hashable, Identifiable {
         }
     }
 
-    public init(id: String, brand: String, name: String, settings: FlexColorSettings) {
+    public init(id: String, brand: String, name: String, settings: FlexColorSettings, content: String? = nil) {
         self.id = id
         self.brand = brand
         self.name = name
         self.settings = settings
+        self.content = content
         if let parsed = Self.gridName(name) {
             film = parsed.film
             point = parsed.point
@@ -61,6 +101,40 @@ public struct FlexColorPreset: Sendable, Hashable, Identifiable {
         let film = parts.dropLast().joined(separator: " ")
         return (film, GridPoint(black: black, white: white))
     }
+
+    /// `content` of the preset in `data`: its `ImageSetting` without `Name`,
+    /// `Info`, `Created` and `Modified`, keys sorted.
+    public static func content(in data: Data) -> String? {
+        guard data.count <= FlexColorPresetLibrary.largestFile,
+              let root = (try? PropertyListSerialization.propertyList(from: data, format: nil)) as? [String: Any],
+              var one = root["ImageSetting"] as? [String: Any] else { return nil }
+        for key in ["Name", "Info", "Created", "Modified"] { one[key] = nil }
+        return canonical(one)
+    }
+
+    /// A property list value as text, dictionaries' keys sorted, booleans told from numbers.
+    static func canonical(_ value: Any) -> String {
+        switch value {
+        case let dictionary as [String: Any]:
+            let keys = dictionary.keys.sorted()
+            return "{" + keys.map { (key: String) -> String in key + "=" + canonical(dictionary[key] as Any) }.joined(separator: ",") + "}"
+        case let array as [Any]:
+            return "[" + array.map { (item: Any) -> String in canonical(item) }.joined(separator: ",") + "]"
+        case let number as NSNumber:
+            return PlistValues.isBoolean(number) ? (number.boolValue ? "true" : "false") : number.stringValue
+        case let text as String:
+            return "\"" + text + "\""
+        case let data as Data:
+            return "<" + data.base64EncodedString() + ">"
+        case let date as Date:
+            return "@" + String(date.timeIntervalSinceReferenceDate)
+        default:
+            return "?"
+        }
+    }
+
+    /// The key of exact repeats: the content when read, the tones otherwise (tests).
+    var exactKey: AnyHashable { content.map(AnyHashable.init) ?? AnyHashable(toneKey(ignoringMode: false)) }
 
     /// The preset in `data`, a property list with one `ImageSetting` that has
     /// black and white points; nil for anything else (a tool's fragment, a
@@ -166,6 +240,10 @@ public struct FlexColorFilm: Sendable, Hashable, Identifiable {
     public var presets: [FlexColorPreset]
 
     public var id: String { presets.first?.id ?? brand + "/" + name }
+    /// The film type its presets set (the first one's).
+    public var filmType: FilmType? { presets.first?.filmType }
+    /// FlexColor's base settings of a type (`FlexColorPreset.isStandard`).
+    public var isStandard: Bool { presets.first?.isStandard ?? false }
     /// Several presets with a point each: Develop › Conversion shows the grid.
     public var isGrid: Bool { presets.count > 1 && presets.allSatisfy { $0.point != nil } }
     /// The grid's black points, in order.
@@ -195,15 +273,111 @@ public struct FlexColorFilm: Sendable, Hashable, Identifiable {
 /// The presets imported into the user's Application Support folder (lot 4,
 /// step C; docs/decisions.md: copied there, never read in place).
 public struct FlexColorPresetLibrary: Sendable, Hashable {
+    /// The presets offered: the files read, without those set aside.
     public var presets: [FlexColorPreset] = []
     public var films: [FlexColorFilm] = []
+    /// Presets not offered (user's request of 2026-12-06): the same settings
+    /// as another, or the CMYK version of an RGB one. Their files stay.
+    public var setAside: [SetAside] = []
+
+    /// A preset left out, and the one it repeats.
+    public struct SetAside: Sendable, Hashable {
+        public enum Reason: Sendable, Hashable {
+            /// The same settings as `of` (its name aside).
+            case duplicate
+            /// The same tones as the RGB preset `of`, for CMYK output.
+            case cmykVariant
+        }
+        public var preset: FlexColorPreset
+        public var reason: Reason
+        /// The name of the preset kept.
+        public var of: String
+    }
 
     /// The largest preset file read (FlexColor's: a few kB).
     static let largestFile = 1_000_000
 
+    /// `presets` sorted, the repeated ones set aside, grouped in films.
     public init(presets: [FlexColorPreset] = []) {
-        self.presets = presets
-        films = Self.films(of: presets)
+        let (kept, aside) = Self.curated(presets)
+        self.presets = kept
+        setAside = aside
+        films = Self.films(of: kept)
+    }
+
+    /// The presets kept and those set aside, in the Finder's order:
+    /// the first of identical presets is kept; a CMYK preset whose tones are
+    /// an RGB preset's is set aside, whatever the order.
+    static func curated(_ presets: [FlexColorPreset]) -> (kept: [FlexColorPreset], setAside: [SetAside]) {
+        // The Finder's order of folder then name: "Film 100" before "Film 100 bis".
+        let sorted = presets.sorted { (a: FlexColorPreset, b: FlexColorPreset) -> Bool in
+            if a.brand != b.brand { return a.brand.localizedStandardCompare(b.brand) == .orderedAscending }
+            return a.name.localizedStandardCompare(b.name) == .orderedAscending
+        }
+        var kept: [FlexColorPreset] = []
+        var aside: [SetAside] = []
+        var exact: [AnyHashable: String] = [:]
+        var tones: [FlexColorPreset.ToneKey: String] = [:]  // RGB presets, their mode aside
+        for preset in sorted where !preset.isCMYK {
+            let key = preset.exactKey
+            if let first = exact[key] {
+                aside.append(SetAside(preset: preset, reason: .duplicate, of: first))
+                continue
+            }
+            exact[key] = preset.name
+            if tones[preset.toneKey(ignoringMode: true)] == nil { tones[preset.toneKey(ignoringMode: true)] = preset.name }
+            kept.append(preset)
+        }
+        for preset in sorted where preset.isCMYK {
+            if let rgb = tones[preset.toneKey(ignoringMode: true)] {
+                aside.append(SetAside(preset: preset, reason: .cmykVariant, of: rgb))
+                continue
+            }
+            let key = preset.exactKey
+            if let first = exact[key] {
+                aside.append(SetAside(preset: preset, reason: .duplicate, of: first))
+                continue
+            }
+            exact[key] = preset.name
+            kept.append(preset)
+        }
+        return (kept.sorted { $0.id < $1.id }, aside)
+    }
+
+    /// The presets of one film type for Develop › Conversion › Preset:
+    /// FlexColor's base settings of the type first, then brand › film.
+    public struct TypeGroup: Sendable, Hashable {
+        public var filmType: FilmType?
+        public var standard: [FlexColorFilm]
+        public var brands: [Brand]
+
+        public struct Brand: Sendable, Hashable {
+            public var name: String
+            public var films: [FlexColorFilm]
+        }
+
+        public var isEmpty: Bool { standard.isEmpty && brands.isEmpty }
+    }
+
+    /// The group of `type`; with `type` nil, the presets of an unknown type.
+    public func group(_ type: FilmType?) -> TypeGroup {
+        let ofType = films.filter { $0.filmType == type }
+        let standard = ofType.filter(\.isStandard)
+        let others = ofType.filter { !$0.isStandard }
+        let names: [String] = Array(Set(others.map(\.brand)))
+        let sortedNames: [String] = names.filter { !$0.isEmpty }.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+            + (names.contains("") ? [""] : [])
+        let brands: [TypeGroup.Brand] = sortedNames.map { (name: String) -> TypeGroup.Brand in
+            TypeGroup.Brand(name: name, films: others.filter { $0.brand == name })
+        }
+        return TypeGroup(filmType: type, standard: standard, brands: brands)
+    }
+
+    /// Every type's group that has presets: positive, colour negative, B&W
+    /// negative, then an unknown type.
+    public var groups: [TypeGroup] {
+        let types: [FilmType?] = FilmType.allCases.map { Optional($0) } + [nil]
+        return types.map { group($0) }.filter { !$0.isEmpty }
     }
 
     /// ~/Library/Application Support/X1 Scan/Presets/.
@@ -225,6 +399,9 @@ public struct FlexColorPresetLibrary: Sendable, Hashable {
     public func films(brand: String) -> [FlexColorFilm] { films.filter { $0.brand == brand } }
 
     public func preset(id: String) -> FlexColorPreset? { presets.first { $0.id == id } }
+
+    /// A preset no longer offered (a repeat, a CMYK version), still on disk.
+    public func isSetAside(_ id: String) -> Bool { setAside.contains { $0.preset.id == id } }
 
     /// The film a preset belongs to.
     public func film(containing id: String) -> FlexColorFilm? {
@@ -268,7 +445,7 @@ public struct FlexColorPresetLibrary: Sendable, Hashable {
             let components = id.split(separator: "/")
             let brand = components.count > 1 ? String(components[0]) : ""
             presets.append(FlexColorPreset(id: id, brand: brand, name: url.deletingPathExtension().lastPathComponent,
-                                           settings: settings))
+                                           settings: settings, content: FlexColorPreset.content(in: data)))
         }
         return FlexColorPresetLibrary(presets: presets)
     }
@@ -299,6 +476,19 @@ public struct FlexColorPresetLibrary: Sendable, Hashable {
         /// Same folder name and file name as another file of this import, with
         /// other content: not copied, the first one kept (x1-reviewer, 2026-12-06).
         public var clashing: [String] = []
+        /// Not copied: the same content, its name aside, as a preset already
+        /// there or copied before it (name: the preset's, of: the one kept).
+        public var duplicates: [Repeat] = []
+        /// Not copied: the CMYK version of an RGB preset with the same tones.
+        public var cmykVariants: [Repeat] = []
+        /// The presets copied (new or replaced), by the film type they set;
+        /// nil: an unknown type.
+        public var copiedByType: [FilmType?: Int] = [:]
+
+        public struct Repeat: Sendable, Hashable {
+            public var name: String
+            public var of: String
+        }
 
         public init() {}
 
@@ -321,7 +511,15 @@ public struct FlexColorPresetLibrary: Sendable, Hashable {
             }
             files += isFolder.boolValue ? xmlFiles(in: url, fileManager: fileManager) : [url]
         }
-        var written: Set<String> = []
+        // What is there already, to set repeated presets aside (user's request of 2026-12-06).
+        let library = load(from: folder, fileManager: fileManager)
+        var exact: [AnyHashable: (id: String, name: String)] = [:]
+        var tones: [FlexColorPreset.ToneKey: String] = [:]
+        for preset in library.presets {
+            exact[preset.exactKey] = (preset.id, preset.name)
+            if !preset.isCMYK, tones[preset.toneKey(ignoringMode: true)] == nil { tones[preset.toneKey(ignoringMode: true)] = preset.name }
+        }
+        var candidates: [(file: URL, data: Data, preset: FlexColorPreset)] = []
         for file in files {
             let name = file.lastPathComponent
             // FlexColor's presets are a few kB: a large file is not read whole.
@@ -337,11 +535,26 @@ public struct FlexColorPresetLibrary: Sendable, Hashable {
                 report.failed.append(name)
                 continue
             }
-            guard file.pathExtension.lowercased() == "xml", FlexColorPreset.settings(in: data) != nil else {
+            guard file.pathExtension.lowercased() == "xml", let settings = FlexColorPreset.settings(in: data) else {
                 report.ignored.append(name)
                 continue
             }
             let brand = file.deletingLastPathComponent().lastPathComponent
+            let preset = FlexColorPreset(id: brand + "/" + name, brand: brand, name: file.deletingPathExtension().lastPathComponent,
+                                         settings: settings, content: FlexColorPreset.content(in: data))
+            candidates.append((file, data, preset))
+        }
+        // The Finder's order, as the library keeps the first of repeated presets;
+        // RGB first, so that a CMYK twin finds its RGB preset whatever the order.
+        candidates.sort { (a, b) -> Bool in
+            if a.preset.brand != b.preset.brand { return a.preset.brand.localizedStandardCompare(b.preset.brand) == .orderedAscending }
+            return a.preset.name.localizedStandardCompare(b.preset.name) == .orderedAscending
+        }
+        let ordered = candidates.filter { !$0.preset.isCMYK } + candidates.filter { $0.preset.isCMYK }
+        var written: Set<String> = []
+        for (file, data, preset) in ordered {
+            let name = file.lastPathComponent
+            let brand = preset.brand
             let destination = folder.appending(path: brand, directoryHint: .isDirectory).appending(path: name)
             let existing = try? Data(contentsOf: destination)
             // Lowercase: the Mac's volumes usually ignore case.
@@ -355,10 +568,24 @@ public struct FlexColorPresetLibrary: Sendable, Hashable {
                 report.unchanged.append(name)
                 continue
             }
+            if preset.isCMYK, let rgb = tones[preset.toneKey(ignoringMode: true)] {
+                report.cmykVariants.append(.init(name: preset.name, of: rgb))
+                continue
+            }
+            let tone = preset.exactKey
+            if let first = exact[tone], first.id.lowercased() != preset.id.lowercased() {
+                report.duplicates.append(.init(name: preset.name, of: first.name))
+                continue
+            }
             do {
                 try fileManager.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
                 try data.write(to: destination, options: .atomic)
                 written.insert(key)
+                exact[tone] = (preset.id, preset.name)
+                if !preset.isCMYK, tones[preset.toneKey(ignoringMode: true)] == nil {
+                    tones[preset.toneKey(ignoringMode: true)] = preset.name
+                }
+                report.copiedByType[preset.filmType, default: 0] += 1
                 if existing == nil { report.added.append(name) } else { report.replaced.append(name) }
             } catch {
                 report.failed.append(name)

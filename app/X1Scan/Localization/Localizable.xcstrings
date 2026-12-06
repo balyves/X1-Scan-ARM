@@ -14424,19 +14424,19 @@
       }
     },
     "flexcolor.preset.help": {
-      "comment": "Tooltip of the FlexColor preset menu, Develop › Conversion",
+      "comment": "Tooltip of the FlexColor preset menu, Develop › Conversion; the film type of the image, e.g. “Colour negative”",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A FlexColor film preset, by brand: its film type, levels, midtones and saturation replace the current ones. None gives back the settings from before."
+            "value": "A FlexColor preset for “%@”: the type’s standard settings first, then by brand and film. It replaces the film type, levels, midtones and saturation; None gives back the settings from before."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un préréglage de film FlexColor, par marque : son type de film, ses niveaux, ses tons moyens et sa saturation remplacent ceux en cours. Aucun rend les réglages d’avant."
+            "value": "Un préréglage FlexColor pour « %@ » : les réglages standard du type d’abord, puis par marque et par film. Il remplace le type de film, les niveaux, les tons moyens et la saturation ; Aucun rend les réglages d’avant."
           }
         }
       }
@@ -15151,6 +15151,150 @@
           "stringUnit": {
             "state": "translated",
             "value": "Non copiés, même dossier et même nom qu’un autre fichier choisi : %@."
+          }
+        }
+      }
+    },
+    "flexcolor.preset.allTypes": {
+      "comment": "FlexColor preset menu, Develop › Conversion: an option (ticked when on) to offer the presets of every film type, not only the image's",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show All Film Types"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher tous les types de film"
+          }
+        }
+      }
+    },
+    "flexcolor.preset.otherType": {
+      "comment": "FlexColor preset menu, with every film type shown: presets whose film type is unknown",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other Type"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autre type"
+          }
+        }
+      }
+    },
+    "flexcolor.import.byType": {
+      "comment": "Import report of FlexColor presets: presets copied of one film type, e.g. “Colour negative: 12”",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ : %2$lld"
+          }
+        }
+      }
+    },
+    "flexcolor.import.duplicates": {
+      "comment": "Import report of FlexColor presets: presets not copied because another one has the same settings; then up to three examples",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set aside, the same content as another preset under another name: %1$lld (%2$@)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écartés, même contenu qu’un autre préréglage sous un autre nom : %1$lld (%2$@)."
+          }
+        }
+      }
+    },
+    "flexcolor.import.cmyk": {
+      "comment": "Import report of FlexColor presets: CMYK presets not copied (X1 Scan writes RGB) because an RGB preset has the same tones",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set aside, CMYK versions of an RGB preset with the same tones: %lld."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écartés, versions CMJN d’un préréglage RVB aux mêmes tons : %lld."
+          }
+        }
+      }
+    },
+    "flexcolor.import.repeat": {
+      "comment": "Import report of FlexColor presets: a file set aside and the preset it repeats",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ = %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ = %2$@"
+          }
+        }
+      }
+    },
+    "flexcolor.preset.allTypes.help": {
+      "comment": "Tooltip of the FlexColor preset menu, Develop › Conversion, when Show All Film Types is on",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A FlexColor preset, by film type: each type’s standard settings first, then by brand and film. It replaces the film type, levels, midtones and saturation; None gives back the settings from before."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un préréglage FlexColor, par type de film : les réglages standard de chaque type d’abord, puis par marque et par film. Il remplace le type de film, les niveaux, les tons moyens et la saturation ; Aucun rend les réglages d’avant."
+          }
+        }
+      }
+    },
+    "flexcolor.import.separator": {
+      "comment": "Between two examples of the import report of FlexColor presets (French: a space before the semicolon)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "; "
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " ; "
           }
         }
       }

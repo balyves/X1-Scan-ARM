@@ -9,8 +9,19 @@ extension Strings {
     static var flexColorPreset: String {
         String(localized: "flexcolor.preset", defaultValue: "Preset", comment: "Develop › Conversion label: the FlexColor film preset applied")
     }
-    static var flexColorPresetHelp: String {
-        String(localized: "flexcolor.preset.help", defaultValue: "A FlexColor film preset, by brand: its film type, levels, midtones and saturation replace the current ones. None gives back the settings from before.", comment: "Tooltip of the FlexColor preset menu, Develop › Conversion")
+    /// The menu's tooltip: the presets of `type` are offered, FlexColor's standard ones first.
+    static func flexColorPresetHelp(_ type: FilmType) -> String {
+        let name = filmType(type)
+        return String(localized: "flexcolor.preset.help", defaultValue: "A FlexColor preset for “\(name)”: the type’s standard settings first, then by brand and film. It replaces the film type, levels, midtones and saturation; None gives back the settings from before.", comment: "Tooltip of the FlexColor preset menu, Develop › Conversion; the film type of the image, e.g. “Colour negative”")
+    }
+    static var flexColorPresetAllTypesHelp: String {
+        String(localized: "flexcolor.preset.allTypes.help", defaultValue: "A FlexColor preset, by film type: each type’s standard settings first, then by brand and film. It replaces the film type, levels, midtones and saturation; None gives back the settings from before.", comment: "Tooltip of the FlexColor preset menu, Develop › Conversion, when Show All Film Types is on")
+    }
+    static var flexColorPresetAllTypes: String {
+        String(localized: "flexcolor.preset.allTypes", defaultValue: "Show All Film Types", comment: "FlexColor preset menu, Develop › Conversion: an option (ticked when on) to offer the presets of every film type, not only the image's")
+    }
+    static var flexColorPresetOtherType: String {
+        String(localized: "flexcolor.preset.otherType", defaultValue: "Other Type", comment: "FlexColor preset menu, with every film type shown: presets whose film type is unknown")
     }
     static var flexColorPresetNone: String {
         String(localized: "flexcolor.preset.none", defaultValue: "None", comment: "FlexColor preset menu, Develop › Conversion: no preset (the settings before it)")
@@ -63,10 +74,34 @@ extension Strings {
     static var flexColorImportTitle: String {
         String(localized: "flexcolor.import.title", defaultValue: "FlexColor Presets", comment: "Alert title after File › Import FlexColor Presets…")
     }
+    /// "Film B.xml = Film A".
+    static func flexColorImportRepeat(_ item: FlexColorPresetLibrary.ImportReport.Repeat) -> String {
+        let name = item.name, of = item.of
+        return String(localized: "flexcolor.import.repeat", defaultValue: "\(name) = \(of)", comment: "Import report of FlexColor presets: a file set aside and the preset it repeats")
+    }
+
     static func flexColorImportReport(_ report: FlexColorPresetLibrary.ImportReport) -> String {
         var lines: [String] = []
         let copied = report.copied
         lines.append(String(localized: "flexcolor.import.copied", defaultValue: "Copied: \(copied).", comment: "Import report of FlexColor presets: number of presets copied, new or replaced"))
+        // Copied, by the film type they set (user's request of 2026-12-06).
+        let types: [FilmType?] = FilmType.allCases.map { Optional($0) } + [nil]
+        for type in types {
+            guard let count = report.copiedByType[type], count > 0 else { continue }
+            let name = type.map(filmType) ?? flexColorPresetOtherType
+            lines.append("• " + String(localized: "flexcolor.import.byType", defaultValue: "\(name): \(count)", comment: "Import report of FlexColor presets: presets copied of one film type, e.g. “Colour negative: 12”"))
+        }
+        if !report.duplicates.isEmpty {
+            let count = report.duplicates.count
+            let separator = String(localized: "flexcolor.import.separator", defaultValue: "; ", comment: "Between two examples of the import report of FlexColor presets (French: a space before the semicolon)")
+            let examples = report.duplicates.prefix(3).map { flexColorImportRepeat($0) }.joined(separator: separator)
+                + (count > 3 ? separator + "…" : "")
+            lines.append(String(localized: "flexcolor.import.duplicates", defaultValue: "Set aside, the same content as another preset under another name: \(count) (\(examples)).", comment: "Import report of FlexColor presets: presets not copied because another one has the same settings; then up to three examples"))
+        }
+        if !report.cmykVariants.isEmpty {
+            let count = report.cmykVariants.count
+            lines.append(String(localized: "flexcolor.import.cmyk", defaultValue: "Set aside, CMYK versions of an RGB preset with the same tones: \(count).", comment: "Import report of FlexColor presets: CMYK presets not copied (X1 Scan writes RGB) because an RGB preset has the same tones"))
+        }
         if !report.unchanged.isEmpty {
             let count = report.unchanged.count
             lines.append(String(localized: "flexcolor.import.unchanged", defaultValue: "Already there: \(count).", comment: "Import report of FlexColor presets: number already imported, identical"))
