@@ -40,7 +40,8 @@ func waitUntil(timeout: Duration = .seconds(120), _ condition: () -> Bool) async
     let deadline = ContinuousClock.now + timeout
     while !condition() {
         guard ContinuousClock.now < deadline else { throw TimeoutError() }
-        try await Task.sleep(for: .milliseconds(1))
+        // 10 ms: the waits of the suites in parallel leave the main actor to the work they wait for.
+        try await Task.sleep(for: .milliseconds(10))
     }
 }
 
@@ -150,5 +151,7 @@ actor GatedTransport: SCSITransport {
 @MainActor
 func settleRenderMeasures(_ model: AppModel) async throws {
     model.refreshRenderMeasures()
-    try await waitUntil { !model.renderMeasuresRunning }
+    // Longer than `waitUntil`'s default: on the CI's virtual GPU, with the suites in
+    // parallel, a measure of the rendering took minutes (2026-12-06, run 47630155333).
+    try await waitUntil(timeout: .seconds(400)) { !model.renderMeasuresRunning }
 }

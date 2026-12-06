@@ -2626,6 +2626,7 @@ public final class AppModel {
             renderedHistogram = .empty
             renderClipping = nil
             renderSampleCache = nil
+            renderMeasuredKey = nil
             return
         }
         let revision = imageRevision
@@ -2637,9 +2638,14 @@ public final class AppModel {
             if renderSampleCache?.revision != revision {
                 renderedHistogram = .empty
                 renderClipping = nil
+                renderMeasuredKey = nil
             }
             return
         }
+        // Nothing changed since the last measure (a zoom, another pyramid level): nothing to
+        // render again (2026-12-06: every display measured again, which loaded the CI's GPU).
+        let key = RenderMeasuresKey(revision: revision, region: region, parameters: parameters)
+        if key == renderMeasuredKey { return }
         let cached = renderSampleCache.flatMap { $0.revision == revision && $0.region == region ? $0.sample : nil }
         let result = await Task.detached(priority: .userInitiated) {
             let sample = cached ?? RenderSample.extract(image.corrected, width: image.width, region: region)
@@ -2653,7 +2659,16 @@ public final class AppModel {
         renderSampleCache = (revision, region, result.0)
         renderedHistogram = result.1
         renderClipping = result.2
+        renderMeasuredKey = key
     }
+
+    /// What the last measure of the rendering was made from.
+    private struct RenderMeasuresKey: Hashable {
+        var revision: ImageRevision
+        var region: PixelRect?
+        var parameters: ConversionParameters?
+    }
+    @ObservationIgnored private var renderMeasuredKey: RenderMeasuresKey?
 
     /// The rendering curve over the histogram (lot 3c): the tones on a
     /// neutral grey; nil without a conversion or before the measures.

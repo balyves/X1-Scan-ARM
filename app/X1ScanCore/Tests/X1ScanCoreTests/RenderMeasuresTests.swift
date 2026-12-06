@@ -112,7 +112,27 @@ struct RenderMeasuresTests {
     @Test func autoKeepsThePixelsItMeasured() throws {
         let parameters = Self.negativeParameters()
         let histograms = try #require(parameters.histograms)
-        #expect(histograms.pixels.count == histograms.total * 3)
+        #expect(histograms.pixels.count == histograms.total * 3, "a small frame: all of them")
+        // A large frame: one in k, at most about clippingPixels.
+        var big = ConversionSettings(filmType: .colorNegative, enabled: true)
+        big.analysisMargin = 0
+        let large = ConversionAnalysis.parameters(for: Self.film(width: 900, height: 700), settings: big, frame: nil)
+        let kept = try #require(large.histograms)
+        let keptCount: Int = kept.pixels.count / 3
+        #expect(keptCount <= ConversionAnalysis.clippingPixels + 1_000, "about the cap: the lattice rounds per row")
+        #expect(keptCount >= ConversionAnalysis.clippingPixels / 2)
+        #expect(kept.total > keptCount)
+        // One in k still agrees with lot 3b's shares, counted on every pixel, within 0.1 point.
+        let window = try #require(large.densityWindow)
+        var narrow = ToneSettings()
+        narrow.window = DensityWindow(low: window.low + 0.2, high: window.high - 0.3)
+        for tones in [ToneSettings(), narrow] {
+            let developed = large.developed(tones)
+            let lot3b = try #require(developed.clippedShares)
+            let sampled = try #require(RenderClipping.shares(developed, engine: nil))
+            #expect(abs(sampled.black - lot3b.black) <= 0.001, "black \(sampled.black) vs \(lot3b.black)")
+            #expect(abs(sampled.white - lot3b.white) <= 0.001, "white \(sampled.white) vs \(lot3b.white)")
+        }
     }
 
     /// The clipped shares of the histogram and of Tones › Range are one

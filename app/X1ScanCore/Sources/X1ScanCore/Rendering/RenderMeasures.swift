@@ -45,7 +45,9 @@ public enum RenderedHistogram {
 /// frame on a regular grid, at most `maximumPixels`, so that a setting
 /// moved on a large scan costs the same as on a preview, whatever the zoom.
 public enum RenderSample {
-    public static let maximumPixels = 1_000_000
+    /// 262 144 (512 × 512): enough for 256 bins; the CI's virtual GPU took
+    /// minutes for a million (2026-12-06).
+    public static let maximumPixels = 262_144
 
     /// The pixels of `region` (nil: the whole image) of `samples` (RGB
     /// interleaved, `width` per row; the rows received so far), one every

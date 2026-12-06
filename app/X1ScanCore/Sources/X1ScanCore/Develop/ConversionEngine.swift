@@ -220,6 +220,14 @@ public enum ConversionAnalysis {
     public static let baseFraction = 0.001
     /// At most this many pixels are read by a measure (a regular grid).
     public static let analysisPixels = 1_000_000
+    /// At most about this many of the pixels counted are kept for the
+    /// clipped shares of the rendering (lot 3c): one in k on a large frame.
+    /// The CI's virtual GPU took minutes for a million (2026-12-06). A share
+    /// measured on 262 144 pixels differs from the whole's by about 0.02
+    /// point at 1 % (one standard deviation of a random draw; a regular grid
+    /// usually does better), 0.06 at 10 %: the 0.1-point agreement with lot
+    /// 3b's shares holds for the usual shares, under about 10 %.
+    public static let clippingPixels = 262_144
 
     /// The area the levels are measured on: `frame` (the crop, in source
     /// pixels; nil: the whole image) shrunk by `margin` of its width and height on each side.
@@ -410,9 +418,14 @@ public enum ConversionAnalysis {
         var histograms = [[Int]](repeating: [Int](repeating: 0, count: bins), count: 3)
         let step = step(for: region)
         var count = 0
-        // The pixels counted, kept (lot 3c): the clipped shares of the rendering are measured on them.
+        // The pixels counted, kept (lot 3c): the clipped shares of the rendering are measured
+        // on them; one in `keepEvery` when the grid holds more than `clippingPixels`.
+        let columns = (region.width + step - 1) / step, rows = (region.height + step - 1) / step
+        let keepEvery = max(1, Int((Double(columns * rows) / Double(clippingPixels)).rounded(.up)))
         var pixels: [UInt16] = []
-        pixels.reserveCapacity(min(region.width * region.height, analysisPixels + 2 * region.width + 2 * region.height) * 3)
+        pixels.reserveCapacity((columns * rows / keepEvery + 1) * 3)
+        var first: [UInt16] = []  // the first pixel counted: kept if the lattice met none
+
         image.samples.withUnsafeBufferPointer { s in
             var y = region.y
             while y < region.y + region.height {
@@ -432,15 +445,21 @@ public enum ConversionAnalysis {
                         let bin = Int(((w - range.lowerBound) / width * Double(bins)).rounded(.down))
                         histograms[c][min(max(bin, 0), bins - 1)] += 1
                     }
-                    pixels.append(r)
-                    pixels.append(g)
-                    pixels.append(b)
+                    // One in k along a diagonal lattice (the column's index plus the row's): never
+                    // the same columns on every row, which biased a horizontal ramp (review of 2026-12-06).
+                    if first.isEmpty { first = [r, g, b] }
+                    if ((x - region.x) / step + (y - region.y) / step) % keepEvery == 0 {
+                        pixels.append(r)
+                        pixels.append(g)
+                        pixels.append(b)
+                    }
                     count += 1
                     x += step
                 }
                 y += step
             }
         }
+        if pixels.isEmpty { pixels = first }  // counted pixels all off the lattice: never none kept
         var low = [0.0, 0.0, 0.0], high = [1.0, 1.0, 1.0]
         guard count > 0 else { return (low, parameters.mode == .positive ? high : [2, 2, 2], nil) }
         for c in 0..<3 {
@@ -495,7 +514,8 @@ public final class LevelHistograms: Sendable, Hashable {
     public let counts: [[Int]]
     public let total: Int
     public let range: ClosedRange<Double>
-    /// The pixels counted, RGB 16-bit interleaved, `total` of them (lot 3c):
+    /// The pixels counted, RGB 16-bit interleaved, all of them or one in k
+    /// (at most about `ConversionAnalysis.clippingPixels`; lot 3c):
     /// the clipped shares of the rendering (`RenderClipping`), shown by the
     /// histogram and by Tones › Range, are measured on them. Empty when not kept.
     public let pixels: [UInt16]

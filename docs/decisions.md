@@ -2715,8 +2715,9 @@ points when a preview or a scan starts (`prepareNewPreview`); the x1-reviewer
 pass of 2026-12-05 checked every block.
 
 - **Rendered histogram** (step A; user's answers to the plan's questions):
-  the frame's pixels as exported, on a regular grid of at most one million
-  pixels (the zoom changes nothing), converted on the GPU with the CPU
+  the frame's pixels as exported, on a regular grid of at most 262 144
+  pixels (the zoom changes nothing; one million until the CI's virtual GPU
+  took minutes for it, 2026-12-06), converted on the GPU with the CPU
   reference tested against it, counted on the CPU after the display, calls
   during a measure gathered. Bins on the sRGB-encoded value, as an 8-bit
   export (the shadows are not crowded). R, G, B, the luminance (Rec. 709 on
@@ -2727,7 +2728,8 @@ pass of 2026-12-05 checked every block.
   launch: the histogram open, Scan exposure folded.
 - **Clipped shares, one source** (user's request of 2026-12-04: the
   histogram's and Tones › Range's must agree within 0.1 point):
-  `RenderClipping`, on the pixels Auto measured, rendered with every
+  `RenderClipping`, on the pixels Auto measured (one in k above 262 144,
+  2026-12-06), rendered with every
   setting (range, soft ends, tones, colour), read by both. "Clipped" of
   Tones › Range therefore now counts the tones and the colour too (user's
   validation of 2026-12-04). With tones that do not reshape the ends, a test
