@@ -341,6 +341,13 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         }
     }
 
+    /// After the first launch's presets offer: "No X1 found" if the launch
+    /// wanted it and the X1 is still not found.
+    func showNoScannerFoundIfNeeded() {
+        guard model.detection == .notFound, model.launchPresentation == .noScannerAlert else { return }
+        showNoScannerFound()
+    }
+
     func showNoScannerFound() {
         // Never with the installation check: it already says what is missing.
         guard !((NSApp.delegate as? AppDelegate)?.installationCheckShown ?? false) else { return }

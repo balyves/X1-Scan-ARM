@@ -2951,3 +2951,10 @@ rewritten, no .fff ever written.
   `compare_flexcolor.py --encode 2.2` matches the encodings. Its
   dependencies are in `tools/decode/README.md`, installed outside the
   repository.
+- **First launch** (user's decision of 2026-12-06): while no FlexColor
+  preset is imported, the very first launch opens Check Installation once
+  for its presets step, with Later (`FlexColorPresetsOffered`, set
+  whatever the answer); the step stays in Help › Check Installation….
+  The search for FlexColor's settings folder stays as it is (folders
+  named FlexColor, Hasselblad, Imacon) until the user gives the path seen
+  on the Mojave Mac.

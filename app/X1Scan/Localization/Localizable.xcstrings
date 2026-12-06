@@ -15442,6 +15442,42 @@
           }
         }
       }
+    },
+    "assistant.presets.later": {
+      "comment": "Check Installation window, opened at the first launch for FlexColor presets: close it without importing",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Later"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus tard"
+          }
+        }
+      }
+    },
+    "assistant.presets.later.help": {
+      "comment": "Tooltip of Later in the Check Installation window at the first launch",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close this window; presets can be imported later from File › Import FlexColor Presets… or Help › Check Installation…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermer cette fenêtre ; les préréglages peuvent être importés plus tard par Fichier › Importer des préréglages FlexColor… ou Aide › Vérifier l’installation…"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

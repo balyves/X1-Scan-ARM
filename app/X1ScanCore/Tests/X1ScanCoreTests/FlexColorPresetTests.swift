@@ -264,6 +264,19 @@ struct FlexColorPresetTests {
         #expect(FilmBrands.canonical(folder: "Kodak") == "KODAK" && FilmBrands.canonical(folder: "local setups") == "local setups")
     }
 
+    /// The assistant at launch: once, only while no preset is imported (user's decision of 2026-12-06).
+    @Test func presetsOfferedOnceAtTheFirstLaunch() throws {
+        let empty = OpenImageTests.model()
+        #expect(empty.offersFlexColorPresetsAtLaunch())
+        #expect(!empty.offersFlexColorPresetsAtLaunch(), "once only")
+        let stocked = OpenImageTests.model()
+        let (_, folder) = try Self.library([("LOCAL/Film 06-231.xml", (6, 231))])
+        stocked.flexColorPresetsFolder = folder
+        stocked.reloadFlexColorPresets()
+        #expect(!stocked.offersFlexColorPresetsAtLaunch() && stocked.settings.flexColorPresetsOffered)
+        #expect(!stocked.offersFlexColorPresetsAtLaunch() && stocked.settings.flexColorPresetsOffered, "presets and the offer made")
+    }
+
     // MARK: Recipe
 
     @Test func aPresetFillsTheRecipeAndNoneGivesItBack() throws {

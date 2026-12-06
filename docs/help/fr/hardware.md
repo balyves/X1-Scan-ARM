@@ -37,7 +37,7 @@ Le X1 a une prise FireWire 800 (9 broches). Un Mac récent n’a ni FireWire ni 
 - Tant que le pilote n’est pas actif, sa ligne donne les liens d’ASFireWire.
 - Au lancement, et en quittant le mode découverte, la fenêtre s’ouvre d’elle-même si l’adaptateur ou le pilote manque.
 - Elle ne distingue pas un X1 éteint d’un câble débranché. Un pilote installé mais pas encore autorisé peut ne pas apparaître.
-- Sous les lignes, une étape facultative : Préréglages FlexColor. Aucun préréglage n’est livré avec X1 Scan. Importer depuis FlexColor apparaît quand le dossier de réglages de FlexColor est trouvé sur ce Mac (X1 Scan regarde seulement les noms de quelques dossiers : FlexColor, Hasselblad, Imacon) ; Choisir des préréglages… permet de choisir des fichiers ou des dossiers. Les deux copient les préréglages de films dans X1 Scan ([Préréglages de films](flexcolor.md#presets)).
+- Sous les lignes, une étape facultative : Préréglages FlexColor. Aucun préréglage n’est livré avec X1 Scan. Importer depuis FlexColor apparaît quand le dossier de réglages de FlexColor est trouvé sur ce Mac (X1 Scan regarde seulement les noms de quelques dossiers : FlexColor, Hasselblad, Imacon) ; Choisir des préréglages… permet de choisir des fichiers ou des dossiers. Les deux copient les préréglages de films dans X1 Scan ([Préréglages de films](flexcolor.md#presets)). Au tout premier lancement, tant qu’aucun préréglage n’est importé, la fenêtre s’ouvre une fois d’elle-même pour cette étape, avec Plus tard.
 
 ## Vérifier la connexion {#check}
 

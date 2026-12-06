@@ -175,6 +175,11 @@ public final class AppSettings {
     public var flexColorPresetsAllTypes: Bool {
         didSet { defaults.set(flexColorPresetsAllTypes, forKey: Keys.flexColorPresetsAllTypes) }
     }
+    /// The assistant was opened once at launch for FlexColor presets (user's
+    /// decision of 2026-12-06: once only, with Later).
+    public var flexColorPresetsOffered: Bool {
+        didSet { defaults.set(flexColorPresetsOffered, forKey: Keys.flexColorPresetsOffered) }
+    }
     private var storedBlackPercentile: Double
     private var storedWhitePercentile: Double
     /// Bounds of Auto's percentiles, as fractions: 0 to 2 %, 98 to 100 %.
@@ -202,6 +207,7 @@ public final class AppSettings {
         static let autoWhitePercentile = "AutoWhitePercentile"
         static let flexColorReprise = "FlexColorReprise"
         static let flexColorPresetsAllTypes = "FlexColorPresetsAllTypes"
+        static let flexColorPresetsOffered = "FlexColorPresetsOffered"
     }
 
     public init(defaults: UserDefaults = .standard) {
@@ -217,6 +223,7 @@ public final class AppSettings {
         ruleTrace = defaults.bool(forKey: Keys.ruleTrace)
         flexColorReprise = Self.value(defaults, Keys.flexColorReprise, FlexColorRepriseSetting.ask)
         flexColorPresetsAllTypes = defaults.bool(forKey: Keys.flexColorPresetsAllTypes)
+        flexColorPresetsOffered = defaults.bool(forKey: Keys.flexColorPresetsOffered)
         storedBlackPercentile = Self.clampPercentile(
             defaults.object(forKey: Keys.autoBlackPercentile) as? Double ?? ConversionSettings.defaultBlackPercentile,
             Self.blackPercentileRange, ConversionSettings.defaultBlackPercentile)

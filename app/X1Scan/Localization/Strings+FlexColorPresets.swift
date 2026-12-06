@@ -139,6 +139,12 @@ extension Strings {
     static func assistantPresetsCount(_ count: Int) -> String {
         String(localized: "assistant.presets.count", defaultValue: "FlexColor presets in X1 Scan: \(count). Importing again adds the new ones.", comment: "Check Installation window: the optional step, the number of presets already imported")
     }
+    static var assistantPresetsLater: String {
+        String(localized: "assistant.presets.later", defaultValue: "Later", comment: "Check Installation window, opened at the first launch for FlexColor presets: close it without importing")
+    }
+    static var assistantPresetsLaterHelp: String {
+        String(localized: "assistant.presets.later.help", defaultValue: "Close this window; presets can be imported later from File › Import FlexColor Presets… or Help › Check Installation…", comment: "Tooltip of Later in the Check Installation window at the first launch")
+    }
     static var assistantPresetsFromFlexColor: String {
         String(localized: "assistant.presets.fromFlexColor", defaultValue: "Import from FlexColor", comment: "Check Installation window: button importing the presets of the FlexColor installation found on this Mac")
     }

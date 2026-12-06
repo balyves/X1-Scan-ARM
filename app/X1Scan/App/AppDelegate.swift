@@ -67,6 +67,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         self.windowController = windowController
         windowController.showWindow(nil)
         NSApp.activate()
+        // Lot 4: the very first launch without any FlexColor preset, the assistant once, with Later.
+        // Not for a debug snapshot's launch: it would use the offer up unseen (x1-ui).
+        if !Self.isDebugSnapshotLaunch, model.offersFlexColorPresetsAtLaunch() {
+            if installationController == nil { installationController = InstallationCheckWindowController(model: model) }
+            // "No X1 found", kept back while the offer was open, after it (x1-ui, 2026-12-06).
+            installationController?.afterOffer = { [weak self] in self?.windowController?.showNoScannerFoundIfNeeded() }
+            installationController?.showOfferingPresets()
+        }
         // Lot A: with the real X1 as the source, the presence check (the I/O Registry only:
         // nothing opened, nothing sent); none found gives "No X1 found" with discovery mode.
         model.sampleFilm = SampleFilm.load(bundle: .main)
@@ -77,6 +85,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+
+    /// Launched by a debug snapshot or probe (`DebugSnapshot`'s -X1Scan… arguments).
+    static var isDebugSnapshotLaunch: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains { $0.hasPrefix("-X1Scan") }
+        #else
+        false
+        #endif
+    }
 
     // MARK: Menu actions (reached through the responder chain)
 

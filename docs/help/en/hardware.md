@@ -37,7 +37,7 @@ X1: **either** (nothing is sent to the scanner). FlexColor: **either**.
 - While the driver is not active, its line gives ASFireWire’s links.
 - At launch, and on leaving discovery mode, the window opens by itself if the adapter or the driver is missing.
 - It cannot tell an X1 switched off from a cable unplugged. A driver installed but not allowed yet may not show.
-- Below the lines, an optional step: FlexColor Presets. No preset comes with X1 Scan. Import from FlexColor appears when FlexColor’s settings folder is found on this Mac (X1 Scan only looks at the names of a few folders: FlexColor, Hasselblad, Imacon); Choose Presets… lets you pick files or folders. Both copy the film presets into X1 Scan ([Film presets](flexcolor.md#presets)).
+- Below the lines, an optional step: FlexColor Presets. No preset comes with X1 Scan. Import from FlexColor appears when FlexColor’s settings folder is found on this Mac (X1 Scan only looks at the names of a few folders: FlexColor, Hasselblad, Imacon); Choose Presets… lets you pick files or folders. Both copy the film presets into X1 Scan ([Film presets](flexcolor.md#presets)). At the very first launch, while no preset is imported, the window opens once by itself for this step, with Later.
 
 ## Checking the connection {#check}
 

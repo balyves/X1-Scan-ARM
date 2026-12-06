@@ -10,10 +10,14 @@ import X1ScanCore
 @MainActor
 final class InstallationCheckWindowController: NSWindowController, NSWindowDelegate {
     let monitor: InstallationMonitor
+    private let model: AppModel?
+    private let hosting: NSHostingController<InstallationCheckView>
 
     init(monitor: InstallationMonitor = InstallationMonitor(), model: AppModel? = nil) {
         self.monitor = monitor
+        self.model = model
         let hosting = NSHostingController(rootView: InstallationCheckView(monitor: monitor, model: model))
+        self.hosting = hosting
         hosting.sizingOptions = [.preferredContentSize]
         let window = NSWindow(contentViewController: hosting)
         window.title = Strings.installationTitle
@@ -27,9 +31,32 @@ final class InstallationCheckWindowController: NSWindowController, NSWindowDeleg
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("not used") }
 
+    /// The first launch's presets offer is on screen: Later stays until the
+    /// window closes, also when the launch asks for the check meanwhile (x1-ui).
+    private var offering = false
+    /// After the offer closes (Later or the close button): what the launch kept back.
+    var afterOffer: (() -> Void)?
+
+    /// Help › Check Installation… and the launch: the check, without Later
+    /// (with it while the first launch's offer is still open).
     override func showWindow(_ sender: Any?) {
+        if !(offering && isShown) {
+            offering = false
+            hosting.rootView = InstallationCheckView(monitor: monitor, model: model)
+        }
+        show()
+    }
+
+    /// The first launch without FlexColor presets: the same window, with Later.
+    func showOfferingPresets() {
+        offering = true
+        hosting.rootView = InstallationCheckView(monitor: monitor, model: model, later: { [weak self] in self?.close() })
+        show()
+    }
+
+    private func show() {
         monitor.startWatching()
-        super.showWindow(sender)
+        super.showWindow(nil)
         window?.makeKeyAndOrderFront(nil)
     }
 
@@ -37,6 +64,12 @@ final class InstallationCheckWindowController: NSWindowController, NSWindowDeleg
 
     func windowWillClose(_ notification: Notification) {
         monitor.stopWatching()
+        if offering {
+            offering = false
+            let after = afterOffer
+            afterOffer = nil
+            Task { @MainActor in after?() }
+        }
     }
 }
 
@@ -46,6 +79,8 @@ struct InstallationCheckView: View {
     let monitor: InstallationMonitor
     /// For the optional step: FlexColor presets (lot 4, step C); nil in snapshots of the check alone.
     var model: AppModel?
+    /// Shown at the first launch: Later closes the window (the presets step stays in Help › Check Installation…).
+    var later: (() -> Void)?
     /// FlexColor's settings folders found on this Mac, read once when shown.
     @State private var installations: [URL] = []
 
@@ -118,6 +153,12 @@ struct InstallationCheckView: View {
                     FlexColorPresetImport.choose(for: window, model: model)
                 }
                 .help(Strings.assistantPresetsChooseHelp)
+                if let later, count == 0 {
+                    Spacer(minLength: 0)
+                    Button(Strings.assistantPresetsLater, action: later)
+                        .keyboardShortcut(.cancelAction)  // Esc
+                        .help(Strings.assistantPresetsLaterHelp)
+                }
             }
             .font(.callout)
         }

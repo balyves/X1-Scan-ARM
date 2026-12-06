@@ -18,6 +18,15 @@ extension AppModel {
         return report
     }
 
+    /// At launch: true the very first time while no preset is imported, so
+    /// that the assistant offers the import once (user's decision of
+    /// 2026-12-06); asked once, never again, whatever the answer.
+    public func offersFlexColorPresetsAtLaunch() -> Bool {
+        guard !settings.flexColorPresetsOffered else { return false }
+        settings.flexColorPresetsOffered = true
+        return flexColorPresets.isEmpty
+    }
+
     /// The preset of the image shown; nil: None.
     public var flexColorPresetChoice: FlexColorPresetChoice? { recipe.flexColorPreset }
 

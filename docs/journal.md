@@ -1767,3 +1767,20 @@ Adobe RGB (1998) embedded, no sharpening:
   file; FlexColor's input profile and Adobe RGB conversion are not
   reproduced]. Without the encoding the X1 Scan file reads 16 % darker:
   it is linear.
+
+## 2026-12-06: lot 4 validated; common films without a preset
+
+- The user validated lot 4 and re-imported the presets. The first launch
+  now offers the presets step of Check Installation once, with Later.
+  FlexColor's settings folder on the Mojave Mac: not known yet (the user
+  will give it); the search is unchanged.
+- For a future lot of X1 Scan's own presets: common films the user's
+  imported presets do not cover (names compared with the user's list):
+  - colour negative: Kodak Portra 800, ColorPlus 200, Pro Image 100,
+    Kodacolor 100 and 200; Fujifilm Fujicolor 200; Harman Phoenix;
+    CineStill 800T, 400D and 50D; Lomography;
+  - covered only by an older film: UltraMax 400 (Gold Max 400, Royal Gold
+    400), Pro 160NS (NPS 160), Pro 400H (NPH 400), Reala (Superia Reala
+    100);
+  - black and white: Ilford Delta 3200; Kentmere 100 and 400; Kodak T-Max
+    P3200; Fujifilm Acros 100 II; Fomapan; Rollei RPX.

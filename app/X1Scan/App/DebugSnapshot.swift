@@ -61,7 +61,8 @@ import X1ScanCore
 ///                                print the sizes, put the window frame and panel layout back, quit
 ///   -X1ScanInstallationSnapshot <path>  write the installation check's view, quit; with
 ///                                -X1ScanInstallationCase none, nodriver, ok (invented) or real;
-///                                -X1ScanDark YES in dark mode
+///                                -X1ScanDark YES in dark mode; -X1ScanInstallationLater YES: the
+///                                first launch's presets offer (no preset, Later)
 ///   -X1ScanHelpSnapshot <path>   open the help window, write it (<path>, sidebar) and its page
 ///                                (<path>-page.png, `WKWebView.takeSnapshot`), quit (lot A)
 ///   -X1ScanHelpPage <id[#anchor]> the help page to open (default: index)
@@ -509,11 +510,18 @@ enum DebugSnapshot {
     /// or this Mac's (real, read only), then quit.
     private static func installationSnapshot(to path: String, case name: String, model: AppModel) {
         Task { @MainActor in
+            // The first launch's offer (lot 4): no preset (an empty folder of its own), and Later.
+            var later: (() -> Void)?
+            if UserDefaults.standard.bool(forKey: "X1ScanInstallationLater") {
+                model.flexColorPresetsFolder = FileManager.default.temporaryDirectory.appending(path: "X1ScanNoPresets-\(UUID().uuidString)")
+                model.reloadFlexColorPresets()
+                later = {}
+            }
             if UserDefaults.standard.bool(forKey: "X1ScanDark") { NSApp.appearance = NSAppearance(named: .darkAqua) }
             let invented: InstallationSnapshot? = inventedRegistry(name)
             let monitor = invented.map { snapshot in InstallationMonitor(read: { snapshot }) } ?? InstallationMonitor()
             await monitor.refresh()
-            render(AnyView(InstallationCheckView(monitor: monitor, model: model).background(Color(nsColor: .windowBackgroundColor))), to: path)
+            render(AnyView(InstallationCheckView(monitor: monitor, model: model, later: later).background(Color(nsColor: .windowBackgroundColor))), to: path)
             NSApp.terminate(nil)
         }
     }
