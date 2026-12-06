@@ -43,12 +43,28 @@ These settings have no equivalent in X1 Scan. They are listed under the levels, 
 - File › Import FlexColor Presets… copies FlexColor’s film presets (.xml files, or whole folders) into X1 Scan (in your Library, Application Support › X1 Scan › Presets). The files chosen are not changed. Presets of a single tool (sharpness, curves…) are left out, and so are FlexColor’s FlexFrame presets (made for the FlexFrame camera back); a FlexFrame copy left by an earlier import is removed from X1 Scan’s presets. No preset comes with X1 Scan; Help › Check Installation… also offers this import, as an optional step (Import from FlexColor when its folder is found on this Mac, or Choose Presets…). At the very first launch, while no preset is imported, that window opens once by itself, with Later.
 - Each preset is sorted by the film type it sets: Positive, Colour negative, B&W negative. Two kinds are set aside and not copied: a copy of a preset already there (the same name and the same content, from another folder), and the CMYK version of an RGB preset with the same tones (X1 Scan writes RGB). The report gives the presets copied by film type, and those set aside and why.
 - Presets imported before are sorted again at every launch; their repeats and CMYK versions no longer show (their files stay where they are).
-- Develop › Conversion › Preset offers the presets of the image’s film type (Develop › Conversion › Film): first FlexColor’s standard settings of that type (the presets of a “Standard…” folder), then a menu by brand, then film. The brand comes from the film’s name when X1 Scan knows it (Portra, Ektar, Gold, HP5, Delta, Tri-X…: a collection of Ektar presets goes under KODAK), otherwise from the folder the presets came from. Show All Film Types, at the end of the menu, offers every type, each in its own submenu (Other Type: presets whose film type is unknown); the option is remembered.
+- Develop › Conversion › Preset offers the presets of the image’s film type (Develop › Conversion › Film): first FlexColor’s standard settings of that type (the presets of a “Standard…” folder), then a menu by brand, then film. The brand comes from the film’s name when X1 Scan knows it (Portra, Ektar, Gold, HP5, Delta, Tri-X…: a collection of Ektar presets goes under KODAK), otherwise from the folder the presets came from. Show All Film Types, at the end of the menu, offers every type, each in its own submenu (Other Type: presets whose film type is unknown); the option is remembered. The [favourites](#library) of the image’s type (of every type with Show All Film Types) come first in the menu, before the standard settings; a favourite is also under its brand; hidden films and brands no longer show in it. Manage Presets…, at the end of the menu, opens Settings › Presets.
 - Choosing a preset sets the film type, the [FlexColor levels](#levels), Midtones and Saturation from it; its crop and rotation are ignored. Edit › Undo (⌘Z) takes it back.
 - None gives back the settings from before the first preset; changes made since to other settings stay.
 - A film with several presets that differ only by their black and white points (a name ending in “06-231”, the black then the white point): the Points row (black, then white) offers the pairs imported, and ‹ › go through them in order.
 - The film’s name is written in the exported files’ XMP, in X1 Scan’s own field (x1scan:FilmStock), waiting for complete film fields. Lightroom does not show this field; ExifTool does.
 - What a preset holds and X1 Scan does not reproduce (a CC correction, a curve) is listed under the levels, as for a 3F.
+
+## Preset library {#library}
+
+Settings › Presets shows every preset imported, to keep Develop’s Preset menu short.
+
+- At the top, the film type: Colour negative, B&W negative, Positive (and Other Type when some presets have an unknown type). The type of the image shown is chosen when the pane opens, if it has films.
+- A type’s films: first its standard settings (Standard), then one section per brand, with its number of films.
+- For each film: its name; for a film in a grid of black and white points, the number of variants and the grid of black points × white points (“9 variants (3 × 3)”); on the right, the folder it was imported from when it is not its brand’s (a collection). The tooltip of its name always gives that folder.
+- The star makes the film a favourite: it comes first in Develop › Conversion › Preset, with a star before its name.
+- A film’s eye hides it: it stays in the library but leaves the menu. A brand’s eye hides the whole brand; its favourite films stay at the top of the menu. Hiding a favourite takes its star away; starring a hidden film shows it again.
+- Show Hidden also lists the hidden films and brands (marked “Not in the menu”): their eye puts them back in the menu.
+- Search by name finds a film by its name or brand, in every film type at once; each film’s type is then shown and the type chosen is set aside.
+- Import… does the same import as File › Import FlexColor Presets….
+- Show in Finder shows the files of the film selected (or the presets folder when no film is selected).
+- Delete… moves every file of the film selected (all its variants) to the Trash, after a confirmation: nothing is erased for good. An image developed with that preset keeps its settings; its menu says “(not imported)”. Right-click a film: Show in Finder, Delete….
+- Favourites and hidden films are kept in X1 Scan’s preferences, never in the imported files: a film imported again keeps its star.
 
 ## Exporting a whole archive {#batch}
 

@@ -14430,13 +14430,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A FlexColor preset for “%@”: the type’s standard settings first, then by brand and film. It replaces the film type, levels, midtones and saturation; None gives back the settings from before."
+            "value": "A FlexColor preset for “%@”: your favourites first, then the type’s standard settings, then by brand and film. It replaces the film type, levels, midtones and saturation; None gives back the settings from before."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un préréglage FlexColor pour « %@ » : les réglages standard du type d’abord, puis par marque et par film. Il remplace le type de film, les niveaux, les tons moyens et la saturation ; Aucun rend les réglages d’avant."
+            "value": "Un préréglage FlexColor pour « %@ » : vos favoris d’abord, puis les réglages standard du type, puis par marque et par film. Il remplace le type de film, les niveaux, les tons moyens et la saturation ; Aucun rend les réglages d’avant."
           }
         }
       }
@@ -15252,13 +15252,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A FlexColor preset, by film type: each type’s standard settings first, then by brand and film. It replaces the film type, levels, midtones and saturation; None gives back the settings from before."
+            "value": "A FlexColor preset, by film type: your favourites first, then each type’s standard settings, then by brand and film. It replaces the film type, levels, midtones and saturation; None gives back the settings from before."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un préréglage FlexColor, par type de film : les réglages standard de chaque type d’abord, puis par marque et par film. Il remplace le type de film, les niveaux, les tons moyens et la saturation ; Aucun rend les réglages d’avant."
+            "value": "Un préréglage FlexColor, par type de film : vos favoris d’abord, puis les réglages standard de chaque type, puis par marque et par film. Il remplace le type de film, les niveaux, les tons moyens et la saturation ; Aucun rend les réglages d’avant."
           }
         }
       }
@@ -15475,6 +15475,720 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fermer cette fenêtre ; les préréglages peuvent être importés plus tard par Fichier › Importer des préréglages FlexColor… ou Aide › Vérifier l’installation…"
+          }
+        }
+      }
+    },
+    "presets.tab": {
+      "comment": "Settings tab: the library of FlexColor film presets",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presets"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Préréglages"
+          }
+        }
+      }
+    },
+    "presets.type": {
+      "comment": "Settings › Presets: VoiceOver label of the film type segments",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Film type"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type de film"
+          }
+        }
+      }
+    },
+    "presets.type.help": {
+      "comment": "Tooltip of the film type segments, Settings › Presets",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The films of one type: its standard settings first, then by brand."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les films d’un type : ses réglages standard d’abord, puis par marque."
+          }
+        }
+      }
+    },
+    "presets.search": {
+      "comment": "Settings › Presets: placeholder of the search field",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search by name"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher par nom"
+          }
+        }
+      }
+    },
+    "presets.search.help": {
+      "comment": "Tooltip of the search field, Settings › Presets",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finds a film by its name or brand, in every film type: the film type is set aside while searching."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trouve un film par son nom ou sa marque, dans tous les types de film : le type de film est ignoré pendant la recherche."
+          }
+        }
+      }
+    },
+    "presets.showHidden": {
+      "comment": "Settings › Presets: checkbox to list the hidden films and brands too",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Hidden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher les masqués"
+          }
+        }
+      }
+    },
+    "presets.showHidden.help": {
+      "comment": "Tooltip of Show Hidden, Settings › Presets",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lists the hidden films and brands too, to show them again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liste aussi les films et les marques masqués, pour les afficher de nouveau."
+          }
+        }
+      }
+    },
+    "presets.standard": {
+      "comment": "Settings › Presets: section of FlexColor's standard settings of a film type",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standard"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standard"
+          }
+        }
+      }
+    },
+    "presets.filmCount": {
+      "comment": "Settings › Presets: number of films of a brand, in its section title (plural forms in the catalog)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld film"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld films"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld film"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld films"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "presets.variants": {
+      "comment": "Settings › Presets: a film's presets, then its black points × white points; always 2 or more presets",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld variants (%lld × %lld)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld variantes (%lld × %lld)"
+          }
+        }
+      }
+    },
+    "presets.variants.accessibility": {
+      "comment": "VoiceOver: a film's presets, its black points by its white points; always 2 or more presets",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld variants, %lld black points by %lld white points"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld variantes, %lld points noirs par %lld points blancs"
+          }
+        }
+      }
+    },
+    "presets.origin": {
+      "comment": "Settings › Presets: tooltip of the folder a film's presets were imported from",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imported from “%@”"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importé de « %@ »"
+          }
+        }
+      }
+    },
+    "presets.favorite": {
+      "comment": "Settings › Presets: VoiceOver label of a film's star (a toggle, on or off), e.g. “Favourite: Portra 400”",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favourite: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favori : %@"
+          }
+        }
+      }
+    },
+    "presets.favorite.help": {
+      "comment": "Tooltip of a film's star, Settings › Presets",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favourite: first in Develop › Conversion › Preset."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favori : en tête de Développer › Conversion › Préréglage."
+          }
+        }
+      }
+    },
+    "presets.hideFilm": {
+      "comment": "Settings › Presets: VoiceOver label of a film's eye button, film shown, e.g. “Hide Portra 400”",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masquer %@"
+          }
+        }
+      }
+    },
+    "presets.showFilm": {
+      "comment": "Settings › Presets: VoiceOver label of a film's eye button, film hidden, e.g. “Show Portra 400”",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher %@"
+          }
+        }
+      }
+    },
+    "presets.hideFilm.help": {
+      "comment": "Tooltip of a film's eye button, Settings › Presets, film shown",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide the film: it stays here but leaves the Preset menu."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masquer le film : il reste ici mais quitte le menu Préréglage."
+          }
+        }
+      }
+    },
+    "presets.showFilm.help": {
+      "comment": "Tooltip of a film's eye button, Settings › Presets, film hidden",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show the film in the Preset menu again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remettre le film dans le menu Préréglage."
+          }
+        }
+      }
+    },
+    "presets.hideBrand": {
+      "comment": "Settings › Presets: VoiceOver label of a brand's eye button, brand shown, e.g. “Hide KODAK”",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masquer %@"
+          }
+        }
+      }
+    },
+    "presets.showBrand": {
+      "comment": "Settings › Presets: VoiceOver label of a brand's eye button, brand hidden, e.g. “Show KODAK”",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher %@"
+          }
+        }
+      }
+    },
+    "presets.hideBrand.help": {
+      "comment": "Tooltip of a brand's eye button, Settings › Presets, brand shown",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide the whole brand: its films stay here but leave the Preset menu; favourites stay in it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masquer toute la marque : ses films restent ici mais quittent le menu Préréglage ; les favoris y restent."
+          }
+        }
+      }
+    },
+    "presets.showBrand.help": {
+      "comment": "Tooltip of a brand's eye button, Settings › Presets, brand hidden",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show the brand in the Preset menu again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remettre la marque dans le menu Préréglage."
+          }
+        }
+      }
+    },
+    "presets.hidden": {
+      "comment": "Settings › Presets: next to a hidden film or brand, when Show Hidden is on (neutral: said of a film and of a brand)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not in the menu"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hors du menu"
+          }
+        }
+      }
+    },
+    "presets.import": {
+      "comment": "Settings › Presets button: the same import as File › Import FlexColor Presets…",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importer…"
+          }
+        }
+      }
+    },
+    "presets.import.help": {
+      "comment": "Tooltip of Import…, Settings › Presets",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copies FlexColor presets (.xml files or folders) into X1 Scan, as File › Import FlexColor Presets… does."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copie des préréglages FlexColor (fichiers .xml ou dossiers) dans X1 Scan, comme Fichier › Importer des préréglages FlexColor…."
+          }
+        }
+      }
+    },
+    "presets.showInFinder": {
+      "comment": "Settings › Presets button",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show in Finder"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher dans le Finder"
+          }
+        }
+      }
+    },
+    "presets.showInFinder.help": {
+      "comment": "Tooltip of Show in Finder, Settings › Presets",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows the files of the film selected, or the presets folder."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Montre les fichiers du film sélectionné, ou le dossier des préréglages."
+          }
+        }
+      }
+    },
+    "presets.delete": {
+      "comment": "Settings › Presets button: moves the selected film's files to the Trash, after a confirmation",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer…"
+          }
+        }
+      }
+    },
+    "presets.delete.help": {
+      "comment": "Tooltip of Delete…, Settings › Presets",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moves the files of the film selected to the Trash, after a confirmation."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Met les fichiers du film sélectionné à la corbeille, après confirmation."
+          }
+        }
+      }
+    },
+    "presets.delete.title": {
+      "comment": "Confirmation title, Settings › Presets › Delete…",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move “%@” to the Trash?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mettre « %@ » à la corbeille ?"
+          }
+        }
+      }
+    },
+    "presets.delete.message": {
+      "comment": "Confirmation message, Settings › Presets › Delete… (plural forms in the catalog)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Its file goes to the Trash, where you can still take it back. The images already developed keep their settings."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Its %lld files go to the Trash, where you can still take them back. The images already developed keep their settings."
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Son fichier va dans la corbeille, d’où vous pouvez encore le récupérer. Les images déjà développées gardent leurs réglages."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ses %lld fichiers vont dans la corbeille, d’où vous pouvez encore les récupérer. Les images déjà développées gardent leurs réglages."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "presets.delete.confirm": {
+      "comment": "Confirmation button, Settings › Presets › Delete…",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move to Trash"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mettre à la corbeille"
+          }
+        }
+      }
+    },
+    "presets.delete.failed": {
+      "comment": "Alert title after Settings › Presets › Delete…",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some files could not be moved to the Trash"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Certains fichiers n’ont pas pu être mis à la corbeille"
+          }
+        }
+      }
+    },
+    "presets.empty": {
+      "comment": "Settings › Presets, no preset imported",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No preset imported. Import FlexColor’s film presets to choose them in Develop › Conversion › Preset."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun préréglage importé. Importez les préréglages de films de FlexColor pour les choisir dans Développer › Conversion › Préréglage."
+          }
+        }
+      }
+    },
+    "presets.noMatch": {
+      "comment": "Settings › Presets: the search found nothing",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No film matches “%@”."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun film ne correspond à « %@ »."
+          }
+        }
+      }
+    },
+    "presets.noneOfType": {
+      "comment": "Settings › Presets: the film type chosen has no film shown",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No film of this type."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun film de ce type."
+          }
+        }
+      }
+    },
+    "flexcolor.preset.manage": {
+      "comment": "End of the FlexColor preset menu, Develop › Conversion: opens Settings › Presets",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manage Presets…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gérer les préréglages…"
           }
         }
       }

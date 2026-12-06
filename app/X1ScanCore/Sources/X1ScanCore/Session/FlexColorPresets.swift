@@ -360,6 +360,8 @@ public struct FlexColorPresetLibrary: Sendable, Hashable {
     /// FlexColor's base settings of the type first, then brand › film.
     public struct TypeGroup: Sendable, Hashable {
         public var filmType: FilmType?
+        /// The films the user starred (lot 2c), first in the menu; empty without marks.
+        public var favorites: [FlexColorFilm] = []
         public var standard: [FlexColorFilm]
         public var brands: [Brand]
 
@@ -368,7 +370,7 @@ public struct FlexColorPresetLibrary: Sendable, Hashable {
             public var films: [FlexColorFilm]
         }
 
-        public var isEmpty: Bool { standard.isEmpty && brands.isEmpty }
+        public var isEmpty: Bool { favorites.isEmpty && standard.isEmpty && brands.isEmpty }
     }
 
     /// The group of `type`; with `type` nil, the presets of an unknown type.

@@ -18,6 +18,26 @@ extension AppModel {
         return report
     }
 
+    /// Settings › Presets › Delete (lot 2c): the film's files moved to the
+    /// Trash (`trashFlexColorPresetFile`), never erased, then the library
+    /// read again. The names of the files that could not be moved.
+    @discardableResult
+    public func trashFlexColorFilm(_ film: FlexColorFilm) -> [String] {
+        let failed = FlexColorPresetLibrary.trash(film, in: flexColorPresetsFolder, using: trashFlexColorPresetFile)
+        reloadFlexColorPresets()
+        return failed
+    }
+
+    /// The files of `film`, for Show in Finder.
+    public func flexColorFilmFiles(_ film: FlexColorFilm) -> [URL] {
+        FlexColorPresetLibrary.fileURLs(of: film, in: flexColorPresetsFolder)
+    }
+
+    /// Develop › Conversion › Preset with the stars and hidden films of Settings › Presets.
+    public func flexColorPresetGroup(_ type: FilmType?) -> FlexColorPresetLibrary.TypeGroup {
+        flexColorPresets.group(type, marks: settings.flexColorPresetMarks)
+    }
+
     /// At launch: true the very first time while no preset is imported, so
     /// that the assistant offers the import once (user's decision of
     /// 2026-12-06); asked once, never again, whatever the answer.

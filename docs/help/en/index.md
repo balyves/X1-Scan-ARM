@@ -107,6 +107,7 @@ This help describes the application as it is today.
 - [Open an image (File › Open…)](open.md)
 - [Open with](export.md#export)
 - [Orientation](prepare.md#orientation)
+- [Preset library](flexcolor.md#library)
 - [Preview](first-scan.md#preview)
 - [Proportions](prepare.md#proportions)
 - [Raw TIFF](master.md#master)

@@ -2958,3 +2958,29 @@ rewritten, no .fff ever written.
   The search for FlexColor's settings folder stays as it is (folders
   named FlexColor, Hasselblad, Imacon) until the user gives the path seen
   on the Mojave Mac.
+
+## Lot 2c: preset library (2026-12-06)
+
+Settings › Presets manages the FlexColor presets imported in lot 4, and
+the film fields of the metadata (step B) complete it. No command to the
+scanner, no file that talks to the scanner touched.
+
+- **Library pane** (user's plan of 2026-12-06): a compact list, not
+  thumbnails (no picture of a film exists): segmented film type (colour
+  negative, B&W negative, positive; Other Type only when some presets
+  have an unknown type), search by name or brand across every type,
+  Show Hidden, then Standard first and one section per brand with its
+  number of films. A row: star, name, variants (black × white points of a
+  grid), the import folder only when it is not the brand's (always in the
+  name's tooltip), eye. Import… is the File menu's import; Show in
+  Finder; Delete… moves every file of the film to the Trash after a
+  confirmation (`FileManager.trashItem`, never `removeItem`).
+- **Stars and hidden films** (user's answer of 2026-12-06): kept in the
+  app's preferences (`FlexColorPresetMarks`, key `FlexColorPresetMarks`),
+  never in the imported files. A film is known by its type, brand and
+  name, case aside, not by a file path: a film imported again keeps its
+  marks. A star and a film's own hiding exclude each other; a starred
+  film of a hidden brand stays among the favourites only.
+- **Preset menu**: None, the favourites of the image's type (of every
+  type with Show All Film Types), Standard, the brands not hidden, the
+  option, Import, Manage Presets… (opens Settings › Presets).

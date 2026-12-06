@@ -2401,6 +2401,11 @@ public final class AppModel {
     public internal(set) var flexColorPresets = FlexColorPresetLibrary()
     /// Where imported presets are copied (Application Support; a test's own folder).
     @ObservationIgnored public var flexColorPresetsFolder = FlexColorPresetLibrary.defaultFolder
+    /// Moves a preset file to the Trash (Settings › Presets › Delete, lot 2c);
+    /// replaced in the tests, which must not fill the user's Trash.
+    @ObservationIgnored public var trashFlexColorPresetFile: (URL) throws -> Void = { url in
+        try FileManager.default.trashItem(at: url, resultingItemURL: nil)
+    }
     /// Edit › Undo's name for a preset chosen, set by the window (localised).
     @ObservationIgnored public var flexColorPresetActionName: String?
     /// The FlexColor batch export in progress (lot 4, step D); nil otherwise.

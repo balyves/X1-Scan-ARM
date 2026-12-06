@@ -65,6 +65,7 @@ Cette aide décrit l’application telle qu’elle est aujourd’hui.
 - [Avant / après](view.md#compare)
 - [Avant une numérisation](master.md#before-scan)
 - [Balance C/M/J](color.md#balance)
+- [Bibliothèque de préréglages](flexcolor.md#library)
 - [Cadrage](prepare.md#framing)
 - [Compression](output.md#compression)
 - [Contraindre à l’image](prepare.md#constrain)

@@ -129,7 +129,8 @@ private struct FlexColorPresetRows: View {
         return Strings.flexColorPresetNone
     }
 
-    /// One type's presets: FlexColor's base settings of the type first, then brand › film.
+    /// One type's presets: FlexColor's base settings of the type first, then
+    /// brand › film, without what Settings › Presets hides (lot 2c).
     private func typeEntries(_ group: FlexColorPresetLibrary.TypeGroup) -> [CompactMenuPopUp<String>.Entry] {
         var list: [CompactMenuPopUp<String>.Entry] = group.standard.map { .item($0.name, $0.id) }
         if !group.standard.isEmpty && !group.brands.isEmpty { list.append(.separator) }
@@ -140,22 +141,30 @@ private struct FlexColorPresetRows: View {
         return list
     }
 
-    /// None; the presets of the image's film type (or every type, by type);
-    /// the option to show every type; Import.
+    /// None; the favourites (lot 2c, Settings › Presets); the presets of the
+    /// image's film type (or every type, by type); the option to show every
+    /// type; Import; Manage Presets….
     private var entries: [CompactMenuPopUp<String>.Entry] {
         let library = model.flexColorPresets
+        let marks = model.settings.flexColorPresetMarks
         let allTypes = model.settings.flexColorPresetsAllTypes
         var list: [CompactMenuPopUp<String>.Entry] = [.item(Strings.flexColorPresetNone, Self.none)]
+        let groups: [FlexColorPresetLibrary.TypeGroup] = allTypes
+            ? library.groups(marks: marks) : [library.group(model.filmType, marks: marks)].filter { !$0.isEmpty }
+        let favorites: [FlexColorFilm] = groups.flatMap(\.favorites)
+        if !favorites.isEmpty {
+            list.append(.separator)
+            list += favorites.map { (film: FlexColorFilm) -> CompactMenuPopUp<String>.Entry in .item("★ " + film.name, film.id) }
+        }
         if allTypes {
-            let groups = library.groups
-            if !groups.isEmpty { list.append(.separator) }
-            for group in groups {
+            let typed = groups.filter { !$0.standard.isEmpty || !$0.brands.isEmpty }
+            if !typed.isEmpty { list.append(.separator) }
+            for group in typed {
                 let title = group.filmType.map(Strings.filmType) ?? Strings.flexColorPresetOtherType
                 list.append(.submenu(title, typeEntries(group)))
             }
-        } else {
-            let group = library.group(model.filmType)
-            if !group.isEmpty { list.append(.separator) }
+        } else if let group = groups.first, !group.standard.isEmpty || !group.brands.isEmpty {
+            list.append(.separator)
             list += typeEntries(group)
         }
         list.append(.separator)
@@ -166,6 +175,9 @@ private struct FlexColorPresetRows: View {
         }
         list.append(.action(Strings.flexColorPresetImport) {
             NSApp.sendAction(#selector(MainWindowController.importFlexColorPresets(_:)), to: nil, from: nil)
+        })
+        list.append(.action(Strings.flexColorPresetManage) {
+            NSApp.sendAction(#selector(AppDelegate.showPresetSettings(_:)), to: nil, from: nil)
         })
         return list
     }

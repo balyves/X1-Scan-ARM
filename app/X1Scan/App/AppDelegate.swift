@@ -183,6 +183,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         settingsController?.show(.holders)
     }
 
+    /// Settings > Presets (lot 2c), from Develop › Conversion › Preset › Manage Presets….
+    @objc func showPresetSettings(_ sender: Any?) {
+        guard let model else { return }
+        if settingsController == nil {
+            settingsController = SettingsWindowController(model: model)
+            settingsController?.window?.center()
+        }
+        settingsController?.show(.presets)
+    }
+
     /// Help > X1 Scan Help (⌘?): the help window, at its home page the first time.
     @objc func showHelpWindow(_ sender: Any?) {
         helpController?.showWindow(nil)

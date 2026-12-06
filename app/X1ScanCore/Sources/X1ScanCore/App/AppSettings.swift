@@ -180,6 +180,14 @@ public final class AppSettings {
     public var flexColorPresetsOffered: Bool {
         didSet { defaults.set(flexColorPresetsOffered, forKey: Keys.flexColorPresetsOffered) }
     }
+    /// Settings › Presets (lot 2c): the films starred and hidden.
+    public var flexColorPresetMarks: FlexColorPresetMarks {
+        didSet {
+            if let data = try? JSONEncoder().encode(flexColorPresetMarks) {
+                defaults.set(data, forKey: Keys.flexColorPresetMarks)
+            }
+        }
+    }
     private var storedBlackPercentile: Double
     private var storedWhitePercentile: Double
     /// Bounds of Auto's percentiles, as fractions: 0 to 2 %, 98 to 100 %.
@@ -208,6 +216,7 @@ public final class AppSettings {
         static let flexColorReprise = "FlexColorReprise"
         static let flexColorPresetsAllTypes = "FlexColorPresetsAllTypes"
         static let flexColorPresetsOffered = "FlexColorPresetsOffered"
+        static let flexColorPresetMarks = "FlexColorPresetMarks"
     }
 
     public init(defaults: UserDefaults = .standard) {
@@ -224,6 +233,8 @@ public final class AppSettings {
         flexColorReprise = Self.value(defaults, Keys.flexColorReprise, FlexColorRepriseSetting.ask)
         flexColorPresetsAllTypes = defaults.bool(forKey: Keys.flexColorPresetsAllTypes)
         flexColorPresetsOffered = defaults.bool(forKey: Keys.flexColorPresetsOffered)
+        flexColorPresetMarks = defaults.data(forKey: Keys.flexColorPresetMarks)
+            .flatMap { try? JSONDecoder().decode(FlexColorPresetMarks.self, from: $0) } ?? FlexColorPresetMarks()
         storedBlackPercentile = Self.clampPercentile(
             defaults.object(forKey: Keys.autoBlackPercentile) as? Double ?? ConversionSettings.defaultBlackPercentile,
             Self.blackPercentileRange, ConversionSettings.defaultBlackPercentile)

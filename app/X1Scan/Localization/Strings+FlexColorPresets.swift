@@ -12,10 +12,10 @@ extension Strings {
     /// The menu's tooltip: the presets of `type` are offered, FlexColor's standard ones first.
     static func flexColorPresetHelp(_ type: FilmType) -> String {
         let name = filmType(type)
-        return String(localized: "flexcolor.preset.help", defaultValue: "A FlexColor preset for “\(name)”: the type’s standard settings first, then by brand and film. It replaces the film type, levels, midtones and saturation; None gives back the settings from before.", comment: "Tooltip of the FlexColor preset menu, Develop › Conversion; the film type of the image, e.g. “Colour negative”")
+        return String(localized: "flexcolor.preset.help", defaultValue: "A FlexColor preset for “\(name)”: your favourites first, then the type’s standard settings, then by brand and film. It replaces the film type, levels, midtones and saturation; None gives back the settings from before.", comment: "Tooltip of the FlexColor preset menu, Develop › Conversion; the film type of the image, e.g. “Colour negative”")
     }
     static var flexColorPresetAllTypesHelp: String {
-        String(localized: "flexcolor.preset.allTypes.help", defaultValue: "A FlexColor preset, by film type: each type’s standard settings first, then by brand and film. It replaces the film type, levels, midtones and saturation; None gives back the settings from before.", comment: "Tooltip of the FlexColor preset menu, Develop › Conversion, when Show All Film Types is on")
+        String(localized: "flexcolor.preset.allTypes.help", defaultValue: "A FlexColor preset, by film type: your favourites first, then each type’s standard settings, then by brand and film. It replaces the film type, levels, midtones and saturation; None gives back the settings from before.", comment: "Tooltip of the FlexColor preset menu, Develop › Conversion, when Show All Film Types is on")
     }
     static var flexColorPresetAllTypes: String {
         String(localized: "flexcolor.preset.allTypes", defaultValue: "Show All Film Types", comment: "FlexColor preset menu, Develop › Conversion: an option (ticked when on) to offer the presets of every film type, not only the image's")
