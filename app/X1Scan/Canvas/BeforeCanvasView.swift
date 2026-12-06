@@ -73,7 +73,7 @@ final class BeforeCanvasView: NSView {
     override func isAccessibilityElement() -> Bool { true }
     override func accessibilityRole() -> NSAccessibility.Role? { .image }
     override func accessibilityLabel() -> String? {
-        Strings.beforeLabel(model.beforeShown, negative: model.filmType.isNegative)
+        Strings.beforeLabel(model.beforeShown, negative: model.baseConversionAvailable)
     }
 
     override func scrollWheel(with event: NSEvent) { leader?.scrollWheel(with: event) }
@@ -97,7 +97,7 @@ struct CompareLabels: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let before = Strings.beforeLabel(model.beforeShown, negative: model.filmType.isNegative)
+            let before = Strings.beforeLabel(model.beforeShown, negative: model.baseConversionAvailable)
             // The before's label only over the before: not while it is being made.
             let ready = model.beforeImage != nil
             if model.currentImage != nil {

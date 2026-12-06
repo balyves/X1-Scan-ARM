@@ -13468,6 +13468,24 @@
           }
         }
       }
+    },
+    "compare.next": {
+      "comment": "Menu item: the next before / after mode (key Y)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next Mode"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mode suivant"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

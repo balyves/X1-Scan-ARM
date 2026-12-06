@@ -421,6 +421,10 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         }
     }
     @objc func swapCompareSides(_ sender: Any?) { model.compareSwapped.toggle() }
+    @objc func nextCompareMode(_ sender: Any?) {
+        model.cycleCompareMode()
+        announceCompareMode(model.compareMode)
+    }
     @objc func selectBeforeSource(_ sender: Any?) {
         if let source = ((sender as? NSMenuItem)?.representedObject as? String).flatMap(BeforeSource.init(rawValue:)) {
             model.beforeSource = source

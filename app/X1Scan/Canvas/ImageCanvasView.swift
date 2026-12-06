@@ -812,6 +812,7 @@ final class ImageCanvasView: NSView {
     }
 
     private func ruleAutoscrollTick() {
+        let tickStart = CACurrentMediaTime()
         let buttons = NSEvent.pressedMouseButtons
         ruleButtonUpTicks = buttons & 1 == 0 ? ruleButtonUpTicks + 1 : 0
         guard let location = ruleDragLocation, drag != nil, actingTool == .straighten, ruleButtonUpTicks < 15,
@@ -831,6 +832,23 @@ final class ImageCanvasView: NSView {
         let before = clip.bounds.origin
         clip.scroll(to: NSPoint(x: before.x + offset.width, y: before.y + offset.height))
         scrollView.reflectScrolledClipView(clip)
+        // The user's journal of 2026-12-06: the clip view's origin moved by 12 points a tick at
+        // 200 % while the screen stayed still, with the trackpad and the mouse. That the timer's
+        // scroll was not committed to the screen is a [hypothesis] (Core Animation commits at
+        // the end of the run loop's turn in principle): committed at once, harmless; the journal
+        // says whether it changes anything.
+        CATransaction.flush()
+        if tracing {
+            // Where the layers are, for the next journal: the clip view's layer bounds, the
+            // canvas's layer position and its origin in the window's content layer, the tick's cost.
+            let clipLayer = clip.layer?.bounds.origin ?? .zero
+            let canvasLayer = layer?.position ?? .zero
+            let contentLayer = window?.contentView?.layer
+            let inContent = layer.flatMap { own in contentLayer.map { own.convert(CGPoint.zero, to: $0) } } ?? .zero
+            let cost = (CACurrentMediaTime() - tickStart) * 1000
+            RuleTrace.shared.log("layers clip \(RuleTrace.point(clipLayer)) canvas position \(RuleTrace.point(canvasLayer)) "
+                + "canvas origin in content \(RuleTrace.point(inContent)) tick \(String(format: "%.1f", cost)) ms")
+        }
         if tracing {
             RuleTrace.shared.log("tick pointer \(RuleTrace.point(pointer)) shown \(RuleTrace.rect(clip.bounds)) "
                 + "offset \(RuleTrace.size(offset)) origin \(RuleTrace.point(before)) → \(RuleTrace.point(clip.bounds.origin)) buttons \(buttons)")

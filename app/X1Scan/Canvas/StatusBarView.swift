@@ -178,6 +178,14 @@ private struct CompareMenu: View {
 
     var body: some View {
         Menu {
+            // Y, shown as in View › Before and After.
+            Button {
+                model.cycleCompareMode()
+                announceCompareMode(model.compareMode)
+            } label: {
+                Text(verbatim: Strings.compareNextWithKey)
+            }
+            Divider()
             Picker(Strings.compareMenuTitle, selection: $model.compareMode) {
                 ForEach(CompareMode.allCases, id: \.self) { Text(Strings.compareModeName($0)).tag($0) }
             }

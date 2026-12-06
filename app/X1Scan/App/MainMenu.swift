@@ -155,6 +155,11 @@ enum MainMenu {
         // Before / after (lot 3c, step D). Y and B are handled by the window, not here: a key
         // equivalent without modifier would steal typing from text fields.
         let compare = NSMenu(title: Strings.compareMenuTitle)
+        // Y shown on the right, as a key equivalent (the user's retests of 2026-12-06).
+        let next = item(Strings.compareNext, #selector(MainWindowController.nextCompareMode(_:)))
+        next.attributedTitle = Strings.withKey(Strings.compareNext, .compareMode)
+        compare.addItem(next)
+        compare.addItem(.separator())
         for mode in CompareMode.allCases {
             let modeItem = item(Strings.compareModeName(mode), #selector(MainWindowController.selectCompareMode(_:)))
             modeItem.representedObject = mode.rawValue

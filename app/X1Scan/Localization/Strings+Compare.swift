@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import AppKit
 import Foundation
 import X1ScanCore
 
@@ -13,6 +14,25 @@ extension Strings {
     }
     static var compareMenuTitle: String {
         String(localized: "compare.menu", defaultValue: "Before and After", comment: "View submenu and status bar menu: before / after modes")
+    }
+    static var compareNext: String {
+        String(localized: "compare.next", defaultValue: "Next Mode", comment: "Menu item: the next before / after mode (key Y)")
+    }
+    /// "Next Mode (Y)", for a menu without a column of key equivalents.
+    static var compareNextWithKey: String {
+        "\(compareNext) (\(AppShortcut.compareMode.shortcut?.display(names: keyNames) ?? ""))"
+    }
+    /// A menu title with its single-key shortcut shown on the right, as a key
+    /// equivalent is, without being one (a menu key without a modifier would
+    /// take the letter typed in a text field; the window handles the key).
+    static func withKey(_ title: String, _ shortcut: AppShortcut) -> NSAttributedString {
+        let key = shortcut.shortcut?.display(names: keyNames) ?? ""
+        let style = NSMutableParagraphStyle()
+        style.tabStops = [NSTextTab(textAlignment: .right, location: 240)]
+        let text = NSMutableAttributedString(string: "\(title)\t", attributes: [.paragraphStyle: style, .font: NSFont.menuFont(ofSize: 0)])
+        text.append(NSAttributedString(string: key, attributes: [.paragraphStyle: style, .font: NSFont.menuFont(ofSize: 0),
+                                                                 .foregroundColor: NSColor.secondaryLabelColor]))
+        return text
     }
     static var compareSwap: String {
         String(localized: "compare.swap", defaultValue: "Swap Sides", comment: "Menu item: Side by Side, the before on the other side")
@@ -36,7 +56,8 @@ extension Strings {
         if white { parts.append(String(localized: "histogram.ends.white", defaultValue: "bars piled at white", comment: "VoiceOver value of the histogram, after the pixel count: a triangle at the white end")) }
         return parts.joined(separator: ", ")
     }
-    /// The label over the before: what it shows.
+    /// The label over the before: what it shows; "negative" only for a
+    /// converted negative (user's retests of 2026-12-06: a positive said "negative").
     static func beforeLabel(_ source: BeforeSource, negative: Bool) -> String {
         switch source {
         case .baseConversion: String(localized: "compare.label.base", defaultValue: "Before · base conversion", comment: "Label over the before image: the conversion with neutral tones and colour")
