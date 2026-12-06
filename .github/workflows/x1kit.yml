@@ -140,7 +140,11 @@ jobs:
 
       - name: Test X1ScanCore
         working-directory: app/X1ScanCore
-        run: swift test
+        # Optimised, with @testable import kept (-enable-testing): the suite took 23 minutes
+        # in debug on the runner (2026-12-06), about 30 s optimised on a development Mac.
+        # X1ScanCore has no #if DEBUG and no assert: nothing is lost. The app's Debug build
+        # below still compiles the debug-only code.
+        run: swift test -c release -Xswiftc -enable-testing
 
       - name: Build the app (Debug and Release)
         working-directory: app
