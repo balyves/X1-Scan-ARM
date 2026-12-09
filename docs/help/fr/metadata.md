@@ -35,19 +35,20 @@ Chaque champ est écrit dans les champs XMP propres à X1 Scan (espace x1scan:).
 - Appareil : marque et modèle du fichier (colonne Appareil). Renseigné, il remplace le scanner (« X1 Scan », « Flextight X1 ») ; le scanner reste écrit dans les champs de X1 Scan. Sans appareil, le scanner reste la marque et le modèle.
 - Objectif : l’objectif du fichier (colonne Objectif). Renseigné, il remplace le porte-film, gardé lui aussi dans les champs de X1 Scan.
 - ISO : la sensibilité d’exposition, ou la nominale si l’exposition n’est pas donnée (colonne ISO).
-- Prise de vue : la date de capture, par laquelle Lightroom trie et filtre.
+- Prise de vue : la date de capture (le jour, sans heure), par laquelle Lightroom devrait trier et filtrer ; à vérifier.
 - Rouleau : l’identifiant de tâche IPTC (colonne Tâche).
-- Pellicule : un mot-clé hiérarchique Pellicule › marque › film (Film › … quand X1 Scan est en anglais) ; Lightroom le range dans la liste des mots-clés. Les autres mots-clés hiérarchiques du fichier sont gardés.
+- Pellicule : un mot-clé hiérarchique Pellicule › marque › film (Film › … quand X1 Scan est en anglais) ; Lightroom devrait le ranger dans la liste des mots-clés (à vérifier). Les autres mots-clés hiérarchiques du fichier sont gardés ; seul celui que X1 Scan avait écrit pour l’ancienne pellicule est remplacé.
 - Révélateur, poussé / retenu, sensibilité nominale et numéro de vue n’ont pas de champ standard : Lightroom ne les affiche pas ; ExifTool, si.
-- Les champs argentiques sont visibles dans Lightroom sur les exports, pas sur les masters : un master n’est jamais réécrit, ses champs vont dans un fichier .xmp à côté, que Lightroom ne lit pas pour un DNG. Exportez l’image pour les retrouver dans Lightroom.
-- Dans un export DNG, la marque et le modèle de l’en-tête du fichier restent ceux du scanner (le profil de couleur du DNG en dépend) ; l’appareil d’origine est écrit dans son XMP. Ce que Lightroom affiche alors reste à vérifier.
+- Les champs argentiques sont visibles dans Lightroom sur les exports, pas sur les masters : un master n’est jamais réécrit, ses champs vont dans un fichier .xmp à côté, que Lightroom ne lit pas, semble-t-il, pour un DNG (à vérifier). Exportez l’image pour les retrouver dans Lightroom.
+- Dans un export DNG, la marque et le modèle de l’en-tête du fichier restent ceux du scanner, pour que le DNG se développe comme avant ; l’appareil d’origine est écrit dans son XMP. Ce que Lightroom affiche alors reste à vérifier.
+- Un appareil sans objectif : l’objectif reste le porte-film.
 
 ## Fichiers déjà numérisés {#files}
 
 - Fichier › Modifier les métadonnées de fichiers…, ou le bouton du même nom dans Réglages › Métadonnées.
 - Choisissez des fichiers ou un dossier (TIFF, DNG, FFF ou 3F). Les sous-dossiers ne sont pas parcourus.
 - Puis : un modèle (ou Aucun modèle), et les [champs argentiques](#film) du rouleau, qui s’ajoutent à ceux du modèle et les remplacent quand ils sont remplis.
-- Numéroter les vues à partir de… donne à chaque fichier son numéro de vue, dans l’ordre de leurs noms, à partir du numéro choisi (1 par défaut). Désactivé, les numéros de vue déjà écrits dans les fichiers ne changent pas.
+- Numéroter les vues à partir de… donne à chaque fichier son numéro de vue, dans l’ordre de leurs noms (les fichiers de même nom, comme un master et son TIFF brut, sont une seule vue), à partir du numéro choisi (1 par défaut). Désactivé, les numéros de vue déjà écrits dans les fichiers ne changent pas.
 - Les recettes des fichiers ne sont pas modifiées : seules les métadonnées sont écrites.
 - Une fenêtre montre l’avancement ; « Annuler » s’arrête après le fichier en cours.
 - Les champs remplis remplacent ceux des fichiers. Les autres métadonnées restent.

@@ -63,7 +63,7 @@ Settings › Presets shows every preset imported, to keep Develop’s Preset men
 - Search by name finds a film by its name or brand, in every film type at once; each film’s type is then shown and the type chosen is set aside.
 - Import… does the same import as File › Import FlexColor Presets….
 - Show in Finder shows the files of the film selected (or the presets folder when no film is selected).
-- Delete… moves every file of the film selected (all its variants) to the Trash, after a confirmation: nothing is erased for good. An image developed with that preset keeps its settings; its menu says “(not imported)”. Right-click a film: Show in Finder, Delete….
+- Delete… moves every file of the film selected (all its variants, and its repeats or CMYK versions set aside) to the Trash, after a confirmation: nothing is erased for good. An image developed with that preset keeps its settings; its menu says “(not imported)”. Right-click a film: Show in Finder, Delete….
 - Favourites and hidden films are kept in X1 Scan’s preferences, never in the imported files: a film imported again keeps its star.
 
 ## Exporting a whole archive {#batch}

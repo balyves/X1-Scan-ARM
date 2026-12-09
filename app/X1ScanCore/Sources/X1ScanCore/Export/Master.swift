@@ -182,7 +182,8 @@ public enum XMPPacket {
             }
         }
         // The camera in the XMP's make and model: the scanner's kept beside them
-        // (IFD 0 keeps the scanner's, for the DNG's colour).
+        // (IFD 0 keeps the scanner's, so that the DNG develops as before; whether
+        // its rendering depends on them is a [hypothesis], docs/hypotheses.md).
         if film.hasCamera {
             add("ScannerMake", DNGMetadata.make)
             add("ScannerModel", DNGMetadata.model)

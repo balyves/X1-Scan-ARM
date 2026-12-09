@@ -245,11 +245,13 @@ enum MetadataBatch {
 
         private func work(files: [URL], template: MetadataTemplate, numbering: RollNumbering) async {
             var embedded = 0, sidecars = 0, failed: [(String, MetadataEditor.Failure)] = []
+            // One frame per name: a master and its raw TIFF share a number.
+            let frames = RollNumbering.frameIndices(files)
             for (index, file) in files.enumerated() {
                 if cancelled { break }
                 label.stringValue = file.lastPathComponent
                 // The frame's number in the files' order (they are sorted by name).
-                let fileTemplate = numbering.template(template, at: index)
+                let fileTemplate = numbering.template(template, at: frames[index])
                 let outcome = await Task.detached(priority: .userInitiated) { MetadataEditor.apply(fileTemplate, to: file) }.value
                 switch outcome {
                 case .embedded: embedded += 1

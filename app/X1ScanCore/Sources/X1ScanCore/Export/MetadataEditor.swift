@@ -175,10 +175,13 @@ public enum XMPMerge {
                   let old = value(of: entry.standard.name, uri: uri, in: description) else { continue }
             keptAside.append("   <x1scan:\(entry.own)>\(XMPPacket.escaped(old))</x1scan:\(entry.own)>")
         }
-        // The hierarchical keywords that are not X1 Scan's film keyword, kept.
-        let otherKeywords = items(of: "hierarchicalSubject", uri: uris["lr"]!, in: description).filter { keyword in
-            !FilmFields.keywordRoots.contains { keyword.hasPrefix($0 + "|") }
-        }
+        // The hierarchical keywords kept: all but the film keyword X1 Scan wrote
+        // before, rebuilt from the film the packet names (in either language).
+        var previousFilm = FilmFields()
+        previousFilm.brand = value(of: "FilmBrand", uri: own, in: description) ?? ""
+        previousFilm.stock = value(of: "FilmStock", uri: own, in: description) ?? ""
+        let previousKeywords: Set<String> = Set(FilmFields.keywordRoots.compactMap { previousFilm.hierarchicalKeyword(root: $0) })
+        let otherKeywords = items(of: "hierarchicalSubject", uri: uris["lr"]!, in: description).filter { !previousKeywords.contains($0) }
         let filmKeyword = template.film.hierarchicalKeyword(root: keywordRoot)
         let rewritesKeywords = filmKeyword != nil || clearing.contains { $0.prefix == "x1scan" && ["FilmBrand", "FilmStock"].contains($0.name) }
         // Remove what the template replaces, as element or attribute.
@@ -187,9 +190,11 @@ public enum XMPMerge {
             guard let uri = uris[prefix] else { continue }
             remove(name, uri: uri, from: description)
         }
-        // A camera or lens emptied: the scanner's values come back.
+        // A camera or lens emptied by the user (its property among `clearing`):
+        // the scanner's values come back; any other edit leaves them aside.
         var restored: [String] = []
-        for entry in FilmFields.setAside where !(entry.camera ? template.film.hasCamera : template.film.hasLens) {
+        for entry in FilmFields.setAside where !(entry.camera ? template.film.hasCamera : template.film.hasLens)
+            && clearing.contains(where: { $0.prefix == entry.standard.prefix && $0.name == entry.standard.name }) {
             guard let uri = uris[entry.standard.prefix], value(of: entry.standard.name, uri: uri, in: description) == nil,
                   let old = value(of: entry.own, uri: own, in: description) else { continue }
             remove(entry.own, uri: own, from: description)

@@ -400,6 +400,29 @@ screenshots that would settle them are listed in docs/journal.md
   Missing: the application named and the same file re-saved with the fix.
   Settle: the user's retest of lot 3a+ test 6.
 
+## Film metadata (lot 2c)
+
+- Lightroom builds its keyword list from `lr:hierarchicalSubject` alone
+  (X1 Scan writes the film keyword there, not in `dc:subject`, so that
+  the Keywords field keeps only the user's). Missing: an import into
+  Lightroom. Settle: export a TIFF with a film, import it, look for
+  Film › brand › film in the Keyword List.
+- Lightroom shows a date-only `exif:DateTimeOriginal` ("2026-11-30") as
+  the capture date. Missing: an import. Settle: the same export, Capture
+  Time in the Metadata panel and the Library filter.
+- In a DNG export, Lightroom shows the XMP's `tiff:Make` / `tiff:Model`
+  (the original camera) rather than IFD 0's (the scanner, kept for the
+  DNG's colour). Missing: an import of a DNG export with a camera.
+  Settle: import one, read the Camera column.
+- A DNG export's rendering depends on IFD 0's make and model (X1 Scan
+  keeps the scanner's there when a camera is given). Against it: Camera
+  Raw uses UniqueCameraModel and the embedded matrices. Settle: a DNG
+  export with IFD 0's make and model changed, compared in Camera Raw.
+- Lightroom ignores a sidecar `.xmp` beside a DNG (so a master's film
+  fields do not show there; the help says to export). Missing: a check
+  with a master and its sidecar. Settle: import a master whose sidecar
+  has film fields.
+
 ## Roadmap (decisions.md, "Roadmap of the application")
 
 - FlexColor 4.5's film profiles are calibrated for midtone 1.00 (the

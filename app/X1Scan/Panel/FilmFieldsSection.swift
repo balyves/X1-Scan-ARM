@@ -91,8 +91,13 @@ struct FilmFieldsSection: View {
         TextField(label, text: Binding {
             value.wrappedValue.map(String.init) ?? ""
         } set: { text in
-            let digits = text.filter(\.isNumber)
-            value.wrappedValue = digits.isEmpty ? nil : Int(digits.prefix(6)).map { min(max($0, range.lowerBound), range.upperBound) }
+            let digits: String = text.filter(\.isNumber)
+            guard let typed: Int = Int(digits.prefix(6)) else {
+                value.wrappedValue = nil
+                return
+            }
+            let bounded: Int = min(max(typed, range.lowerBound), range.upperBound)
+            value.wrappedValue = bounded
         }, prompt: Text(label))
         .monospacedDigit()
         .frame(width: Self.shortField)

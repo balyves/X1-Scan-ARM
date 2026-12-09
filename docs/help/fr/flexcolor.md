@@ -63,7 +63,7 @@ Réglages › Préréglages montre tous les préréglages importés, pour garder
 - Rechercher par nom trouve un film par son nom ou sa marque, dans tous les types de film à la fois ; le type de chaque film est alors indiqué et le choix du type est ignoré.
 - Importer… fait le même import que Fichier › Importer des préréglages FlexColor….
 - Afficher dans le Finder montre les fichiers du film sélectionné (ou le dossier des préréglages si aucun film n’est sélectionné).
-- Supprimer… met tous les fichiers du film sélectionné (toutes ses variantes) à la corbeille, après confirmation : rien n’est effacé définitivement. Une image développée avec ce préréglage garde ses réglages ; son menu indique « (non importé) ». Clic droit sur un film : Afficher dans le Finder, Supprimer….
+- Supprimer… met tous les fichiers du film sélectionné (toutes ses variantes, et ses doublons ou versions CMJN écartés) à la corbeille, après confirmation : rien n’est effacé définitivement. Une image développée avec ce préréglage garde ses réglages ; son menu indique « (non importé) ». Clic droit sur un film : Afficher dans le Finder, Supprimer….
 - Favoris et films masqués sont gardés dans les préférences de X1 Scan, jamais dans les fichiers importés : un film importé de nouveau garde son étoile.
 
 ## Exporter toute une archive {#batch}

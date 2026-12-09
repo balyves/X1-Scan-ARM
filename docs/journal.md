@@ -1784,3 +1784,22 @@ Adobe RGB (1998) embedded, no sharpening:
     100);
   - black and white: Ilford Delta 3200; Kentmere 100 and 400; Kodak T-Max
     P3200; Fujifilm Acros 100 II; Fomapan; Rollei RPX.
+
+## 2026-12-09: lot 2c, preset library and film metadata
+
+- Worked in a separate worktree (branch `lot2c`) while the user's main
+  checkout served a session with the X1; no command to the scanner, no
+  scanner path changed (`AppModel.swift` touched only for the presets'
+  Trash and the recipe's film fields).
+- Step A (commit 3adb613, user's tests: 13 points good): Settings ›
+  Presets, by film type and brand, with stars, hidden films and brands,
+  search, Delete to the Trash; the Preset menu starts with the
+  favourites. The Settings window went from 520 to 600 pt so that its
+  eight tabs fit in French (accepted by the user).
+- Step B: the film fields in templates, recipes (version 6) and XMP; the
+  original camera and lens replace the scanner and holder only when
+  given; the roll's fields applied to a batch with numbered frames.
+  Open: what Lightroom shows of the film keyword, the date-only capture
+  date, a DNG export's camera and a master's sidecar
+  (docs/hypotheses.md, "Film metadata (lot 2c)"), to check in the user's
+  Lightroom tests.

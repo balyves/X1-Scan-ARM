@@ -228,4 +228,38 @@ struct FilmFieldsTests {
         model.setRecipeFilm(FilmFields())
         #expect(model.recipe.film == nil)
     }
+
+    @Test func aPartialCameraStaysAsideThroughOtherEdits() throws {
+        var device = MasterInfo(source: .virtual, resolution: 2_000, appVersion: "0.2", date: Self.date)
+        device.lens = "Holder 6x6"
+        var modelOnly = FilmFields()
+        modelOnly.cameraModel = "F3"
+        let packet = XMPPacket.export(software: "X1 Scan test", date: Self.date, template: Self.template(modelOnly), device: device)
+        #expect(try Self.value(packet, "Make", Self.tiff).isEmpty && Self.value(packet, "Model", Self.tiff) == ["F3"])
+        // A caption alone, later: the scanner does not come back half.
+        var caption = MetadataTemplate(id: "c", name: "")
+        caption.caption = "A caption"
+        let edited = try XMPMerge.apply(caption, to: packet, date: Self.date, keywordRoot: "Film")
+        #expect(try Self.value(edited, "Make", Self.tiff).isEmpty && Self.value(edited, "Model", Self.tiff) == ["F3"])
+        #expect(try Self.value(edited, "ScannerMake", XMPPacket.namespace) == [DNGMetadata.make])
+    }
+
+    @Test func aUsersFilmKeywordIsKept() throws {
+        var film = FilmFields()
+        film.brand = "BRANDCO"
+        film.stock = "Colour 400"
+        let first = try XMPMerge.apply(Self.template(film), to: nil, date: Self.date, keywordRoot: "Film")
+        let text = Self.text(first).replacingOccurrences(
+            of: "<rdf:li>Film|BRANDCO|Colour 400</rdf:li>",
+            with: "<rdf:li>Film|Black and white</rdf:li><rdf:li>Film|BRANDCO|Colour 400</rdf:li>")
+        film.stock = "A|B"
+        let changed = try XMPMerge.apply(Self.template(film), to: Data(text.utf8), date: Self.date, keywordRoot: "Film")
+        #expect(try Self.value(changed, "hierarchicalSubject", Self.lr) == ["Film|Black and white", "Film|BRANDCO|A/B"],
+                "only X1 Scan's former film keyword is replaced; | inside a name becomes /")
+    }
+
+    @Test func filesOfTheSameNameAreOneFrame() {
+        let files: [URL] = ["X1-001.dng", "X1-001.tif", "X1-002.dng", "X1-003.tif"].map { URL(filePath: "/tmp/roll/\($0)") }
+        #expect(RollNumbering.frameIndices(files) == [0, 0, 1, 2])
+    }
 }

@@ -116,7 +116,7 @@ public struct FilmFields: Sendable, Hashable, Codable {
         return formatter.string(from: date)
     }
 
-    /// "+1", "0", "−2" as written in x1scan:PushPull (ASCII minus).
+    /// "+1", "0", "-2" as written in x1scan:PushPull (ASCII minus).
     static func signed(_ value: Int) -> String { value > 0 ? "+\(value)" : String(value) }
 
     /// `self` with the filled fields of `other` over it.
@@ -162,7 +162,10 @@ public struct FilmFields: Sendable, Hashable, Codable {
     /// "Pellicule|KODAK|Portra 400" (Lightroom's separator); nil without a film.
     public func hierarchicalKeyword(root: String = FilmFields.keywordRoot()) -> String? {
         guard hasFilm else { return nil }
-        return ([root] + [brand.trimmed, stock.trimmed].filter { !$0.isEmpty }).joined(separator: "|")
+        // "|" separates the levels: inside a name it becomes "/".
+        let levels: [String] = [brand.trimmed, stock.trimmed].filter { !$0.isEmpty }
+            .map { $0.replacingOccurrences(of: "|", with: "/") }
+        return ([root] + levels).joined(separator: "|")
     }
 
     // MARK: XMP
@@ -211,9 +214,10 @@ public struct FilmFields: Sendable, Hashable, Codable {
         return lines
     }
 
-    /// Every property the film fields may write, whether given or not: a
-    /// field emptied is removed with it (`MetadataTemplate.writtenProperties`).
-    /// The camera and lens only when given: otherwise they are the scanner's.
+    /// The properties the fields given write (those of an empty field are
+    /// not listed: emptying one is found by comparing with the fields read
+    /// before, `ImageMetadata.save`). The camera and lens only when given:
+    /// otherwise they are the scanner's.
     var writtenProperties: [(prefix: String, name: String)] {
         var list: [(String, String)] = ownProperties.map { ("x1scan", $0.name) }
         if isoSpeed != nil { list.append(("exif", "ISOSpeedRatings")) }

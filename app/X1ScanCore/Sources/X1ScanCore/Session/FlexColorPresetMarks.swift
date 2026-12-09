@@ -154,15 +154,22 @@ extension FlexColorPresetLibrary {
         return order.filter { type in films.contains { $0.filmType == type } }
     }
 
-    /// The files of `film` in `folder`.
-    public static func fileURLs(of film: FlexColorFilm, in folder: URL) -> [URL] {
-        film.presets.map { folder.appending(path: $0.id) }
+    /// The files of `film` in `folder`, with the files set aside as its
+    /// repeats (the same content) or its presets' CMYK twins: deleted with
+    /// it, they would otherwise come back as the film at the next reading.
+    public func fileURLs(of film: FlexColorFilm, in folder: URL) -> [URL] {
+        let exact: Set<AnyHashable> = Set(film.presets.map(\.exactKey))
+        let tones: Set<FlexColorPreset.ToneKey> = Set(film.presets.map { $0.toneKey(ignoringMode: true) })
+        let aside: [FlexColorPreset] = setAside.map(\.preset).filter { (preset: FlexColorPreset) -> Bool in
+            exact.contains(preset.exactKey) || (preset.isCMYK && tones.contains(preset.toneKey(ignoringMode: true)))
+        }
+        return (film.presets + aside).map { folder.appending(path: $0.id) }
     }
 
-    /// Settings › Presets › Delete: every file of `film` moved by `trash`
-    /// (the Trash, never erased). The names of the files that could not be.
-    public static func trash(_ film: FlexColorFilm, in folder: URL,
-                             using trash: (URL) throws -> Void) -> [String] {
+    /// Settings › Presets › Delete: every file of `film` (`fileURLs`) moved by
+    /// `trash` (the Trash, never erased). The names of the files that could not be.
+    public func trash(_ film: FlexColorFilm, in folder: URL,
+                      using trash: (URL) throws -> Void) -> [String] {
         var failed: [String] = []
         for url in fileURLs(of: film, in: folder) {
             do { try trash(url) } catch { failed.append(url.lastPathComponent) }

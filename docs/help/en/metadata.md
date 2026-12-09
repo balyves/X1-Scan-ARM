@@ -35,19 +35,20 @@ Every field is written in X1 Scan’s own XMP fields (x1scan: namespace). When a
 - Camera: the file’s make and model (Camera column). Given, it replaces the scanner (“X1 Scan”, “Flextight X1”); the scanner stays written in X1 Scan’s fields. Without a camera, the scanner stays the make and model.
 - Lens: the file’s lens (Lens column). Given, it replaces the holder, also kept in X1 Scan’s fields.
 - ISO: the speed the film was exposed at, or the box speed when that is not given (ISO column).
-- Shot on: the capture date, which Lightroom sorts and filters by.
+- Shot on: the capture date (the day, without a time), which Lightroom should sort and filter by; to be checked.
 - Roll: the IPTC job identifier (Job column).
-- Film stock: a hierarchical keyword Film › brand › film (Pellicule › … when X1 Scan is in French); Lightroom puts it in its keyword list. The file’s other hierarchical keywords are kept.
+- Film stock: a hierarchical keyword Film › brand › film (Pellicule › … when X1 Scan is in French); Lightroom should put it in its keyword list (to be checked). The file’s other hierarchical keywords are kept; only the one X1 Scan wrote for the former film is replaced.
 - Developer, push / pull, box speed and frame number have no standard field: Lightroom does not show them; ExifTool does.
-- The film fields show in Lightroom on exports, not on masters: a master is never rewritten, its fields go to a sidecar .xmp, which Lightroom does not read for a DNG. Export the image to find them in Lightroom.
-- In a DNG export, the make and model in the file’s header stay the scanner’s (the DNG’s colour profile depends on them); the original camera is written in its XMP. What Lightroom then shows is still to be checked.
+- The film fields show in Lightroom on exports, not on masters: a master is never rewritten, its fields go to a sidecar .xmp, which Lightroom apparently does not read for a DNG (to be checked). Export the image to find them in Lightroom.
+- In a DNG export, the make and model in the file’s header stay the scanner’s, so that the DNG develops as before; the original camera is written in its XMP. What Lightroom then shows is still to be checked.
+- A camera without a lens: the lens stays the holder.
 
 ## Files already scanned {#files}
 
 - File › Edit Metadata of Files…, or the button of the same name in Settings › Metadata.
 - Choose files or a folder (TIFF, DNG, FFF or 3F). Sub-folders are not gone into.
 - Then: a template (or No Template), and the roll’s [film fields](#film), added to the template’s and replacing them where they are filled.
-- Number the frames from… gives each file its frame number, in the order of their names, from the number chosen (1 by default). Off, the frame numbers already in the files do not change.
+- Number the frames from… gives each file its frame number, in the order of their names (files of the same name, such as a master and its raw TIFF, are one frame), from the number chosen (1 by default). Off, the frame numbers already in the files do not change.
 - The files’ recipes are not changed: only the metadata is written.
 - A window shows the progress; “Cancel” stops after the file being written.
 - The fields filled replace those of the files. The other metadata stay.

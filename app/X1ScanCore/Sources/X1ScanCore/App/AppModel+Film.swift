@@ -24,11 +24,30 @@ public struct RollNumbering: Sendable, Hashable {
         self.start = start
     }
 
-    /// The template for the file at `index` (0 for the first, in name order).
+    /// The template for the frame at `index` (0 for the first, in name order).
     public func template(_ template: MetadataTemplate, at index: Int) -> MetadataTemplate {
         guard enabled else { return template }
         var out = template
         out.film.frame = String(start + index)
         return out
+    }
+
+    /// The frame index of each of `files` (sorted by name): files of the same
+    /// name but their extension (a master and its raw TIFF, a DNG and a TIFF
+    /// export) are one frame and share a number.
+    public static func frameIndices(_ files: [URL]) -> [Int] {
+        var indices: [Int] = []
+        var seen: [String: Int] = [:]
+        for file in files {
+            let stem = file.deletingPathExtension().lastPathComponent.lowercased()
+            if let index = seen[stem] {
+                indices.append(index)
+            } else {
+                let index = seen.count
+                seen[stem] = index
+                indices.append(index)
+            }
+        }
+        return indices
     }
 }

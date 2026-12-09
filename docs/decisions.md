@@ -2963,7 +2963,8 @@ rewritten, no .fff ever written.
 
 Settings › Presets manages the FlexColor presets imported in lot 4, and
 the film fields of the metadata (step B) complete it. No command to the
-scanner, no file that talks to the scanner touched.
+scanner, no scanner path changed (`AppModel.swift` touched only for the
+Trash of presets and the recipe's film fields).
 
 - **Library pane** (user's plan of 2026-12-06): a compact list, not
   thumbnails (no picture of a film exists): segmented film type (colour
@@ -2974,7 +2975,9 @@ scanner, no file that talks to the scanner touched.
   grid), the import folder only when it is not the brand's (always in the
   name's tooltip), eye. Import… is the File menu's import; Show in
   Finder; Delete… moves every file of the film to the Trash after a
-  confirmation (`FileManager.trashItem`, never `removeItem`).
+  confirmation (`FileManager.trashItem`, never `removeItem`), with the
+  files set aside as its repeats or CMYK twins (otherwise they would come
+  back as the film).
 - **Stars and hidden films** (user's answer of 2026-12-06): kept in the
   app's preferences (`FlexColorPresetMarks`, key `FlexColorPresetMarks`),
   never in the imported files. A film is known by its type, brand and
@@ -2984,3 +2987,49 @@ scanner, no file that talks to the scanner touched.
 - **Preset menu**: None, the favourites of the image's type (of every
   type with Show All Film Types), Standard, the brands not hidden, the
   option, Import, Manage Presets… (opens Settings › Presets).
+
+## Lot 2c: film metadata (2026-12-09)
+
+The film fields of an image (step B): film (brand, name), box speed and
+exposure index, developer and push/pull (−3 to +3 stops), camera (make,
+model), lens, roll, frame, day of the shot (`FilmFields`).
+
+- **Where they live**: in metadata templates (Settings › Metadata), in
+  the recipe (`film`, recipe version 6; written with exports, never
+  rewritten afterwards, as every recipe), and in XMP. The Metadata tool
+  saves them in the file's XMP (or its sidecar) and in the recipe of the
+  image shown, without touching its Undo steps. The image's fields take
+  precedence over the default template's; with no film named, the
+  FlexColor preset's film fills it (brand from the film's name, else its
+  folder's brand).
+- **XMP** (plan answer 3, user's decisions of 2026-12-06): every field in
+  X1 Scan's namespace (`x1scan:FilmBrand`, `FilmStock`, `FilmSpeed`,
+  `ExposureIndex`, `Developer`, `PushPull`, `CameraMake`, `CameraModel`,
+  `Lens`, `RollNumber`, `FrameNumber`, `ShotDate`), plus the standard
+  property where one exists: `exif:ISOSpeedRatings` (the exposure index,
+  else the box speed), `exif:DateTimeOriginal` (the day),
+  `photoshop:TransmissionReference` (the roll: IPTC job identifier),
+  `lr:hierarchicalSubject` ("Pellicule|brand|film", "Film|…" in English;
+  only the keyword X1 Scan wrote for the film the packet names is
+  replaced, other hierarchical keywords kept; not in `dc:subject`, which
+  stays the user's Keywords).
+- **Original camera** (user's decision of 2026-12-06, option 1, only when
+  filled): a camera given replaces the scanner in `tiff:Make` /
+  `tiff:Model`, a lens the holder in `aux:Lens` / `exifEX:LensModel`; the
+  scanner's values move to `x1scan:ScannerMake`, `ScannerModel`,
+  `Holder`, and come back when the camera or lens is emptied. Without a
+  camera or lens nothing changes. A master is never rewritten (its
+  sidecar gets the fields). A DNG export keeps the scanner in IFD 0, a
+  design choice so that the DNG develops as before (whether its rendering
+  depends on IFD 0's make and model is a [hypothesis], docs/hypotheses.md);
+  its XMP and EXIF lens model take the camera's. A camera and lens
+  partly given: only what is given replaces; the scanner's values come
+  back only when the user empties the camera or lens.
+- **Roll** (user's decision of 2026-12-06): File › Edit Metadata of
+  Files… takes a template or none, the roll's film fields, and numbers
+  the frames in the files' name order from an editable start (0 to
+  9999), files of the same name but their extension sharing a number, or
+  leaves the files' frame numbers as they are. Only XMP is written; the files' recipes are not changed.
+- **Lightroom** (user's request): the help says that the film fields show
+  in Lightroom on exports, not on masters (Lightroom does not read a
+  sidecar beside a DNG [hypothesis], docs/hypotheses.md).

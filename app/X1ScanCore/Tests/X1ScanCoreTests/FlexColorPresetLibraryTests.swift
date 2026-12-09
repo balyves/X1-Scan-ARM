@@ -145,4 +145,19 @@ struct FlexColorPresetLibraryTests {
         model.settings.flexColorPresetMarks.setBrandHidden("BRAND", true)
         #expect(model.flexColorPresetGroup(.colorNegative).brands.map(\.name) == ["OTHERCO"])
     }
+
+    @Test func deleteTakesTheRepeatsSetAsideToo() throws {
+        let (library, folder) = try FlexColorPresetTests.typedLibrary([
+            ("BRAND/Colour 400.xml", (5, 240), 1, 11, 0),
+            ("COPY/Colour 400.xml", (5, 240), 1, 11, 0),
+            ("BRAND/Colour 400 CMYK.xml", (5, 240), 1, 11, 4),
+            ("BRAND/Other 100.xml", (6, 236), 1, 3, 0),
+        ])
+        #expect(library.setAside.count == 2)
+        let film = try Self.film(library, "Colour 400")
+        let paths = library.fileURLs(of: film, in: folder).map { $0.path(percentEncoded: false).replacingOccurrences(of: folder.path(percentEncoded: false), with: "") }
+        #expect(Set(paths.map { $0.hasPrefix("/") ? String($0.dropFirst()) : $0 })
+                == ["BRAND/Colour 400.xml", "COPY/Colour 400.xml", "BRAND/Colour 400 CMYK.xml"], "its repeat and its CMYK twin")
+        #expect(library.fileURLs(of: try Self.film(library, "Other 100"), in: folder).map(\.lastPathComponent) == ["Other 100.xml"])
+    }
 }

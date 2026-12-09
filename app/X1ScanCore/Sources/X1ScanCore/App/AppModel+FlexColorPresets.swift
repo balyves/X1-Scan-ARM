@@ -23,14 +23,14 @@ extension AppModel {
     /// read again. The names of the files that could not be moved.
     @discardableResult
     public func trashFlexColorFilm(_ film: FlexColorFilm) -> [String] {
-        let failed = FlexColorPresetLibrary.trash(film, in: flexColorPresetsFolder, using: trashFlexColorPresetFile)
+        let failed = flexColorPresets.trash(film, in: flexColorPresetsFolder, using: trashFlexColorPresetFile)
         reloadFlexColorPresets()
         return failed
     }
 
     /// The files of `film`, for Show in Finder.
     public func flexColorFilmFiles(_ film: FlexColorFilm) -> [URL] {
-        FlexColorPresetLibrary.fileURLs(of: film, in: flexColorPresetsFolder)
+        flexColorPresets.fileURLs(of: film, in: flexColorPresetsFolder)
     }
 
     /// Develop › Conversion › Preset with the stars and hidden films of Settings › Presets.
