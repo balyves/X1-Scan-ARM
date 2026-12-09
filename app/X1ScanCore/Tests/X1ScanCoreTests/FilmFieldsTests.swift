@@ -1,0 +1,231 @@
+// SPDX-License-Identifier: MIT
+import Foundation
+import Testing
+import X1Image
+@testable import X1ScanCore
+
+/// Lot 2c, step B: the film fields, in templates, recipes and XMP. Every
+/// value is written by the test (CLAUDE.md, rule 2: no client, no serial).
+@MainActor
+struct FilmFieldsTests {
+    static let date = Date(timeIntervalSince1970: 1_795_000_000)
+
+    static func film() -> FilmFields {
+        var film = FilmFields()
+        film.brand = "BRANDCO"
+        film.stock = "Colour 400"
+        film.boxSpeed = 400
+        film.exposureIndex = 800
+        film.developer = "C-41"
+        film.pushPull = 1
+        film.cameraMake = "CamCo"
+        film.cameraModel = "Model 6"
+        film.lens = "Lens 80 mm"
+        film.roll = "R-12"
+        film.frame = "7"
+        film.shotDate = "2026-11-30"
+        return film
+    }
+
+    static func template(_ film: FilmFields) -> MetadataTemplate {
+        var template = MetadataTemplate(id: "t", name: "T")
+        template.film = film
+        return template
+    }
+
+    static func text(_ data: Data) -> String { String(decoding: data, as: UTF8.self) }
+
+    /// The value of `name` (element or attribute) in `namespace`.
+    static func value(_ packet: Data, _ name: String, _ namespace: String) throws -> [String] {
+        let document = try XMLDocument(data: packet, options: [])
+        let description = try #require(try document.nodes(forXPath: "//*[local-name()='Description']").first as? XMLElement)
+        if let found = XMPMerge.value(of: name, uri: namespace, in: description) {
+            let list = XMPMerge.items(of: name, uri: namespace, in: description)
+            return list.isEmpty ? [found] : list
+        }
+        return []
+    }
+
+    static let tiff = "http://ns.adobe.com/tiff/1.0/"
+    static let aux = "http://ns.adobe.com/exif/1.0/aux/"
+    static let exif = "http://ns.adobe.com/exif/1.0/"
+    static let lr = "http://ns.adobe.com/lightroom/1.0/"
+
+    // MARK: Model
+
+    @Test func savedTemplatesAndRecipesStillRead() throws {
+        let old = #"{"id":"a","name":"Studio","creator":"Someone","copyright":"","contact":"","keywords":[],"caption":"","credit":""}"#
+        let template = try JSONDecoder().decode(MetadataTemplate.self, from: Data(old.utf8))
+        #expect(template.creator == "Someone" && template.film.isEmpty, "a template from before lot 2c")
+        let again = try JSONDecoder().decode(MetadataTemplate.self, from: JSONEncoder().encode(Self.template(Self.film())))
+        #expect(again.film == Self.film())
+        var recipe = Recipe()
+        #expect(!(Self.text(try recipe.jsonData())).contains("\"film\""), "no film block when empty")
+        recipe.film = Self.film()
+        let read = try Recipe.decode(from: recipe.jsonData())
+        #expect(read.film == Self.film() && read.version == 6)
+        let five = Self.text(try Recipe().jsonData()).replacingOccurrences(of: "\"version\" : 6", with: "\"version\" : 5")
+        #expect(five.contains("\"version\" : 5"))
+        let fromFive = try Recipe.decode(from: Data(five.utf8))
+        #expect(fromFive.film == nil && fromFive.version == 6, "a version 5 recipe")
+    }
+
+    @Test func valuesAreCheckedBeforeBeingWritten() {
+        var film = FilmFields()
+        #expect(film.isEmpty)
+        film.boxSpeed = 0
+        film.pushPull = 9
+        film.shotDate = "2026-02-30"
+        #expect(film.isEmpty, "no ISO 0, no push of 9 stops, no 30 February")
+        film.boxSpeed = 400
+        #expect(film.isoSpeed == 400, "shot at box speed without an exposure index")
+        film.exposureIndex = 1_600
+        #expect(film.isoSpeed == 1_600)
+        #expect(FilmFields.day(from: "2026-11-30") != nil && FilmFields.text(of: FilmFields.day(from: "2026-11-30")!) == "2026-11-30")
+    }
+
+    @Test func thePresetsFilmFillsAnEmptyFilm() {
+        let filled = FilmFields().prefilled(stock: "Portra 400", brand: nil)
+        #expect(filled.stock == "Portra 400" && filled.brand == "KODAK", "the brand from the film's name")
+        var named = FilmFields()
+        named.stock = "Own film"
+        #expect(named.prefilled(stock: "Portra 400", brand: nil).stock == "Own film", "a film typed stays")
+        var recipe = Recipe()
+        recipe.film = { var f = FilmFields(); f.lens = "Recipe lens"; return f }()
+        var base = MetadataTemplate(id: "d", name: "D")
+        base.film.lens = "Template lens"
+        base.film.cameraModel = "Template camera"
+        let template = MetadataTemplate.withFilm(base, recipe: recipe)
+        #expect(template?.film.lens == "Recipe lens" && template?.film.cameraModel == "Template camera")
+        #expect(MetadataTemplate.withFilm(nil, recipe: Recipe()) == nil, "nothing to write")
+    }
+
+    // MARK: XMP
+
+    @Test func everyFieldIsWrittenAndReadBack() throws {
+        let packet = try XMPMerge.apply(Self.template(Self.film()), to: nil, date: Self.date, keywordRoot: "Film")
+        #expect(try XMLDocument(data: packet, options: []).rootElement() != nil)
+        #expect(XMPFields.read(packet).film == Self.film())
+        #expect(try Self.value(packet, "ISOSpeedRatings", Self.exif) == ["800"])
+        #expect(try Self.value(packet, "DateTimeOriginal", Self.exif) == ["2026-11-30"])
+        #expect(try Self.value(packet, "TransmissionReference", "http://ns.adobe.com/photoshop/1.0/") == ["R-12"])
+        #expect(try Self.value(packet, "Make", Self.tiff) == ["CamCo"] && Self.value(packet, "Model", Self.tiff) == ["Model 6"])
+        #expect(try Self.value(packet, "Lens", Self.aux) == ["Lens 80 mm"])
+        #expect(try Self.value(packet, "PushPull", XMPPacket.namespace) == ["+1"])
+        #expect(try Self.value(packet, "hierarchicalSubject", Self.lr) == ["Film|BRANDCO|Colour 400"])
+        #expect(!MetadataEditor.isMasterPacket(packet))
+    }
+
+    @Test func theCameraReplacesTheScannerOnlyWhenGiven() throws {
+        let info = MasterInfo(source: .virtual, resolution: 2_000, appVersion: "0.2", date: Self.date)
+        var device = info
+        device.lens = "Holder 6x6"
+        var noCamera = Self.film()
+        noCamera.cameraMake = ""
+        noCamera.cameraModel = ""
+        noCamera.lens = ""
+        let plain = XMPPacket.export(software: "X1 Scan test", date: Self.date, template: Self.template(noCamera), device: device)
+        #expect(try Self.value(plain, "Make", Self.tiff) == [DNGMetadata.make], "no camera: the scanner stays")
+        #expect(try Self.value(plain, "Lens", Self.aux) == ["Holder 6x6"])
+        #expect(try Self.value(plain, "ScannerMake", XMPPacket.namespace).isEmpty)
+
+        let packet = XMPPacket.export(software: "X1 Scan test", date: Self.date, template: Self.template(Self.film()), device: device)
+        #expect(try Self.value(packet, "Make", Self.tiff) == ["CamCo"])
+        #expect(try Self.value(packet, "ScannerMake", XMPPacket.namespace) == [DNGMetadata.make], "the scanner kept aside")
+        #expect(try Self.value(packet, "ScannerModel", XMPPacket.namespace) == [DNGMetadata.model])
+        #expect(try Self.value(packet, "Lens", Self.aux) == ["Lens 80 mm"])
+        #expect(try Self.value(packet, "Holder", XMPPacket.namespace) == ["Holder 6x6"])
+
+        // The camera and lens emptied later: the scanner and holder come back.
+        let previous = XMPFields.read(packet)
+        var emptied = previous
+        emptied.film.cameraMake = ""
+        emptied.film.cameraModel = ""
+        emptied.film.lens = ""
+        let cleared = previous.writtenProperties.filter { written in
+            !emptied.writtenProperties.contains { $0.prefix == written.prefix && $0.name == written.name }
+        }
+        let back = try XMPMerge.apply(emptied, to: packet, date: Self.date, clearing: cleared, keywordRoot: "Film")
+        #expect(try Self.value(back, "Make", Self.tiff) == [DNGMetadata.make])
+        #expect(try Self.value(back, "Model", Self.tiff) == [DNGMetadata.model])
+        #expect(try Self.value(back, "Lens", Self.aux) == ["Holder 6x6"])
+        #expect(try Self.value(back, "ScannerMake", XMPPacket.namespace).isEmpty)
+        #expect(try Self.value(back, "CameraMake", XMPPacket.namespace).isEmpty)
+    }
+
+    @Test func onlyTheFilmKeywordIsReplaced() throws {
+        let existing = try XMPMerge.apply(Self.template(Self.film()), to: nil, date: Self.date, keywordRoot: "Pellicule")
+        // A hierarchical keyword of the user's, written by another application.
+        let text = Self.text(existing).replacingOccurrences(
+            of: "<rdf:li>Pellicule|BRANDCO|Colour 400</rdf:li>",
+            with: "<rdf:li>Places|Studio</rdf:li><rdf:li>Pellicule|BRANDCO|Colour 400</rdf:li>")
+        var other = Self.film()
+        other.stock = "Mono 100"
+        let changed = try XMPMerge.apply(Self.template(other), to: Data(text.utf8), date: Self.date, keywordRoot: "Film")
+        #expect(try Self.value(changed, "hierarchicalSubject", Self.lr) == ["Places|Studio", "Film|BRANDCO|Mono 100"])
+        #expect(FilmFields.keywordRoot(languages: ["fr-CH"]) == "Pellicule" && FilmFields.keywordRoot(languages: ["en"]) == "Film")
+    }
+
+    @Test func aDNGExportKeepsTheScannerInIFD0AndTheHolderAside() throws {
+        var info = MasterInfo(source: .virtual, resolution: 2_000, appVersion: "0.2", date: Self.date)
+        info.lens = "Holder 6x6"
+        info.filmStock = "Preset film"
+        let packet = XMPPacket.master(info, template: Self.template(Self.film()))
+        #expect(try XMLDocument(data: packet, options: []).rootElement() != nil)
+        #expect(try Self.value(packet, "Lens", Self.aux) == ["Lens 80 mm"])
+        #expect(try Self.value(packet, "Holder", XMPPacket.namespace) == ["Holder 6x6"])
+        #expect(try Self.value(packet, "ScannerMake", XMPPacket.namespace) == [DNGMetadata.make])
+        #expect(try Self.value(packet, "FilmStock", XMPPacket.namespace) == ["Colour 400"], "the film fields' film, once")
+        #expect(ExportService.lensModel(info, Self.template(Self.film())) == "Lens 80 mm")
+        #expect(ExportService.lensModel(info, nil) == "Holder 6x6")
+        let master = Self.text(XMPPacket.master(info))
+        #expect(!master.contains("xmlns:lr") && master.contains("<aux:Lens>Holder 6x6</aux:Lens>"), "a master as before")
+    }
+
+    @Test func theMetadataToolSavesFilmFieldsInASidecar() throws {
+        let folder = try OpenImageTests.folder()
+        let file = folder.appending(path: "old.fff")
+        try Data("not read".utf8).write(to: file)
+        let previous = ImageMetadata.read(file)
+        var fields = previous
+        fields.film = Self.film()
+        let outcome = ImageMetadata.save(fields, previous: previous, to: file, date: Self.date)
+        #expect(outcome == .sidecar(folder.appending(path: "old.xmp")))
+        let read = ImageMetadata.read(file)
+        #expect(read.film == Self.film())
+        var less = read
+        less.film.developer = ""
+        less.film.pushPull = nil
+        _ = ImageMetadata.save(less, previous: read, to: file, date: Self.date)
+        let after = ImageMetadata.read(file)
+        #expect(after.film.developer.isEmpty && after.film.pushPull == nil && after.film.stock == "Colour 400",
+                "a field emptied is removed, the others stay")
+    }
+
+    @Test func aRollIsNumberedInTheFilesOrder() {
+        let base = Self.template(Self.film())
+        let numbering = RollNumbering(enabled: true, start: 12)
+        #expect(numbering.template(base, at: 0).film.frame == "12" && numbering.template(base, at: 3).film.frame == "15")
+        #expect(RollNumbering(enabled: false, start: 12).template(base, at: 3).film.frame == "7", "off: as the template has it")
+    }
+
+    @Test func theToolStartsFromThePresetsFilmAndSavingKeepsUndo() async throws {
+        let (model, undo) = try await FlexColorRepriseTests.open(.never)
+        let (_, folder) = try FlexColorPresetTests.library([("KODAK/Portra 400 06-231.xml", (6, 231))])
+        model.flexColorPresetsFolder = folder
+        model.reloadFlexColorPresets()
+        undo.beginUndoGrouping()
+        model.chooseFlexColorPreset(try #require(model.flexColorPresets.presets.first))
+        undo.endUndoGrouping()
+        #expect(undo.canUndo)
+        let start = model.filmFields(startingFrom: FilmFields())
+        #expect(start.stock == "Portra 400" && start.brand == "KODAK")
+        var read = FilmFields()
+        read.stock = "Typed film"
+        #expect(model.filmFields(startingFrom: read).stock == "Typed film")
+        model.setRecipeFilm(Self.film())
+        #expect(model.recipe.film == Self.film() && undo.canUndo, "metadata saved: the Undo steps stay")
+        model.setRecipeFilm(FilmFields())
+        #expect(model.recipe.film == nil)
+    }
+}

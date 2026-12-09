@@ -150,30 +150,67 @@ public enum XMPMerge {
     public enum MergeError: Error { case noDescription }
 
     /// `packet` nil: a new packet with the template only.
+    /// `keywordRoot`: the root of the film keyword (lot 2c), in the interface's language.
     public static func apply(_ template: MetadataTemplate, to packet: Data?, date: Date,
-                             clearing: [(prefix: String, name: String)] = []) throws -> Data {
+                             clearing: [(prefix: String, name: String)] = [],
+                             keywordRoot: String = FilmFields.keywordRoot()) throws -> Data {
         let source = packet ?? Data(XMPPacket.empty(date: date).utf8)
         let document = try XMLDocument(data: source, options: [.nodePreserveWhitespace])
         let rdf = "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
         guard let description = try document.nodes(forXPath: "//*[local-name()='Description']").first as? XMLElement,
               description.uri == rdf else { throw MergeError.noDescription }
-        for (prefix, uri) in XMPNamespaces.all where description.namespace(forPrefix: prefix) == nil {
+        // The film fields' namespaces only when film fields are written or removed.
+        let filmPrefixes = Set(XMPNamespaces.film.map(\.prefix))
+        let touchesFilm = !template.film.isEmpty || clearing.contains { filmPrefixes.contains($0.prefix) }
+        for (prefix, uri) in XMPNamespaces.all + (touchesFilm ? XMPNamespaces.film : [])
+        where description.namespace(forPrefix: prefix) == nil {
             description.addNamespace(XMLNode.namespace(withName: prefix, stringValue: uri) as! XMLNode)
         }
-        let uris = Dictionary(uniqueKeysWithValues: XMPNamespaces.all.map { ($0.prefix, $0.uri) })
+        let uris = Dictionary(XMPNamespaces.merged.map { ($0.prefix, $0.uri) }, uniquingKeysWith: { first, _ in first })
+        let own = XMPPacket.namespace
+        // The scanner's make, model and holder set aside before the camera or lens replace them (lot 2c).
+        var keptAside: [String] = []
+        for entry in FilmFields.setAside where entry.camera ? template.film.hasCamera : template.film.hasLens {
+            guard let uri = uris[entry.standard.prefix], value(of: entry.own, uri: own, in: description) == nil,
+                  let old = value(of: entry.standard.name, uri: uri, in: description) else { continue }
+            keptAside.append("   <x1scan:\(entry.own)>\(XMPPacket.escaped(old))</x1scan:\(entry.own)>")
+        }
+        // The hierarchical keywords that are not X1 Scan's film keyword, kept.
+        let otherKeywords = items(of: "hierarchicalSubject", uri: uris["lr"]!, in: description).filter { keyword in
+            !FilmFields.keywordRoots.contains { keyword.hasPrefix($0 + "|") }
+        }
+        let filmKeyword = template.film.hierarchicalKeyword(root: keywordRoot)
+        let rewritesKeywords = filmKeyword != nil || clearing.contains { $0.prefix == "x1scan" && ["FilmBrand", "FilmStock"].contains($0.name) }
         // Remove what the template replaces, as element or attribute.
-        for (prefix, name) in template.writtenProperties + clearing {
+        let keywordProperty: [(prefix: String, name: String)] = rewritesKeywords ? [("lr", "hierarchicalSubject")] : []
+        for (prefix, name) in template.writtenProperties + clearing + keywordProperty {
             guard let uri = uris[prefix] else { continue }
-            for child in description.children ?? [] {
-                if let element = child as? XMLElement, element.localName == name, element.uri == uri { element.detach() }
+            remove(name, uri: uri, from: description)
+        }
+        // A camera or lens emptied: the scanner's values come back.
+        var restored: [String] = []
+        for entry in FilmFields.setAside where !(entry.camera ? template.film.hasCamera : template.film.hasLens) {
+            guard let uri = uris[entry.standard.prefix], value(of: entry.standard.name, uri: uri, in: description) == nil,
+                  let old = value(of: entry.own, uri: own, in: description) else { continue }
+            remove(entry.own, uri: own, from: description)
+            let name = "\(entry.standard.prefix):\(entry.standard.name)"
+            restored.append("   <\(name)>\(XMPPacket.escaped(old))</\(name)>")
+            if !entry.camera, value(of: "LensModel", uri: uris["exifEX"]!, in: description) == nil {
+                restored.append("   <exifEX:LensModel>\(XMPPacket.escaped(old))</exifEX:LensModel>")
             }
-            for attribute in description.attributes ?? [] where attribute.localName == name && attribute.uri == uri {
-                description.removeAttribute(forName: attribute.name ?? "")
+        }
+        var keywordLines: [String] = []
+        if rewritesKeywords {
+            let all = otherKeywords + (filmKeyword.map { [$0] } ?? [])
+            if !all.isEmpty {
+                let lis = all.map { "<rdf:li>\(XMPPacket.escaped($0))</rdf:li>" }.joined()
+                keywordLines.append("   <lr:hierarchicalSubject><rdf:Bag>\(lis)</rdf:Bag></lr:hierarchicalSubject>")
             }
         }
         // The new elements, parsed inside a wrapper that declares the namespaces.
-        let declarations = (XMPNamespaces.all + [("rdf", rdf)]).map { #"xmlns:\#($0.0)="\#($0.1)""# }.joined(separator: " ")
-        let fragment = "<wrapper \(declarations)>" + template.xmpElements.joined() + "</wrapper>"
+        let declarations = (XMPNamespaces.merged + [("rdf", rdf)]).map { #"xmlns:\#($0.0)="\#($0.1)""# }.joined(separator: " ")
+        let elements = template.xmpElements + keywordLines + keptAside + restored
+        let fragment = "<wrapper \(declarations)>" + elements.joined() + "</wrapper>"
         let wrapper = try XMLDocument(xmlString: fragment, options: []).rootElement()
         for child in wrapper?.children ?? [] {
             child.detach()
@@ -195,6 +232,38 @@ public enum XMPMerge {
         let body = root.xmlString(options: [.nodePreserveWhitespace])
         let packet = #"<?xpacket begin="\#u{FEFF}" id="W5M0MpCehiHzreSzNTczkc9d"?>"# + "\n" + body + "\n" + #"<?xpacket end="w"?>"#
         return Data(packet.utf8)
+    }
+
+    /// A property of `description` (element or attribute), its text; nil when absent or empty.
+    static func value(of name: String, uri: String, in description: XMLElement) -> String? {
+        for child in description.children ?? [] {
+            if let element = child as? XMLElement, element.localName == name, element.uri == uri,
+               let text = element.stringValue?.trimmed, !text.isEmpty { return text }
+        }
+        for attribute in description.attributes ?? [] where attribute.localName == name && attribute.uri == uri {
+            if let text = attribute.stringValue?.trimmed, !text.isEmpty { return text }
+        }
+        return nil
+    }
+
+    /// The items of a list property (rdf:li) of `description`.
+    static func items(of name: String, uri: String, in description: XMLElement) -> [String] {
+        var out: [String] = []
+        for child in description.children ?? [] {
+            guard let element = child as? XMLElement, element.localName == name, element.uri == uri else { continue }
+            let lis = (try? element.nodes(forXPath: ".//*[local-name()='li']")) ?? []
+            out += lis.compactMap { $0.stringValue?.trimmed }.filter { !$0.isEmpty }
+        }
+        return out
+    }
+
+    static func remove(_ name: String, uri: String, from description: XMLElement) {
+        for child in description.children ?? [] {
+            if let element = child as? XMLElement, element.localName == name, element.uri == uri { element.detach() }
+        }
+        for attribute in description.attributes ?? [] where attribute.localName == name && attribute.uri == uri {
+            description.removeAttribute(forName: attribute.name ?? "")
+        }
     }
 }
 

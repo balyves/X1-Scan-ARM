@@ -47,6 +47,14 @@ extension AppModel {
         return flexColorPresets.isEmpty
     }
 
+    /// The brand of the preset's film (lot 2c, the film fields): from its
+    /// name, else its folder's brand; nil for a standard preset.
+    public var flexColorPresetBrand: String? {
+        guard let film = flexColorPresetFilm else { return nil }
+        if let known = FilmBrands.brand(of: film.name) { return known }
+        return film.isStandard || film.brand.isEmpty ? nil : film.brand
+    }
+
     /// The preset of the image shown; nil: None.
     public var flexColorPresetChoice: FlexColorPresetChoice? { recipe.flexColorPreset }
 

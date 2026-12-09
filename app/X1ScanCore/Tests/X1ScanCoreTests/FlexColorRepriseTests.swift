@@ -234,7 +234,7 @@ struct FlexColorRepriseTests {
         #expect(out.flexColor?.metadata?.caption == "A caption")
         // The recipe written and read back (version 5).
         let data = try out.jsonData()
-        #expect(String(decoding: data, as: UTF8.self).contains(#""version" : 5"#))
+        #expect(String(decoding: data, as: UTF8.self).contains(#""version" : 6"#))
         #expect(try Recipe.decode(from: data) == out)
     }
 

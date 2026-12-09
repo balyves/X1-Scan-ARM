@@ -37,6 +37,8 @@ private struct MetadataEditorView: View {
     @State private var previous = MetadataTemplate(id: "image", name: "")
     @State private var keywords = ""
     @State private var failure: String?
+    /// The film fields unfolded (lot 2c), remembered.
+    @AppStorage("MetadataFilmExpanded") private var filmExpanded = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -59,6 +61,16 @@ private struct MetadataEditorView: View {
                 TextField(String(localized: "Credit", comment: "Settings > Metadata: IPTC credit line"), text: $fields.credit)
             }
             .frame(width: 340)
+            DisclosureGroup(isExpanded: $filmExpanded) {
+                FilmFieldsSection(film: $fields.film)
+                    .padding(.top, 4)
+            } label: {
+                Text(Strings.filmFieldsSection)
+                    .font(.callout.weight(.semibold))
+                    .help(Strings.filmFieldsSectionHelp)
+            }
+            .disclosureGroupStyle(CompactDisclosureStyle(texts: Strings.foldTexts, isHeader: true))
+            .frame(width: 340, alignment: .leading)
             Text(ImageMetadata.writesSidecar(file) ? Strings.metadataWritesSidecar : Strings.metadataWritesInside)
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -99,6 +111,8 @@ private struct MetadataEditorView: View {
         .onAppear {
             previous = ImageMetadata.read(file)
             fields = previous
+            // The recipe's film fields, and the FlexColor preset's film (lot 2c).
+            fields.film = model.filmFields(startingFrom: previous.film)
             keywords = previous.cleanKeywords.joined(separator: ", ")
         }
     }
@@ -107,6 +121,8 @@ private struct MetadataEditorView: View {
         fields.keywords = MetadataTemplate.keywords(from: keywords)
         switch ImageMetadata.save(fields, previous: previous, to: file) {
         case .embedded, .sidecar:
+            // Kept with the image, for its exports (lot 2c).
+            if file == model.metadataFileURL { model.setRecipeFilm(fields.film) }
             shown = false
         case .skipped:
             failure = Strings.metadataNotWritten

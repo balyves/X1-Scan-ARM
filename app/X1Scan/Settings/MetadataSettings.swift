@@ -81,13 +81,20 @@ struct MetadataSettings: View {
                               text: $model.metadataTemplates.templates[index].credit, prompt: notWritten)
                         .help(Text("Written as the credit line (photoshop:Credit; Credit Line in Lightroom).", comment: "Tooltip of Settings > Metadata > Credit"))
                 }
+                // The film fields a template may give (lot 2c): a camera, a developer…
+                Section {
+                    // No frame number in a template: it would go on every image.
+                    FilmFieldsSection(film: $model.metadataTemplates.templates[index].film, showsFrame: false)
+                        .controlSize(.small)
+                } header: {
+                    Text(Strings.filmFieldsSection).help(Strings.filmFieldsSectionHelp)
+                }
             }
             Section(String(localized: "Files already scanned", comment: "Settings > Metadata: section title")) {
                 Button(String(localized: "Edit Metadata of Files…", comment: "Menu item and button: apply a template to files already saved")) {
                     MetadataBatch.run(model: model, window: NSApp.keyWindow)
                 }
-                .help(Text("Applies a template to files or a folder: inside TIFF and DNG files that already have XMP metadata, in a sidecar .xmp for masters and the others.",
-                           comment: "Tooltip of Edit Metadata of Files…"))
+                .help(Strings.rollButtonHelp)
             }
         }
         .formStyle(.grouped)
@@ -136,14 +143,6 @@ struct MetadataSettings: View {
 @MainActor
 enum MetadataBatch {
     static func run(model: AppModel, window: NSWindow?) {
-        guard !model.metadataTemplates.templates.isEmpty else {
-            let alert = NSAlert()
-            alert.messageText = String(localized: "No metadata template yet.", comment: "Alert of Edit Metadata of Files… without templates")
-            alert.informativeText = String(localized: "Create one in Settings › Metadata.",
-                                           comment: "Alert of Edit Metadata of Files… without templates")
-            alert.runModal()
-            return
-        }
         let panel = NSOpenPanel()
         panel.canChooseFiles = true
         panel.canChooseDirectories = true
@@ -159,21 +158,25 @@ enum MetadataBatch {
             return
         }
         let alert = NSAlert()
-        alert.messageText = String(localized: "Apply a template to \(files.count) files?",
-                                   comment: "Confirmation of Edit Metadata of Files…; %lld is the number of files")
-        alert.informativeText = String(localized: "Its filled fields replace those of the files. Pixels are never rewritten. TIFF and DNG files that already have XMP metadata are changed inside; masters, Hasselblad files and the others get a sidecar .xmp.",
-                                       comment: "Confirmation of Edit Metadata of Files…")
-        let menu = NSPopUpButton(frame: NSRect(x: 0, y: 0, width: 240, height: 26), pullsDown: false)
+        alert.messageText = Strings.rollTitle(files.count)
+        alert.informativeText = Strings.rollMessage
+        // A template (or none), the film fields of the roll and the frames' numbering (lot 2c).
         let templates = model.metadataTemplates.templates
-        for template in templates { menu.addItem(withTitle: MetadataSettings.title(template)) }
-        if let index = templates.firstIndex(where: { $0.id == model.metadataTemplates.defaultID }) { menu.selectItem(at: index) }
-        menu.setAccessibilityLabel(String(localized: "Template", comment: "Settings > Metadata: the template being edited"))
-        alert.accessoryView = menu
+        let choice = RollChoice(templateID: model.metadataTemplates.defaultID ?? templates.first?.id)
+        let accessory = NSHostingView(rootView: RollAccessory(templates: templates, choice: choice))
+        accessory.frame.size = accessory.fittingSize
+        alert.accessoryView = accessory
         alert.addButton(withTitle: String(localized: "Apply", comment: "Button of Edit Metadata of Files…"))
         alert.addButton(withTitle: String(localized: "Cancel", comment: "Button"))
         guard alert.runModal() == .alertFirstButtonReturn else { return }
-        let template = templates[max(menu.indexOfSelectedItem, 0)]
-        Progress.run(files: files, template: template, window: window)
+        var template = templates.first { $0.id == choice.templateID } ?? MetadataTemplate(id: "roll", name: "")
+        template.film = template.film.merged(with: choice.film)
+        let numbering = RollNumbering(enabled: choice.numbers, start: RollChoice.clamped(choice.start))
+        guard !template.isEmpty || numbering.enabled else {
+            summary(Strings.rollNothingToWrite)
+            return
+        }
+        Progress.run(files: files, template: template, numbering: numbering, window: window)
     }
 
     fileprivate static func report(embedded: Int, sidecars: Int, failed: [(String, MetadataEditor.Failure)], stopped: Bool) {
@@ -212,10 +215,10 @@ enum MetadataBatch {
         private let label = NSTextField(labelWithString: "")
         private var cancelled = false
 
-        static func run(files: [URL], template: MetadataTemplate, window: NSWindow?) {
+        static func run(files: [URL], template: MetadataTemplate, numbering: RollNumbering, window: NSWindow?) {
             let progress = Progress(count: files.count, window: window)
             current = progress
-            Task { await progress.work(files: files, template: template) }
+            Task { await progress.work(files: files, template: template, numbering: numbering) }
         }
 
         private init(count: Int, window: NSWindow?) {
@@ -240,12 +243,14 @@ enum MetadataBatch {
 
         @objc private func cancel(_ sender: Any?) { cancelled = true }
 
-        private func work(files: [URL], template: MetadataTemplate) async {
+        private func work(files: [URL], template: MetadataTemplate, numbering: RollNumbering) async {
             var embedded = 0, sidecars = 0, failed: [(String, MetadataEditor.Failure)] = []
             for (index, file) in files.enumerated() {
                 if cancelled { break }
                 label.stringValue = file.lastPathComponent
-                let outcome = await Task.detached(priority: .userInitiated) { MetadataEditor.apply(template, to: file) }.value
+                // The frame's number in the files' order (they are sorted by name).
+                let fileTemplate = numbering.template(template, at: index)
+                let outcome = await Task.detached(priority: .userInitiated) { MetadataEditor.apply(fileTemplate, to: file) }.value
                 switch outcome {
                 case .embedded: embedded += 1
                 case .sidecar: sidecars += 1
@@ -260,5 +265,65 @@ enum MetadataBatch {
             MetadataBatch.report(embedded: embedded, sidecars: sidecars, failed: failed,
                                  stopped: cancelled && done < files.count)
         }
+    }
+}
+
+/// What Edit Metadata of Files… applies (lot 2c): a template or none, the
+/// roll's film fields, the frames numbered from `start`.
+@MainActor
+@Observable
+final class RollChoice {
+    var templateID: String?
+    var film = FilmFields()
+    var numbers = false
+    var start = 1
+
+    static let startRange = 0...9_999
+    static func clamped(_ value: Int) -> Int { min(max(value, startRange.lowerBound), startRange.upperBound) }
+
+    init(templateID: String?) { self.templateID = templateID }
+}
+
+/// The alert's accessory of Edit Metadata of Files….
+private struct RollAccessory: View {
+    let templates: [MetadataTemplate]
+    @Bindable var choice: RollChoice
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Picker(String(localized: "Template", comment: "Settings > Metadata: the template being edited"), selection: $choice.templateID) {
+                Text(Strings.rollTemplateNone).tag(String?.none)
+                ForEach(templates) { Text(verbatim: MetadataSettings.title($0)).tag(Optional($0.id)) }
+            }
+            .frame(width: FilmFieldsSection.width)
+            .help(Strings.rollTemplateHelp)
+            Text(Strings.filmFieldsSection)
+                .font(.callout.weight(.semibold))
+                .help(Strings.filmFieldsSectionHelp)
+                .accessibilityAddTraits(.isHeader)
+            FilmFieldsSection(film: $choice.film, showsFrame: false)
+            HStack(spacing: 6) {
+                Toggle(Strings.rollNumbering, isOn: $choice.numbers)
+                    .toggleStyle(.checkbox)
+                // Applied at each keystroke: Apply may be clicked without leaving the field.
+                TextField(Strings.rollNumberingStart, text: Binding {
+                    String(choice.start)
+                } set: { text in
+                    let digits = text.filter(\.isNumber)
+                    choice.start = RollChoice.clamped(Int(digits.prefix(4)) ?? 0)
+                })
+                    .textFieldStyle(.roundedBorder)
+                    .monospacedDigit()
+                    .frame(width: 52)
+                    .disabled(!choice.numbers)
+                    .accessibilityLabel(Strings.rollNumberingStart)
+                Stepper(Strings.rollNumberingStart, value: $choice.start, in: RollChoice.startRange)
+                    .labelsHidden()
+                    .disabled(!choice.numbers)
+            }
+            .help(Strings.rollNumberingHelp)
+        }
+        .controlSize(.small)
+        .padding(.vertical, 4)
     }
 }

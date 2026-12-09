@@ -170,10 +170,22 @@ public enum XMPPacket {
         if let owner = info.owner?.trimmingCharacters(in: .whitespacesAndNewlines), !owner.isEmpty {
             properties.append("   <aux:OwnerName>\(escaped(owner))</aux:OwnerName>")
         }
-        // The holder in the Lens field of raw developers (aux:Lens) and EXIF's namespace.
+        // The holder in the Lens field of raw developers (aux:Lens) and EXIF's namespace;
+        // set aside in x1scan:Holder when the film fields give the camera's lens (lot 2c).
+        let film = template?.film ?? FilmFields()
         if let lens = info.lens, !lens.isEmpty {
-            properties.append("   <aux:Lens>\(escaped(lens))</aux:Lens>")
-            properties.append("   <exifEX:LensModel>\(escaped(lens))</exifEX:LensModel>")
+            if film.hasLens {
+                add("Holder", lens)
+            } else {
+                properties.append("   <aux:Lens>\(escaped(lens))</aux:Lens>")
+                properties.append("   <exifEX:LensModel>\(escaped(lens))</exifEX:LensModel>")
+            }
+        }
+        // The camera in the XMP's make and model: the scanner's kept beside them
+        // (IFD 0 keeps the scanner's, for the DNG's colour).
+        if film.hasCamera {
+            add("ScannerMake", DNGMetadata.make)
+            add("ScannerModel", DNGMetadata.model)
         }
         add("WindowFirstColumn", info.windowFirstColumn.map(String.init))
         add("WindowWidth", info.windowWidth.map(String.init))
@@ -182,7 +194,7 @@ public enum XMPPacket {
         add("FocusPosition", info.focusPosition.map(String.init))
         add("AppVersion", info.appVersion)
         if info.sample { add("Sample", "True") }
-        add("FilmStock", info.filmStock)
+        if film.stock.trimmed.isEmpty { add("FilmStock", info.filmStock) }  // otherwise among the film fields
 
         if let develop {
             properties.append("   <tiff:Orientation>\(develop.orientation)</tiff:Orientation>")
@@ -197,6 +209,9 @@ public enum XMPPacket {
             }
         }
         var dublinCore: [String] = template?.xmpElements ?? []
+        if let keyword = film.hierarchicalKeyword() {
+            dublinCore.append("   <lr:hierarchicalSubject><rdf:Bag><rdf:li>\(escaped(keyword))</rdf:li></rdf:Bag></lr:hierarchicalSubject>")
+        }
         let replaced = Set((template?.writtenProperties ?? []).map(\.name))
         if !replaced.contains("creator"), let creator = info.creator?.trimmingCharacters(in: .whitespacesAndNewlines), !creator.isEmpty {
             dublinCore.append("   <dc:creator><rdf:Seq><rdf:li>\(escaped(creator))</rdf:li></rdf:Seq></dc:creator>")
@@ -206,7 +221,7 @@ public enum XMPPacket {
                               + "\(escaped(rights))</rdf:li></rdf:Alt></dc:rights>")
         }
         let date = isoDate(info.date, timeZone)
-        let lines = [
+        let header: [String] = [
             #"<?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?>"#,
             #"<x:xmpmeta xmlns:x="adobe:ns:meta/">"#,
             #" <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">"#,
@@ -220,10 +235,18 @@ public enum XMPPacket {
             #"    xmlns:Iptc4xmpCore="http://iptc.org/std/Iptc4xmpCore/1.0/xmlns/""#,
             #"    xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/""#,
             "    xmlns:x1scan=\"\(namespace)\"",
+        ]
+        // The film fields' namespaces (lot 2c), only when they are written.
+        let filmNamespaces: [String] = film.isEmpty ? [] : [
+            #"    xmlns:exif="http://ns.adobe.com/exif/1.0/""#,
+            #"    xmlns:lr="http://ns.adobe.com/lightroom/1.0/""#,
+        ]
+        let opening: [String] = [
             "    xmp:CreatorTool=\"\(escaped(info.software))\"",
             "    xmp:CreateDate=\"\(date)\"",
             "    xmp:MetadataDate=\"\(date)\">",
-        ] + dublinCore + properties + [
+        ]
+        let lines: [String] = header + filmNamespaces + opening + dublinCore + properties + [
             "  </rdf:Description>",
             " </rdf:RDF>",
             "</x:xmpmeta>",

@@ -20,11 +20,12 @@ public struct MasterReference: Sendable, Hashable, Codable {
 public struct Recipe: Sendable, Hashable, Codable {
     /// Format version of the JSON file. 2 (lot 2): `master`. 3 (lot 3a):
     /// `conversion`. 4 (lot 3b): `tones`, `color` and `sourceGamma`. 5 (lot 4):
-    /// `flexColor`, `flexColorPreset`, and FlexColor's levels in `conversion`. Versions 1 to 4 are
-    /// still read; without these blocks they render as before.
-    public static let currentVersion = 5
+    /// `flexColor`, `flexColorPreset`, and FlexColor's levels in `conversion`. 6 (lot 2c):
+    /// `film`, the film fields. Versions 1 to 5 are still read; without these
+    /// blocks they render as before.
+    public static let currentVersion = 6
     /// Versions this application reads.
-    public static let readableVersions = 1...5
+    public static let readableVersions = 1...6
     /// Extension of the recipe file, after the image's name without its own extension.
     public static let fileExtension = "x1recipe.json"
 
@@ -58,6 +59,9 @@ public struct Recipe: Sendable, Hashable, Codable {
     /// The FlexColor preset chosen in Develop › Conversion (lot 4, step C),
     /// with the values it replaced; nil: none. In the file only when set.
     public var flexColorPreset: FlexColorPresetChoice?
+    /// The film fields of the image (lot 2c, step B): kept with it, written in
+    /// its exports' XMP. In the file only when some are given.
+    public var film: FilmFields?
 
     /// The tones applied: the recipe's, or neutral.
     public var appliedTones: ToneSettings { tones ?? .neutral }
@@ -69,7 +73,7 @@ public struct Recipe: Sendable, Hashable, Codable {
         self.crop = crop
     }
 
-    private enum CodingKeys: String, CodingKey { case version, orientation, crop, sample, master, conversion, tones, color, sourceGamma, flexColor, flexColorPreset }
+    private enum CodingKeys: String, CodingKey { case version, orientation, crop, sample, master, conversion, tones, color, sourceGamma, flexColor, flexColorPreset, film }
 
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -85,6 +89,7 @@ public struct Recipe: Sendable, Hashable, Codable {
             .flatMap { $0.isFinite && FlexColorGamma.accepted.contains($0) ? $0 : nil }
         flexColor = try container.decodeIfPresent(FlexColorHeritage.self, forKey: .flexColor)
         flexColorPreset = try container.decodeIfPresent(FlexColorPresetChoice.self, forKey: .flexColorPreset)
+        film = try container.decodeIfPresent(FilmFields.self, forKey: .film)
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -100,6 +105,7 @@ public struct Recipe: Sendable, Hashable, Codable {
         try container.encodeIfPresent(sourceGamma, forKey: .sourceGamma)
         try container.encodeIfPresent(flexColor, forKey: .flexColor)
         try container.encodeIfPresent(flexColorPreset, forKey: .flexColorPreset)
+        if let film, !film.isEmpty { try container.encode(film, forKey: .film) }
     }
 
     /// The recipe as written to disk: pretty, keys sorted, stable.

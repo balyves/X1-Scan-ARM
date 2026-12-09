@@ -36,14 +36,14 @@ struct DevelopSettingsTests {
         let data = try recipe.jsonData()
         #expect(try Recipe.decode(from: data) == recipe)
         let text = String(decoding: data, as: UTF8.self)
-        #expect(text.contains(#""version" : 5"#) && text.contains(#""rendering" : "contrasted""#))
+        #expect(text.contains(#""version" : 6"#) && text.contains(#""rendering" : "contrasted""#))
     }
 
     /// A lot 3a recipe has no tones nor colour: it renders as lot 3a did.
     @Test func readsVersion3() throws {
         let json = #"{"version":3,"conversion":{"filmType":"colorNegative"}}"#
         let recipe = try Recipe.decode(from: Data(json.utf8))
-        #expect(recipe.version == 5 && recipe.tones == nil && recipe.color == nil)
+        #expect(recipe.version == 6 && recipe.tones == nil && recipe.color == nil)
         #expect(recipe.conversion?.filmType == .colorNegative)
     }
 

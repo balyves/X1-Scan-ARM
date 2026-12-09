@@ -19,15 +19,46 @@ public struct MetadataTemplate: Sendable, Hashable, Codable, Identifiable {
     public var caption: String = ""
     /// photoshop:Credit.
     public var credit: String = ""
+    /// The film fields (lot 2c, step B): film, camera, roll.
+    public var film = FilmFields()
 
     public init(id: String = UUID().uuidString, name: String) {
         self.id = id
         self.name = name
     }
 
+    private enum CodingKeys: String, CodingKey { case id, name, creator, copyright, contact, keywords, caption, credit, film }
+
+    /// Every field but the id optional: templates saved before lot 2c have no film.
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
+        creator = try c.decodeIfPresent(String.self, forKey: .creator) ?? ""
+        copyright = try c.decodeIfPresent(String.self, forKey: .copyright) ?? ""
+        contact = try c.decodeIfPresent(String.self, forKey: .contact) ?? ""
+        keywords = try c.decodeIfPresent([String].self, forKey: .keywords) ?? []
+        caption = try c.decodeIfPresent(String.self, forKey: .caption) ?? ""
+        credit = try c.decodeIfPresent(String.self, forKey: .credit) ?? ""
+        film = try c.decodeIfPresent(FilmFields.self, forKey: .film) ?? FilmFields()
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encode(name, forKey: .name)
+        try c.encode(creator, forKey: .creator)
+        try c.encode(copyright, forKey: .copyright)
+        try c.encode(contact, forKey: .contact)
+        try c.encode(keywords, forKey: .keywords)
+        try c.encode(caption, forKey: .caption)
+        try c.encode(credit, forKey: .credit)
+        if !film.isEmpty { try c.encode(film, forKey: .film) }
+    }
+
     /// Nothing to write.
     public var isEmpty: Bool {
-        [creator, copyright, contact, caption, credit].allSatisfy { $0.trimmed.isEmpty } && cleanKeywords.isEmpty
+        [creator, copyright, contact, caption, credit].allSatisfy { $0.trimmed.isEmpty } && cleanKeywords.isEmpty && film.isEmpty
     }
 
     /// Keywords without blanks or duplicates, in their order.
@@ -66,7 +97,7 @@ public struct MetadataTemplate: Sendable, Hashable, Codable, Identifiable {
             lines.append(#"   <Iptc4xmpCore:CreatorContactInfo rdf:parseType="Resource"><Iptc4xmpCore:CiEmailWork>"#
                          + e(contact.trimmed) + "</Iptc4xmpCore:CiEmailWork></Iptc4xmpCore:CreatorContactInfo>")
         }
-        return lines
+        return lines + film.xmpElements
     }
 
     /// The (prefix, name) of each property this template writes when not empty.
@@ -78,7 +109,7 @@ public struct MetadataTemplate: Sendable, Hashable, Codable, Identifiable {
         if !cleanKeywords.isEmpty { list.append(("dc", "subject")) }
         if !credit.trimmed.isEmpty { list.append(("photoshop", "Credit")) }
         if !contact.trimmed.isEmpty { list.append(("Iptc4xmpCore", "CreatorContactInfo")) }
-        return list
+        return list + film.writtenProperties
     }
 }
 
@@ -125,6 +156,18 @@ enum XMPNamespaces {
         ("photoshop", "http://ns.adobe.com/photoshop/1.0/"),
         ("Iptc4xmpCore", "http://iptc.org/std/Iptc4xmpCore/1.0/xmlns/"),
     ]
+
+    /// The namespaces of the film fields (lot 2c), declared only where they are written.
+    static let film: [(prefix: String, uri: String)] = [
+        ("x1scan", XMPPacket.namespace),
+        ("exif", "http://ns.adobe.com/exif/1.0/"),
+        ("tiff", "http://ns.adobe.com/tiff/1.0/"),
+        ("aux", "http://ns.adobe.com/exif/1.0/aux/"),
+        ("exifEX", "http://cipa.jp/exif/1.0/"),
+        ("lr", "http://ns.adobe.com/lightroom/1.0/"),
+    ]
+
+    static var merged: [(prefix: String, uri: String)] { all + film }
 }
 
 extension String {

@@ -45,6 +45,7 @@ public enum ImageMetadata {
         if fields.cleanKeywords != previous.cleanKeywords { changed.keywords = fields.keywords }
         if fields.caption.trimmed != previous.caption.trimmed { changed.caption = fields.caption }
         if fields.credit.trimmed != previous.credit.trimmed { changed.credit = fields.credit }
+        if fields.film != previous.film { changed.film = fields.film }
         let cleared = previous.writtenProperties.filter { written in
             !fields.writtenProperties.contains { $0.prefix == written.prefix && $0.name == written.name }
         }
@@ -74,6 +75,7 @@ public enum ImageMetadata {
         if !other.cleanKeywords.isEmpty { out.keywords = other.keywords }
         if !other.caption.trimmed.isEmpty { out.caption = other.caption }
         if !other.credit.trimmed.isEmpty { out.credit = other.credit }
+        out.film = base.film.merged(with: other.film)
         return out
     }
 
@@ -110,7 +112,7 @@ public enum XMPFields {
             }
             return out.map(\.trimmed).filter { !$0.isEmpty }
         }
-        let uris = Dictionary(uniqueKeysWithValues: XMPNamespaces.all.map { ($0.prefix, $0.uri) })
+        let uris = Dictionary(XMPNamespaces.merged.map { ($0.prefix, $0.uri) }, uniquingKeysWith: { first, _ in first })
         let dc = uris["dc"]!, photoshop = uris["photoshop"]!, iptc = uris["Iptc4xmpCore"]!
         fields.creator = items("creator", dc).joined(separator: ", ")
         fields.copyright = items("rights", dc).first ?? ""
@@ -118,6 +120,7 @@ public enum XMPFields {
         fields.keywords = items("subject", dc)
         fields.credit = items("Credit", photoshop).first ?? ""
         fields.contact = items("CiEmailWork", iptc).first ?? ""
+        fields.film = FilmFields.read { items($0, XMPPacket.namespace).first }
         return fields
     }
 }

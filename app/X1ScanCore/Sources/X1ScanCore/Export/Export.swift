@@ -696,6 +696,13 @@ public enum ExportService {
         return (url, choice.counter)
     }
 
+    /// EXIF's lens model of a DNG export: the camera's lens from the film
+    /// fields (lot 2c), otherwise the holder.
+    static func lensModel(_ info: MasterInfo, _ template: MetadataTemplate?) -> String? {
+        if let film = template?.film, film.hasLens { return film.lens.trimmed }
+        return info.lens
+    }
+
     /// The DNG and its recipe. `conversion` off: the pixels as scanned (a
     /// negative stays a negative, for a raw developer). Otherwise (lot 3a):
     /// the pixels converted to a linear positive; the geometry stays an
@@ -708,7 +715,7 @@ public enum ExportService {
         let develop = DevelopInstructions(recipe: recipe, width: pixels.width, height: pixels.height)
         var metadata = DNGMetadata(software: info.software, date: info.date, timeZone: timeZone,
                                    resolution: info.resolution, xmp: XMPPacket.master(info, develop: develop, template: template, timeZone: timeZone),
-                                   description: sample.map { _ in SampleMark.description }, lensModel: info.lens,
+                                   description: sample.map { _ in SampleMark.description }, lensModel: Self.lensModel(info, template),
                                    ownerName: info.owner?.trimmingCharacters(in: .whitespacesAndNewlines))
         metadata.orientation = UInt16(develop.orientation)
         // A positive rendered by X1 Scan: no tone curve added on top by a raw developer.

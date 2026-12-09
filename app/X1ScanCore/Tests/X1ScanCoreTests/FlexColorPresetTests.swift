@@ -403,7 +403,9 @@ struct FlexColorPresetTests {
         model.exportSettings = ExportSettings(folder: try OpenImageTests.folder())
         let url = try await model.export().get()
         let packet = try #require(TIFFXMP.packet(in: Data(contentsOf: url)))
-        #expect(String(decoding: packet, as: UTF8.self).contains(#"x1scan:FilmStock="Film""#))
+        // Among the film fields since lot 2c: an element, with the film keyword.
+        #expect(XMPFields.read(packet).film.stock == "Film")
+        #expect(String(decoding: packet, as: UTF8.self).contains("|Film</rdf:li>"))
         #expect(!MetadataEditor.isMasterPacket(packet))
     }
 

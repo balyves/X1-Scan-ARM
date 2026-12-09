@@ -186,9 +186,10 @@ extension AppModel {
         let minimum = rememberedCounter(in: destination)
         var info = openedInfo(opened)
         info.filmStock = recipe.flexColor?.filmStock
-        let template: MetadataTemplate? = recipe.flexColor?.metadata.map {
+        let taken: MetadataTemplate? = recipe.flexColor?.metadata.map {
             ImageMetadata.merged(base ?? MetadataTemplate(id: "flexcolor", name: "FlexColor"), with: $0)
         } ?? base
+        let template = MetadataTemplate.withFilm(taken, recipe: recipe)  // the film fields (lot 2c)
         let context = NameContext(holder: "", ppi: opened.statedResolution)
         let software = info.software
         let image = opened.image

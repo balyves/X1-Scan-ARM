@@ -1940,6 +1940,17 @@ public final class AppModel {
         }
     }
 
+    /// The film fields saved with the image (lot 2c): kept in its recipe
+    /// (written with its exports), not an Undo step, like the other metadata.
+    public func setRecipeFilm(_ film: FilmFields) {
+        let value: FilmFields? = film.isEmpty ? nil : film
+        guard recipe.film != value else { return }
+        // Metadata, not a development step: the Undo steps of the image stay.
+        applyingUndoableChange = true
+        recipe.film = value
+        applyingUndoableChange = false
+    }
+
     // MARK: Roll base (lot 3a; the roll's finer management comes with lot 6)
 
     /// The roll named in the export settings ({roll}), trimmed; empty: none.

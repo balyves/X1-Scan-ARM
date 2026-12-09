@@ -8693,72 +8693,6 @@
         }
       }
     },
-    "No metadata template yet.": {
-      "comment": "Alert of Edit Metadata of Files… without templates",
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucun modèle de métadonnées pour l’instant."
-          }
-        }
-      }
-    },
-    "Create one in Settings › Metadata.": {
-      "comment": "Alert of Edit Metadata of Files… without templates",
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Créez-en un dans Réglages › Métadonnées."
-          }
-        }
-      }
-    },
-    "Apply a template to %lld files?": {
-      "comment": "Confirmation of Edit Metadata of Files…; %lld is the number of files",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Apply a template to %lld file?"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Apply a template to %lld files?"
-                }
-              }
-            }
-          }
-        },
-        "fr": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Appliquer un modèle à %lld fichier ?"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Appliquer un modèle à %lld fichiers ?"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "Apply": {
       "comment": "Button of Edit Metadata of Files…",
       "extractionState": "manual",
@@ -8867,18 +8801,6 @@
         }
       }
     },
-    "Applies a template to files or a folder: inside TIFF and DNG files that already have XMP metadata, in a sidecar .xmp for masters and the others.": {
-      "comment": "Tooltip of Edit Metadata of Files…",
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Applique un modèle à des fichiers ou à un dossier : dans les fichiers TIFF et DNG qui ont déjà des métadonnées XMP, dans un fichier .xmp à côté pour les masters et les autres."
-          }
-        }
-      }
-    },
     "Files (TIFF, DNG, FFF, 3F) or folders whose metadata to edit. Sub-folders are not gone into.": {
       "comment": "Open panel message of Edit Metadata of Files…",
       "extractionState": "manual",
@@ -8899,18 +8821,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aucun fichier TIFF, DNG, FFF ou 3F n’a été choisi (les sous-dossiers ne sont pas parcourus)."
-          }
-        }
-      }
-    },
-    "Its filled fields replace those of the files. Pixels are never rewritten. TIFF and DNG files that already have XMP metadata are changed inside; masters, Hasselblad files and the others get a sidecar .xmp.": {
-      "comment": "Confirmation of Edit Metadata of Files…",
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ses champs remplis remplacent ceux des fichiers. Les pixels ne sont jamais réécrits. Les fichiers TIFF et DNG qui ont déjà des métadonnées XMP sont modifiés dans le fichier ; les masters, les fichiers Hasselblad et les autres reçoivent un fichier .xmp à côté."
           }
         }
       }
@@ -16189,6 +16099,858 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gérer les préréglages…"
+          }
+        }
+      }
+    },
+    "film.section": {
+      "comment": "Title of the film fields (Metadata tool, Settings › Metadata, Edit Metadata of Files…): film stock, camera, roll",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Film"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Argentique"
+          }
+        }
+      }
+    },
+    "film.section.help": {
+      "comment": "Tooltip of the film fields' title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The film, camera and roll of the picture, written in X1 Scan’s XMP fields and, where they exist, in the standard ones Lightroom shows."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La pellicule, l’appareil et le rouleau de la photo, écrits dans les champs XMP de X1 Scan et, quand ils existent, dans les champs standard que Lightroom affiche."
+          }
+        }
+      }
+    },
+    "film.film": {
+      "comment": "Film fields: label of the film's brand and name",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Film stock"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pellicule"
+          }
+        }
+      }
+    },
+    "film.film.help": {
+      "comment": "Tooltip of the film stock row; “Film › brand › film” is the keyword's hierarchy, its root word is translated",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The film’s brand and name, also written as a keyword Film › brand › film. In the Metadata tool, the FlexColor preset chosen fills them when they are empty."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La marque et le nom du film, écrits aussi en mot-clé Pellicule › marque › film. Dans l’outil Métadonnées, le préréglage FlexColor choisi les remplit quand ils sont vides."
+          }
+        }
+      }
+    },
+    "film.brand": {
+      "comment": "Film fields: placeholder of the film's brand",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brand"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marque"
+          }
+        }
+      }
+    },
+    "film.stock": {
+      "comment": "Film fields: placeholder of the film's name",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Film"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Film"
+          }
+        }
+      }
+    },
+    "film.brand.accessibility": {
+      "comment": "VoiceOver label of the film's brand field",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Film brand"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marque de la pellicule"
+          }
+        }
+      }
+    },
+    "film.stock.accessibility": {
+      "comment": "VoiceOver label of the film's name field",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Film name"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom de la pellicule"
+          }
+        }
+      }
+    },
+    "film.iso": {
+      "comment": "Film fields: label of the box speed and exposure index",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ISO"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ISO"
+          }
+        }
+      }
+    },
+    "film.iso.help": {
+      "comment": "Tooltip of the ISO row of the film fields",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The film’s box speed, then the speed it was exposed at; the exposed one (or the box speed) is written as the ISO Lightroom shows."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sensibilité nominale du film, puis celle à laquelle il a été exposé ; celle d’exposition (ou la nominale) est écrite comme l’ISO que Lightroom affiche."
+          }
+        }
+      }
+    },
+    "film.boxSpeed": {
+      "comment": "Film fields: placeholder and VoiceOver label of the box speed (nominal ISO)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Box"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nominale"
+          }
+        }
+      }
+    },
+    "film.exposureIndex": {
+      "comment": "Film fields: placeholder and VoiceOver label of the exposure index (ISO the film was shot at)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exposed"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exposée"
+          }
+        }
+      }
+    },
+    "film.developer": {
+      "comment": "Film fields: label of the developer (chemistry) and push/pull",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Developer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Révélateur"
+          }
+        }
+      }
+    },
+    "film.developer.prompt": {
+      "comment": "Film fields: placeholder of the developer field, e.g. C-41, D-76",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chemistry"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chimie"
+          }
+        }
+      }
+    },
+    "film.developer.help": {
+      "comment": "Tooltip of the developer row of the film fields",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The developer (C-41, D-76…), then the push (+) or pull (−) in stops."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le révélateur (C-41, D-76…), puis le développement poussé (+) ou retenu (−), en IL."
+          }
+        }
+      }
+    },
+    "film.pushPull": {
+      "comment": "VoiceOver label of the push/pull menu of the film fields",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Push or pull"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poussé ou retenu"
+          }
+        }
+      }
+    },
+    "film.pushPull.help": {
+      "comment": "Tooltip of the push/pull menu of the film fields",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Push (+) or pull (−) at development, in stops; — : not given."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Développement poussé (+) ou retenu (−), en IL ; — : non renseigné."
+          }
+        }
+      }
+    },
+    "film.camera": {
+      "comment": "Film fields: label of the camera's make and model",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appareil"
+          }
+        }
+      }
+    },
+    "film.camera.help": {
+      "comment": "Tooltip of the camera row of the film fields",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The camera that took the picture: given, it replaces the scanner as the make and model of the exports (the scanner is kept in X1 Scan’s fields)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’appareil qui a pris la photo : renseigné, il remplace le scanner comme marque et modèle des exports (le scanner est gardé dans les champs de X1 Scan)."
+          }
+        }
+      }
+    },
+    "film.make": {
+      "comment": "Film fields: placeholder of the camera's make",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marque"
+          }
+        }
+      }
+    },
+    "film.model": {
+      "comment": "Film fields: placeholder of the camera's model",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modèle"
+          }
+        }
+      }
+    },
+    "film.make.accessibility": {
+      "comment": "VoiceOver label of the camera's make field",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera make"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marque de l’appareil"
+          }
+        }
+      }
+    },
+    "film.model.accessibility": {
+      "comment": "VoiceOver label of the camera's model field",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera model"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modèle de l’appareil"
+          }
+        }
+      }
+    },
+    "film.lens": {
+      "comment": "Film fields: label of the camera's lens",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lens"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objectif"
+          }
+        }
+      }
+    },
+    "film.lens.help": {
+      "comment": "Tooltip of the lens row of the film fields",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The camera’s lens: given, it replaces the holder as the lens of the exports (the holder is kept in X1 Scan’s fields)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’objectif de l’appareil : renseigné, il remplace le porte-film comme objectif des exports (le porte-film est gardé dans les champs de X1 Scan)."
+          }
+        }
+      }
+    },
+    "film.roll": {
+      "comment": "Film fields: label of the roll number",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Roll"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rouleau"
+          }
+        }
+      }
+    },
+    "film.roll.help": {
+      "comment": "Tooltip of the roll row of the film fields",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The roll’s number, also written as the IPTC job identifier (Job in Lightroom), then the frame’s number."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le numéro du rouleau, écrit aussi comme identifiant de tâche IPTC (Tâche dans Lightroom), puis le numéro de la vue."
+          }
+        }
+      }
+    },
+    "film.frame": {
+      "comment": "Film fields: label of the frame number, next to the roll",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frame"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vue"
+          }
+        }
+      }
+    },
+    "film.frame.help": {
+      "comment": "Tooltip of the frame field of the film fields",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The frame’s number on the roll."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le numéro de la vue sur le rouleau."
+          }
+        }
+      }
+    },
+    "film.shotDate": {
+      "comment": "Film fields: label of the day the picture was taken",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shot on"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prise de vue"
+          }
+        }
+      }
+    },
+    "film.shotDate.help": {
+      "comment": "Tooltip of the shot date row of the film fields",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The day the picture was taken, written as the capture date Lightroom shows and sorts by."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le jour de la prise de vue, écrit comme la date de capture que Lightroom affiche et trie."
+          }
+        }
+      }
+    },
+    "film.shotDate.add": {
+      "comment": "Film fields: button that gives the shot date (today first, then editable)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Date"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter la date"
+          }
+        }
+      }
+    },
+    "film.shotDate.add.help": {
+      "comment": "Tooltip of Add Date, film fields",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gives the day of the shot, today first: change it in the field."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Donne le jour de la prise de vue, aujourd’hui d’abord : modifiez-le dans le champ."
+          }
+        }
+      }
+    },
+    "film.shotDate.clear": {
+      "comment": "Film fields: VoiceOver label and tooltip of × next to the shot date",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove the Date"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer la date"
+          }
+        }
+      }
+    },
+    "film.batch.title": {
+      "comment": "Confirmation of Edit Metadata of Files…; the number of files (plural forms in the catalog)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Edit the metadata of %lld file?"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Edit the metadata of %lld files?"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Modifier les métadonnées de %lld fichier ?"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Modifier les métadonnées de %lld fichiers ?"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "film.batch.message": {
+      "comment": "Confirmation of Edit Metadata of Files…",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The fields filled (the template’s, then the film fields below) replace those of the files. Pixels are never rewritten. TIFF and DNG files that already have XMP metadata are changed inside; masters, Hasselblad files and the others get a sidecar .xmp."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les champs remplis (ceux du modèle, puis les champs argentiques ci-dessous) remplacent ceux des fichiers. Les pixels ne sont jamais réécrits. Les TIFF et DNG qui ont déjà des métadonnées XMP sont modifiés à l’intérieur ; les masters, les fichiers Hasselblad et les autres reçoivent un fichier .xmp à côté."
+          }
+        }
+      }
+    },
+    "film.batch.noTemplate": {
+      "comment": "Edit Metadata of Files…: the template menu's item for the film fields alone",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Template"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun modèle"
+          }
+        }
+      }
+    },
+    "film.batch.numbering": {
+      "comment": "Edit Metadata of Files…: checkbox, followed by the first frame number",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Number the frames from"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Numéroter les vues à partir de"
+          }
+        }
+      }
+    },
+    "film.batch.numbering.help": {
+      "comment": "Tooltip of the frame numbering of Edit Metadata of Files…",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gives each file its frame number, in the order of their names, from this number (0 to 9999); off: the files’ frame numbers do not change."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Donne à chaque fichier son numéro de vue, dans l’ordre de leurs noms, à partir de ce numéro (0 à 9999) ; désactivé : les numéros de vue des fichiers ne changent pas."
+          }
+        }
+      }
+    },
+    "film.batch.start": {
+      "comment": "VoiceOver label of the first frame number, Edit Metadata of Files…",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First frame number"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premier numéro de vue"
+          }
+        }
+      }
+    },
+    "film.batch.nothing": {
+      "comment": "Result of Edit Metadata of Files… with no template, no film field and no numbering",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing to write: choose a template or fill in film fields."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien à écrire : choisissez un modèle ou remplissez des champs argentiques."
+          }
+        }
+      }
+    },
+    "film.boxSpeed.accessibility": {
+      "comment": "VoiceOver label of the box speed field of the film fields",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Box speed (ISO)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sensibilité nominale (ISO)"
+          }
+        }
+      }
+    },
+    "film.exposureIndex.accessibility": {
+      "comment": "VoiceOver label of the exposure index field of the film fields",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exposure index (ISO)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sensibilité d’exposition (ISO)"
+          }
+        }
+      }
+    },
+    "film.notGiven": {
+      "comment": "VoiceOver label of “—” in the push/pull menu of the film fields",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not given"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non renseigné"
+          }
+        }
+      }
+    },
+    "film.batch.template.help": {
+      "comment": "Tooltip of the template menu of Edit Metadata of Files…",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The template whose filled fields are written; No Template: the film fields alone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le modèle dont les champs remplis sont écrits ; Aucun modèle : les champs argentiques seuls."
+          }
+        }
+      }
+    },
+    "film.batch.button.help": {
+      "comment": "Tooltip of the Edit Metadata of Files… button, Settings › Metadata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Writes a template and film fields into files or a folder, frames numbered if you wish: inside TIFF and DNG files that already have XMP metadata, in a sidecar .xmp for masters and the others."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écrit un modèle et des champs argentiques dans des fichiers ou un dossier, vues numérotées si vous le souhaitez : dans les TIFF et DNG qui ont déjà des métadonnées XMP, dans un fichier .xmp à côté pour les masters et les autres."
           }
         }
       }
