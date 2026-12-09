@@ -181,9 +181,9 @@ public enum XMPPacket {
                 properties.append("   <exifEX:LensModel>\(escaped(lens))</exifEX:LensModel>")
             }
         }
-        // The camera in the XMP's make and model: the scanner's kept beside them
-        // (IFD 0 keeps the scanner's, so that the DNG develops as before; whether
-        // its rendering depends on them is a [hypothesis], docs/hypotheses.md).
+        // The camera in the XMP's make and model (and in IFD 0, `DNGMetadata.cameraMake`),
+        // the scanner's kept beside them; UniqueCameraModel keeps the scanner's name,
+        // and the DNG develops as before in Lightroom (user's tests of 2026-12-09).
         if film.hasCamera {
             add("ScannerMake", DNGMetadata.make)
             add("ScannerModel", DNGMetadata.model)

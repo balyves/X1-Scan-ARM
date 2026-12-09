@@ -36,12 +36,12 @@ Every field is written in X1 Scan’s own XMP fields (x1scan: namespace). When a
 - Lens: the file’s lens (Lens column). Given, it replaces the holder, also kept in X1 Scan’s fields.
 - ISO: the speed the film was exposed at, or the box speed when that is not given (ISO column).
 - Shot on: the capture date, shown by Lightroom and Photoshop at 00:00:00 of that day.
-- Roll: the IPTC job identifier (Job Identifier in Lightroom’s IPTC panel; to be checked).
-- Film stock: a hierarchical keyword Film › brand › film (Pellicule › … when X1 Scan is in French). Its three words are also written as keywords, so that Lightroom puts them in its keyword list, under one another (to be checked); the Metadata tool does not show them among the Keywords. The file’s other keywords are kept; only those X1 Scan wrote for the former film are replaced.
+- Roll: the IPTC job identifier (Job Identifier in Lightroom’s IPTC panel).
+- Film stock: a hierarchical keyword Film › brand › film (Pellicule › … when X1 Scan is in French). Its three words are also written as keywords, so that Lightroom puts them in its keyword list, under one another; the Metadata tool does not show them among the Keywords. The file’s other keywords are kept; only those X1 Scan wrote for the former film are replaced.
 - Developer, push / pull, box speed and frame number have no standard field: Lightroom does not show them; ExifTool does.
 - The film fields of a 3F or of any opened file, kept in its sidecar .xmp, reach its exports, even after the file was closed and reopened.
 - The film fields show in Lightroom on exports, not on masters: a master is never rewritten, its fields go to a sidecar .xmp, which Lightroom apparently does not read for a DNG (to be checked). Export the image to find them in Lightroom.
-- In a DNG export, the camera is written in the header too; the name of the DNG’s colour matrix stays the scanner’s, so that it should develop as before (to be checked in Lightroom).
+- In a DNG export, the camera is written in the header too; the name of the DNG’s colour matrix stays the scanner’s, and it develops as before in Lightroom.
 - A camera without a lens: the lens stays the holder.
 
 ## Files already scanned {#files}

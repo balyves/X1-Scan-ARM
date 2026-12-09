@@ -3011,8 +3011,11 @@ model), lens, roll, frame, day of the shot (`FilmFields`).
   `photoshop:TransmissionReference` (the roll: IPTC job identifier),
   `lr:hierarchicalSubject` ("Pellicule|brand|film", "Film|…" in English)
   and its three levels in `dc:subject` too (the user's tests of
-  2026-12-09 showed no keyword; Lightroom takes keywords from
-  `dc:subject` and places them with the hierarchy, a [hypothesis]); only
+  2026-12-09 showed no keyword before this; with the levels in
+  `dc:subject`, Lightroom shows the keyword in its hierarchy and the roll
+  as IPTC Job Identifier [confirmed], user's tests of 2026-12-09, empty
+  catalogue; whether `lr:hierarchicalSubject` alone would suffice was not
+  tested); only
   the levels of a film keyword X1 Scan wrote are replaced, the user's own
   keywords kept (a "Film" or "FUJI" of theirs too), and the Metadata tool leaves those levels out of its
   Keywords field. The day of the shot: Lightroom and Photoshop show it as
@@ -3032,8 +3035,9 @@ model), lens, roll, frame, day of the shot (`FilmFields`).
   itself (the user's tests of 2026-12-09 still showed "X1 Scan"; that
   Lightroom and Photoshop read the header before the XMP is a
   [hypothesis], the old XMP also lacking the model with a make alone). A DNG export keeps the scanner's name as UniqueCameraModel, the
-  name of its colour matrix (that it then develops as before is a
-  [hypothesis], docs/hypotheses.md); its EXIF lens model takes the
+  name of its colour matrix, and it then shows the camera and develops as
+  before in Lightroom [confirmed] (user's tests of 2026-12-09, empty
+  catalogue: the DNG itself, compared with an export without a camera); its EXIF lens model takes the
   camera's lens. The scanner's values come back only when the user
   empties the camera or lens. A film field
   emptied in a file that takes a sidecar (a master, a locked export) but

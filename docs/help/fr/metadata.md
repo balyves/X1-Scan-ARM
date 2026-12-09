@@ -36,12 +36,12 @@ Chaque champ est écrit dans les champs XMP propres à X1 Scan (espace x1scan:).
 - Objectif : l’objectif du fichier (colonne Objectif). Renseigné, il remplace le porte-film, gardé lui aussi dans les champs de X1 Scan.
 - ISO : la sensibilité d’exposition, ou la nominale si l’exposition n’est pas donnée (colonne ISO).
 - Prise de vue : la date de capture, que Lightroom et Photoshop affichent à 00:00:00 de ce jour.
-- Rouleau : l’identifiant de tâche IPTC (dans le panneau IPTC de Lightroom ; à vérifier).
-- Pellicule : un mot-clé hiérarchique Pellicule › marque › film (Film › … quand X1 Scan est en anglais). Ses trois mots sont aussi écrits comme mots-clés, pour que Lightroom les range dans sa liste, l’un sous l’autre (à vérifier) ; l’outil Métadonnées ne les montre pas parmi les Mots-clés. Les autres mots-clés du fichier sont gardés ; seuls ceux que X1 Scan avait écrits pour l’ancienne pellicule sont remplacés.
+- Rouleau : l’identifiant de tâche IPTC (Tâche, dans le panneau IPTC de Lightroom).
+- Pellicule : un mot-clé hiérarchique Pellicule › marque › film (Film › … quand X1 Scan est en anglais). Ses trois mots sont aussi écrits comme mots-clés, pour que Lightroom les range dans sa liste, l’un sous l’autre ; l’outil Métadonnées ne les montre pas parmi les Mots-clés. Les autres mots-clés du fichier sont gardés ; seuls ceux que X1 Scan avait écrits pour l’ancienne pellicule sont remplacés.
 - Révélateur, poussé / retenu, sensibilité nominale et numéro de vue n’ont pas de champ standard : Lightroom ne les affiche pas ; ExifTool, si.
 - Les champs argentiques d’un 3F ou de tout fichier ouvert, gardés dans son fichier .xmp à côté, arrivent dans ses exports, même après avoir fermé et rouvert le fichier.
 - Les champs argentiques sont visibles dans Lightroom sur les exports, pas sur les masters : un master n’est jamais réécrit, ses champs vont dans un fichier .xmp à côté, que Lightroom ne lit pas, semble-t-il, pour un DNG (à vérifier). Exportez l’image pour les retrouver dans Lightroom.
-- Dans un export DNG, l’appareil est aussi écrit dans l’en-tête ; le nom de la matrice de couleur du DNG reste celui du scanner, pour qu’il se développe comme avant (à vérifier dans Lightroom).
+- Dans un export DNG, l’appareil est aussi écrit dans l’en-tête ; le nom de la matrice de couleur du DNG reste celui du scanner, et il se développe comme avant dans Lightroom.
 - Un appareil sans objectif : l’objectif reste le porte-film.
 
 ## Fichiers déjà numérisés {#files}

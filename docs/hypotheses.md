@@ -426,26 +426,9 @@ screenshots that would settle them are listed in docs/journal.md
 
 ## Film metadata (lot 2c)
 
-- Lightroom puts the film keyword's levels, written in `dc:subject`
-  since 2026-12-09, under one another as `lr:hierarchicalSubject` says;
-  whether `lr:hierarchicalSubject` alone would have been enough is open:
-  the user saw no keyword on an export made before the fix, whose film
-  fields may not have reached the file (as for the roll below), or that
-  Lightroom did not read again. Settle: `exiftool -XMP:all` on that
-  export, then a new export imported into an empty catalogue.
 - Lightroom and Photoshop read a TIFF's header Make / Model before its
   XMP's. Missing: the old export also lacked `tiff:Model` with a make
   alone. Settle: a TIFF whose header and XMP disagree, read in both.
-- Lightroom shows `photoshop:TransmissionReference` (the roll) as the
-  IPTC Job Identifier. Missing: the user saw no roll in Lightroom on an
-  export made before the fix of 2026-12-09, whose fields may not have
-  reached the file. Settle: a new export with a roll, imported into an
-  empty catalogue, Lightroom's IPTC panel.
-- A DNG export whose IFD 0 Make / Model are the camera's (since
-  2026-12-09; UniqueCameraModel stays the scanner's) shows that camera in
-  Lightroom and develops as before. Missing: an import. Settle: import
-  one, read the Camera column and compare its rendering with an export
-  without a camera.
 - Lightroom ignores a sidecar `.xmp` beside a DNG (so a master's film
   fields do not show there; the help says to export). Missing: a check
   with a master and its sidecar. Settle: import a master whose sidecar

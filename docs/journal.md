@@ -1849,3 +1849,12 @@ Adobe RGB (1998) embedded, no sharpening:
   `dc:subject`. End-to-end test from a 3F with its sidecar, reopened,
   exported as TIFF and DNG. Open: the roll as Lightroom's Job Identifier,
   the keyword's hierarchy and a DNG's rendering with the camera's make.
+
+## 2026-12-09: lot 2c, film fields confirmed in Lightroom
+
+- Retest of the exports (commit a7879bf), a .fff reopened, imported into
+  an empty Lightroom catalogue: camera "Sony" shown; the film keyword in
+  its hierarchy; the roll in IPTC › Job Identifier; the DNG with the
+  camera in its header renders as before. The matching hypotheses are
+  closed (docs/hypotheses.md); whether `lr:hierarchicalSubject` alone
+  would have been enough was not tested and no longer matters.
