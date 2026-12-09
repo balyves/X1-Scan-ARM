@@ -10,12 +10,18 @@ repository (their inputs and results never enter it, CLAUDE.md rule 2).
 - `compare_flexcolor.py` (lot 4): compares X1 Scan's export of a 3F with
   FlexColor's own TIFF of the same version, per channel; `--encode 2.2`
   matches X1 Scan's linear file to FlexColor's Adobe RGB encoding.
+- `measure_flexcolor_settings.py`: from FlexColor's TIFFs of one version
+  with a single setting changed at a time (midtones, contrast,
+  brightness, saturation) against a neutral one, measures each setting
+  and expresses it in X1 Scan's units (docs/format-3f.md, "Settings
+  block").
 
 ## Dependencies
 
 Python 3 with numpy, Pillow and tifffile (`decode_scan.py --compare` and
-`compare_flexcolor.py` need tifffile). Install them in an environment of
-their own, outside the repository, for example:
+`compare_flexcolor.py` and `measure_flexcolor_settings.py` need
+tifffile). Install them in an environment of their own, outside the
+repository, for example:
 
 ```
 python3 -m venv ~/.venvs/x1-decode

@@ -97,10 +97,60 @@ rule 1).
   of 1.20 (FlexColor 4.5 Addendum) does not fit Gamma / 2 = 1.10; a base
   of 1.8 would (2.2 / 1.8 ≈ 1.22) **[hypothesis]**, to settle on the Mac
   Pro (docs/journal.md, 2026-12-06).
-- `Contrast`, `Brightness`, `Lightness`, `Saturation`: integers. Seen:
-  Contrast 0, 10, 20; Brightness −20 … 18; Lightness 0, 15; Saturation
-  0 … 26. Their scale is not known **[hypothesis]**. `EnhancedShadow`:
-  boolean.
+- **Midtones measured** (2026-12-09, FlexColor's own TIFFs of a slide strip
+  and of a colour negative, one setting changed at a time against a
+  neutral version; `tools/decode/measure_flexcolor_settings.py`): the
+  midtone field acts as a power of the output values, y = x^p, the same
+  over the tones (rms 0.003–0.007 on 0…1) **[confirmed]** on these two
+  series:
+  - field 1.20: p = 0.845 (slides) and 0.841 (negative), 1/p ≈ 1.186,
+    the midtones brighter;
+  - field 0.79 (typed 0.80, shown 0.79 by FlexColor): p = 1.175 and
+    1.173, 1/p ≈ 0.852;
+  - the two effects are nearly inverse (p₁ × p₂ = 0.99), while the
+    fields' values are not (1.20 × 0.79 = 0.95). The displayed value is
+    therefore not the exponent of the output values **[confirmed]** (it
+    may be an exponent applied in another encoding); which integer `Gray`
+    and which `Gamma` stand behind each field value is not known: no
+    settings block is in FlexColor's TIFFs **[hypothesis]**
+    (docs/hypotheses.md). In X1 Scan's units (Midtones = 100 log2(1/p),
+    a power of linear light being the same power of any encoding): field
+    1.20 ≈ Midtones +24.4 (slides) / +24.9 (negative), field 0.79 ≈
+    −23.2 / −23.1.
+- `Contrast`, `Brightness`, `Lightness`, `Saturation`: integers. Seen in
+  the archive: Contrast 0, 10, 20; Brightness −20 … 18; Lightness 0, 15;
+  Saturation 0 … 26. `EnhancedShadow`: boolean. Measured on the same two
+  series (2026-12-09), each at ±30 or 30 against 0 **[confirmed]** for
+  these values:
+  - Contrast: an S that keeps 0 and 1. On the TIFF's own values (Adobe
+    RGB, 2.2), the shape of X1 Scan's Contrast centred at 0.5 fits it
+    with an rms of 0.004–0.007, at +79 / +81 for +30 and −74 / −75 for −30
+    (slope at 0.5: 1.47–1.53 and 0.48–0.56). X1 Scan applies its curve to
+    sRGB-encoded values instead; there the best match is +92 (slides) /
+    +111 (negative) for +30 and −83 / −106 for −30, with a worse rms
+    (0.007–0.012) and beyond X1 Scan's ±100 for the negative. FlexColor's
+    S therefore acts on values encoded close to 2.2, not on sRGB values
+    **[hypothesis]** (the better fit is the only evidence).
+  - "Luminosité" (the French interface's name; that it is `Brightness`
+    and not `Lightness` is a **[hypothesis]**): +30 is a gain on the
+    output values, black fixed, white reached at an input of 0.67–0.70
+    (≈ X1 Scan Exposure +1.17 to +1.27 EV, rms 0.005–0.011); −30 raises
+    the black instead, the input black at 0.33–0.37, which is no exposure
+    (rms 0.08 as one). On the slides the white stays at 1 (output 1.000
+    for every input above 0.95), so that the straight line fitted (rms
+    0.011–0.015) is only approximate near the top; the negative has no
+    input above 0.95. The two signs are two different operations.
+  - Saturation: 0 gives the neutral TIFF exactly, so the neutral
+    version's own Saturation was 0 (whether 0 leaves the colours
+    unchanged is not shown by this: **[hypothesis]**); 30 scales the
+    chroma by 1.21–1.23 on linear light around the grey of the TIFF's
+    Adobe RGB primaries (1.19–1.22 with Rec. 709 weights), roughly X1
+    Scan's Saturation +21 to +23, not +30. The model fits less well than
+    for the tones (rms 0.02–0.03): FlexColor also darkens the colours
+    slightly (the grey falls by 0.008–0.023 on linear light).
+  - How Contrast, positive Brightness and Saturation scale with other
+    values than ±30 (a straight line through 0 assumed) is a
+    **[hypothesis]**.
 - `AutoShadow`, `AutoHighlight`: integers (Auto %), 0 in every file.
   `RemoveCastShadow`, `RemoveCastHighlight`: booleans (Neutralise).
 - `ColorCorr`: 36 integers, the 6 × 6 CC correction **[hypothesis]** for

@@ -334,7 +334,13 @@ screenshots that would settle them are listed in docs/journal.md
   (384 − Gray) / 256 above, 1 at 128. Missing: more than one point above
   128, and a value of Gray FlexColor itself shows next to a Gamma.
   Settle: screenshots of the Histogram and Gradation tools with Gamma
-  2.2, then with Gray 110 and 145.
+  2.2, then with Gray 110 and 145. New (reference TIFFs of 2026-12-09):
+  the midtone field typed 0.80 shows 0.79 (an integer Gray behind it),
+  and the fields 1.20 and 0.79 give nearly inverse exponents (1/1.186
+  and 1/0.852; docs/format-3f.md). Which Gray and Gamma each stands for
+  is still missing. Settle: the same two field values saved as versions
+  of a 3F, their Gray and Gamma read (read only) and compared with the
+  measured exponents.
 - The encoding of the pixels is 2.0 whatever the version, and the pixels
   do not depend on the settings of the version active at the scan (that
   the versions of one file share its pixels, one IFD 0, is
@@ -342,9 +348,9 @@ screenshots that would settle them are listed in docs/journal.md
   levels, its IFD 0 compared before and after; and a file
   whose Gamma ÷ factor is not 2. Settle: the reference TIFFs of a version
   with Gray at 110, compared with X1 Scan's rendering of the same version.
-- A midtone factor above 1 (Gray under 128) brightens the midtones, as
-  the grey slider of a levels tool. Missing: a rendering. Settle: the
-  reference TIFF with Gray 110 against Gray 128.
+- A midtone field above 1 brightens the midtones (measured,
+  2026-12-09); that such a field is a Gray under 128 is not yet shown.
+  Settle: as above, the Gray of a version saved with field 1.20.
 - FlexColor 4.5's midtone 1.20 for an old gamma of 2.2 (the user's note)
   comes from a base of 1.8 (2.2 / 1.8 ≈ 1.22), while the 3F's Gamma / 2
   gives 1.10. Missing: the Addendum's sentence. Settle: the Addendum, or
@@ -373,9 +379,26 @@ screenshots that would settle them are listed in docs/journal.md
   the Histogram tool off and Gray not 128, its reference TIFF.
 - `Mode`: 0 RGB, 1 RGB "+" (16-bit?), 2 and 5 grey, 4 CMYK. Settle: a
   screenshot of FlexColor's mode menu for each.
-- The scales of `Contrast`, `Brightness`, `Lightness` (not reproduced
-  until measured), and `Saturation` taken one for one on X1 Scan's
-  −100…100. Settle: reference TIFFs with each at ±30, one at a time.
+- Contrast, positive Brightness and Saturation scale in a straight line
+  with their value (measured only at ±30 and 30, 2026-12-09: Contrast ±30
+  ≈ X1 Scan's S at ±75–81 on 2.2 values, ±83–111 on the sRGB values X1
+  Scan uses; Brightness +30 ≈ Exposure +1.2 EV; Saturation 30 ≈ +21 to
+  +23; docs/format-3f.md). Missing: other values. Settle: the same
+  series at ±10 and ±60.
+- FlexColor's Contrast acts on values encoded close to 2.2 (its S fits
+  X1 Scan's shape better there than on sRGB values). Settle: the ±10 and
+  ±60 series, fitted in both encodings.
+- Saturation 0 leaves the colours unchanged (the neutral version had
+  Saturation 0, so its TIFF cannot tell). Settle: a neutral version at
+  Saturation 15, against Saturation 0.
+- The interface's "Luminosité" is the key `Brightness` (not
+  `Lightness`), and `Lightness` is a separate setting not yet measured.
+  Settle: a version saved with Luminosité 30, its keys read; then a
+  reference TIFF with Lightness alone changed.
+- A negative Brightness raises the black point (input black 0.33–0.37 at
+  −30) rather than lowering the gain; X1 Scan has no setting that does
+  this over such a range (Blacks clips at most 0.10). Settle: −10 and
+  −60, to see how far the black moves.
 - `ColorCorr` is the 6 × 6 CC correction, row by row. Settle: a
   screenshot of the CC tool next to a preset's values.
 - `Rotation` 90 turns the image clockwise; `Mirror` is horizontal, before
@@ -390,7 +413,8 @@ screenshots that would settle them are listed in docs/journal.md
   whose Signature or Caption has an accent.
 - The approval level is kept outside the 3F (or was never set on these
   files). Settle: a 3F given a badge in FlexColor, then its folder and
-  the file compared before and after.
+  the file compared before and after (to be located in lot 6, user's
+  note of 2026-12-09).
 
 ## Metadata (lot 3a+)
 

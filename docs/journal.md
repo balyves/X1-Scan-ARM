@@ -1803,3 +1803,27 @@ Adobe RGB (1998) embedded, no sharpening:
   date, a DNG export's camera and a master's sidecar
   (docs/hypotheses.md, "Film metadata (lot 2c)"), to check in the user's
   Lightroom tests.
+
+## 2026-12-09: FlexColor's tone settings measured
+
+- The user made reference TIFFs in FlexColor without the scanner, from a
+  slide strip (positive) and a colour negative: a neutral version
+  (Histogram 0 · 1.00 · 255, sharpening off, CC and curves at zero), then
+  one setting changed at a time: Contrast ±30, "Luminosité" ±30, midtones
+  0.80 (shown 0.79) and 1.20, Saturation 0 and 30. Measured read only
+  with `tools/decode/measure_flexcolor_settings.py`; files and results
+  outside the repository.
+- Midtones: a power of the output values, the same over the tones;
+  field 1.20 → exponent 0.84 (X1 Scan Midtones ≈ +24.4 to +24.9), field
+  0.79 → 1.17 (≈ −23.1 to −23.2); the two nearly inverse, while the
+  field values are not.
+  Their Gray and Gamma are still unknown (no settings block in the TIFFs).
+- Contrast ±30: the shape of X1 Scan's S on the TIFF's 2.2 values at
+  ±75–81 (rms ≤ 0.007); on the sRGB values X1 Scan uses, ±83–111 with a
+  worse fit, beyond its ±100 for the negative (x1-reviewer's catch).
+  Luminosité +30 ≈ Exposure +1.2 EV; −30 raises the black point to about
+  0.35 instead, which X1 Scan cannot do yet. Saturation 0 is the neutral
+  version's own value; 30 ≈ X1 Scan Saturation +21 to +23.
+- docs/format-3f.md and docs/hypotheses.md updated; the scales away from
+  ±30, the Brightness/Lightness keys and the Gray behind each midtone
+  field stay open.
