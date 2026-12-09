@@ -426,22 +426,26 @@ screenshots that would settle them are listed in docs/journal.md
 
 ## Film metadata (lot 2c)
 
-- Lightroom builds its keyword list from `lr:hierarchicalSubject` alone
-  (X1 Scan writes the film keyword there, not in `dc:subject`, so that
-  the Keywords field keeps only the user's). Missing: an import into
-  Lightroom. Settle: export a TIFF with a film, import it, look for
-  Film › brand › film in the Keyword List.
-- Lightroom shows a date-only `exif:DateTimeOriginal` ("2026-11-30") as
-  the capture date. Missing: an import. Settle: the same export, Capture
-  Time in the Metadata panel and the Library filter.
-- In a DNG export, Lightroom shows the XMP's `tiff:Make` / `tiff:Model`
-  (the original camera) rather than IFD 0's (the scanner, kept so that
-  the DNG develops as before). Missing: an import of a DNG export with a camera.
-  Settle: import one, read the Camera column.
-- A DNG export's rendering depends on IFD 0's make and model (X1 Scan
-  keeps the scanner's there when a camera is given). Against it: Camera
-  Raw uses UniqueCameraModel and the embedded matrices. Settle: a DNG
-  export with IFD 0's make and model changed, compared in Camera Raw.
+- Lightroom puts the film keyword's levels, written in `dc:subject`
+  since 2026-12-09, under one another as `lr:hierarchicalSubject` says;
+  whether `lr:hierarchicalSubject` alone would have been enough is open:
+  the user saw no keyword on an export made before the fix, whose film
+  fields may not have reached the file (as for the roll below), or that
+  Lightroom did not read again. Settle: `exiftool -XMP:all` on that
+  export, then a new export imported into an empty catalogue.
+- Lightroom and Photoshop read a TIFF's header Make / Model before its
+  XMP's. Missing: the old export also lacked `tiff:Model` with a make
+  alone. Settle: a TIFF whose header and XMP disagree, read in both.
+- Lightroom shows `photoshop:TransmissionReference` (the roll) as the
+  IPTC Job Identifier. Missing: the user saw no roll in Lightroom on an
+  export made before the fix of 2026-12-09, whose fields may not have
+  reached the file. Settle: a new export with a roll, imported into an
+  empty catalogue, Lightroom's IPTC panel.
+- A DNG export whose IFD 0 Make / Model are the camera's (since
+  2026-12-09; UniqueCameraModel stays the scanner's) shows that camera in
+  Lightroom and develops as before. Missing: an import. Settle: import
+  one, read the Camera column and compare its rendering with an export
+  without a camera.
 - Lightroom ignores a sidecar `.xmp` beside a DNG (so a master's film
   fields do not show there; the help says to export). Missing: a check
   with a master and its sidecar. Settle: import a master whose sidecar

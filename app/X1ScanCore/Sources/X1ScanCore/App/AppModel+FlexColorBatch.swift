@@ -189,7 +189,7 @@ extension AppModel {
         let taken: MetadataTemplate? = recipe.flexColor?.metadata.map {
             ImageMetadata.merged(base ?? MetadataTemplate(id: "flexcolor", name: "FlexColor"), with: $0)
         } ?? base
-        let template = MetadataTemplate.withFilm(taken, recipe: recipe)  // the film fields (lot 2c)
+        let fileURL = opened.url
         let context = NameContext(holder: "", ppi: opened.statedResolution)
         let software = info.software
         let image = opened.image
@@ -201,6 +201,9 @@ extension AppModel {
         }
         let written = await Task.detached(priority: .userInitiated) {
             Result { () throws(ExportError) -> (url: URL, counter: Int?) in
+                // The film fields (lot 2c): those of the 3F's sidecar .xmp, then the
+                // recipe's; read here, off the main thread.
+                let template = MetadataTemplate.withFilm(taken, recipe: recipe, stored: ImageMetadata.read(fileURL).film)
                 let conversion: ConversionParameters = recipe.conversion.map { (settings: ConversionSettings) -> ConversionParameters in
                     guard settings.enabled else { return .off }
                     return ConversionAnalysis.parameters(for: image.exportImage, settings: settings, frame: frame)
@@ -217,6 +220,7 @@ extension AppModel {
                 return try ExportService.exportFile(image, settings: settings, date: date, resolution: resolution,
                                                     recipe: recipe, applyRecipe: true, pixelAspectRatio: aspect,
                                                     context: context, minimumCounter: minimum, xmp: xmp, writesDevice: true,
+                                                    camera: template?.film,
                                                     conversion: conversion, progress: progress)
             }
         }.value

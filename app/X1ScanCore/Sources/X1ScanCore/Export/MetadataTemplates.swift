@@ -74,7 +74,18 @@ public struct MetadataTemplate: Sendable, Hashable, Codable, Identifiable {
 
     /// The XMP properties of the fields that are not empty, as elements of an
     /// rdf:Description (namespaces dc, photoshop, Iptc4xmpCore).
-    public var xmpElements: [String] {
+    public var xmpElements: [String] { xmpElements(subject: subjectItems(root: FilmFields.keywordRoot())) }
+
+    /// The keywords written in dc:subject: the template's, then the levels
+    /// of the film keyword (lot 2c: Lightroom takes keywords from dc:subject
+    /// and places them with lr:hierarchicalSubject; user's tests of 2026-12-09).
+    func subjectItems(root: String) -> [String] {
+        var seen: Set<String> = []
+        return (cleanKeywords + film.keywordLevels(root: root)).filter { seen.insert($0).inserted }
+    }
+
+    /// The XMP elements, with `subject` as dc:subject (none when empty).
+    func xmpElements(subject: [String]) -> [String] {
         var lines: [String] = []
         let e = XMPPacket.escaped
         if !creator.trimmed.isEmpty {
@@ -86,8 +97,8 @@ public struct MetadataTemplate: Sendable, Hashable, Codable, Identifiable {
         if !caption.trimmed.isEmpty {
             lines.append(#"   <dc:description><rdf:Alt><rdf:li xml:lang="x-default">"# + e(caption.trimmed) + "</rdf:li></rdf:Alt></dc:description>")
         }
-        if !cleanKeywords.isEmpty {
-            let items = cleanKeywords.map { "<rdf:li>\(e($0))</rdf:li>" }.joined()
+        if !subject.isEmpty {
+            let items = subject.map { "<rdf:li>\(e($0))</rdf:li>" }.joined()
             lines.append("   <dc:subject><rdf:Bag>\(items)</rdf:Bag></dc:subject>")
         }
         if !credit.trimmed.isEmpty {

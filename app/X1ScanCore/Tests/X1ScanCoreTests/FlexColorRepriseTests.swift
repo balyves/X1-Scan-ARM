@@ -353,6 +353,6 @@ struct FlexColorRepriseTests {
         recipe.flexColor = heritage
         model.undoManager = nil
         model.setRecipeUndoably(recipe, actionName: nil)
-        #expect(model.exportTemplate?.creator == "A. Photographer")
+        #expect(model.exportBaseTemplate?.creator == "A. Photographer")
     }
 }

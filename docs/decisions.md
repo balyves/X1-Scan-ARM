@@ -3009,22 +3009,33 @@ model), lens, roll, frame, day of the shot (`FilmFields`).
   property where one exists: `exif:ISOSpeedRatings` (the exposure index,
   else the box speed), `exif:DateTimeOriginal` (the day),
   `photoshop:TransmissionReference` (the roll: IPTC job identifier),
-  `lr:hierarchicalSubject` ("Pellicule|brand|film", "Film|…" in English;
-  only the keyword X1 Scan wrote for the film the packet names is
-  replaced, other hierarchical keywords kept; not in `dc:subject`, which
-  stays the user's Keywords).
+  `lr:hierarchicalSubject` ("Pellicule|brand|film", "Film|…" in English)
+  and its three levels in `dc:subject` too (the user's tests of
+  2026-12-09 showed no keyword; Lightroom takes keywords from
+  `dc:subject` and places them with the hierarchy, a [hypothesis]); only
+  the levels of a film keyword X1 Scan wrote are replaced, the user's own
+  keywords kept (a "Film" or "FUJI" of theirs too), and the Metadata tool leaves those levels out of its
+  Keywords field. The day of the shot: Lightroom and Photoshop show it as
+  the capture date at 00:00:00 [confirmed], user's tests of 2026-12-09.
+- **Stored fields at export** (user's tests of 2026-12-09): an export
+  reads the film fields of the image's file and sidecar again (a 3F
+  reopened has no recipe film), under the recipe's.
 - **Original camera** (user's decision of 2026-12-06, option 1, only when
   filled): a camera given replaces the scanner in `tiff:Make` /
   `tiff:Model`, a lens the holder in `aux:Lens` / `exifEX:LensModel`; the
   scanner's values move to `x1scan:ScannerMake`, `ScannerModel`,
   `Holder`, and come back when the camera or lens is emptied. Without a
   camera or lens nothing changes. A master is never rewritten (its
-  sidecar gets the fields). A DNG export keeps the scanner in IFD 0, a
-  design choice so that the DNG develops as before (whether its rendering
-  depends on IFD 0's make and model is a [hypothesis], docs/hypotheses.md);
-  its XMP and EXIF lens model take the camera's. A camera and lens
-  partly given: only what is given replaces; the scanner's values come
-  back only when the user empties the camera or lens. A film field
+  sidecar gets the fields). Either a make or a model alone replaces the
+  scanner (user's decision of 2026-12-09), a make alone being written as
+  the model too; the camera goes in the XMP and in the TIFF or DNG header
+  itself (the user's tests of 2026-12-09 still showed "X1 Scan"; that
+  Lightroom and Photoshop read the header before the XMP is a
+  [hypothesis], the old XMP also lacking the model with a make alone). A DNG export keeps the scanner's name as UniqueCameraModel, the
+  name of its colour matrix (that it then develops as before is a
+  [hypothesis], docs/hypotheses.md); its EXIF lens model takes the
+  camera's lens. The scanner's values come back only when the user
+  empties the camera or lens. A film field
   emptied in a file that takes a sidecar (a master, a locked export) but
   still holds it in its own XMP is written empty in the sidecar
   (`<x1scan:CameraModel></x1scan:CameraModel>`), and X1 Scan reads that

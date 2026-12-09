@@ -81,6 +81,23 @@ public struct FilmFields: Sendable, Hashable, Codable {
     public var hasCamera: Bool { !cameraMake.trimmed.isEmpty || !cameraModel.trimmed.isEmpty }
     /// The lens is given: it replaces the holder as the file's lens.
     public var hasLens: Bool { !lens.trimmed.isEmpty }
+    /// The file's make when the camera is given: its make, nil when only the
+    /// model is given (user's decision of 2026-12-09: either alone replaces
+    /// the scanner).
+    public var fileMake: String? {
+        guard hasCamera else { return nil }
+        let make = cameraMake.trimmed
+        return make.isEmpty ? nil : make
+    }
+
+    /// The file's model when the camera is given: its model, or its make
+    /// when only the make is given (applications name a camera by its model).
+    public var fileModel: String? {
+        guard hasCamera else { return nil }
+        let model = cameraModel.trimmed
+        return model.isEmpty ? cameraMake.trimmed : model
+    }
+
     /// The film is named: it gets a hierarchical keyword.
     public var hasFilm: Bool { !brand.trimmed.isEmpty || !stock.trimmed.isEmpty }
 
@@ -162,10 +179,16 @@ public struct FilmFields: Sendable, Hashable, Codable {
     /// "Pellicule|KODAK|Portra 400" (Lightroom's separator); nil without a film.
     public func hierarchicalKeyword(root: String = FilmFields.keywordRoot()) -> String? {
         guard hasFilm else { return nil }
-        // "|" separates the levels: inside a name it becomes "/".
+        return keywordLevels(root: root).joined(separator: "|")
+    }
+
+    /// The film keyword's levels, root first ("Pellicule", "KODAK", "Portra
+    /// 400"); "|" inside a name becomes "/"; empty without a film.
+    public func keywordLevels(root: String = FilmFields.keywordRoot()) -> [String] {
+        guard hasFilm else { return [] }
         let levels: [String] = [brand.trimmed, stock.trimmed].filter { !$0.isEmpty }
             .map { $0.replacingOccurrences(of: "|", with: "/") }
-        return ([root] + levels).joined(separator: "|")
+        return [root] + levels
     }
 
     // MARK: XMP
@@ -203,10 +226,8 @@ public struct FilmFields: Sendable, Hashable, Codable {
         if !roll.trimmed.isEmpty {
             lines.append("   <photoshop:TransmissionReference>\(e(roll.trimmed))</photoshop:TransmissionReference>")
         }
-        if hasCamera {
-            if !cameraMake.trimmed.isEmpty { lines.append("   <tiff:Make>\(e(cameraMake.trimmed))</tiff:Make>") }
-            if !cameraModel.trimmed.isEmpty { lines.append("   <tiff:Model>\(e(cameraModel.trimmed))</tiff:Model>") }
-        }
+        if let make = fileMake { lines.append("   <tiff:Make>\(e(make))</tiff:Make>") }
+        if let model = fileModel { lines.append("   <tiff:Model>\(e(model))</tiff:Model>") }
         if hasLens {
             lines.append("   <aux:Lens>\(e(lens.trimmed))</aux:Lens>")
             lines.append("   <exifEX:LensModel>\(e(lens.trimmed))</exifEX:LensModel>")
@@ -282,12 +303,16 @@ public struct FilmFields: Sendable, Hashable, Codable {
 }
 
 extension MetadataTemplate {
-    /// The template an export writes (lot 2c): `base` with the recipe's film
-    /// fields over its own, and the FlexColor preset's film when no film is
+    /// The template an export writes (lot 2c): `base` with the stored and the
+    /// recipe's film fields over its own, and the FlexColor preset's film when no film is
     /// named; nil when there is nothing to write.
-    public static func withFilm(_ base: MetadataTemplate?, recipe: Recipe, presetBrand: String? = nil) -> MetadataTemplate? {
+    /// `stored`: the film fields already in the image's file or sidecar
+    /// (read again at export, so that a file reopened keeps them), under
+    /// the recipe's.
+    public static func withFilm(_ base: MetadataTemplate?, recipe: Recipe, stored: FilmFields = FilmFields(),
+                                presetBrand: String? = nil) -> MetadataTemplate? {
         let own: FilmFields = base?.film ?? FilmFields()
-        let film = own.merged(with: recipe.film ?? FilmFields())
+        let film = own.merged(with: stored).merged(with: recipe.film ?? FilmFields())
             .prefilled(stock: recipe.flexColor?.filmStock, brand: presetBrand)
         guard !film.isEmpty else { return base }
         var template = base ?? MetadataTemplate(id: "film", name: "")

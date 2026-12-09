@@ -32,15 +32,16 @@ La section Argentique décrit la prise de vue : pellicule, appareil, rouleau. On
 
 Chaque champ est écrit dans les champs XMP propres à X1 Scan (espace x1scan:). Quand un champ standard existe, il y est écrit aussi, pour que Lightroom l’affiche et le filtre :
 
-- Appareil : marque et modèle du fichier (colonne Appareil). Renseigné, il remplace le scanner (« X1 Scan », « Flextight X1 ») ; le scanner reste écrit dans les champs de X1 Scan. Sans appareil, le scanner reste la marque et le modèle.
+- Appareil : marque et modèle du fichier (colonne Appareil), dans son XMP et dans l’en-tête du TIFF ou du DNG lui-même. Une marque seule ou un modèle seul suffit à remplacer le scanner (« X1 Scan », « Flextight X1 ») ; une marque seule est aussi écrite comme modèle. Le scanner reste écrit dans les champs de X1 Scan. Sans appareil, le scanner reste la marque et le modèle.
 - Objectif : l’objectif du fichier (colonne Objectif). Renseigné, il remplace le porte-film, gardé lui aussi dans les champs de X1 Scan.
 - ISO : la sensibilité d’exposition, ou la nominale si l’exposition n’est pas donnée (colonne ISO).
-- Prise de vue : la date de capture (le jour, sans heure), par laquelle Lightroom devrait trier et filtrer ; à vérifier.
-- Rouleau : l’identifiant de tâche IPTC (colonne Tâche).
-- Pellicule : un mot-clé hiérarchique Pellicule › marque › film (Film › … quand X1 Scan est en anglais) ; Lightroom devrait le ranger dans la liste des mots-clés (à vérifier). Les autres mots-clés hiérarchiques du fichier sont gardés ; seul celui que X1 Scan avait écrit pour l’ancienne pellicule est remplacé.
+- Prise de vue : la date de capture, que Lightroom et Photoshop affichent à 00:00:00 de ce jour.
+- Rouleau : l’identifiant de tâche IPTC (dans le panneau IPTC de Lightroom ; à vérifier).
+- Pellicule : un mot-clé hiérarchique Pellicule › marque › film (Film › … quand X1 Scan est en anglais). Ses trois mots sont aussi écrits comme mots-clés, pour que Lightroom les range dans sa liste, l’un sous l’autre (à vérifier) ; l’outil Métadonnées ne les montre pas parmi les Mots-clés. Les autres mots-clés du fichier sont gardés ; seuls ceux que X1 Scan avait écrits pour l’ancienne pellicule sont remplacés.
 - Révélateur, poussé / retenu, sensibilité nominale et numéro de vue n’ont pas de champ standard : Lightroom ne les affiche pas ; ExifTool, si.
+- Les champs argentiques d’un 3F ou de tout fichier ouvert, gardés dans son fichier .xmp à côté, arrivent dans ses exports, même après avoir fermé et rouvert le fichier.
 - Les champs argentiques sont visibles dans Lightroom sur les exports, pas sur les masters : un master n’est jamais réécrit, ses champs vont dans un fichier .xmp à côté, que Lightroom ne lit pas, semble-t-il, pour un DNG (à vérifier). Exportez l’image pour les retrouver dans Lightroom.
-- Dans un export DNG, la marque et le modèle de l’en-tête du fichier restent ceux du scanner, pour que le DNG se développe comme avant ; l’appareil d’origine est écrit dans son XMP. Ce que Lightroom affiche alors reste à vérifier.
+- Dans un export DNG, l’appareil est aussi écrit dans l’en-tête ; le nom de la matrice de couleur du DNG reste celui du scanner, pour qu’il se développe comme avant (à vérifier dans Lightroom).
 - Un appareil sans objectif : l’objectif reste le porte-film.
 
 ## Fichiers déjà numérisés {#files}

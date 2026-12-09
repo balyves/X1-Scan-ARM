@@ -32,15 +32,16 @@ The Film section describes the shot: film, camera, roll. Fill it in the [Metadat
 
 Every field is written in X1 Scan’s own XMP fields (x1scan: namespace). When a standard field exists, it is written there too, so that Lightroom shows it and can filter by it:
 
-- Camera: the file’s make and model (Camera column). Given, it replaces the scanner (“X1 Scan”, “Flextight X1”); the scanner stays written in X1 Scan’s fields. Without a camera, the scanner stays the make and model.
+- Camera: the file’s make and model (Camera column), in its XMP and in the header of the TIFF or DNG itself. A make alone or a model alone is enough to replace the scanner (“X1 Scan”, “Flextight X1”); a make alone is also written as the model. The scanner stays written in X1 Scan’s fields. Without a camera, the scanner stays the make and model.
 - Lens: the file’s lens (Lens column). Given, it replaces the holder, also kept in X1 Scan’s fields.
 - ISO: the speed the film was exposed at, or the box speed when that is not given (ISO column).
-- Shot on: the capture date (the day, without a time), which Lightroom should sort and filter by; to be checked.
-- Roll: the IPTC job identifier (Job column).
-- Film stock: a hierarchical keyword Film › brand › film (Pellicule › … when X1 Scan is in French); Lightroom should put it in its keyword list (to be checked). The file’s other hierarchical keywords are kept; only the one X1 Scan wrote for the former film is replaced.
+- Shot on: the capture date, shown by Lightroom and Photoshop at 00:00:00 of that day.
+- Roll: the IPTC job identifier (Job Identifier in Lightroom’s IPTC panel; to be checked).
+- Film stock: a hierarchical keyword Film › brand › film (Pellicule › … when X1 Scan is in French). Its three words are also written as keywords, so that Lightroom puts them in its keyword list, under one another (to be checked); the Metadata tool does not show them among the Keywords. The file’s other keywords are kept; only those X1 Scan wrote for the former film are replaced.
 - Developer, push / pull, box speed and frame number have no standard field: Lightroom does not show them; ExifTool does.
+- The film fields of a 3F or of any opened file, kept in its sidecar .xmp, reach its exports, even after the file was closed and reopened.
 - The film fields show in Lightroom on exports, not on masters: a master is never rewritten, its fields go to a sidecar .xmp, which Lightroom apparently does not read for a DNG (to be checked). Export the image to find them in Lightroom.
-- In a DNG export, the make and model in the file’s header stay the scanner’s, so that the DNG develops as before; the original camera is written in its XMP. What Lightroom then shows is still to be checked.
+- In a DNG export, the camera is written in the header too; the name of the DNG’s colour matrix stays the scanner’s, so that it should develop as before (to be checked in Lightroom).
 - A camera without a lens: the lens stays the holder.
 
 ## Files already scanned {#files}

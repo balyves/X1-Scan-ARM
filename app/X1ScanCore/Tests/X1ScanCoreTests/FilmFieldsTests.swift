@@ -326,4 +326,122 @@ struct FilmFieldsTests {
         let attribute = Data(#"<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description xmlns:x1scan="\#(XMPPacket.namespace)" x1scan:Lens=""/></rdf:RDF></x:xmpmeta>"#.utf8)
         #expect(XMPFields.blankFilmProperties(attribute) == ["Lens"], "a blank written as an attribute")
     }
+
+    // MARK: End to end (user's tests of lot 2c, 2026-12-09)
+
+    /// A 3F whose film fields are in its sidecar .xmp, reopened (no recipe of
+    /// its own), exported as TIFF and DNG: every film field reaches both, and
+    /// a camera make alone replaces the scanner in the header and in XMP.
+    @Test func aThreeFsSidecarReachesItsTIFFAndDNGExports() async throws {
+        let (first, _) = try await FlexColorRepriseTests.open(.never)
+        let file = try #require(first.metadataFileURL)
+        var film = FilmFields()
+        film.brand = "FUJI"
+        film.stock = "Fuji NHG II 800"
+        film.exposureIndex = 150
+        film.developer = "Agfa"
+        film.pushPull = 1
+        film.cameraMake = "Sony"
+        film.lens = "Lens 50 mm"
+        film.roll = "2"
+        film.frame = "8"
+        film.shotDate = "2026-12-09"
+        let previous = ImageMetadata.read(file)
+        var fields = previous
+        fields.film = film
+        #expect(ImageMetadata.save(fields, previous: previous, to: file, date: Self.date)
+                == .sidecar(file.deletingPathExtension().appendingPathExtension("xmp")))
+
+        // Reopened: the recipe has no film fields, only the sidecar does.
+        let model = OpenImageTests.model()
+        _ = await model.openImage(at: file)
+        #expect(model.recipe.film == nil)
+        model.exportSettings = ExportSettings(folder: try OpenImageTests.folder())
+        let tiffURL = try await model.export().get()
+        model.exportSettings.fileType = .dng
+        let dngURL = try await model.export().get()
+        for url in [tiffURL, dngURL] {
+            let data = try Data(contentsOf: url)
+            let packet = try #require(TIFFXMP.packet(in: data), "\(url.lastPathComponent)")
+            let read = XMPFields.read(packet).film
+            #expect(read.stock == "Fuji NHG II 800" && read.brand == "FUJI" && read.cameraMake == "Sony", "\(url.lastPathComponent)")
+            #expect(try Self.value(packet, "hierarchicalSubject", Self.lr).first?.hasSuffix("|FUJI|Fuji NHG II 800") == true)
+            let subject = try Self.value(packet, "subject", "http://purl.org/dc/elements/1.1/")
+            #expect(subject.contains("FUJI") && subject.contains("Fuji NHG II 800"), "the levels in dc:subject, for Lightroom")
+            #expect(XMPFields.read(packet).cleanKeywords.isEmpty, "not shown as the user's keywords")
+            #expect(try Self.value(packet, "TransmissionReference", "http://ns.adobe.com/photoshop/1.0/") == ["2"])
+            #expect(try Self.value(packet, "ISOSpeedRatings", Self.exif) == ["150"])
+            #expect(try Self.value(packet, "DateTimeOriginal", Self.exif) == ["2026-12-09"])
+            #expect(try Self.value(packet, "Lens", Self.aux) == ["Lens 50 mm"])
+            #expect(try Self.value(packet, "Make", Self.tiff) == ["Sony"] && Self.value(packet, "Model", Self.tiff) == ["Sony"],
+                    "a make alone: the model is the make (\(url.lastPathComponent))")
+            #expect(try Self.value(packet, "ScannerMake", XMPPacket.namespace) == [DNGMetadata.make])
+            // The file's own header, read by Lightroom and Photoshop before the XMP
+            // (read directly: ImageIO does not decode a DNG this small).
+            let header = try TIFFFile(data)
+            #expect(header.ascii(271) == "Sony" && header.ascii(272) == "Sony", "\(url.lastPathComponent)")
+        }
+        let dng = try TIFFFile(Data(contentsOf: dngURL))
+        #expect(dng.ascii(50_708) == DNGMetadata.uniqueCameraModel, "the DNG's colour matrix keeps the scanner's name")
+    }
+
+    @Test func theFilmKeywordGoesInDCSubjectBesideTheUsersKeywords() throws {
+        var user = MetadataTemplate(id: "u", name: "")
+        user.keywords = ["Studio", "Portrait"]
+        let first = try XMPMerge.apply(user, to: nil, date: Self.date, keywordRoot: "Film")
+        var film = FilmFields()
+        film.brand = "BRANDCO"
+        film.stock = "Colour 400"
+        // A film alone: the user's keywords stay, the film's levels are added.
+        let withFilm = try XMPMerge.apply(Self.template(film), to: first, date: Self.date, keywordRoot: "Film")
+        #expect(try Self.value(withFilm, "subject", "http://purl.org/dc/elements/1.1/") == ["Studio", "Portrait", "Film", "BRANDCO", "Colour 400"])
+        #expect(XMPFields.read(withFilm).cleanKeywords == ["Studio", "Portrait"])
+        // Another film: the former levels leave, the user's keywords stay.
+        film.stock = "Mono 100"
+        let other = try XMPMerge.apply(Self.template(film), to: withFilm, date: Self.date, keywordRoot: "Film")
+        #expect(try Self.value(other, "subject", "http://purl.org/dc/elements/1.1/") == ["Studio", "Portrait", "Film", "BRANDCO", "Mono 100"])
+        // A new packet (a master's sidecar, a DNG export) writes them too.
+        let dng = XMPPacket.master(MasterInfo(source: .virtual, resolution: 2_000, appVersion: "0.2", date: Self.date),
+                                   template: Self.template(film))
+        #expect(try Self.value(dng, "subject", "http://purl.org/dc/elements/1.1/").contains("Mono 100"))
+    }
+
+    @Test func aModelAloneReplacesTheScanner() throws {
+        var film = FilmFields()
+        film.cameraModel = "F3"
+        #expect(film.fileMake == nil && film.fileModel == "F3")
+        #expect(ExportService.deviceNames(film).make == nil && ExportService.deviceNames(film).model == "F3")
+        var make = FilmFields()
+        make.cameraMake = "Zeiß"
+        #expect(ExportService.deviceNames(make).make == "Zeiss" || ExportService.deviceNames(make).make == DNGMetadata.asciiName("Zeiß"),
+                "the TIFF names the camera as the DNG does")
+        #expect(ExportService.deviceNames(nil).make == DNGMetadata.make)
+        let packet = XMPPacket.export(software: "X1 Scan test", date: Self.date, template: Self.template(film),
+                                      device: MasterInfo(source: .virtual, resolution: 2_000, appVersion: "0.2", date: Self.date))
+        #expect(try Self.value(packet, "Make", Self.tiff).isEmpty && Self.value(packet, "Model", Self.tiff) == ["F3"])
+    }
+
+    @Test func aUsersOwnFilmKeywordIsNotTakenForTheFilmsLevels() throws {
+        // "Film" and "FUJI" typed by the user, with film fields naming that brand
+        // but no film keyword written by X1 Scan in the packet.
+        var user = MetadataTemplate(id: "u", name: "")
+        user.keywords = ["Film", "FUJI"]
+        user.film.brand = "FUJI"
+        user.film.stock = "Old stock"
+        var packet = try XMPMerge.apply(user, to: nil, date: Self.date, keywordRoot: "Film")
+        let text = Self.text(packet).replacingOccurrences(of: "<rdf:li>Film|FUJI|Old stock</rdf:li>", with: "<rdf:li>Elsewhere</rdf:li>")
+        packet = Data(text.utf8)
+        var other = FilmFields()
+        other.brand = "BRANDCO"
+        other.stock = "Mono 100"
+        let changed = try XMPMerge.apply(Self.template(other), to: packet, date: Self.date, keywordRoot: "Film")
+        let subject = try Self.value(changed, "subject", "http://purl.org/dc/elements/1.1/")
+        #expect(subject.contains("FUJI") && subject.filter { $0 == "Film" }.count == 1 && subject.contains("Mono 100"),
+                "the user's Film and FUJI stay when no matching film keyword was written")
+        // Keywords emptied with a film: only the film's levels remain.
+        var emptied = MetadataTemplate(id: "e", name: "")
+        emptied.film = other
+        let cleared = try XMPMerge.apply(emptied, to: changed, date: Self.date, clearing: [("dc", "subject")], keywordRoot: "Film")
+        #expect(try Self.value(cleared, "subject", "http://purl.org/dc/elements/1.1/") == ["Film", "BRANDCO", "Mono 100"])
+    }
 }

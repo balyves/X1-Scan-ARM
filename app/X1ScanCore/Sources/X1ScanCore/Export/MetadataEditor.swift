@@ -187,8 +187,26 @@ public enum XMPMerge {
         let otherKeywords = items(of: "hierarchicalSubject", uri: uris["lr"]!, in: description).filter { !previousKeywords.contains($0) }
         let filmKeyword = template.film.hierarchicalKeyword(root: keywordRoot)
         let rewritesKeywords = filmKeyword != nil || clearing.contains { $0.prefix == "x1scan" && ["FilmBrand", "FilmStock"].contains($0.name) }
+        // dc:subject (lot 2c): the user's keywords (the template's when it gives
+        // some, emptied when the user emptied them, otherwise the packet's own
+        // without the former film keyword's levels), then the film's levels.
+        // Only the levels of a film keyword the packet really holds (a user's own
+        // "Film" or "FUJI" keyword stays otherwise).
+        let hierarchical: Set<String> = Set(items(of: "hierarchicalSubject", uri: uris["lr"]!, in: description))
+        let previousLevels: Set<String> = Set(FilmFields.keywordRoots.flatMap { (root: String) -> [String] in
+            guard let keyword = previousFilm.hierarchicalKeyword(root: root), hierarchical.contains(keyword) else { return [] }
+            return previousFilm.keywordLevels(root: root)
+        })
+        let clearsKeywords = clearing.contains { $0.prefix == "dc" && $0.name == "subject" }
+        let userKeywords: [String] = !template.cleanKeywords.isEmpty ? template.cleanKeywords
+            : clearsKeywords ? []
+            : items(of: "subject", uri: uris["dc"]!, in: description).filter { !previousLevels.contains($0) }
+        let rewritesSubject = !template.cleanKeywords.isEmpty || clearsKeywords || rewritesKeywords
+        var subjectSeen: Set<String> = []
+        let subject: [String] = (userKeywords + template.film.keywordLevels(root: keywordRoot)).filter { subjectSeen.insert($0).inserted }
         // Remove what the template replaces, as element or attribute.
-        let keywordProperty: [(prefix: String, name: String)] = rewritesKeywords ? [("lr", "hierarchicalSubject")] : []
+        let keywordProperty: [(prefix: String, name: String)] = (rewritesKeywords ? [("lr", "hierarchicalSubject")] : [])
+            + (rewritesSubject ? [("dc", "subject")] : [])
         let blanked: [(prefix: String, name: String)] = blanking.map { ("x1scan", $0) }
         for (prefix, name) in template.writtenProperties + clearing + keywordProperty + blanked {
             guard let uri = uris[prefix] else { continue }
@@ -221,7 +239,7 @@ public enum XMPMerge {
         // A film field emptied that the file itself still holds: written empty.
         let blanks: [String] = blanking.filter { name in !template.film.ownProperties.contains { $0.name == name } }
             .map { "   <x1scan:\($0)></x1scan:\($0)>" }
-        let elements = template.xmpElements + keywordLines + keptAside + restored + blanks
+        let elements = template.xmpElements(subject: rewritesSubject ? subject : []) + keywordLines + keptAside + restored + blanks
         let fragment = "<wrapper \(declarations)>" + elements.joined() + "</wrapper>"
         let wrapper = try XMLDocument(xmlString: fragment, options: []).rootElement()
         for child in wrapper?.children ?? [] {

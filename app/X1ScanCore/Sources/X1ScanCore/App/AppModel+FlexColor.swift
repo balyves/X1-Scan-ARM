@@ -77,12 +77,15 @@ extension AppModel {
     /// copyright and caption taken from FlexColor over it (lot 4).
     /// The film fields (lot 2c) of the recipe over the template's, the
     /// preset's film when none is given.
-    var exportTemplate: MetadataTemplate? {
+    /// Without the film fields: `export()` adds them off the main thread, with
+    /// those of the file or its sidecar (`MetadataTemplate.withFilm`), which
+    /// may mean reading a large 3F.
+    var exportBaseTemplate: MetadataTemplate? {
         var base = metadataTemplates.defaultTemplate
         if openedImage != nil, let taken = recipe.flexColor?.metadata {
             base = ImageMetadata.merged(base ?? MetadataTemplate(id: "flexcolor", name: "FlexColor"), with: taken)
         }
-        return MetadataTemplate.withFilm(base, recipe: recipe, presetBrand: flexColorPresetBrand)
+        return base
     }
 }
 

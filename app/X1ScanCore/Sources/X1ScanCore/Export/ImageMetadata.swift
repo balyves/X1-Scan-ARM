@@ -138,6 +138,15 @@ public enum XMPFields {
         fields.credit = items("Credit", photoshop).first ?? ""
         fields.contact = items("CiEmailWork", iptc).first ?? ""
         fields.film = FilmFields.read { items($0, XMPPacket.namespace).first }
+        // The film keyword's levels X1 Scan put in dc:subject (lot 2c) are not
+        // the user's keywords: left out when the packet holds that film keyword.
+        let hierarchical = Set(items("hierarchicalSubject", uris["lr"]!))
+        for root in FilmFields.keywordRoots {
+            if let keyword = fields.film.hierarchicalKeyword(root: root), hierarchical.contains(keyword) {
+                let levels = Set(fields.film.keywordLevels(root: root))
+                fields.keywords = fields.keywords.filter { !levels.contains($0) }
+            }
+        }
         return fields
     }
 

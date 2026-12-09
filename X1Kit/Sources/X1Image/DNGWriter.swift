@@ -35,12 +35,22 @@ public struct DNGMetadata: Sendable, Hashable {
     /// EXIF CameraOwnerName (ASCII, in the EXIF IFD), only when given: the
     /// scanner's owner as set in Settings (user's request of 2026-11-26).
     public var ownerName: String?
+    /// TIFF Make and Model of an export whose film fields name the camera
+    /// (X1 Scan lot 2c): when either is set they replace the scanner's, an
+    /// empty or missing one left out; UniqueCameraModel stays the scanner's.
+    /// Nil for a master.
+    public var cameraMake: String?
+    public var cameraModel: String?
     /// TIFF Orientation, 1...8 (an export's instruction; the master's is 1).
     public var orientation: UInt16 = 1
     /// A linear ProfileToneCurve (lot 3a, user's decision of 2026-11-29): for a
     /// positive already rendered by X1 Scan, so that a raw developer does not
     /// add its default tone curve. Off for a master (a negative to develop).
     public var linearToneCurve = false
+
+    /// `text` as written in a DNG's ASCII tags (accents removed, "×" as "x",
+    /// anything else outside ASCII as "?"): the same names in a TIFF export.
+    public static func asciiName(_ text: String) -> String { IFDBuilder.transliterated(text) }
 
     public init(software: String, date: Date, timeZone: TimeZone = .current, resolution: Int, xmp: Data? = nil,
                 description: String? = nil, lensModel: String? = nil, ownerName: String? = nil) {
@@ -86,8 +96,14 @@ public enum DNGWriter {
         ifd.short(259, 7)                                            // Compression: lossless JPEG
         ifd.short(262, 34_892)                                       // PhotometricInterpretation: LinearRaw
         if let description = metadata.description { ifd.ascii(270, description) }  // ImageDescription
-        ifd.ascii(271, DNGMetadata.make)                             // Make
-        ifd.ascii(272, DNGMetadata.model)                            // Model
+        if metadata.cameraMake != nil || metadata.cameraModel != nil {
+            // The camera of the film fields; the colour matrix stays named after the scanner (50708).
+            if let make = metadata.cameraMake, !make.isEmpty { ifd.ascii(271, IFDBuilder.transliterated(make)) }
+            if let model = metadata.cameraModel, !model.isEmpty { ifd.ascii(272, IFDBuilder.transliterated(model)) }
+        } else {
+            ifd.ascii(271, DNGMetadata.make)                         // Make
+            ifd.ascii(272, DNGMetadata.model)                        // Model
+        }
         ifd.short(274, (1...8).contains(metadata.orientation) ? metadata.orientation : 1)  // Orientation
         ifd.short(277, 3)                                            // SamplesPerPixel
         let ppi = UInt32(max(metadata.resolution, 1))

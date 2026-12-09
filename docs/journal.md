@@ -1827,3 +1827,25 @@ Adobe RGB (1998) embedded, no sharpening:
 - docs/format-3f.md and docs/hypotheses.md updated; the scales away from
   ±30, the Brightness/Lightness keys and the Gray behind each midtone
   field stay open.
+
+## 2026-12-09: lot 2c, the user's tests of the film fields
+
+- Source: a .fff, its fields in the sidecar .xmp. In the TIFF export, in
+  Lightroom and Photoshop: ISO present; the day of the shot shown as the
+  capture date at 00:00:00 (hypothesis confirmed); make and model still
+  "X1 Scan / Flextight X1" with a camera make alone; no film keyword, no
+  roll in Lightroom; the DNG export alike.
+- Found in the code: the export wrote the scanner in the TIFF header's
+  Make and Model, and with a make alone only `tiff:Make` in XMP (no
+  model); an opened 3F did not read its sidecar's film fields again at
+  export (only in the session that typed them), so that the tested file
+  may have lacked the keyword and the roll altogether. That Lightroom
+  reads the header's make before the XMP's, and that it takes no keyword
+  from `lr:hierarchicalSubject` alone, are [hypothesis]
+  (docs/hypotheses.md).
+- Fixed: the camera (a make or a model alone) in the TIFF and DNG
+  headers too, UniqueCameraModel kept; the file's and sidecar's film
+  fields read again at export; the film keyword's levels also in
+  `dc:subject`. End-to-end test from a 3F with its sidecar, reopened,
+  exported as TIFF and DNG. Open: the roll as Lightroom's Job Identifier,
+  the keyword's hierarchy and a DNG's rendering with the camera's make.

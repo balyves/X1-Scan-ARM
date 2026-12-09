@@ -1613,7 +1613,9 @@ public final class AppModel {
         let conversion = conversionParameters()
         // A DNG holds the positive when the conversion is active, unless Output asks for the negative (lot 3a).
         let dngConversion: ConversionParameters = settings.dngContent == .negative ? .off : conversion
-        let template = exportTemplate
+        let baseTemplate = exportBaseTemplate
+        let metadataFile = metadataFileURL
+        let presetBrand = flexColorPresetBrand
         let software = info.software  // "X1 Scan <version> by <publisher>", as in the master
         isExporting = true
         let started = ContinuousClock.now
@@ -1625,6 +1627,10 @@ public final class AppModel {
         }
         let written = await Task.detached(priority: .userInitiated) {
             Result { () throws(ExportError) -> (url: URL, counter: Int?) in
+                // The film fields already in the file or its sidecar (a 3F reopened keeps them),
+                // then the recipe's (lot 2c); read here, off the main thread.
+                let stored: FilmFields = metadataFile.map { ImageMetadata.read($0).film } ?? FilmFields()
+                let template = MetadataTemplate.withFilm(baseTemplate, recipe: recipe, stored: stored, presetBrand: presetBrand)
                 if settings.fileType == .dng {
                     guard let image, image.isComplete else { throw .noImage }
                     if let master {
@@ -1643,7 +1649,7 @@ public final class AppModel {
                 return try ExportService.exportFile(image, settings: settings, date: date, resolution: resolution,
                                                     recipe: recipe, applyRecipe: true, pixelAspectRatio: aspect,
                                                     versionOf: master, sample: sample, context: context,
-                                                    minimumCounter: minimum, xmp: xmp, writesDevice: true,
+                                                    minimumCounter: minimum, xmp: xmp, writesDevice: true, camera: template?.film,
                                                     conversion: conversion, progress: progress)
             }
         }.value

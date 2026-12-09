@@ -496,14 +496,15 @@ public enum ExportService {
     }
 
     /// The TIFF bytes for any RGB image (the preview or scan with its recipe applied).
-    /// `writesDevice`: TIFF Make and Model as in the master (`DNGMetadata`).
+    /// `writesDevice`: TIFF Make and Model as in the master (`DNGMetadata`),
+    /// or those of `camera`'s film fields when they name the camera (lot 2c).
     /// `converted` (lot 3a, user's decision of 2026-11-29): a converted image's
     /// 16-bit linear formats carry ColorSync's linear profile (sRGB linear,
     /// linear grey), so that an image editor shows them as X1 Scan does; the
     /// scanner's raw values (not converted) stay without a profile (lot 2).
     public static func tiffData(for image: RGB16Image, settings: ExportSettings, resolution: Int = 72,
                                 description: String? = nil, xmp: Data? = nil, writesDevice: Bool = false,
-                                converted: Bool = false) -> Data {
+                                camera: FilmFields? = nil, converted: Bool = false) -> Data {
         let profile: Data? = switch settings.format {
         case .rgb8: ExportService.srgbProfile
         case .gray8: ICCProfiles.graySRGB
@@ -512,7 +513,16 @@ public enum ExportService {
         }
         return TIFFWriter.data(for: image, format: settings.format, compression: settings.compression,
                                iccProfile: profile, resolution: resolution, description: description, xmp: xmp,
-                               make: writesDevice ? DNGMetadata.make : nil, model: writesDevice ? DNGMetadata.model : nil)
+                               make: writesDevice ? deviceNames(camera).make : nil,
+                               model: writesDevice ? deviceNames(camera).model : nil)
+    }
+
+    /// The TIFF Make and Model of an export: the camera of the film fields
+    /// when given (either alone replaces the scanner), otherwise the scanner's.
+    static func deviceNames(_ camera: FilmFields?) -> (make: String?, model: String?) {
+        guard let camera, camera.hasCamera else { return (DNGMetadata.make, DNGMetadata.model) }
+        // Transliterated as in a DNG export, so that both formats name the camera alike.
+        return (camera.fileMake.map(DNGMetadata.asciiName), camera.fileModel.map(DNGMetadata.asciiName))
     }
 
     /// ColorSync's linear sRGB profile (the screen's colour space, `DisplayImage`).
@@ -587,7 +597,7 @@ public enum ExportService {
                                   resolution: Int = 72, recipe: Recipe? = nil, applyRecipe: Bool = false,
                                   pixelAspectRatio: Double = 1, versionOf master: URL? = nil, sample: SampleMark? = nil,
                                   context: NameContext = NameContext(), minimumCounter: Int? = nil, xmp: Data? = nil,
-                                  writesDevice: Bool = false, conversion: ConversionParameters = .off,
+                                  writesDevice: Bool = false, camera: FilmFields? = nil, conversion: ConversionParameters = .off,
                                   progress: (@Sendable (Double) -> Void)? = nil,
                                   fileManager: FileManager = .default) throws(ExportError) -> (url: URL, counter: Int?) {
         guard let folder = master?.deletingLastPathComponent() ?? settings.destination(date: date) else { throw .noFolder }
@@ -628,7 +638,7 @@ public enum ExportService {
         }
         do {
             let data = tiffData(for: pixels, settings: settings, resolution: resolution,
-                                description: sample.map { _ in SampleMark.description }, xmp: xmp, writesDevice: writesDevice,
+                                description: sample.map { _ in SampleMark.description }, xmp: xmp, writesDevice: writesDevice, camera: camera,
                                 converted: conversion.mode != .off)
             progress?(0.8)
             try data.write(to: url, options: .withoutOverwriting)
@@ -718,6 +728,11 @@ public enum ExportService {
                                    description: sample.map { _ in SampleMark.description }, lensModel: Self.lensModel(info, template),
                                    ownerName: info.owner?.trimmingCharacters(in: .whitespacesAndNewlines))
         metadata.orientation = UInt16(develop.orientation)
+        if let film = template?.film, film.hasCamera {
+            // The camera of the film fields as the DNG's make and model (lot 2c); its colour matrix stays the scanner's.
+            metadata.cameraMake = film.fileMake ?? ""
+            metadata.cameraModel = film.fileModel ?? ""
+        }
         // A positive rendered by X1 Scan: no tone curve added on top by a raw developer.
         metadata.linearToneCurve = conversion.mode != .off
         let dng = DNGWriter.data(for: pixels, metadata: metadata)
