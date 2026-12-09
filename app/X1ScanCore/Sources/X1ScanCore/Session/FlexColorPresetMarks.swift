@@ -158,11 +158,10 @@ extension FlexColorPresetLibrary {
     /// repeats (the same content) or its presets' CMYK twins: deleted with
     /// it, they would otherwise come back as the film at the next reading.
     public func fileURLs(of film: FlexColorFilm, in folder: URL) -> [URL] {
-        let exact: Set<AnyHashable> = Set(film.presets.map(\.exactKey))
-        let tones: Set<FlexColorPreset.ToneKey> = Set(film.presets.map { $0.toneKey(ignoringMode: true) })
-        let aside: [FlexColorPreset] = setAside.map(\.preset).filter { (preset: FlexColorPreset) -> Bool in
-            exact.contains(preset.exactKey) || (preset.isCMYK && tones.contains(preset.toneKey(ignoringMode: true)))
-        }
+        // Each file set aside belongs to the one preset kept it repeats (`ofID`),
+        // never to another film with the same tones.
+        let ids: Set<String> = Set(film.presets.map(\.id))
+        let aside: [FlexColorPreset] = setAside.filter { ids.contains($0.ofID) }.map(\.preset)
         return (film.presets + aside).map { folder.appending(path: $0.id) }
     }
 

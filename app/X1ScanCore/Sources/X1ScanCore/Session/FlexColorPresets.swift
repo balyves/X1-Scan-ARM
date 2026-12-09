@@ -304,6 +304,8 @@ public struct FlexColorPresetLibrary: Sendable, Hashable {
         public var reason: Reason
         /// The name of the preset kept.
         public var of: String
+        /// The id of the preset kept (lot 2c: deleted with its film).
+        public var ofID: String = ""
     }
 
     /// The largest preset file read (FlexColor's: a few kB).
@@ -328,29 +330,29 @@ public struct FlexColorPresetLibrary: Sendable, Hashable {
         }
         var kept: [FlexColorPreset] = []
         var aside: [SetAside] = []
-        var exact: [AnyHashable: String] = [:]
-        var tones: [FlexColorPreset.ToneKey: String] = [:]  // RGB presets, their mode aside
+        var exact: [AnyHashable: (name: String, id: String)] = [:]
+        var tones: [FlexColorPreset.ToneKey: (name: String, id: String)] = [:]  // RGB presets, their mode aside
         for preset in sorted where !preset.isCMYK {
             let key = preset.exactKey
             if let first = exact[key] {
-                aside.append(SetAside(preset: preset, reason: .duplicate, of: first))
+                aside.append(SetAside(preset: preset, reason: .duplicate, of: first.name, ofID: first.id))
                 continue
             }
-            exact[key] = preset.name
-            if tones[preset.toneKey(ignoringMode: true)] == nil { tones[preset.toneKey(ignoringMode: true)] = preset.name }
+            exact[key] = (preset.name, preset.id)
+            if tones[preset.toneKey(ignoringMode: true)] == nil { tones[preset.toneKey(ignoringMode: true)] = (preset.name, preset.id) }
             kept.append(preset)
         }
         for preset in sorted where preset.isCMYK {
             if let rgb = tones[preset.toneKey(ignoringMode: true)] {
-                aside.append(SetAside(preset: preset, reason: .cmykVariant, of: rgb))
+                aside.append(SetAside(preset: preset, reason: .cmykVariant, of: rgb.name, ofID: rgb.id))
                 continue
             }
             let key = preset.exactKey
             if let first = exact[key] {
-                aside.append(SetAside(preset: preset, reason: .duplicate, of: first))
+                aside.append(SetAside(preset: preset, reason: .duplicate, of: first.name, ofID: first.id))
                 continue
             }
-            exact[key] = preset.name
+            exact[key] = (preset.name, preset.id)
             kept.append(preset)
         }
         return (kept.sorted { $0.id < $1.id }, aside)

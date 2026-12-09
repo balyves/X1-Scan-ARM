@@ -411,8 +411,8 @@ screenshots that would settle them are listed in docs/journal.md
   the capture date. Missing: an import. Settle: the same export, Capture
   Time in the Metadata panel and the Library filter.
 - In a DNG export, Lightroom shows the XMP's `tiff:Make` / `tiff:Model`
-  (the original camera) rather than IFD 0's (the scanner, kept for the
-  DNG's colour). Missing: an import of a DNG export with a camera.
+  (the original camera) rather than IFD 0's (the scanner, kept so that
+  the DNG develops as before). Missing: an import of a DNG export with a camera.
   Settle: import one, read the Camera column.
 - A DNG export's rendering depends on IFD 0's make and model (X1 Scan
   keeps the scanner's there when a camera is given). Against it: Camera

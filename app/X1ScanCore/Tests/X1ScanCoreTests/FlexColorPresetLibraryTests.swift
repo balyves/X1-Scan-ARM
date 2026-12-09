@@ -151,13 +151,24 @@ struct FlexColorPresetLibraryTests {
             ("BRAND/Colour 400.xml", (5, 240), 1, 11, 0),
             ("COPY/Colour 400.xml", (5, 240), 1, 11, 0),
             ("BRAND/Colour 400 CMYK.xml", (5, 240), 1, 11, 4),
+            ("BRAND/Colour 400 mine.xml", (5, 240), 1, 11, 0),
             ("BRAND/Other 100.xml", (6, 236), 1, 3, 0),
         ])
         #expect(library.setAside.count == 2)
+        let root: String = folder.path(percentEncoded: false)
+        func relative(_ urls: [URL]) -> Set<String> {
+            let paths: [String] = urls.map { (url: URL) -> String in
+                let path: String = url.path(percentEncoded: false).replacingOccurrences(of: root, with: "")
+                return path.hasPrefix("/") ? String(path.dropFirst()) : path
+            }
+            return Set(paths)
+        }
         let film = try Self.film(library, "Colour 400")
-        let paths = library.fileURLs(of: film, in: folder).map { $0.path(percentEncoded: false).replacingOccurrences(of: folder.path(percentEncoded: false), with: "") }
-        #expect(Set(paths.map { $0.hasPrefix("/") ? String($0.dropFirst()) : $0 })
-                == ["BRAND/Colour 400.xml", "COPY/Colour 400.xml", "BRAND/Colour 400 CMYK.xml"], "its repeat and its CMYK twin")
-        #expect(library.fileURLs(of: try Self.film(library, "Other 100"), in: folder).map(\.lastPathComponent) == ["Other 100.xml"])
+        let expected: Set<String> = ["BRAND/Colour 400.xml", "COPY/Colour 400.xml", "BRAND/Colour 400 CMYK.xml"]
+        #expect(relative(library.fileURLs(of: film, in: folder)) == expected, "its repeat and its CMYK twin")
+        let mine = try Self.film(library, "Colour 400 mine")
+        #expect(relative(library.fileURLs(of: mine, in: folder)) == ["BRAND/Colour 400 mine.xml"],
+                "the same tones under another name: the CMYK twin stays with the first film")
+        #expect(relative(library.fileURLs(of: try Self.film(library, "Other 100"), in: folder)) == ["BRAND/Other 100.xml"])
     }
 }
