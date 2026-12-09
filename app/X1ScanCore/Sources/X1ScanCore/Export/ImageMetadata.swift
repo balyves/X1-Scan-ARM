@@ -17,8 +17,24 @@ public enum ImageMetadata {
         let sidecar = MetadataEditor.sidecarURL(for: url, fileManager: fileManager)
         if let packet = try? Data(contentsOf: sidecar) {
             fields = merged(fields, with: XMPFields.read(packet))
+            // Film fields written empty in the sidecar: emptied, whatever the file holds
+            // (lot 2c); only while the file still takes a sidecar: once it is edited
+            // inside again (unlocked), what is typed there counts.
+            if writesSidecar(url, fileManager: fileManager) {
+                fields.film = fields.film.clearing(XMPFields.blankFilmProperties(packet))
+            }
         }
         return fields
+    }
+
+    /// X1 Scan's film properties emptied in `fields` that the file itself
+    /// (not its sidecar) still holds: written empty in the sidecar.
+    static func blanking(_ fields: MetadataTemplate, previous: MetadataTemplate, file url: URL) -> [String] {
+        guard writesSidecar(url), let data = try? Data(contentsOf: url, options: .mappedIfSafe),
+              let packet = TIFFXMP.packet(in: data) else { return [] }
+        let inside = Set(XMPFields.read(packet).film.ownProperties.map(\.name))
+        let now = Set(fields.film.ownProperties.map(\.name))
+        return previous.film.ownProperties.map(\.name).filter { inside.contains($0) && !now.contains($0) }
     }
 
     /// Where `save` writes for `url`: inside the file, or its sidecar.
@@ -49,7 +65,8 @@ public enum ImageMetadata {
         let cleared = previous.writtenProperties.filter { written in
             !fields.writtenProperties.contains { $0.prefix == written.prefix && $0.name == written.name }
         }
-        return MetadataEditor.apply(changed, to: url, date: date, clearing: cleared, fileManager: fileManager)
+        let blanks = blanking(fields, previous: previous, file: url)
+        return MetadataEditor.apply(changed, to: url, date: date, clearing: cleared, blanking: blanks, fileManager: fileManager)
     }
 
     /// Fields emptied in `fields` that the file itself still holds (a
@@ -122,5 +139,26 @@ public enum XMPFields {
         fields.contact = items("CiEmailWork", iptc).first ?? ""
         fields.film = FilmFields.read { items($0, XMPPacket.namespace).first }
         return fields
+    }
+
+    /// X1 Scan's film properties present but empty in `packet` (a sidecar's
+    /// mark for a field emptied that the file still holds; lot 2c).
+    static func blankFilmProperties(_ packet: Data) -> Set<String> {
+        guard let document = try? XMLDocument(data: packet, options: []),
+              let description = (try? document.nodes(forXPath: "//*[local-name()='Description']"))?.first as? XMLElement
+        else { return [] }
+        var names: Set<String> = []
+        for child in description.children ?? [] {
+            guard let element = child as? XMLElement, element.uri == XMPPacket.namespace, let name = element.localName,
+                  FilmFields.ownNames.contains(name), (element.stringValue ?? "").trimmed.isEmpty else { continue }
+            names.insert(name)
+        }
+        // Another application may write an empty simple property as an attribute.
+        for attribute in description.attributes ?? [] {
+            guard attribute.uri == XMPPacket.namespace, let name = attribute.localName,
+                  FilmFields.ownNames.contains(name), (attribute.stringValue ?? "").trimmed.isEmpty else { continue }
+            names.insert(name)
+        }
+        return names
     }
 }

@@ -236,6 +236,31 @@ public struct FilmFields: Sendable, Hashable, Codable {
         (("aux", "Lens"), "Holder", false),
     ]
 
+    /// The names of X1 Scan's film properties (`ownProperties`).
+    static let ownNames: Set<String> = [
+        "FilmBrand", "FilmStock", "FilmSpeed", "ExposureIndex", "Developer", "PushPull",
+        "CameraMake", "CameraModel", "Lens", "RollNumber", "FrameNumber", "ShotDate",
+    ]
+
+    /// `self` with the fields of the properties `names` emptied.
+    func clearing(_ names: Set<String>) -> FilmFields {
+        guard !names.isEmpty else { return self }
+        var out = self
+        if names.contains("FilmBrand") { out.brand = "" }
+        if names.contains("FilmStock") { out.stock = "" }
+        if names.contains("FilmSpeed") { out.boxSpeed = nil }
+        if names.contains("ExposureIndex") { out.exposureIndex = nil }
+        if names.contains("Developer") { out.developer = "" }
+        if names.contains("PushPull") { out.pushPull = nil }
+        if names.contains("CameraMake") { out.cameraMake = "" }
+        if names.contains("CameraModel") { out.cameraModel = "" }
+        if names.contains("Lens") { out.lens = "" }
+        if names.contains("RollNumber") { out.roll = "" }
+        if names.contains("FrameNumber") { out.frame = "" }
+        if names.contains("ShotDate") { out.shotDate = "" }
+        return out
+    }
+
     /// The fields read back from an XMP packet's X1 Scan properties (never
     /// from tiff:Make, which may be the scanner's).
     static func read(_ value: (String) -> String?) -> FilmFields {

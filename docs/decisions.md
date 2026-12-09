@@ -3024,7 +3024,16 @@ model), lens, roll, frame, day of the shot (`FilmFields`).
   depends on IFD 0's make and model is a [hypothesis], docs/hypotheses.md);
   its XMP and EXIF lens model take the camera's. A camera and lens
   partly given: only what is given replaces; the scanner's values come
-  back only when the user empties the camera or lens.
+  back only when the user empties the camera or lens. A film field
+  emptied in a file that takes a sidecar (a master, a locked export) but
+  still holds it in its own XMP is written empty in the sidecar
+  (`<x1scan:CameraModel></x1scan:CameraModel>`), and X1 Scan reads that
+  as emptied (user's request of 2026-12-09) while the file still takes a
+  sidecar (once edited inside again, what is typed there counts; a blank
+  written as an empty attribute by another application counts too); the
+  file is not rewritten,
+  and the standard properties inside it (tiff:Make…) are not changed by
+  the sidecar.
 - **Roll** (user's decision of 2026-12-06): File › Edit Metadata of
   Files… takes a template or none, the roll's film fields, and numbers
   the frames in the files' name order from an editable start (0 to

@@ -60,18 +60,20 @@ public enum MetadataEditor {
     /// Applies `template` to `url`.
     /// `clearing` (lot 3a+, the Metadata tool): properties removed as well,
     /// fields emptied by the user.
+    /// `blanking` (lot 2c): X1 Scan's film properties written empty in a
+    /// sidecar, so that a value the file itself holds reads as emptied.
     public static func apply(_ template: MetadataTemplate, to url: URL, date: Date = Date(),
-                             clearing: [(prefix: String, name: String)] = [],
+                             clearing: [(prefix: String, name: String)] = [], blanking: [String] = [],
                              fileManager: FileManager = .default) -> Outcome {
         let ext = url.pathExtension.lowercased()
         guard handledExtensions.contains(ext) else { return .skipped }
         if readOnlyExtensions.contains(ext) || isProtected(url, fileManager: fileManager) {
-            return writeSidecar(template, for: url, date: date, clearing: clearing, fileManager: fileManager)
+            return writeSidecar(template, for: url, date: date, clearing: clearing, blanking: blanking, fileManager: fileManager)
         }
         do {
             let data = try Data(contentsOf: url)
             guard let packet = TIFFXMP.packet(in: data), !isMasterPacket(packet) else {
-                return writeSidecar(template, for: url, date: date, clearing: clearing, fileManager: fileManager)
+                return writeSidecar(template, for: url, date: date, clearing: clearing, blanking: blanking, fileManager: fileManager)
             }
             let merged = try XMPMerge.apply(template, to: packet, date: date, clearing: clearing)
             let patched = try TIFFXMP.replacingPacket(in: data, with: merged)
@@ -131,11 +133,12 @@ public enum MetadataEditor {
     }
 
     static func writeSidecar(_ template: MetadataTemplate, for url: URL, date: Date,
-                             clearing: [(prefix: String, name: String)] = [], fileManager: FileManager) -> Outcome {
+                             clearing: [(prefix: String, name: String)] = [], blanking: [String] = [],
+                             fileManager: FileManager) -> Outcome {
         let sidecar = sidecarURL(for: url, fileManager: fileManager)
         do {
             let existing = fileManager.fileExists(atPath: sidecar.path) ? try Data(contentsOf: sidecar) : nil
-            let merged = try XMPMerge.apply(template, to: existing, date: date, clearing: clearing)
+            let merged = try XMPMerge.apply(template, to: existing, date: date, clearing: clearing, blanking: blanking)
             try merged.write(to: sidecar, options: .atomic)
             return .sidecar(sidecar)
         } catch {
@@ -152,7 +155,7 @@ public enum XMPMerge {
     /// `packet` nil: a new packet with the template only.
     /// `keywordRoot`: the root of the film keyword (lot 2c), in the interface's language.
     public static func apply(_ template: MetadataTemplate, to packet: Data?, date: Date,
-                             clearing: [(prefix: String, name: String)] = [],
+                             clearing: [(prefix: String, name: String)] = [], blanking: [String] = [],
                              keywordRoot: String = FilmFields.keywordRoot()) throws -> Data {
         let source = packet ?? Data(XMPPacket.empty(date: date).utf8)
         let document = try XMLDocument(data: source, options: [.nodePreserveWhitespace])
@@ -161,7 +164,7 @@ public enum XMPMerge {
               description.uri == rdf else { throw MergeError.noDescription }
         // The film fields' namespaces only when film fields are written or removed.
         let filmPrefixes = Set(XMPNamespaces.film.map(\.prefix))
-        let touchesFilm = !template.film.isEmpty || clearing.contains { filmPrefixes.contains($0.prefix) }
+        let touchesFilm = !template.film.isEmpty || !blanking.isEmpty || clearing.contains { filmPrefixes.contains($0.prefix) }
         for (prefix, uri) in XMPNamespaces.all + (touchesFilm ? XMPNamespaces.film : [])
         where description.namespace(forPrefix: prefix) == nil {
             description.addNamespace(XMLNode.namespace(withName: prefix, stringValue: uri) as! XMLNode)
@@ -186,7 +189,8 @@ public enum XMPMerge {
         let rewritesKeywords = filmKeyword != nil || clearing.contains { $0.prefix == "x1scan" && ["FilmBrand", "FilmStock"].contains($0.name) }
         // Remove what the template replaces, as element or attribute.
         let keywordProperty: [(prefix: String, name: String)] = rewritesKeywords ? [("lr", "hierarchicalSubject")] : []
-        for (prefix, name) in template.writtenProperties + clearing + keywordProperty {
+        let blanked: [(prefix: String, name: String)] = blanking.map { ("x1scan", $0) }
+        for (prefix, name) in template.writtenProperties + clearing + keywordProperty + blanked {
             guard let uri = uris[prefix] else { continue }
             remove(name, uri: uri, from: description)
         }
@@ -214,7 +218,10 @@ public enum XMPMerge {
         }
         // The new elements, parsed inside a wrapper that declares the namespaces.
         let declarations = (XMPNamespaces.merged + [("rdf", rdf)]).map { #"xmlns:\#($0.0)="\#($0.1)""# }.joined(separator: " ")
-        let elements = template.xmpElements + keywordLines + keptAside + restored
+        // A film field emptied that the file itself still holds: written empty.
+        let blanks: [String] = blanking.filter { name in !template.film.ownProperties.contains { $0.name == name } }
+            .map { "   <x1scan:\($0)></x1scan:\($0)>" }
+        let elements = template.xmpElements + keywordLines + keptAside + restored + blanks
         let fragment = "<wrapper \(declarations)>" + elements.joined() + "</wrapper>"
         let wrapper = try XMLDocument(xmlString: fragment, options: []).rootElement()
         for child in wrapper?.children ?? [] {

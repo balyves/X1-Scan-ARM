@@ -262,4 +262,68 @@ struct FilmFieldsTests {
         let files: [URL] = ["X1-001.dng", "X1-001.tif", "X1-002.dng", "X1-003.tif"].map { URL(filePath: "/tmp/roll/\($0)") }
         #expect(RollNumbering.frameIndices(files) == [0, 0, 1, 2])
     }
+
+    /// A classic little-endian TIFF whose only IFD entry is the XMP packet (tag 700).
+    static func tiff(with packet: Data) -> Data {
+        var data = Data([0x49, 0x49, 42, 0, 8, 0, 0, 0])
+        func u16(_ v: Int) { data.append(contentsOf: [UInt8(v & 0xFF), UInt8(v >> 8 & 0xFF)]) }
+        func u32(_ v: Int) { data.append(contentsOf: [UInt8(v & 0xFF), UInt8(v >> 8 & 0xFF), UInt8(v >> 16 & 0xFF), UInt8(v >> 24 & 0xFF)]) }
+        u16(1)
+        u16(700); u16(7); u32(packet.count); u32(26)
+        u32(0)
+        data.append(packet)
+        return data
+    }
+
+    /// A file that takes a sidecar (here a master named by its recipe) and
+    /// carries a camera in its own XMP: emptied in the Metadata tool, the
+    /// camera must not come back from the file when the image is read again.
+    @Test func aCameraEmptiedInASidecarDoesNotComeBack() throws {
+        let folder = try OpenImageTests.folder()
+        var device = MasterInfo(source: .virtual, resolution: 2_000, appVersion: "0.2", date: Self.date)
+        device.lens = "Holder 6x6"
+        let packet = XMPPacket.export(software: "X1 Scan test", date: Self.date, template: Self.template(Self.film()), device: device)
+        let file = folder.appending(path: "X1-001.tif")
+        try Self.tiff(with: packet).write(to: file)
+        var recipe = Recipe()
+        recipe.master = MasterReference(file: "X1-001.tif", sha256: "0")
+        try recipe.jsonData().write(to: Recipe.fileURL(forImage: file))
+        #expect(ImageMetadata.writesSidecar(file), "protected: a sidecar")
+
+        let previous = ImageMetadata.read(file)
+        #expect(previous.film.cameraModel == "Model 6" && previous.film.lens == "Lens 80 mm")
+        var fields = previous
+        fields.film.cameraMake = ""
+        fields.film.cameraModel = ""
+        fields.film.lens = ""
+        fields.film.developer = ""
+        let before = try Data(contentsOf: file)
+        _ = ImageMetadata.save(fields, previous: previous, to: file, date: Self.date)
+        #expect(try Data(contentsOf: file) == before, "the file itself is never rewritten")
+        let read = ImageMetadata.read(file)
+        #expect(read.film.cameraMake.isEmpty && read.film.cameraModel.isEmpty && read.film.lens.isEmpty && read.film.developer.isEmpty,
+                "emptied: it does not come back from the file")
+        #expect(read.film.stock == "Colour 400" && read.film.roll == "R-12", "the other fields stay")
+        // Filled again later: the sidecar's value shows.
+        var again = read
+        again.film.cameraModel = "Model 7"
+        _ = ImageMetadata.save(again, previous: read, to: file, date: Self.date)
+        #expect(ImageMetadata.read(file).film.cameraModel == "Model 7")
+
+        // No longer protected (its recipe gone): edited inside, the blanks of the
+        // old sidecar no longer hide what is typed.
+        var blank = ImageMetadata.read(file)
+        blank.film.cameraModel = ""
+        _ = ImageMetadata.save(blank, previous: ImageMetadata.read(file), to: file, date: Self.date)
+        #expect(ImageMetadata.read(file).film.cameraModel.isEmpty)
+        try FileManager.default.removeItem(at: Recipe.fileURL(forImage: file))
+        #expect(!ImageMetadata.writesSidecar(file))
+        var typed = ImageMetadata.read(file)
+        let typedPrevious = typed
+        typed.film.lens = "Lens 50 mm"
+        #expect(ImageMetadata.save(typed, previous: typedPrevious, to: file, date: Self.date) == .embedded)
+        #expect(ImageMetadata.read(file).film.lens == "Lens 50 mm", "typed inside the file: it shows")
+        let attribute = Data(#"<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description xmlns:x1scan="\#(XMPPacket.namespace)" x1scan:Lens=""/></rdf:RDF></x:xmpmeta>"#.utf8)
+        #expect(XMPFields.blankFilmProperties(attribute) == ["Lens"], "a blank written as an attribute")
+    }
 }
